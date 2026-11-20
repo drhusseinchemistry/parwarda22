@@ -2341,12 +2341,23 @@ class EducationalDataStore {
             univ_stage_subject: new Map(),
             univ_hidden_starter: new Map()
         };
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return out;
+        }
         this._cloudRowIds = this._cloudRowIds || {};
         const seenRows = new Set();
         const types = ['flashcard', 'quiz', 'video', 'malzama', 'exam_question', 'ai_explanation', 'univ_dept_stages', 'univ_stage_subject', 'univ_hidden_starter'];
         await Promise.all(types.map(async (t) => {
+            let timer = null;
             try {
-                const r = await fetch(`${base}/api/items?type=${t}`, { cache: 'no-store', headers: { 'Accept': 'application/json' } });
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6000);
+                const r = await fetch(`${base}/api/items?type=${t}`, {
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' },
+                    signal: ctrl ? ctrl.signal : undefined
+                });
+                if (timer) clearTimeout(timer);
                 if (!r.ok) return;
                 const txt = await r.text();
                 if (!txt || txt.trim().charAt(0) === '<') return;
@@ -2404,12 +2415,23 @@ class EducationalDataStore {
                         }
                     }
                 });
-            } catch (e) {}
+            } catch (e) {
+                if (timer) clearTimeout(timer);
+            }
         }));
         return out;
     }
 
     async syncServerData() {
+        if (!this._pollHooked) {
+            this._pollHooked = true;
+            const again = () => { try { this.syncServerData(); } catch (e) {} };
+            setInterval(again, 60000);
+            window.addEventListener('online', again);
+            window.addEventListener('focus', again);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         if (this._syncing) return;
         this._syncing = true;
         try {
@@ -2465,14 +2487,6 @@ class EducationalDataStore {
             if (!this._flushHooked) {
                 this._flushHooked = true;
                 window.addEventListener('cloudflareLessonsUpdated', () => { this.cloudFlushQueue(); });
-            }
-            if (!this._pollHooked) {
-                this._pollHooked = true;
-                const again = () => { try { this.syncServerData(); } catch (e) {} };
-                setInterval(again, 60000);
-                window.addEventListener('online', again);
-                window.addEventListener('focus', again);
-                document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
             }
         } catch (e) {} finally { this._syncing = false; }
     }

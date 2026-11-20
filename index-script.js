@@ -3197,13 +3197,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadHomeCloudflareLessons() {
         if (!window.CloudflareLessons || !cfHomeGrid) return;
-        if (cfHomeStatus) {
+        const preCached = window.CloudflareLessons.getCachedLessons();
+        if (preCached.length > 0) {
+            renderHomeCloudflareLessons();
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            if (preCached.length === 0) renderHomeCloudflareLessons();
+            return;
+        }
+        if (cfHomeStatus && preCached.length === 0) {
             cfHomeStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> بارکرنا وانەیان ژ سێرڤەرێ Cloudflare...';
         }
         try {
             await window.CloudflareLessons.fetchLessons();
             renderHomeCloudflareLessons();
         } catch (err) {
+            const fallbackCached = window.CloudflareLessons.getCachedLessons();
+            if (fallbackCached.length > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+                renderHomeCloudflareLessons();
+                return;
+            }
             if (cfHomeStatus) {
                 cfHomeStatus.innerHTML = `<span style="color:#dc2626;"><i class="fas fa-exclamation-triangle"></i> ${err.message}</span>`;
             }

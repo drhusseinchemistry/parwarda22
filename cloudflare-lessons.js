@@ -79,6 +79,24 @@
         }
     } catch (e) {}
 
+    async function fetchWithTimeout(url, options, timeoutMs) {
+        const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : 6500;
+        if (typeof AbortController === 'undefined') {
+            return fetch(url, options);
+        }
+        const ctrl = new AbortController();
+        const opts = Object.assign({}, options || {});
+        if (!opts.signal) opts.signal = ctrl.signal;
+        const timer = setTimeout(() => {
+            try { ctrl.abort(); } catch (e) {}
+        }, ms);
+        try {
+            return await fetch(url, opts);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -654,15 +672,18 @@
 
     let _refreshPromise = null;
     async function refreshCurrentUserSettings() {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return getCurrentUser();
+        }
         const tok = localStorage.getItem('parwarda_token') || localStorage.getItem('token');
         if (!tok) return null;
         if (_refreshPromise) return _refreshPromise;
 
         _refreshPromise = (async () => {
             try {
-                const res = await fetch(`${CLOUDFLARE_WORKER_URL}/api/me`, {
+                const res = await fetchWithTimeout(`${CLOUDFLARE_WORKER_URL}/api/me`, {
                     headers: { 'Authorization': 'Bearer ' + tok }
-                });
+                }, 5000);
                 if (res.status === 401) {
                     logoutUser({ skipRedirect: true });
                     return null;
@@ -1146,14 +1167,22 @@
         isLoadingLessons = true;
         lastFetchError = null;
         try {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                const offlineSnapshot = loadOfflineCfSnapshot();
+                if (offlineSnapshot.length > 0 || cachedLessons.length === 0) {
+                    cachedLessons = offlineSnapshot;
+                }
+                global.dispatchEvent(new CustomEvent('cloudflareLessonsUpdated', { detail: cachedLessons }));
+                return cachedLessons;
+            }
             // نوکە هەر جۆرەک ژ جەدوەلێ خۆ دهێتە خواندن: video / malzama / exam_question / ai_explanation
             const LESSON_TYPES = ['video', 'malzama', 'exam_question', 'ai_explanation'];
             const fetchOneType = async (t) => {
-                const res = await fetch(`${CLOUDFLARE_WORKER_URL}/api/items?type=${t}`, {
+                const res = await fetchWithTimeout(`${CLOUDFLARE_WORKER_URL}/api/items?type=${t}`, {
                     method: 'GET',
                     cache: 'no-store',
                     headers: { 'Accept': 'application/json' }
-                });
+                }, 6500);
                 if (res.status === 401 || res.status === 403) {
                     if (t === 'video') {
                         handleUnauthorized401();
@@ -1219,8 +1248,8 @@
             return cachedLessons;
         } catch (err) {
             const offlineSnapshot = loadOfflineCfSnapshot();
-            if (offlineSnapshot.length > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
-                cachedLessons = offlineSnapshot;
+            if (offlineSnapshot.length > 0 || cachedLessons.length > 0 || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+                if (offlineSnapshot.length > 0) cachedLessons = offlineSnapshot;
                 lastFetchError = null;
                 global.dispatchEvent(new CustomEvent('cloudflareLessonsUpdated', { detail: cachedLessons }));
                 return cachedLessons;
@@ -1569,6 +1598,41 @@
         }
     }
 
+    let activePreviewBlobUrl = null;
+    function revokeActivePreviewBlob() {
+        if (activePreviewBlobUrl) {
+            try { URL.revokeObjectURL(activePreviewBlobUrl); } catch (e) {}
+            activePreviewBlobUrl = null;
+        }
+    }
+
+    async function matchOfflineCachedFile(url) {
+        if (!url || url === '#' || typeof caches === 'undefined') return null;
+        try {
+            const stageCache = await caches.open('tp-offline-stage-files-v1');
+            let resp = await stageCache.match(url, { ignoreVary: true });
+            if (!resp) {
+                resp = await caches.match(url, { ignoreVary: true });
+            }
+            if (!resp || !resp.ok || resp.type === 'opaque') return null;
+            return resp;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function buildOfflineUnavailableHtml(title, fileTypeLabel) {
+        return `
+            <div style="text-align:center; padding:34px 22px; color:#f9fafb; max-width:500px; margin:auto; font-family:inherit;">
+                <i class="fas fa-wifi" style="font-size:3rem; color:#f59e0b; margin-bottom:14px;"></i>
+                <h3 style="margin:0 0 10px;">${escapeHtml(title || 'پەڕاو')}</h3>
+                <p style="margin:0; color:#d1d5db; font-size:0.92rem; line-height:1.7;">
+                    ئەڤ ${escapeHtml(fileTypeLabel || 'فایلە')} د دۆخێ ئوفلاین دا نەهاتیە پاشەکەفتکرن یان لینکێ دەرەکی یە. دەمێ ئینتەرنێت هەبیت قوناغێ دووبارە داگرە یان ڤەکە.
+                </p>
+            </div>
+        `;
+    }
+
     function ensurePreviewModal() {
         let modal = document.getElementById('cf-universal-preview-modal');
         if (modal) return modal;
@@ -1609,6 +1673,7 @@
         function closeModal() {
             modal.style.display = 'none';
             if (viewport) viewport.innerHTML = '';
+            revokeActivePreviewBlob();
         }
         if (closeBtn) closeBtn.addEventListener('click', closeModal);
         modal.addEventListener('click', (e) => {
@@ -1622,17 +1687,22 @@
     let serverProxyReady = false;
 
     async function checkServerGeminiProxy() {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            serverProxyReady = false;
+            return false;
+        }
         if (serverProxyStatusPromise) return serverProxyStatusPromise;
         serverProxyStatusPromise = (async () => {
             try {
-                const res = await fetch('/api/gemini/status', {
+                const res = await fetchWithTimeout('/api/gemini/status', {
                     method: 'GET',
                     headers: { 'Accept': 'application/json' },
                     cache: 'no-store'
-                });
+                }, 3500);
                 const ct = res.headers.get('content-type') || '';
                 if (!res.ok || !ct.includes('application/json')) {
                     serverProxyReady = false;
+                    serverProxyStatusPromise = null;
                     return false;
                 }
                 const data = await res.json();
@@ -1640,6 +1710,7 @@
                 return serverProxyReady;
             } catch (e) {
                 serverProxyReady = false;
+                serverProxyStatusPromise = null;
                 return false;
             }
         })();
@@ -1853,29 +1924,66 @@
             } else {
                 viewportEl.style.background = '#111827';
                 viewportEl.style.padding = (lesson.fileType === 'html' || lesson.fileType === 'pdf' || lesson.fileType === 'pptx') ? '0' : '14px';
+                revokeActivePreviewBlob();
+                const isOfflineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+
                 if (lesson.fileType === 'image') {
-                    viewportEl.innerHTML = `<img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(lesson.title)}" ${!canDownload ? 'draggable="false" oncontextmenu="return false;"' : ''} style="max-width:100%; max-height:74vh; object-fit:contain; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.45); ${!canDownload ? 'pointer-events:none; user-select:none;' : ''}">`;
+                    viewportEl.innerHTML = `<img id="cf-preview-img" src="${escapeHtml(safeUrl)}" alt="${escapeHtml(lesson.title)}" ${!canDownload ? 'draggable="false" oncontextmenu="return false;"' : ''} style="max-width:100%; max-height:74vh; object-fit:contain; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.45); ${!canDownload ? 'pointer-events:none; user-select:none;' : ''}">`;
+                    const imgEl = viewportEl.querySelector('#cf-preview-img');
+                    if (imgEl) {
+                        imgEl.addEventListener('error', () => {
+                            if (modal.style.display !== 'none' && typeof navigator !== 'undefined' && navigator.onLine === false) {
+                                viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'وێنە');
+                            }
+                        });
+                        matchOfflineCachedFile(safeUrl).then(async (cachedResp) => {
+                            if (!cachedResp || modal.style.display === 'none') return;
+                            try {
+                                const blob = await cachedResp.blob();
+                                if (!blob || modal.style.display === 'none') return;
+                                revokeActivePreviewBlob();
+                                activePreviewBlobUrl = URL.createObjectURL(blob);
+                                imgEl.src = activePreviewBlobUrl;
+                            } catch (e) {}
+                        });
+                    }
                 } else if (lesson.fileType === 'html') {
-                    viewportEl.innerHTML = `<iframe id="cf-html-preview-iframe" src="${escapeHtml(safeUrl)}" ${!canDownload ? 'sandbox="allow-scripts allow-same-origin allow-forms"' : ''} style="width:100%; height:74vh; min-height:420px; border:none; background:#ffffff; display:block;" allowfullscreen allow="fullscreen; autoplay; microphone; clipboard-write; encrypted-media"></iframe>`;
+                    const inlineHtml = lesson.htmlContent || (lesson.raw && (lesson.raw.htmlContent || lesson.raw.html_content || lesson.raw.htmlCode || lesson.raw.html)) || '';
+                    viewportEl.innerHTML = `<iframe id="cf-html-preview-iframe" ${inlineHtml ? '' : `src="${escapeHtml(safeUrl)}"`} ${!canDownload ? 'sandbox="allow-scripts allow-same-origin allow-forms"' : ''} style="width:100%; height:74vh; min-height:420px; border:none; background:#ffffff; display:block;" allowfullscreen allow="fullscreen; autoplay; microphone; clipboard-write; encrypted-media"></iframe>`;
                     const initialFrame = viewportEl.querySelector('#cf-html-preview-iframe');
                     if (initialFrame) attachProxyLoadBridge(initialFrame);
-                    (async function () {
-                        const hasUserKey = Boolean(getStoredUserGeminiKey());
-                        const proxyOk = hasUserKey || await checkServerGeminiProxy();
-                        if (!proxyOk || !/^https?:\/\//i.test(safeUrl)) return;
-                        try {
-                            const htmlResp = await fetch(safeUrl, { mode: 'cors' });
-                            if (!htmlResp.ok) return;
-                            const rawHtml = await htmlResp.text();
-                            if (!rawHtml || modal.style.display === 'none') return;
+                    if (inlineHtml && initialFrame) {
+                        initialFrame.srcdoc = prepareHtmlForPreview(String(inlineHtml), safeUrl);
+                    } else {
+                        (async function () {
+                            let rawHtml = '';
+                            const cachedResp = await matchOfflineCachedFile(safeUrl);
+                            if (cachedResp) {
+                                try { rawHtml = await cachedResp.text(); } catch (e) {}
+                            }
+                            if (!rawHtml && /^https?:\/\//i.test(safeUrl)) {
+                                const hasUserKey = Boolean(getStoredUserGeminiKey());
+                                const proxyOk = !isOfflineNow ? (hasUserKey || await checkServerGeminiProxy()) : true;
+                                if (proxyOk || isOfflineNow) {
+                                    try {
+                                        const htmlResp = await fetchWithTimeout(safeUrl, { mode: 'cors' }, 6000);
+                                        if (htmlResp && htmlResp.ok) {
+                                            rawHtml = await htmlResp.text();
+                                        }
+                                    } catch (e) {}
+                                }
+                            }
+                            if (modal.style.display === 'none') return;
                             const frame = viewportEl.querySelector('#cf-html-preview-iframe');
-                            if (frame) {
+                            if (rawHtml && frame) {
                                 attachProxyLoadBridge(frame);
                                 frame.removeAttribute('src');
                                 frame.srcdoc = prepareHtmlForPreview(rawHtml, safeUrl);
+                            } else if (!rawHtml && isOfflineNow) {
+                                viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'وانەیا HTML');
                             }
-                        } catch (e) {}
-                    })();
+                        })();
+                    }
                 } else if (lesson.fileType === 'pdf') {
                     const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(safeUrl)}`;
                     const pdfEmbedParams = canDownload ? '#toolbar=1' : '#toolbar=0&navpanes=0&scrollbar=1';
@@ -1894,7 +2002,7 @@
                                     ` : ''}
                                 </div>
                             </div>
-                            <iframe id="cf-pdf-iframe" src="${escapeHtml(safeUrl)}${pdfEmbedParams}" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
+                            <iframe id="cf-pdf-iframe" src="${isOfflineNow ? '' : `${escapeHtml(safeUrl)}${pdfEmbedParams}`}" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
                         </div>
                     `;
                     const toggleBtn = viewportEl.querySelector('#cf-pdf-fallback-btn');
@@ -1902,41 +2010,75 @@
                     if (toggleBtn && pdfFrame) {
                         let usingGview = false;
                         toggleBtn.addEventListener('click', () => {
+                            if (typeof navigator !== 'undefined' && navigator.onLine === false && activePreviewBlobUrl) {
+                                pdfFrame.src = `${activePreviewBlobUrl}${pdfEmbedParams}`;
+                                return;
+                            }
                             usingGview = !usingGview;
-                            pdfFrame.src = usingGview ? gviewUrl : `${safeUrl}${pdfEmbedParams}`;
+                            pdfFrame.src = usingGview ? gviewUrl : `${activePreviewBlobUrl || safeUrl}${pdfEmbedParams}`;
                         });
                     }
+                    matchOfflineCachedFile(safeUrl).then(async (cachedResp) => {
+                        if (modal.style.display === 'none' || !pdfFrame) return;
+                        if (cachedResp) {
+                            try {
+                                const blob = await cachedResp.blob();
+                                if (!blob || modal.style.display === 'none') return;
+                                revokeActivePreviewBlob();
+                                activePreviewBlobUrl = URL.createObjectURL(blob);
+                                pdfFrame.src = `${activePreviewBlobUrl}${pdfEmbedParams}`;
+                                return;
+                            } catch (e) {}
+                        }
+                        if (isOfflineNow) {
+                            viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'مەلزەما PDF');
+                        }
+                    });
                 } else if (lesson.fileType === 'pptx') {
-                    const officeEmbedUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(safeUrl)}`;
-                    const officeUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(safeUrl)}`;
-                    if (!canDownload) {
+                    if (isOfflineNow) {
                         viewportEl.innerHTML = `
-                            <div style="width:100%; height:74vh; min-height:420px; display:flex; flex-direction:column; background:#1f2937;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:#0f172a; color:#e5e7eb; font-size:0.8rem;">
-                                    <span><i class="fas fa-file-powerpoint" style="color:#fb923c;"></i> تەماشاکرنا سلایدان (View Only)</span>
-                                </div>
-                                <iframe src="${escapeHtml(officeEmbedUrl)}" style="flex:1; width:100%; border:none; background:#ffffff;" allowfullscreen></iframe>
+                            <div style="text-align:center; padding:32px 22px; color:#f9fafb; max-width:520px; margin:auto;">
+                                <i class="fas fa-file-powerpoint" style="font-size:3.4rem; color:#d83b01; margin-bottom:14px;"></i>
+                                <h3 style="margin:0 0 10px;">${escapeHtml(lesson.fileName || lesson.title)}</h3>
+                                <p style="margin:0; color:#d1d5db; font-size:0.92rem; line-height:1.7;">
+                                    فایلێن پاوەرپۆینت (PPTX) بۆ پێشبینیا ڕاستەوخۆ پێدڤی ب ئینتەرنێتێ هەیە. دەمێ ئینتەرنێت هەبیت دشێی دابگری یان ب Office Viewer ڤەکەی.
+                                </p>
                             </div>
                         `;
                     } else {
-                        viewportEl.innerHTML = `
-                            <div style="text-align:center; padding:30px; color:#f9fafb; max-width:520px; margin:auto;">
-                                <i class="fas fa-file-powerpoint" style="font-size:3.5rem; color:#d83b01; margin-bottom:14px;"></i>
-                                <h3 style="margin:0 0 10px;">فایلێ پاوەرپۆینت (${escapeHtml(lesson.fileName)})</h3>
-                                <p style="margin:0 0 18px; color:#d1d5db; font-size:0.9rem;">دشێی فایلێ دابگری یان ب ڕێکا Microsoft Office Viewer ڤەکەی.</p>
-                                <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-                                    <a href="${escapeHtml(safeUrl)}" download target="_blank" rel="noopener noreferrer" style="padding:10px 18px; border-radius:10px; background:#d83b01; color:#fff; text-decoration:none; font-weight:700;">
-                                        <i class="fas fa-download"></i> داگرتنا PPTX
-                                    </a>
-                                    <a href="${escapeHtml(officeUrl)}" target="_blank" rel="noopener noreferrer" style="padding:10px 18px; border-radius:10px; border:1px solid #6b7280; color:#fff; text-decoration:none; font-weight:600;">
-                                        <i class="fas fa-external-link-alt"></i> ڤەکرن ل Office Viewer
-                                    </a>
+                        const officeEmbedUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(safeUrl)}`;
+                        const officeUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(safeUrl)}`;
+                        if (!canDownload) {
+                            viewportEl.innerHTML = `
+                                <div style="width:100%; height:74vh; min-height:420px; display:flex; flex-direction:column; background:#1f2937;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:#0f172a; color:#e5e7eb; font-size:0.8rem;">
+                                        <span><i class="fas fa-file-powerpoint" style="color:#fb923c;"></i> تەماشاکرنا سلایدان (View Only)</span>
+                                    </div>
+                                    <iframe src="${escapeHtml(officeEmbedUrl)}" style="flex:1; width:100%; border:none; background:#ffffff;" allowfullscreen></iframe>
                                 </div>
-                            </div>
-                        `;
+                            `;
+                        } else {
+                            viewportEl.innerHTML = `
+                                <div style="text-align:center; padding:30px; color:#f9fafb; max-width:520px; margin:auto;">
+                                    <i class="fas fa-file-powerpoint" style="font-size:3.5rem; color:#d83b01; margin-bottom:14px;"></i>
+                                    <h3 style="margin:0 0 10px;">فایلێ پاوەرپۆینت (${escapeHtml(lesson.fileName)})</h3>
+                                    <p style="margin:0 0 18px; color:#d1d5db; font-size:0.9rem;">دشێی فایلێ دابگری یان ب ڕێکا Microsoft Office Viewer ڤەکەی.</p>
+                                    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                                        <a href="${escapeHtml(safeUrl)}" download target="_blank" rel="noopener noreferrer" style="padding:10px 18px; border-radius:10px; background:#d83b01; color:#fff; text-decoration:none; font-weight:700;">
+                                            <i class="fas fa-download"></i> داگرتنا PPTX
+                                        </a>
+                                        <a href="${escapeHtml(officeUrl)}" target="_blank" rel="noopener noreferrer" style="padding:10px 18px; border-radius:10px; border:1px solid #6b7280; color:#fff; text-decoration:none; font-weight:600;">
+                                            <i class="fas fa-external-link-alt"></i> ڤەکرن ل Office Viewer
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                        }
                     }
                 } else {
-                    if (!canDownload) {
+                    if (isOfflineNow) {
+                        viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'فایل');
+                    } else if (!canDownload) {
                         viewportEl.innerHTML = `<iframe src="${escapeHtml(safeUrl)}" style="width:100%; height:74vh; min-height:420px; border:none; background:#ffffff; display:block;" allowfullscreen></iframe>`;
                     } else {
                         viewportEl.innerHTML = `
@@ -3109,9 +3251,17 @@
         updateLesson: updateLesson,
         deleteLesson: deleteLesson,
         getCachedLessons: function () {
-            if (cachedLessons.length === 0 && typeof navigator !== 'undefined' && navigator.onLine === false) {
+            if (cachedLessons.length === 0) {
                 cachedLessons = loadOfflineCfSnapshot();
             }
+            return cachedLessons.slice();
+        },
+        reloadOfflineSnapshot: function () {
+            const snap = loadOfflineCfSnapshot();
+            if (snap.length > 0 || cachedLessons.length === 0) {
+                cachedLessons = snap;
+            }
+            global.dispatchEvent(new CustomEvent('cloudflareLessonsUpdated', { detail: cachedLessons }));
             return cachedLessons.slice();
         },
         isLoading: function () { return isLoadingLessons; },

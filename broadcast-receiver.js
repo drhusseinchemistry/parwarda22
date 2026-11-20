@@ -7,16 +7,35 @@
   window.__adminBroadcastReceiverLoaded = true;
 
   const SEEN_STORAGE_KEY = 'parwarda_seen_admin_broadcasts_v1';
+  const BROADCASTS_CACHE_KEY = 'parwarda_cached_broadcasts_v1';
   const PROMPT_DISMISS_KEY = 'parwarda_push_prompt_dismissed_at';
   const isAdminPanelPage = /admin-panel\.html/i.test(window.location.pathname || '');
   const isAuthPage = /(login|register)\.html/i.test(window.location.pathname || '');
+
+  function loadCachedBroadcasts() {
+    try {
+      const raw = localStorage.getItem(BROADCASTS_CACHE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCachedBroadcasts(list) {
+    try {
+      const safe = Array.isArray(list) ? list.slice(0, 60) : [];
+      localStorage.setItem(BROADCASTS_CACHE_KEY, JSON.stringify(safe));
+    } catch (e) {}
+  }
 
   let swRegistration = null;
   let ws = null;
   let wsReconnectTimer = null;
   let wsPingTimer = null;
   let wsRetryAttempt = 0;
-  let broadcastsList = [];
+  let broadcastsList = loadCachedBroadcasts();
   let activeBroadcastId = null;
   let deferredOnVisitShow = false;
 
@@ -1055,6 +1074,7 @@
   }
 
   function connectBroadcastWebSocket() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
     const identity = getIdentity();
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -1089,6 +1109,7 @@
         const b = msg.broadcast;
         if (!broadcastsList.some(item => String(item.id) === String(b.id))) {
           broadcastsList.unshift(b);
+          saveCachedBroadcasts(broadcastsList);
         }
         updateFloatingBadge();
         if (!isAdminPanelPage && !isAuthPage && matchesBroadcastLang(b)) {
@@ -1104,6 +1125,7 @@
         }
       } else if (msg.type === 'broadcast:deleted' && msg.id) {
         broadcastsList = broadcastsList.filter(item => String(item.id) !== String(msg.id));
+        saveCachedBroadcasts(broadcastsList);
         updateFloatingBadge();
       }
     });
@@ -1111,6 +1133,7 @@
     ws.addEventListener('close', function () {
       clearInterval(wsPingTimer);
       ws = null;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const delay = Math.min(30000, 1500 * Math.pow(2, wsRetryAttempt));
       wsRetryAttempt++;
       clearTimeout(wsReconnectTimer);
@@ -1119,6 +1142,12 @@
   }
 
   async function fetchBroadcastsAndShowUnseen() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      broadcastsList = loadCachedBroadcasts();
+      updateFloatingBadge();
+      return;
+    }
+    let timer = null;
     try {
       const identity = getIdentity();
       const qs = new URLSearchParams({
@@ -1126,10 +1155,14 @@
         username: identity.username,
         role: identity.role
       }).toString();
-      const res = await fetch('/api/broadcasts?' + qs);
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 5000);
+      const res = await fetch('/api/broadcasts?' + qs, { signal: ctrl ? ctrl.signal : undefined });
+      if (timer) clearTimeout(timer);
       if (!res.ok) return;
       const data = await res.json();
       broadcastsList = Array.isArray(data.broadcasts) ? data.broadcasts : [];
+      saveCachedBroadcasts(broadcastsList);
       updateFloatingBadge();
 
       if (isAdminPanelPage || isAuthPage) return;
@@ -1160,7 +1193,9 @@
       } else {
         openBroadcastModal(unseen[0]);
       }
-    } catch (e) {}
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   function flushDeferredOnVisit() {
@@ -1208,6 +1243,11 @@
     setTimeout(maybeShowPushOptInBar, 1800);
 
     window.addEventListener('languageChanged', refreshLanguageUI);
+    window.addEventListener('online', function () {
+      connectBroadcastWebSocket();
+      fetchBroadcastsAndShowUnseen();
+    });
+    updateFloatingBadge();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('message', function (ev) {

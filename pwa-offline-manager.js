@@ -914,7 +914,10 @@
         const copyBtn = document.getElementById('tp-pwa-copy-link-btn');
         const nativeBtn = document.getElementById('tp-pwa-native-install-btn');
         const notifBtn = document.getElementById('tp-pwa-notif-btn');
-        if (closeX) closeX.addEventListener('click', () => closeInstallModal(true));
+        if (closeX) closeX.addEventListener('click', () => {
+            try { sessionStorage.setItem('tp_install_dismissed_session', '1'); } catch (e) {}
+            closeInstallModal(true);
+        });
         if (copyBtn) copyBtn.addEventListener('click', copyAppUrlToClipboard);
         if (nativeBtn) nativeBtn.addEventListener('click', triggerNativeInstall);
         if (notifBtn) notifBtn.addEventListener('click', requestPushPermissionFromModal);
@@ -928,8 +931,9 @@
         });
     }
 
-    function openInstallModal() {
+    function openInstallModal(forceFromUser) {
         if (isStandaloneMode()) return;
+        if (!forceFromUser && typeof navigator !== 'undefined' && navigator.onLine === false) return;
         const modal = ensureInstallModalMarkup();
         modal.style.display = 'flex';
         try {
@@ -1165,17 +1169,20 @@
         const isTrack = ['10', '11', '12'].includes(String(pola));
         let branch = '';
         if (isTrack) {
-            const branchModal = document.getElementById('branch-choice-modal');
-            if (branchModal && branchModal.classList.contains('open')) {
-                return null;
-            }
             const brParam = params.get('branch');
             if (brParam === 'scientific' || brParam === 'literary') {
                 branch = brParam;
             } else if (ds && typeof ds.getStudentHighBranch === 'function') {
-                branch = ds.getStudentHighBranch(pola) || 'scientific';
-            } else {
-                branch = 'scientific';
+                branch = ds.getStudentHighBranch(pola) || '';
+            }
+            if (!branch) {
+                try { branch = localStorage.getItem(`grade_branch_${pola}`) || ''; } catch (e) {}
+            }
+            if (!branch) {
+                const idx = readOfflineIndex();
+                if (idx[`school_${pola}_scientific`]) branch = 'scientific';
+                else if (idx[`school_${pola}_literary`]) branch = 'literary';
+                else branch = 'scientific';
             }
         }
 
@@ -1252,20 +1259,46 @@
     async function ensureAppShellCached() {
         if (!('caches' in window)) return;
         const shellUrls = [
-            '/', '/index.html', '/grade.html', '/style.css', '/user-key-bridge.js',
+            '/', '/index.html', '/grade.html', '/login.html', '/register.html',
+            '/university.html', '/posts.html', '/book.html', '/calculated.html',
+            '/board.html', '/chat.html', '/pol.html', '/quiz.html', '/quiz-chapters.html',
+            '/pola-10.html', '/pola-11.html', '/pola-12.html',
+            '/style.css', '/user-key-bridge.js',
             '/cloudflare-db.js', '/translations.js', '/university-catalog.js',
             '/educational-data.js', '/avatar-presets.js', '/cloudflare-lessons.js',
             '/google-drive-integration.js', '/auth-guard.js', '/main-script.js',
-            '/grade.js', '/broadcast-receiver.js', '/pwa-offline-manager.js',
+            '/index-script.js', '/grade.js', '/university.js', '/ai-multi-media-helper.js',
+            '/multi-lang-study-studio.js', '/slide-template-engine.js',
+            '/broadcast-receiver.js', '/pwa-offline-manager.js',
             '/manifest.json', '/icon.svg', '/icon-logo.svg', '/icon-192.png', '/icon-512.png',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+            '/icon-maskable-512.png', '/apple-touch-icon.png'
+        ];
+        const cdnAssets = [
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-solid-900.woff2',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-regular-400.woff2',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-brands-400.woff2',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2',
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2'
         ];
         try {
-            const cache = await caches.open('tp-app-shell-v1');
+            const cache = await caches.open('tp-app-shell-v2');
             await Promise.all(shellUrls.map(async (u) => {
                 try {
-                    const r = await fetch(u, u.startsWith('http') ? { mode: 'cors' } : { cache: 'no-cache' });
-                    if (r && (r.ok || r.type === 'opaque')) await cache.put(u, r);
+                    const r = await fetch(u, { cache: 'no-cache' });
+                    if (r && r.ok) await cache.put(u, r);
+                } catch (e) {}
+            }));
+            const mediaCache = await caches.open(OFFLINE_FILES_CACHE);
+            await Promise.all(cdnAssets.map(async (u) => {
+                try {
+                    let r = await fetch(u, { mode: 'cors', credentials: 'omit' });
+                    if (!r || (!r.ok && r.type !== 'opaque')) {
+                        r = await fetch(u, { mode: 'no-cors', credentials: 'omit' });
+                    }
+                    if (r && (r.ok || r.type === 'opaque')) await mediaCache.put(u, r);
                 } catch (e) {}
             }));
         } catch (e) {}
@@ -1295,6 +1328,16 @@
 
     async function downloadStageOffline(ctx) {
         if (!ctx || isDownloadingStage) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            const existing = readOfflineIndex()[ctx.stageKey];
+            if (existing) {
+                hydrateOfflineBundleIfNeeded(ctx);
+                showToast(pt('offlineBadge'), 'info');
+            } else {
+                showToast(pt('stageErrToast') + pt('offlineBadge'), 'error');
+            }
+            return;
+        }
         isDownloadingStage = true;
         renderGradeOfflineBanner(ctx, { progressPct: 5, progressMsg: pt('stageProgressFetching') });
 
@@ -1357,7 +1400,15 @@
                 ? ds.getAllQuizzes(true).filter(q => itemMatchesStage(q, ctx, ds))
                 : [];
 
-            // 3. Prefetch HTML lessons that only have fileUrl so they render smoothly in srcdoc offline
+            // Gather custom/stage subjects & univ stage counts metadata if present
+            let stageSubjectsRaw = [];
+            try {
+                if (ds && ds.STORAGE_KEY_STAGE_SUBJECTS) {
+                    stageSubjectsRaw = JSON.parse(localStorage.getItem(ds.STORAGE_KEY_STAGE_SUBJECTS) || '[]') || [];
+                }
+            } catch (e) {}
+
+            // 3. Prefetch HTML lessons, PDFs, images, teacher avatars into Cache Storage
             const fileUrlsToCache = new Set();
             const collectUrl = (u) => {
                 if (!u || typeof u !== 'string') return;
@@ -1384,7 +1435,7 @@
                 });
             }
 
-            // Also enrich Cloudflare HTML items with fetched HTML body if small enough, or rely on Cache Storage
+            // Also enrich Cloudflare HTML items with fetched HTML body so they render smoothly in srcdoc offline
             for (const item of cfNonVideo) {
                 const ft = String(item.fileType || '').toLowerCase();
                 if ((ft === 'html' || String(item.fileUrl || '').toLowerCase().includes('.html')) && !item.htmlContent && item.fileUrl && navigator.onLine !== false) {
@@ -1392,7 +1443,7 @@
                         const r = await fetch(item.fileUrl, { mode: 'cors' });
                         if (r && r.ok) {
                             const txt = await r.text();
-                            if (txt && txt.length < 300000) {
+                            if (txt && txt.length < 800000) {
                                 item.htmlContent = txt;
                             }
                         }
@@ -1400,7 +1451,7 @@
                 }
             }
 
-            // 4. Persist structured stage data in browser localStorage
+            // 4. Persist structured stage data in Cache Storage (full) + localStorage
             const stageBundle = {
                 stageKey: ctx.stageKey,
                 label: ctx.label,
@@ -1410,6 +1461,7 @@
                 stage: ctx.stage,
                 downloadedAt: Date.now(),
                 subjects,
+                stageSubjects: Array.isArray(stageSubjectsRaw) ? stageSubjectsRaw : [],
                 teachers: stageTeachers,
                 malzamas: localMalzamas,
                 cfLessons: cfNonVideo,
@@ -1418,12 +1470,22 @@
             };
 
             const bundleJson = JSON.stringify(stageBundle);
+            if ('caches' in window) {
+                try {
+                    const blobCache = await caches.open(OFFLINE_BLOBS_CACHE);
+                    await blobCache.put(
+                        '/__tp_offline_stage__/' + encodeURIComponent(ctx.stageKey),
+                        new Response(bundleJson, { headers: { 'Content-Type': 'application/json' } })
+                    );
+                } catch (e3) {}
+            }
+
             let storedInLocalStorage = false;
             try {
                 localStorage.setItem(OFFLINE_DATA_PREFIX + ctx.stageKey, bundleJson);
                 storedInLocalStorage = true;
             } catch (quotaErr) {
-                // If huge inline files exceed 5MB localStorage quota, store light version in localStorage + full JSON in Cache Storage
+                // Keep light version in localStorage while full version resides in OFFLINE_BLOBS_CACHE
                 try {
                     const slimBundle = Object.assign({}, stageBundle, {
                         malzamas: localMalzamas.map(m => Object.assign({}, m, { fileData: '' })),
@@ -1434,20 +1496,20 @@
                     localStorage.setItem(OFFLINE_DATA_PREFIX + ctx.stageKey, JSON.stringify(slimBundle));
                     storedInLocalStorage = true;
                 } catch (e2) {}
-                if ('caches' in window) {
-                    try {
-                        const blobCache = await caches.open(OFFLINE_BLOBS_CACHE);
-                        await blobCache.put(
-                            '/__tp_offline_stage__/' + encodeURIComponent(ctx.stageKey),
-                            new Response(bundleJson, { headers: { 'Content-Type': 'application/json' } })
-                        );
-                    } catch (e3) {}
-                }
             }
 
-            // Persist Cloudflare non-video lessons snapshot into localStorage so CloudflareLessons.fetchLessons() can hydrate offline
+            // Persist Cloudflare non-video lessons snapshot into localStorage & refresh in-memory cache
             mergeArrayIntoLocalStorageKey(OFFLINE_CF_CACHE_KEY, cfNonVideo, 'id');
+            if (global.CloudflareLessons && typeof global.CloudflareLessons.reloadOfflineSnapshot === 'function') {
+                global.CloudflareLessons.reloadOfflineSnapshot();
+            }
             if (ds) {
+                if (ds.STORAGE_KEY_TEACHERS && stageTeachers.length) {
+                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_TEACHERS, stageTeachers, 'id');
+                }
+                if (ds.STORAGE_KEY_MALZAMAS && localMalzamas.length) {
+                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_MALZAMAS, localMalzamas, 'id');
+                }
                 if (ds.STORAGE_KEY_FLASHCARDS && stageFlashcards.length) {
                     mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_FLASHCARDS, stageFlashcards, 'id');
                 }
@@ -1500,36 +1562,66 @@
         showToast(pt('stageRemovedToast', { stage: ctx.label }), 'info');
     }
 
-    // Hydrate EducationalData / CloudflareLessons from localStorage offline bundle when offline
+    function applyOfflineBundleObject(bundle) {
+        if (!bundle || typeof bundle !== 'object') return false;
+        let touched = false;
+        if (Array.isArray(bundle.cfLessons) && bundle.cfLessons.length > 0) {
+            mergeArrayIntoLocalStorageKey(OFFLINE_CF_CACHE_KEY, bundle.cfLessons, 'id');
+            touched = true;
+        }
+        const ds = global.EducationalData;
+        if (ds) {
+            if (Array.isArray(bundle.stageSubjects) && bundle.stageSubjects.length > 0 && ds.STORAGE_KEY_STAGE_SUBJECTS) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_STAGE_SUBJECTS, bundle.stageSubjects, 'id');
+                touched = true;
+            }
+            if (Array.isArray(bundle.teachers) && bundle.teachers.length > 0 && ds.STORAGE_KEY_TEACHERS) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_TEACHERS, bundle.teachers, 'id');
+                touched = true;
+            }
+            if (Array.isArray(bundle.malzamas) && bundle.malzamas.length > 0 && ds.STORAGE_KEY_MALZAMAS) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_MALZAMAS, bundle.malzamas, 'id');
+                touched = true;
+            }
+            if (Array.isArray(bundle.flashcards) && bundle.flashcards.length > 0 && ds.STORAGE_KEY_FLASHCARDS) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_FLASHCARDS, bundle.flashcards, 'id');
+                touched = true;
+            }
+            if (Array.isArray(bundle.quizzes) && bundle.quizzes.length > 0 && ds.STORAGE_KEY_QUIZZES) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_QUIZZES, bundle.quizzes, 'id');
+                touched = true;
+            }
+        }
+        if (touched && global.CloudflareLessons && typeof global.CloudflareLessons.reloadOfflineSnapshot === 'function') {
+            global.CloudflareLessons.reloadOfflineSnapshot();
+        }
+        return touched;
+    }
+
+    // Hydrate EducationalData / CloudflareLessons from localStorage + CacheStorage offline bundle
     function hydrateOfflineBundleIfNeeded(ctx) {
         if (!ctx) return;
         try {
             const raw = localStorage.getItem(OFFLINE_DATA_PREFIX + ctx.stageKey);
-            if (!raw) return;
-            const bundle = JSON.parse(raw);
-            if (!bundle || typeof bundle !== 'object') return;
-            if (Array.isArray(bundle.cfLessons) && bundle.cfLessons.length > 0) {
-                mergeArrayIntoLocalStorageKey(OFFLINE_CF_CACHE_KEY, bundle.cfLessons, 'id');
-            }
-            const ds = global.EducationalData;
-            if (ds) {
-                if (Array.isArray(bundle.teachers) && bundle.teachers.length > 0 && ds.STORAGE_KEY_TEACHERS) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_TEACHERS, bundle.teachers, 'id');
+            if (raw) {
+                const bundle = JSON.parse(raw);
+                if (applyOfflineBundleObject(bundle) && navigator.onLine === false) {
+                    try { window.dispatchEvent(new CustomEvent('educational-content-changed', { detail: { type: 'offline-hydrate' } })); } catch (e) {}
                 }
-                if (Array.isArray(bundle.malzamas) && bundle.malzamas.length > 0 && ds.STORAGE_KEY_MALZAMAS) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_MALZAMAS, bundle.malzamas, 'id');
-                }
-                if (Array.isArray(bundle.flashcards) && bundle.flashcards.length > 0 && ds.STORAGE_KEY_FLASHCARDS) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_FLASHCARDS, bundle.flashcards, 'id');
-                }
-                if (Array.isArray(bundle.quizzes) && bundle.quizzes.length > 0 && ds.STORAGE_KEY_QUIZZES) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_QUIZZES, bundle.quizzes, 'id');
-                }
-            }
-            if (navigator.onLine === false) {
-                try { window.dispatchEvent(new CustomEvent('educational-content-changed', { detail: { type: 'offline-hydrate' } })); } catch (e) {}
             }
         } catch (e) {}
+
+        // Async restore full CacheStorage bundle (includes large htmlContent/fileData blobs if trimmed in localStorage)
+        if ('caches' in window && navigator.onLine === false) {
+            caches.open(OFFLINE_BLOBS_CACHE).then(async (blobCache) => {
+                const match = await blobCache.match('/__tp_offline_stage__/' + encodeURIComponent(ctx.stageKey));
+                if (!match) return;
+                const fullBundle = await match.json();
+                if (applyOfflineBundleObject(fullBundle)) {
+                    try { window.dispatchEvent(new CustomEvent('educational-content-changed', { detail: { type: 'offline-hydrate-cache' } })); } catch (e) {}
+                }
+            }).catch(() => {});
+        }
     }
 
     // =====================================================================
@@ -1702,6 +1794,10 @@
             currentPromptedStageKey = ctx.stageKey;
             return;
         }
+        // Never prompt to download a stage while already offline
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return;
+        }
         let dismissed = false;
         try { dismissed = sessionStorage.getItem('tp_offline_dismissed_' + ctx.stageKey) === '1'; } catch (e) {}
         if (!dismissed && currentPromptedStageKey !== ctx.stageKey && lastShownStageModalKey !== ctx.stageKey) {
@@ -1761,8 +1857,18 @@
         showToast(pt('installSuccess'), 'success');
     });
 
-    window.addEventListener('online', updateOfflineIndicator);
-    window.addEventListener('offline', updateOfflineIndicator);
+    window.addEventListener('online', () => {
+        updateOfflineIndicator();
+        evaluateGradeStagePrompt();
+    });
+    window.addEventListener('offline', () => {
+        updateOfflineIndicator();
+        const modal = document.getElementById('tp-pwa-install-modal');
+        if (modal && getComputedStyle(modal).display !== 'none') {
+            closeInstallModal(true);
+        }
+        evaluateGradeStagePrompt();
+    });
 
     window.addEventListener('languageChanged', () => {
         updateOfflineIndicator();
@@ -1780,8 +1886,11 @@
     });
 
     window.addEventListener('tpEnterMainHome', () => {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         if (!isStandaloneMode()) {
-            openInstallModal();
+            let dismissedInSession = false;
+            try { dismissedInSession = sessionStorage.getItem('tp_install_dismissed_session') === '1'; } catch (e) {}
+            if (!dismissedInSession) openInstallModal();
         } else {
             setTimeout(checkPostAuthInstallPrompt, 120);
         }
@@ -1789,16 +1898,33 @@
 
     window.addEventListener('tpInstallGateClosed', () => {
         if ((window.location.pathname || '').toLowerCase().endsWith('grade.html')) {
-            setTimeout(evaluateGradeStagePrompt, 180);
+            setTimeout(evaluateGradeStagePrompt, 120);
         }
     });
+
+    function hydrateCurrentStage() {
+        const ctx = detectCurrentGradeStageContext();
+        if (ctx) {
+            hydrateOfflineBundleIfNeeded(ctx);
+        }
+        return ctx;
+    }
 
     function init() {
         registerServiceWorker();
         updateOfflineIndicator();
         updateFloatingInstallButton();
 
-        if (!isStandaloneMode()) {
+        const isGradePage = (window.location.pathname || '').toLowerCase().endsWith('grade.html');
+        if (isGradePage) {
+            hydrateCurrentStage();
+        }
+
+        const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+        let dismissedInSession = false;
+        try { dismissedInSession = sessionStorage.getItem('tp_install_dismissed_session') === '1'; } catch (e) {}
+
+        if (!isStandaloneMode() && !isOffline && !(isGradePage && dismissedInSession)) {
             openInstallModal();
             try {
                 const mq = global.matchMedia && global.matchMedia('(display-mode: standalone)');
@@ -1810,9 +1936,9 @@
             } catch (e) {}
         }
 
-        if ((window.location.pathname || '').toLowerCase().endsWith('grade.html')) {
+        if (isGradePage) {
             hookHistoryForGradeStageDetection();
-            setTimeout(evaluateGradeStagePrompt, 220);
+            evaluateGradeStagePrompt();
         }
     }
 
@@ -1823,10 +1949,11 @@
     }
 
     global.TPPwaManager = {
-        openInstallModal,
+        openInstallModal: (force) => openInstallModal(force !== false),
         closeInstallModal,
         checkPostAuthInstallPrompt,
         evaluateGradeStagePrompt,
+        hydrateCurrentStage,
         downloadStageOffline,
         removeStageOffline,
         getOfflineStageIndex: readOfflineIndex,

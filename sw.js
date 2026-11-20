@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v1';
+const APP_SHELL_CACHE = 'tp-app-shell-v2';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
@@ -10,7 +10,33 @@ const APP_SHELL_URLS = [
   '/grade.html',
   '/login.html',
   '/register.html',
+  '/university.html',
+  '/teacher-dashboard.html',
+  '/admin-panel.html',
+  '/posts.html',
+  '/book.html',
+  '/calculated.html',
+  '/board.html',
+  '/chat.html',
+  '/pol.html',
+  '/quiz.html',
+  '/quiz-chapters.html',
+  '/pending.html',
+  '/pola-10.html',
+  '/pola-11.html',
+  '/pola-12.html',
+  '/pola-10-quiz.html',
+  '/pola-11-quiz.html',
+  '/pola-12-quiz.html',
+  '/wena.html',
   '/style.css',
+  '/board.css',
+  '/chat.css',
+  '/posts.css',
+  '/quiz.css',
+  '/quiz-style.css',
+  '/style_calculate.css',
+  '/wenastyle.css',
   '/user-key-bridge.js',
   '/cloudflare-db.js',
   '/translations.js',
@@ -23,8 +49,25 @@ const APP_SHELL_URLS = [
   '/main-script.js',
   '/index-script.js',
   '/grade.js',
+  '/university.js',
+  '/teacher-dashboard.js',
+  '/admin-panel-script.js',
+  '/multi-lang-study-studio.js',
+  '/ai-multi-media-helper.js',
+  '/slide-template-engine.js',
   '/login-script.js',
   '/register-script.js',
+  '/posts-script.js',
+  '/book.js',
+  '/board.js',
+  '/chat-script.js',
+  '/pol-script.js',
+  '/quiz-script.js',
+  '/quiz-chapters-script.js',
+  '/pending-script.js',
+  '/script_calculated.js',
+  '/script.js',
+  '/app.js',
   '/broadcast-receiver.js',
   '/pwa-offline-manager.js',
   '/manifest.json',
@@ -57,10 +100,31 @@ function isVideoUrl(urlStr) {
 const CORE_ENTRY_URLS = [
   '/',
   '/index.html',
+  '/grade.html',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'
 ];
+
+function fetchWithTimeout(request, timeoutMs = 2800, fetchOpts = undefined) {
+  if (typeof AbortController === 'undefined') {
+    return fetchOpts ? fetch(request, fetchOpts) : fetch(request);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    try { controller.abort(); } catch (e) {}
+  }, timeoutMs);
+  const opts = Object.assign({}, fetchOpts || {}, { signal: controller.signal });
+  return fetch(request, opts).finally(() => clearTimeout(timer));
+}
+
+function isOfflineNavigator() {
+  try {
+    return typeof self !== 'undefined' && self.navigator && self.navigator.onLine === false;
+  } catch (e) {
+    return false;
+  }
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -69,7 +133,7 @@ self.addEventListener('install', (event) => {
       await Promise.all(
         CORE_ENTRY_URLS.map(async (url) => {
           try {
-            const res = await fetch(url, { cache: 'no-cache' });
+            const res = await fetchWithTimeout(url, 4000, { cache: 'no-cache' });
             if (res && res.ok) await cache.put(url, res);
           } catch (e) {}
         })
@@ -78,7 +142,9 @@ self.addEventListener('install', (event) => {
       Promise.all(
         APP_SHELL_URLS.filter(u => !CORE_ENTRY_URLS.includes(u)).map(async (url) => {
           try {
-            const res = await fetch(url);
+            const existing = await cache.match(url);
+            if (existing) return;
+            const res = await fetchWithTimeout(url, 5000);
             if (res && res.ok) await cache.put(url, res);
           } catch (e) {}
         })
@@ -233,49 +299,63 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cloudflare Worker /api/items?type=... (exclude type=video from caching)
-  if (urlObj.pathname === '/api/items') {
-    const itemType = urlObj.searchParams.get('type') || '';
-    if (itemType === 'video') return;
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(OFFLINE_API_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
+  // Cloudflare Worker /api/items?type=..., /api/docs, and /api/broadcasts (exclude type=video from caching)
+  if (urlObj.pathname === '/api/items' || urlObj.pathname === '/api/docs' || (sameOrigin && urlObj.pathname === '/api/broadcasts')) {
+    if (urlObj.pathname === '/api/items' && urlObj.searchParams.get('type') === 'video') return;
+    event.respondWith((async () => {
+      const apiCache = await caches.open(OFFLINE_API_CACHE);
+      if (isOfflineNavigator()) {
+        const cachedOff = await apiCache.match(request, { ignoreVary: true });
+        if (cachedOff) return cachedOff;
+      }
+      try {
+        const res = await fetchWithTimeout(request, 3800);
+        if (res && res.ok) {
+          apiCache.put(request, res.clone()).catch(() => {});
           return res;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request, { ignoreVary: true });
-          if (cached) return cached;
-          return new Response(JSON.stringify({ items: [], offline: true }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' }
-          });
-        })
-    );
+        }
+        const cachedErrFallback = await apiCache.match(request, { ignoreVary: true });
+        if (cachedErrFallback) return cachedErrFallback;
+        return res;
+      } catch (e) {
+        const cached = await apiCache.match(request, { ignoreVary: true });
+        if (cached) return cached;
+        const emptyPayload = urlObj.pathname === '/api/docs'
+          ? { docs: [], offline: true }
+          : (urlObj.pathname === '/api/broadcasts' ? { broadcasts: [], offline: true } : { items: [], offline: true });
+        return new Response(JSON.stringify(emptyPayload), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    })());
     return;
   }
 
-  // HTML Navigation (supports /grade.html?pola=12, /index.html, etc. when offline)
-  if (request.mode === 'navigate' || (sameOrigin && urlObj.pathname.endsWith('.html'))) {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res && res.ok && sameOrigin) {
-            const copy = res.clone();
-            caches.open(APP_SHELL_CACHE).then((cache) => cache.put(urlObj.pathname || '/', copy)).catch(() => {});
-          }
+  // Same-origin HTML Navigation (supports /grade.html?pola=12, /index.html, etc. when offline; leaves cross-origin iframes to OFFLINE_MEDIA_CACHE!)
+  if (sameOrigin && (request.mode === 'navigate' || urlObj.pathname.endsWith('.html'))) {
+    event.respondWith((async () => {
+      if (isOfflineNavigator()) {
+        const cachedOff = await matchFromAllCaches(request, urlObj, true);
+        if (cachedOff) return cachedOff;
+      }
+      try {
+        const res = await fetchWithTimeout(request, 2500);
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(APP_SHELL_CACHE).then((cache) => cache.put(urlObj.pathname || '/', copy)).catch(() => {});
           return res;
-        })
-        .catch(async () => {
-          const cached = await matchFromAllCaches(request, urlObj, sameOrigin);
-          if (cached) return cached;
-          const fallback = await caches.match('/index.html');
-          return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });
-        })
-    );
+        }
+        const cachedBad = await matchFromAllCaches(request, urlObj, true);
+        if (cachedBad) return cachedBad;
+        return res;
+      } catch (e) {
+        const cached = await matchFromAllCaches(request, urlObj, true);
+        if (cached) return cached;
+        const fallback = await caches.match('/index.html', { ignoreVary: true });
+        return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });
+      }
+    })());
     return;
   }
 
@@ -283,23 +363,31 @@ self.addEventListener('fetch', (event) => {
   if (!sameOrigin) {
     event.respondWith(
       caches.open(OFFLINE_MEDIA_CACHE).then(async (mediaCache) => {
-        const saved = await mediaCache.match(request, { ignoreVary: true }) || await caches.match(request, { ignoreVary: true });
+        const saved = await mediaCache.match(request, { ignoreVary: true }) ||
+          await mediaCache.match(request.url, { ignoreVary: true }) ||
+          await caches.match(request, { ignoreVary: true });
         if (saved) {
-          // Revalidate silently in background if online
-          fetch(request).then((netRes) => {
-            if (netRes && (netRes.ok || netRes.type === 'opaque')) {
-              mediaCache.put(request, netRes.clone()).catch(() => {});
-            }
-          }).catch(() => {});
+          if (!isOfflineNavigator()) {
+            fetchWithTimeout(request, 4000).then((netRes) => {
+              if (netRes && (netRes.ok || netRes.type === 'opaque')) {
+                mediaCache.put(request, netRes.clone()).catch(() => {});
+              }
+            }).catch(() => {});
+          }
           return saved;
         }
+        if (isOfflineNavigator()) {
+          return new Response('Offline resource unavailable', { status: 503 });
+        }
         try {
-          const netRes = await fetch(request);
+          const netRes = await fetchWithTimeout(request, 4500);
           if (netRes && (netRes.ok || netRes.type === 'opaque')) {
             if (
               urlObj.hostname.includes('cdnjs.cloudflare.com') ||
               urlObj.hostname.includes('fonts.googleapis.com') ||
-              urlObj.hostname.includes('fonts.gstatic.com')
+              urlObj.hostname.includes('fonts.gstatic.com') ||
+              urlObj.hostname.includes('r2.dev') ||
+              urlObj.hostname.includes('parwarda-api')
             ) {
               mediaCache.put(request, netRes.clone()).catch(() => {});
             }
@@ -313,20 +401,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (.js, .css, .svg, .png, .json): Network-first with immediate cache fallback
-  event.respondWith(
-    fetch(request)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(APP_SHELL_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-        }
+  // Same-origin static assets (.js, .css, .svg, .png, .json): Fast Network-first with immediate cache fallback
+  event.respondWith((async () => {
+    if (isOfflineNavigator()) {
+      const cachedOff = await matchFromAllCaches(request, urlObj, true);
+      if (cachedOff) return cachedOff;
+    }
+    try {
+      const res = await fetchWithTimeout(request, 2500);
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(APP_SHELL_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
         return res;
-      })
-      .catch(async () => {
-        const cached = await matchFromAllCaches(request, urlObj, sameOrigin);
-        if (cached) return cached;
-        return new Response('Offline', { status: 503 });
-      })
-  );
+      }
+      const cachedBad = await matchFromAllCaches(request, urlObj, true);
+      if (cachedBad) return cachedBad;
+      return res;
+    } catch (e) {
+      const cached = await matchFromAllCaches(request, urlObj, true);
+      if (cached) return cached;
+      return new Response('Offline', { status: 503 });
+    }
+  })());
 });

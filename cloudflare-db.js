@@ -145,7 +145,24 @@
 
     let docsApiSupported = null; // null = unknown, true = /api/docs available, false = legacy /api/items fallback
 
+    async function fetchWithTimeout(url, options, timeoutMs) {
+        const ms = Number(timeoutMs) > 0 ? Number(timeoutMs) : 5500;
+        if (typeof AbortController === 'undefined') return fetch(url, options);
+        const ctrl = new AbortController();
+        const opts = Object.assign({}, options || {});
+        if (!opts.signal) opts.signal = ctrl.signal;
+        const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, ms);
+        try {
+            return await fetch(url, opts);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
     async function syncFromCloudflare(force) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return memStore;
+        }
         const now = Date.now();
         if (!force && inFlightSync) return inFlightSync;
         if (!force && lastSyncAt > 0 && (now - lastSyncAt) < 4000) return memStore;
@@ -154,11 +171,11 @@
             try {
                 // 1. Prefer dedicated Cloudflare D1 /api/docs endpoint
                 if (docsApiSupported !== false) {
-                    const docsRes = await fetch(`${CLOUDFLARE_WORKER_URL}/api/docs`, {
+                    const docsRes = await fetchWithTimeout(`${CLOUDFLARE_WORKER_URL}/api/docs`, {
                         method: 'GET',
                         cache: 'no-store',
                         headers: buildHeaders(false)
-                    });
+                    }, 5500);
                     if (docsRes.ok) {
                         docsApiSupported = true;
                         const docsText = await docsRes.text();
@@ -217,11 +234,11 @@
                 }
 
                 // 2. Fallback to legacy /api/items?type=flashcard envelope until Worker is updated
-                const res = await fetch(`${CLOUDFLARE_WORKER_URL}/api/items?type=flashcard`, {
+                const res = await fetchWithTimeout(`${CLOUDFLARE_WORKER_URL}/api/items?type=flashcard`, {
                     method: 'GET',
                     cache: 'no-store',
                     headers: { 'Accept': 'application/json' }
-                });
+                }, 5500);
                 if (!res.ok) return memStore;
                 const text = await res.text();
                 if (!text || text.trim().charAt(0) === '<') return memStore;

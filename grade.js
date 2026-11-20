@@ -4789,10 +4789,47 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     // DOCUMENT VIEWER & VIDEO PLAYER MODALS
     // ==========================================
+    let activeDocBlobUrl = null;
+    function revokeActiveDocBlob() {
+        if (activeDocBlobUrl) {
+            try { URL.revokeObjectURL(activeDocBlobUrl); } catch (e) {}
+            activeDocBlobUrl = null;
+        }
+    }
+
+    async function matchGradeOfflineCache(url) {
+        if (!url || url === '#' || typeof caches === 'undefined') return null;
+        try {
+            const stageCache = await caches.open('tp-offline-stage-files-v1');
+            let resp = await stageCache.match(url, { ignoreVary: true });
+            if (!resp) {
+                resp = await caches.match(url, { ignoreVary: true });
+            }
+            if (!resp || !resp.ok || resp.type === 'opaque') return null;
+            return resp;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function buildOfflineDocMissingHtml(title, fileLabel) {
+        return `
+            <div style="padding:36px 22px; color:#f9fafb; text-align:center; max-width:480px; margin:auto;">
+                <i class="fas fa-wifi" style="font-size:2.8rem; color:#f59e0b; margin-bottom:14px;"></i>
+                <h3 style="margin:0 0 10px;">${escapeHtml(title || 'پەڕاو')}</h3>
+                <p style="margin:0; color:#d1d5db; font-size:0.92rem; line-height:1.7;">
+                    ئەڤ ${escapeHtml(fileLabel || 'فایلە')} د دۆخێ ئوفلاین دا نەهاتیە پاشەکەفتکرن یان لینکێ دەرەکی یە. دەمێ ئینتەرنێت هەبیت قوناغێ دووبارە داگرە یان ڤەکە.
+                </p>
+            </div>
+        `;
+    }
+
     function openDocumentModal(item, teacher) {
         currentViewingDocItem = item;
         currentViewingDocTeacher = teacher || { name: item.teacherName || 'مامۆستا' };
         const canDownload = canManageOrDownload();
+        const isOfflineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+        revokeActiveDocBlob();
 
         if (docModalTitle) docModalTitle.textContent = item.title || 'پەڕاو';
         if (docModalTeacher) docModalTeacher.innerHTML = `<i class="fas fa-chalkboard-teacher"></i> ${escapeHtml(currentViewingDocTeacher.name)}`;
@@ -4840,28 +4877,36 @@ document.addEventListener('DOMContentLoaded', function () {
                     : rawHtml;
                 docViewport.appendChild(iframe);
             } else if (item.fileUrl && /^https?:\/\//i.test(item.fileUrl)) {
-                iframe.src = item.fileUrl;
+                if (!isOfflineNow) iframe.src = item.fileUrl;
                 docViewport.appendChild(iframe);
-                const loadHtmlIntoSrcdoc = async () => {
-                    try {
-                        const r = await fetch(item.fileUrl, { mode: 'cors' });
-                        if (!r.ok) return;
-                        const fetchedHtml = await r.text();
-                        if (!fetchedHtml) return;
+                (async () => {
+                    let fetchedHtml = '';
+                    const cachedResp = await matchGradeOfflineCache(item.fileUrl);
+                    if (cachedResp) {
+                        try { fetchedHtml = await cachedResp.text(); } catch (e) {}
+                    }
+                    if (!fetchedHtml) {
+                        let shouldFetch = isOfflineNow;
+                        if (!shouldFetch && window.CloudflareLessons && typeof window.CloudflareLessons.checkServerGeminiProxy === 'function') {
+                            shouldFetch = await window.CloudflareLessons.checkServerGeminiProxy();
+                        }
+                        if (shouldFetch) {
+                            try {
+                                const r = await fetch(item.fileUrl, { mode: 'cors' });
+                                if (r.ok) fetchedHtml = await r.text();
+                            } catch (e) {}
+                        }
+                    }
+                    if (currentViewingDocItem !== item) return;
+                    if (fetchedHtml) {
                         iframe.removeAttribute('src');
                         iframe.srcdoc = (window.CloudflareLessons && typeof window.CloudflareLessons.prepareHtmlForPreview === 'function')
                             ? window.CloudflareLessons.prepareHtmlForPreview(fetchedHtml, item.fileUrl)
                             : fetchedHtml;
-                    } catch (e) {}
-                };
-                if (navigator.onLine === false) {
-                    loadHtmlIntoSrcdoc();
-                } else if (window.CloudflareLessons && typeof window.CloudflareLessons.checkServerGeminiProxy === 'function') {
-                    window.CloudflareLessons.checkServerGeminiProxy().then(async (proxyOk) => {
-                        if (!proxyOk) return;
-                        await loadHtmlIntoSrcdoc();
-                    });
-                }
+                    } else if (isOfflineNow) {
+                        docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'وانەیا HTML');
+                    }
+                })();
             } else {
                 iframe.srcdoc = `<div style="padding:36px; text-align:center; font-family:sans-serif;"><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.description || '')}</p></div>`;
                 docViewport.appendChild(iframe);
@@ -4878,7 +4923,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 };
             }
         } else if (type === 'pptx') {
-            if (item.fileUrl && /^https?:\/\//i.test(item.fileUrl)) {
+            if (isOfflineNow) {
+                docViewport.innerHTML = `
+                    <div style="padding:36px 22px; color:#f9fafb; text-align:center; max-width:500px; margin:auto;">
+                        <i class="fas fa-file-powerpoint" style="font-size:3.2rem; color:#d83b01; margin-bottom:14px;"></i>
+                        <h3 style="margin:0 0 10px;">${escapeHtml(item.title)}</h3>
+                        <p style="margin:0; color:#d1d5db; font-size:0.92rem; line-height:1.7;">
+                            فایلێن پاوەرپۆینت (PPTX) بۆ پێشبینیا ڕاستەوخۆ پێدڤی ب ئینتەرنێتێ هەیە. دەمێ ئینتەرنێت هەبیت دشێی دابگری یان ل Office Viewer ڤەکەی.
+                        </p>
+                    </div>
+                `;
+            } else if (item.fileUrl && /^https?:\/\//i.test(item.fileUrl)) {
                 const embedUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(item.fileUrl)}`;
                 docViewport.innerHTML = `<iframe src="${embedUrl}" style="width:100%; height:640px; border:none; background:#ffffff;" allowfullscreen></iframe>`;
             } else {
@@ -4886,11 +4941,53 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         } else if (type === 'image') {
             const imgSrc = item.fileData || item.fileUrl || '';
-            docViewport.innerHTML = `<div style="padding:18px; text-align:center;"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" style="max-width:100%; max-height:75vh; border-radius:10px;"></div>`;
+            docViewport.innerHTML = `<div style="padding:18px; text-align:center;"><img id="grade-doc-preview-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" style="max-width:100%; max-height:75vh; border-radius:10px;"></div>`;
+            const imgEl = docViewport.querySelector('#grade-doc-preview-img');
+            if (imgEl) {
+                imgEl.addEventListener('error', () => {
+                    if (currentViewingDocItem === item && typeof navigator !== 'undefined' && navigator.onLine === false) {
+                        docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'وێنە');
+                    }
+                });
+                if (!item.fileData && item.fileUrl) {
+                    matchGradeOfflineCache(item.fileUrl).then(async (cachedResp) => {
+                        if (!cachedResp || currentViewingDocItem !== item) return;
+                        try {
+                            const blob = await cachedResp.blob();
+                            if (!blob || currentViewingDocItem !== item) return;
+                            revokeActiveDocBlob();
+                            activeDocBlobUrl = URL.createObjectURL(blob);
+                            imgEl.src = activeDocBlobUrl;
+                        } catch (e) {}
+                    });
+                }
+            }
         } else {
-            const pdfSrc = item.fileData || item.fileUrl || 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf';
+            const rawPdfUrl = item.fileData || item.fileUrl || '';
+            const pdfSrc = rawPdfUrl || (isOfflineNow ? '' : 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf');
             const pdfParams = canDownload ? '#toolbar=1' : '#toolbar=0&navpanes=0&scrollbar=1';
-            docViewport.innerHTML = `<iframe src="${escapeHtml(pdfSrc)}${pdfParams}" style="width:100%; height:600px; border:none; background:#ffffff;" allowfullscreen></iframe>`;
+            docViewport.innerHTML = `<iframe id="grade-doc-pdf-iframe" src="${isOfflineNow && !item.fileData ? '' : `${escapeHtml(pdfSrc)}${pdfParams}`}" style="width:100%; height:600px; border:none; background:#ffffff;" allowfullscreen></iframe>`;
+            const pdfFrame = docViewport.querySelector('#grade-doc-pdf-iframe');
+            if (!item.fileData && rawPdfUrl) {
+                matchGradeOfflineCache(rawPdfUrl).then(async (cachedResp) => {
+                    if (currentViewingDocItem !== item || !pdfFrame) return;
+                    if (cachedResp) {
+                        try {
+                            const blob = await cachedResp.blob();
+                            if (!blob || currentViewingDocItem !== item) return;
+                            revokeActiveDocBlob();
+                            activeDocBlobUrl = URL.createObjectURL(blob);
+                            pdfFrame.src = `${activeDocBlobUrl}${pdfParams}`;
+                            return;
+                        } catch (e) {}
+                    }
+                    if (isOfflineNow) {
+                        docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+                    }
+                });
+            } else if (isOfflineNow && !pdfSrc) {
+                docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+            }
             if (docModalFullscreenBtn && canDownload) {
                 docModalFullscreenBtn.onclick = () => {
                     const box = docModal ? docModal.querySelector('.doc-content-box') : null;
@@ -4913,6 +5010,8 @@ document.addEventListener('DOMContentLoaded', function () {
         closeDocBtn.addEventListener('click', () => {
             docModal.classList.remove('open');
             docViewport.innerHTML = '';
+            currentViewingDocItem = null;
+            revokeActiveDocBlob();
         });
     }
 
@@ -4976,7 +5075,11 @@ document.addEventListener('DOMContentLoaded', function () {
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) {
                     modal.classList.remove('open');
-                    if (docViewport && modal === docModal) docViewport.innerHTML = '';
+                    if (docViewport && modal === docModal) {
+                        docViewport.innerHTML = '';
+                        currentViewingDocItem = null;
+                        revokeActiveDocBlob();
+                    }
                     if (youtubeIframe && modal === videoModal) youtubeIframe.src = '';
                 }
             });
@@ -5127,6 +5230,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     // INITIAL BOOTSTRAP
     // ==========================================
+    if (window.TPPwaManager && typeof window.TPPwaManager.hydrateCurrentStage === 'function') {
+        try { window.TPPwaManager.hydrateCurrentStage(); } catch (e) {}
+    }
+
     langPills.forEach(p => p.classList.toggle('active', p.getAttribute('data-lang') === currentLanguage));
 
     if (currentSelectedSubject) {
