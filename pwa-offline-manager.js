@@ -10,16 +10,19 @@
     const POST_AUTH_FLAG_KEY = 'tp_pwa_post_auth_guide';
     const PWA_INSTALLED_KEY = 'tp_pwa_installed';
     const OFFLINE_INDEX_KEY = 'tp_offline_stage_index_v1';
+    const OFFLINE_SHELL_KEY = 'tp_offline_app_shell_v4';
     const OFFLINE_DATA_PREFIX = 'tp_offline_stage_data_';
     const OFFLINE_CF_CACHE_KEY = 'tp_offline_cf_lessons_v1';
     const OFFLINE_FILES_CACHE = 'tp-offline-stage-files-v1';
     const OFFLINE_BLOBS_CACHE = 'tp-offline-blobs-v1';
+    const APP_SHELL_CACHE_NAME = 'tp-app-shell-v4';
 
     let deferredPrompt = global.__tpDeferredInstallPrompt || null;
     let swRegistration = null;
     let currentPromptedStageKey = null;
     let isDownloadingStage = false;
     let lastShownStageModalKey = null;
+    let pendingSettingsOfflinePrompt = null;
     let selectedInstallTab = (function () {
         const ua = (navigator.userAgent || '').toLowerCase();
         if (/iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
@@ -162,7 +165,19 @@
             notifEnabledToast: 'نوتیفیکەیشن هاتنە ئەکتیفکرن! 🔔',
             notifDeniedToast: 'تکایە ل سێتینگێ براوزەری رێگەدانێ بدە نوتیفیکەیشنان.',
             mandatoryLockNote: 'بۆ بکارئینانا بەرنامەی، ئێکسەر ئەپێ ل سەر ئامێرێ خۆ ئینستال بکە',
-            skipToAppTitle: 'چوونە ناڤ بەرنامەی'
+            skipToAppTitle: 'چوونە ناڤ بەرنامەی',
+            batchPromptTitle: 'داگرتنا تەمام بۆ کارکرنێ بێ ئینتەرنێت',
+            batchPromptBody: 'تە دڤێت هەمی هەلبژارتن (پرسیار)، فلاش کارت، مەلزەمە، بابەت و مامۆستایێن قۆناغێن خۆ — دگەل دیزاین و فۆنت و هەمی لاپەڕێن بەرنامەی ب تەمامی بهێنە داگرتن داکو ئێکسەر بێ ئینتەرنێت کار بکەت؟',
+            batchSelectedLabel: 'قۆناغێن هەلبژارتی:',
+            batchIncludesChip: 'هەمی هەلبژارتن، فلاش کارت، مەلزەمە و بابەت',
+            batchAppDesignChip: 'دیزاین و فۆنت و هەمی لاپەڕێن بەرنامەی کامل',
+            batchBtnDownload: 'بەلێ، هەمیێ دابەزێنە ئوفلاین',
+            batchBtnLater: 'پاشی / نەخێر',
+            batchProgressTitle: 'داگرتنا ئوفلاین بەردەوامە...',
+            batchProgressShell: 'داگرتنا دیزاین، فۆنت و هەمی لاپەڕێن بەرنامەی ({done}/{total})...',
+            batchProgressData: 'نویکرنا پرسیار، فلاش کارت و داتایان ژ سێرڤەری...',
+            batchProgressStage: 'داگرتنا {stage} ({idx}/{totalStages})...',
+            batchDoneToast: 'هەمی قۆناغ، هەلبژارتن، فلاش کارت و دیزاینێ بەرنامەی بۆ ئوفلاین هاتنە داگرتن! ✅ ({stages} قۆناغ • {items} تشت)'
         },
         ku_so: {
             installHeaderSub: 'بۆ ئەندرۆید، ئایفۆن، ئایپاد و کۆمپیوتەر (Windows / Mac)',
@@ -231,7 +246,19 @@
             notifEnabledToast: 'نوتیفیکەیشن چالاک کرا! 🔔',
             notifDeniedToast: 'تکایە لە ڕێکخستنی وێبگەڕ ڕێگە بە نوتیفیکەیشن بدە.',
             mandatoryLockNote: 'بۆ بەکارهێنانی بەرنامەکە، سەرەتا ئەپەکە دابمەزرێنە',
-            skipToAppTitle: 'چوونە ناو بەرنامە'
+            skipToAppTitle: 'چوونە ناو بەرنامە',
+            batchPromptTitle: 'دابەزاندنی تەواو بۆ کارکردن بێ ئینتەرنێت',
+            batchPromptBody: 'دەتەوێت هەموو هەڵبژاردن (پرسیار)، فلاش کارت، مەلزەمە، بابەت و مامۆستاکانی قۆناغەکانت — لەگەڵ دیزاین و فۆنت و هەموو لاپەڕەکانی بەرنامەکە بە تەواوی دابەزێنرێن تا ئۆفلاین کار بکات؟',
+            batchSelectedLabel: 'قۆناغە هەڵبژێردراوەکان:',
+            batchIncludesChip: 'هەموو هەڵبژاردن، فلاش کارت، مەلزەمە و وانە',
+            batchAppDesignChip: 'دیزاین و فۆنت و هەموو لاپەڕەکانی بەرنامە بە تەواوی',
+            batchBtnDownload: 'بەڵێ، هەمووی دابەزێنە ئۆفلاین',
+            batchBtnLater: 'دواتر / نەخێر',
+            batchProgressTitle: 'دابەزاندنی ئۆفلاین بەردەوامە...',
+            batchProgressShell: 'دابەزاندنی دیزاین، فۆنت و لاپەڕەکانی بەرنامە ({done}/{total})...',
+            batchProgressData: 'نوێکردنەوەی پرسیار و فلاش کارت لە سێرڤەرەوە...',
+            batchProgressStage: 'دابەزاندنی {stage} ({idx}/{totalStages})...',
+            batchDoneToast: 'هەموو قۆناغ، هەڵبژاردن، فلاش کارت و دیزاینی بەرنامە بۆ ئۆفلاین دابەزێنران! ✅ ({stages} قۆناغ • {items} بڕگە)'
         },
         ar: {
             installHeaderSub: 'لأندرويد، آيفون، آيباد والكمبيوتر (Windows / Mac)',
@@ -300,7 +327,19 @@
             notifEnabledToast: 'تم تفعيل الإشعارات بنجاح! 🔔',
             notifDeniedToast: 'يرجى السماح بالإشعارات من إعدادات الموقع في المتصفح.',
             mandatoryLockNote: 'لاستخدام التطبيق، يرجى تثبيته على جهازك أولاً',
-            skipToAppTitle: 'الدخول إلى التطبيق'
+            skipToAppTitle: 'الدخول إلى التطبيق',
+            batchPromptTitle: 'تنزيل كامل للعمل بدون إنترنت',
+            batchPromptBody: 'هل تريد تنزيل جميع الاختبارات، البطاقات التعليمية، الملازم، المواد والمعلمين لمراحلك المختارة — مع كامل تصميم التطبيق والخطوط وجميع الصفحات ليعمل فوراً بدون إنترنت؟',
+            batchSelectedLabel: 'المراحل المختارة:',
+            batchIncludesChip: 'جميع الاختبارات والبطاقات والملازم والمواد',
+            batchAppDesignChip: 'كامل تصميم التطبيق والخطوط وجميع الصفحات',
+            batchBtnDownload: 'نعم، نزّل الكل أوفلاين',
+            batchBtnLater: 'لاحقاً / لا',
+            batchProgressTitle: 'جاري التنزيل للعمل أوفلاين...',
+            batchProgressShell: 'تنزيل التصميم والخطوط وصفحات التطبيق ({done}/{total})...',
+            batchProgressData: 'جلب أحدث الاختبارات والبطاقات من الخادم...',
+            batchProgressStage: 'تنزيل {stage} ({idx}/{totalStages})...',
+            batchDoneToast: 'تم تنزيل جميع المراحل والاختبارات والبطاقات وتصميم التطبيق أوفلاين! ✅ ({stages} مرحلة • {items} عنصر)'
         },
         en: {
             installHeaderSub: 'For Android, iPhone, iPad & Desktop (Windows / Mac)',
@@ -369,7 +408,19 @@
             notifEnabledToast: 'Notifications are now active! 🔔',
             notifDeniedToast: 'Please allow notifications in your browser site settings.',
             mandatoryLockNote: 'Install T Parwarda on your device to launch the app',
-            skipToAppTitle: 'Continue to App'
+            skipToAppTitle: 'Continue to App',
+            batchPromptTitle: 'Download Everything for Offline Use',
+            batchPromptBody: 'Do you want to download all quizzes, flashcards, study materials, subjects & teachers for your selected stages — plus the complete app design, fonts & every page so everything works offline immediately?',
+            batchSelectedLabel: 'Selected Stages:',
+            batchIncludesChip: 'All Quizzes, Flashcards, Notes & Subjects',
+            batchAppDesignChip: 'Complete App Design, Fonts & All Pages',
+            batchBtnDownload: 'Yes, Download Everything Offline',
+            batchBtnLater: 'Not Now',
+            batchProgressTitle: 'Downloading Everything Offline...',
+            batchProgressShell: 'Caching complete app design, fonts & pages ({done}/{total})...',
+            batchProgressData: 'Syncing quizzes, flashcards & lessons from server...',
+            batchProgressStage: 'Downloading {stage} ({idx}/{totalStages})...',
+            batchDoneToast: 'All stages, quizzes, flashcards & complete app design are ready offline! ✅ ({stages} stages • {items} items)'
         },
         syr: {
             installHeaderSub: 'ܠܐܢܕܪܘܝܕ، ܐܝܦܘܢ، ܐܝܦܐܕ ܘܟܡܦܝܘܬܪ (Windows / Mac)',
@@ -438,7 +489,19 @@
             notifEnabledToast: 'ܡܘܕܥܢܘ̈ܬܐ ܐܬܦܠܚܝ! 🔔',
             notifDeniedToast: 'ܦܣܣ ܡܘܕܥܢܘ̈ܬܐ ܡܢ ܬܘܩܢ̈ܐ ܕܡܦܬܚܢܐ.',
             mandatoryLockNote: 'ܠܡܦܠܚܬܐ ܕܬܛܒܝܩܐ، ܡܬܒ ܠܗ ܥܠ ܐܡܪܐ ܕܝܠܟ',
-            skipToAppTitle: 'ܥܘܠ ܠܬܛܒܝܩܐ'
+            skipToAppTitle: 'ܥܘܠ ܠܬܛܒܝܩܐ',
+            batchPromptTitle: 'ܢܚܬܬܐ ܡܫܡܠܝܬܐ ܕܠܐ ܐܢܬܪܢܝܛ',
+            batchPromptBody: 'ܒܥܝܬ ܟܠ ܫܘܐܠ̈ܐ، ܦܬܩ̈ܐ، ܡܙܡܘ̈ܪܐ، ܡܠܘ̈ܐܐ ܘܡܠܦܢ̈ܐ ܕܡܪ̈ܚܠܝܟ ܓܒܝ̈ܐ — ܥܡ ܟܠܗ ܨܘܪܬܐ ܘܕܦ̈ܐ ܕܬܛܒܝܩܐ ܢܬܢܚܬܘܢ ܕܢܦܠܚ ܕܠܐ ܐܢܬܪܢܝܛ؟',
+            batchSelectedLabel: 'ܡܪ̈ܚܠܐ ܓܒܝ̈ܐ:',
+            batchIncludesChip: 'ܟܠ ܫܘܐܠ̈ܐ، ܦܬܩ̈ܐ ܘܡܙܡܘ̈ܪܐ',
+            batchAppDesignChip: 'ܟܠܗ ܨܘܪܬܐ ܘܕܦ̈ܐ ܘܣܦܪ̈ܐ ܕܬܛܒܝܩܐ',
+            batchBtnDownload: 'ܐܝܢ، ܢܚܬ ܟܠ ܠܐܘܦܠܝܢ',
+            batchBtnLater: 'ܒܬܪܟܢ / ܠܐ',
+            batchProgressTitle: 'ܢܚܬܬܐ ܕܐܘܦܠܝܢ ܐܡܝܢܐ ܝܠܗ...',
+            batchProgressShell: 'ܢܚܬܬܐ ܕܨܘܪܬܐ ܘܕܦ̈ܐ ܕܬܛܒܝܩܐ ({done}/{total})...',
+            batchProgressData: 'ܚܕܬܬܐ ܕܓܠܝܘ̈ܬܐ ܡܢ ܣܝܪܒܪ...',
+            batchProgressStage: 'ܢܚܬܬܐ ܕ{stage} ({idx}/{totalStages})...',
+            batchDoneToast: 'ܟܠ ܡܪ̈ܚܠܐ، ܫܘܐܠ̈ܐ، ܦܬܩ̈ܐ ܘܨܘܪܬܐ ܕܬܛܒܝܩܐ ܐܬܢܚܬܘ ܠܐܘܦܠܝܢ! ✅ ({stages} ܡܪ̈ܚܠܐ • {items} ܡܠܘ̈ܐܐ)'
         }
     };
 
@@ -1259,22 +1322,38 @@
         return savedCount;
     }
 
-    async function ensureAppShellCached() {
-        if (!('caches' in window)) return;
+    async function ensureAppShellCached(onProgress) {
+        if (!('caches' in window)) return 0;
         const shellUrls = [
             '/', '/index.html', '/grade.html', '/login.html', '/register.html',
-            '/university.html', '/posts.html', '/book.html', '/calculated.html',
-            '/board.html', '/chat.html', '/pol.html', '/quiz.html', '/quiz-chapters.html',
+            '/university.html', '/teacher-dashboard.html', '/admin-panel.html', '/admin.html',
+            '/posts.html', '/book.html', '/calculated.html',
+            '/board.html', '/chat.html', '/pol.html', '/quiz.html', '/quiz-chapters.html', '/pending.html',
             '/pola-10.html', '/pola-11.html', '/pola-12.html',
-            '/style.css', '/user-key-bridge.js',
-            '/cloudflare-db.js', '/translations.js', '/university-catalog.js',
+            '/pola-10-quiz.html', '/pola-11-quiz.html', '/pola-12-quiz.html',
+            '/wena.html', '/videos.html', '/videos-teachers.html',
+            '/style.css', '/board.css', '/chat.css', '/posts.css', '/quiz.css',
+            '/quiz-style.css', '/style_calculate.css', '/wenastyle.css', '/videos.css',
+            '/user-key-bridge.js', '/cloudflare-db.js', '/translations.js', '/university-catalog.js',
             '/educational-data.js', '/avatar-presets.js', '/cloudflare-lessons.js',
             '/google-drive-integration.js', '/auth-guard.js', '/main-script.js',
-            '/index-script.js', '/grade.js', '/university.js', '/ai-multi-media-helper.js',
-            '/multi-lang-study-studio.js', '/slide-template-engine.js',
+            '/index-script.js', '/grade.js', '/university.js', '/teacher-dashboard.js',
+            '/admin-panel-script.js', '/multi-lang-study-studio.js', '/ai-multi-media-helper.js',
+            '/slide-template-engine.js', '/login-script.js', '/register-script.js',
+            '/posts-script.js', '/book.js', '/board.js', '/chat-script.js', '/pol-script.js',
+            '/quiz-script.js', '/quiz-chapters-script.js', '/pending-script.js',
+            '/script_calculated.js', '/script.js', '/app.js', '/videos-script.js',
             '/broadcast-receiver.js', '/pwa-offline-manager.js',
-            '/manifest.json', '/icon.svg', '/icon-logo.svg', '/icon-192.png', '/icon-512.png',
+            '/manifest.json', '/ai-template.json',
+            '/icon.svg', '/icon-logo.svg', '/icon-192.png', '/icon-512.png',
             '/icon-maskable-512.png', '/apple-touch-icon.png'
+        ];
+        const googleFontCssUrls = [
+            'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Noto+Sans+Syriac:wght@400;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Noto+Sans+Syriac:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap',
+            'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap'
         ];
         const cdnAssets = [
             'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css',
@@ -1284,38 +1363,250 @@
             'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
             'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2',
             'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2'
+            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2',
+            'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/fabric.js/4.3.1/fabric.min.js',
+            'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js',
+            'https://cdn.jsdelivr.net/npm/@panzoom/panzoom/dist/panzoom.min.js'
         ];
+
+        const totalPlanned = shellUrls.length + googleFontCssUrls.length + cdnAssets.length;
+        let doneCount = 0;
+        let savedAssets = 0;
+        const discoveredFontUrls = new Set();
+
+        const reportStep = () => {
+            doneCount++;
+            if (typeof onProgress === 'function') {
+                onProgress(doneCount, totalPlanned + discoveredFontUrls.size);
+            }
+        };
+
         try {
-            const cache = await caches.open('tp-app-shell-v3');
-            await Promise.all(shellUrls.map(async (u) => {
-                try {
-                    const r = await fetch(u, { cache: 'no-cache' });
-                    if (r && r.ok) {
-                        let putRes = r;
-                        if (r.redirected) {
-                            const buf = await r.arrayBuffer();
-                            putRes = new Response(buf, {
-                                status: r.status,
-                                statusText: r.statusText,
-                                headers: new Headers(r.headers)
-                            });
+            const cache = await caches.open(APP_SHELL_CACHE_NAME);
+            const batchSize = 8;
+            for (let i = 0; i < shellUrls.length; i += batchSize) {
+                const slice = shellUrls.slice(i, i + batchSize);
+                await Promise.all(slice.map(async (u) => {
+                    try {
+                        const r = await fetch(u, { cache: 'no-cache' });
+                        if (r && r.ok) {
+                            let putRes = r;
+                            if (r.redirected) {
+                                const buf = await r.arrayBuffer();
+                                putRes = new Response(buf, {
+                                    status: r.status,
+                                    statusText: r.statusText,
+                                    headers: new Headers(r.headers)
+                                });
+                            }
+                            await cache.put(u, putRes);
+                            savedAssets++;
                         }
-                        await cache.put(u, putRes);
-                    }
-                } catch (e) {}
-            }));
+                    } catch (e) {}
+                    reportStep();
+                }));
+            }
+
             const mediaCache = await caches.open(OFFLINE_FILES_CACHE);
-            await Promise.all(cdnAssets.map(async (u) => {
-                try {
-                    let r = await fetch(u, { mode: 'cors', credentials: 'omit' });
-                    if (!r || (!r.ok && r.type !== 'opaque')) {
-                        r = await fetch(u, { mode: 'no-cors', credentials: 'omit' });
-                    }
-                    if (r && (r.ok || r.type === 'opaque')) await mediaCache.put(u, r);
-                } catch (e) {}
-            }));
+            const allCdn = cdnAssets.concat(googleFontCssUrls);
+            for (let i = 0; i < allCdn.length; i += 6) {
+                const slice = allCdn.slice(i, i + 6);
+                await Promise.all(slice.map(async (u) => {
+                    try {
+                        let r = await fetch(u, { mode: 'cors', credentials: 'omit' });
+                        if (r && r.ok && (u.includes('fonts.googleapis.com') || u.endsWith('.css'))) {
+                            try {
+                                const cssText = await r.clone().text();
+                                const matches = cssText.match(/url\((['"]?)([^)'"]+)\1\)/g) || [];
+                                matches.forEach(m => {
+                                    const inner = m.replace(/^url\((['"]?)/, '').replace(/(['"]?)\)$/, '').trim();
+                                    if (!inner || inner.startsWith('data:')) return;
+                                    try {
+                                        const absUrl = new URL(inner, u).href;
+                                        discoveredFontUrls.add(absUrl);
+                                    } catch (urlErr) {}
+                                });
+                            } catch (readErr) {}
+                        }
+                        if (!r || (!r.ok && r.type !== 'opaque')) {
+                            r = await fetch(u, { mode: 'no-cors', credentials: 'omit' });
+                        }
+                        if (r && (r.ok || r.type === 'opaque')) {
+                            await mediaCache.put(u, r);
+                            savedAssets++;
+                        }
+                    } catch (e) {}
+                    reportStep();
+                }));
+            }
+
+            // Cache all font binaries referenced inside Google Fonts & FontAwesome CSS
+            const fontArr = Array.from(discoveredFontUrls);
+            for (let i = 0; i < fontArr.length; i += 6) {
+                const slice = fontArr.slice(i, i + 6);
+                await Promise.all(slice.map(async (fu) => {
+                    try {
+                        let r = await fetch(fu, { mode: 'cors', credentials: 'omit' });
+                        if (!r || (!r.ok && r.type !== 'opaque')) {
+                            r = await fetch(fu, { mode: 'no-cors', credentials: 'omit' });
+                        }
+                        if (r && (r.ok || r.type === 'opaque')) {
+                            await mediaCache.put(fu, r);
+                            savedAssets++;
+                        }
+                    } catch (e) {}
+                    reportStep();
+                }));
+            }
+
+            try {
+                localStorage.setItem(OFFLINE_SHELL_KEY, JSON.stringify({
+                    version: 'v4',
+                    cachedAt: Date.now(),
+                    assetCount: savedAssets,
+                    fontCount: fontArr.length
+                }));
+            } catch (e) {}
         } catch (e) {}
+        return savedAssets;
+    }
+
+    function isAppShellFullyCached() {
+        try {
+            const raw = localStorage.getItem(OFFLINE_SHELL_KEY);
+            if (!raw) return false;
+            const parsed = JSON.parse(raw);
+            return !!(parsed && parsed.version === 'v4' && Number(parsed.assetCount) >= 20);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function buildStageContextForSpec(pola, optBranch, optDeptId, optStage) {
+        const ds = global.EducationalData;
+        const p = String(pola || '').trim();
+        if (!p) return null;
+
+        if (p === 'univ') {
+            let deptId = optDeptId || '';
+            let stage = optStage || '';
+            if ((!deptId || !stage) && ds && typeof ds.getStudentUnivSelection === 'function') {
+                const saved = ds.getStudentUnivSelection() || {};
+                if (!deptId && saved.deptId) deptId = saved.deptId;
+                if (!stage && saved.stage && (!deptId || !saved.deptId || String(saved.deptId) === String(deptId))) {
+                    stage = saved.stage;
+                }
+            }
+            if (!deptId) {
+                try {
+                    const depts = JSON.parse(localStorage.getItem('app_learn_student_departments') || '[]');
+                    if (Array.isArray(depts) && depts[0]) deptId = depts[0];
+                } catch (e) {}
+            }
+            if (!deptId || !stage) return null;
+            const deptObj = (ds && typeof ds.getUniversityDepartmentById === 'function')
+                ? ds.getUniversityDepartmentById(deptId)
+                : null;
+            const deptName = deptObj ? (deptObj.deptName || deptObj.nameKu || deptId) : deptId;
+            const uniPrefix = deptObj && deptObj.universityName ? `${deptObj.universityName} • ` : '';
+            const stageWord = getActiveLang() === 'en' ? 'Stage' : (getActiveLang() === 'ku_so' ? 'قۆناغی' : (getActiveLang() === 'ar' ? 'المرحلة' : (getActiveLang() === 'syr' ? 'ܫܟܒܬܐ' : 'مەرحەلا')));
+            return {
+                stageKey: `univ_${deptId}_stage_${stage}`,
+                label: `${uniPrefix}${deptName} • ${stageWord} ${stage}`,
+                pola: 'univ',
+                branch: '',
+                deptId: String(deptId),
+                stage: String(stage)
+            };
+        }
+
+        const isTrack = ['10', '11', '12'].includes(p);
+        let branch = '';
+        if (isTrack) {
+            if (optBranch === 'scientific' || optBranch === 'literary') {
+                branch = optBranch;
+            } else if (ds && typeof ds.getStudentHighBranch === 'function') {
+                branch = ds.getStudentHighBranch(p) || '';
+            }
+            if (!branch) {
+                try { branch = localStorage.getItem(`grade_branch_${p}`) || ''; } catch (e) {}
+            }
+            if (!branch) branch = 'scientific';
+        }
+        const gradeLabel = (ds && typeof ds.getLocalizedGradeName === 'function')
+            ? ds.getLocalizedGradeName(p, getActiveLang())
+            : `پۆلا ${p}`;
+        const branchLabel = isTrack
+            ? (branch === 'literary'
+                ? (getActiveLang() === 'en' ? 'Literary' : (getActiveLang() === 'ar' ? 'الأدبي' : 'وێژەیی'))
+                : (getActiveLang() === 'en' ? 'Scientific' : (getActiveLang() === 'ar' ? 'العلمي' : 'علمی')))
+            : '';
+
+        return {
+            stageKey: isTrack ? `school_${p}_${branch}` : `school_${p}`,
+            label: branchLabel ? `${gradeLabel} • ${branchLabel}` : gradeLabel,
+            pola: p,
+            branch: branch,
+            deptId: '',
+            stage: ''
+        };
+    }
+
+    function buildStageContextsFromSettings() {
+        const ds = global.EducationalData;
+        const rawGrades = (ds && typeof ds.getStudentGrades === 'function')
+            ? ds.getStudentGrades()
+            : (function () {
+                try { return JSON.parse(localStorage.getItem('app_learn_student_grades') || '[]'); } catch (e) { return []; }
+            })();
+        const list = Array.isArray(rawGrades) && rawGrades.length > 0 ? rawGrades : ['12'];
+        const contexts = [];
+        const seen = new Set();
+
+        list.forEach((gId) => {
+            const g = String(gId);
+            if (g === 'univ') {
+                const univSel = (ds && typeof ds.getStudentUnivSelection === 'function') ? (ds.getStudentUnivSelection() || {}) : {};
+                let deptId = univSel.deptId || '';
+                if (!deptId) {
+                    try {
+                        const depts = JSON.parse(localStorage.getItem('app_learn_student_departments') || '[]');
+                        if (Array.isArray(depts) && depts[0]) deptId = depts[0];
+                    } catch (e) {}
+                }
+                if (deptId) {
+                    const pickedStage = (univSel.stage && (!univSel.deptId || String(univSel.deptId) === String(deptId)))
+                        ? String(univSel.stage)
+                        : '';
+                    if (pickedStage) {
+                        const ctx = buildStageContextForSpec('univ', '', deptId, pickedStage);
+                        if (ctx && !seen.has(ctx.stageKey)) {
+                            seen.add(ctx.stageKey);
+                            contexts.push(ctx);
+                        }
+                    } else {
+                        const count = (ds && typeof ds.getDepartmentStageCount === 'function')
+                            ? ds.getDepartmentStageCount(deptId)
+                            : 4;
+                        for (let s = 1; s <= Math.max(1, count); s++) {
+                            const ctx = buildStageContextForSpec('univ', '', deptId, String(s));
+                            if (ctx && !seen.has(ctx.stageKey)) {
+                                seen.add(ctx.stageKey);
+                                contexts.push(ctx);
+                            }
+                        }
+                    }
+                }
+                return;
+            }
+            const ctx = buildStageContextForSpec(g);
+            if (ctx && !seen.has(ctx.stageKey)) {
+                seen.add(ctx.stageKey);
+                contexts.push(ctx);
+            }
+        });
+        return contexts;
     }
 
     function mergeArrayIntoLocalStorageKey(storageKey, incomingItems, idField = 'id') {
@@ -1340,6 +1631,216 @@
         } catch (e) {}
     }
 
+    function collectUrlsFromQuizOrCard(item, collectUrl) {
+        if (!item || typeof item !== 'object') return;
+        ['image', 'img', 'imageUrl', 'frontImage', 'backImage', 'questionImage', 'attachmentUrl', 'fileUrl', 'audio', 'audioUrl'].forEach(k => {
+            if (item[k] && typeof item[k] === 'string') collectUrl(item[k]);
+        });
+    }
+
+    async function refreshCloudDataOnce() {
+        const ds = global.EducationalData;
+        if (navigator.onLine === false) return;
+        try {
+            if (global.CloudflareLessons && typeof global.CloudflareLessons.fetchLessons === 'function') {
+                await global.CloudflareLessons.fetchLessons();
+            }
+        } catch (e) {}
+        try {
+            if (ds && typeof ds.syncServerData === 'function') {
+                await ds.syncServerData();
+            }
+        } catch (e) {}
+    }
+
+    async function downloadSingleStageBundle(ctx, options = {}) {
+        const ds = global.EducationalData;
+        if (!options.skipRefresh) {
+            await refreshCloudDataOnce();
+        }
+        if (typeof options.onPhase === 'function') {
+            options.onPhase('saving', pt('stageProgressSaving'));
+        }
+
+        // Gather subjects, teachers, malzamas/htmls, flashcards, quizzes (STRICTLY EXCLUDING VIDEOS)
+        const subjects = (ds && typeof ds.getSubjectsForGrade === 'function')
+            ? ds.getSubjectsForGrade(ctx.pola, ctx.deptId || null, ctx.stage || null, ctx.branch || null)
+            : [];
+
+        const allTeachers = (ds && typeof ds.getAllTeachers === 'function')
+            ? ds.getAllTeachers().filter(t => t.status !== 'pending' && t.status !== 'rejected')
+            : [];
+        const stageTeachers = allTeachers.filter(t => {
+            if (ctx.pola === 'univ') {
+                const deptMatch = Array.isArray(t.departments) ? t.departments.includes(ctx.deptId) : false;
+                const stageMatch = !Array.isArray(t.stages) || t.stages.length === 0 || t.stages.includes(String(ctx.stage));
+                return deptMatch && stageMatch;
+            }
+            return !Array.isArray(t.grades) || t.grades.length === 0 || t.grades.includes(String(ctx.pola));
+        });
+
+        const localMalzamas = (ds && typeof ds.getAllMalzamas === 'function')
+            ? ds.getAllMalzamas(true).filter(m => !isVideoAssetOrUrl(m) && itemMatchesStage(m, ctx, ds))
+            : [];
+
+        const cfRaw = (global.CloudflareLessons && typeof global.CloudflareLessons.getCachedLessons === 'function')
+            ? global.CloudflareLessons.getCachedLessons()
+            : [];
+        const cfNonVideo = cfRaw.filter(it => !isVideoAssetOrUrl(it) && itemMatchesStage(it, ctx, ds));
+
+        // Count excluded videos so user gets clear transparent feedback
+        const localVideos = (ds && typeof ds.getAllVideos === 'function')
+            ? ds.getAllVideos(true).filter(v => itemMatchesStage(v, ctx, ds))
+            : [];
+        const cfVideos = cfRaw.filter(it => isVideoAssetOrUrl(it) && itemMatchesStage(it, ctx, ds));
+        const skippedVideosCount = localVideos.length + cfVideos.length;
+
+        const stageFlashcards = (ds && typeof ds.getAllFlashcards === 'function')
+            ? ds.getAllFlashcards(true).filter(fc => itemMatchesStage(fc, ctx, ds))
+            : [];
+        const stageQuizzes = (ds && typeof ds.getAllQuizzes === 'function')
+            ? ds.getAllQuizzes(true).filter(q => itemMatchesStage(q, ctx, ds))
+            : [];
+
+        let stageSubjectsRaw = [];
+        try {
+            if (ds && ds.STORAGE_KEY_STAGE_SUBJECTS) {
+                stageSubjectsRaw = JSON.parse(localStorage.getItem(ds.STORAGE_KEY_STAGE_SUBJECTS) || '[]') || [];
+            }
+        } catch (e) {}
+
+        // Prefetch HTML lessons, PDFs, images, teacher avatars, flashcard/quiz media into Cache Storage
+        const fileUrlsToCache = new Set();
+        const collectUrl = (u) => {
+            if (!u || typeof u !== 'string') return;
+            if (u.startsWith('data:') || u.startsWith('blob:')) return;
+            if (isVideoAssetOrUrl(u)) return;
+            fileUrlsToCache.add(u);
+        };
+
+        stageTeachers.forEach(t => collectUrl(t.avatar));
+        localMalzamas.forEach(m => collectUrl(m.fileUrl));
+        cfNonVideo.forEach(it => collectUrl(it.fileUrl));
+        stageFlashcards.forEach(fc => collectUrlsFromQuizOrCard(fc, collectUrl));
+        stageQuizzes.forEach(q => collectUrlsFromQuizOrCard(q, collectUrl));
+
+        const urlsArr = Array.from(fileUrlsToCache);
+        if (!options.skipShell) {
+            await ensureAppShellCached();
+        }
+
+        let cachedFilesCount = 0;
+        if (urlsArr.length > 0) {
+            cachedFilesCount = await cacheUrlList(urlsArr, options.onFileProgress);
+        }
+
+        // Enrich Cloudflare HTML items with fetched HTML body so they render smoothly in srcdoc offline
+        for (const item of cfNonVideo) {
+            const ft = String(item.fileType || '').toLowerCase();
+            if ((ft === 'html' || String(item.fileUrl || '').toLowerCase().includes('.html')) && !item.htmlContent && item.fileUrl && navigator.onLine !== false) {
+                try {
+                    const r = await fetch(item.fileUrl, { mode: 'cors' });
+                    if (r && r.ok) {
+                        const txt = await r.text();
+                        if (txt && txt.length < 800000) {
+                            item.htmlContent = txt;
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
+        const stageBundle = {
+            stageKey: ctx.stageKey,
+            label: ctx.label,
+            pola: ctx.pola,
+            branch: ctx.branch,
+            deptId: ctx.deptId,
+            stage: ctx.stage,
+            lang: getActiveLang(),
+            downloadedAt: Date.now(),
+            subjects,
+            stageSubjects: Array.isArray(stageSubjectsRaw) ? stageSubjectsRaw : [],
+            teachers: stageTeachers,
+            malzamas: localMalzamas,
+            cfLessons: cfNonVideo,
+            flashcards: stageFlashcards,
+            quizzes: stageQuizzes
+        };
+
+        const bundleJson = JSON.stringify(stageBundle);
+        if ('caches' in window) {
+            try {
+                const blobCache = await caches.open(OFFLINE_BLOBS_CACHE);
+                await blobCache.put(
+                    '/__tp_offline_stage__/' + encodeURIComponent(ctx.stageKey),
+                    new Response(bundleJson, { headers: { 'Content-Type': 'application/json' } })
+                );
+            } catch (e3) {}
+        }
+
+        let storedInLocalStorage = false;
+        try {
+            localStorage.setItem(OFFLINE_DATA_PREFIX + ctx.stageKey, bundleJson);
+            storedInLocalStorage = true;
+        } catch (quotaErr) {
+            try {
+                const slimBundle = Object.assign({}, stageBundle, {
+                    malzamas: localMalzamas.map(m => Object.assign({}, m, { fileData: '' })),
+                    cfLessons: cfNonVideo.map(c => Object.assign({}, c, {
+                        htmlContent: (c.htmlContent && c.htmlContent.length > 35000) ? '' : (c.htmlContent || '')
+                    }))
+                });
+                localStorage.setItem(OFFLINE_DATA_PREFIX + ctx.stageKey, JSON.stringify(slimBundle));
+                storedInLocalStorage = true;
+            } catch (e2) {}
+        }
+
+        mergeArrayIntoLocalStorageKey(OFFLINE_CF_CACHE_KEY, cfNonVideo, 'id');
+        if (global.CloudflareLessons && typeof global.CloudflareLessons.reloadOfflineSnapshot === 'function') {
+            global.CloudflareLessons.reloadOfflineSnapshot();
+        }
+        if (ds) {
+            if (ds.STORAGE_KEY_TEACHERS && stageTeachers.length) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_TEACHERS, stageTeachers, 'id');
+            }
+            if (ds.STORAGE_KEY_MALZAMAS && localMalzamas.length) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_MALZAMAS, localMalzamas, 'id');
+            }
+            if (ds.STORAGE_KEY_FLASHCARDS && stageFlashcards.length) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_FLASHCARDS, stageFlashcards, 'id');
+            }
+            if (ds.STORAGE_KEY_QUIZZES && stageQuizzes.length) {
+                mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_QUIZZES, stageQuizzes, 'id');
+            }
+        }
+
+        const totalItems = subjects.length + stageTeachers.length + localMalzamas.length + cfNonVideo.length + stageFlashcards.length + stageQuizzes.length;
+        const idx = readOfflineIndex();
+        idx[ctx.stageKey] = {
+            stageKey: ctx.stageKey,
+            label: ctx.label,
+            pola: ctx.pola,
+            branch: ctx.branch,
+            deptId: ctx.deptId,
+            stage: ctx.stage,
+            lang: getActiveLang(),
+            downloadedAt: Date.now(),
+            itemCount: totalItems,
+            fileCount: cachedFilesCount,
+            skippedVideosCount: skippedVideosCount,
+            storedInLocalStorage
+        };
+        writeOfflineIndex(idx);
+
+        try { sessionStorage.removeItem('tp_offline_dismissed_' + ctx.stageKey); } catch (e) {}
+        return {
+            totalItems,
+            cachedFilesCount,
+            skippedVideosCount
+        };
+    }
+
     async function downloadStageOffline(ctx) {
         if (!ctx || isDownloadingStage) return;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -1356,206 +1857,134 @@
         renderGradeOfflineBanner(ctx, { progressPct: 5, progressMsg: pt('stageProgressFetching') });
 
         try {
-            const ds = global.EducationalData;
-
-            // 1. Refresh latest Cloudflare + D1 data when online
-            if (navigator.onLine !== false) {
-                try {
-                    if (global.CloudflareLessons && typeof global.CloudflareLessons.fetchLessons === 'function') {
-                        await global.CloudflareLessons.fetchLessons();
-                    }
-                } catch (e) {}
-                try {
-                    if (ds && typeof ds.syncServerData === 'function') {
-                        await ds.syncServerData();
-                    }
-                } catch (e) {}
-            }
-
-            renderGradeOfflineBanner(ctx, { progressPct: 25, progressMsg: pt('stageProgressSaving') });
-
-            // 2. Gather subjects, teachers, malzamas/htmls, flashcards, quizzes (STRICTLY EXCLUDING VIDEOS)
-            const subjects = (ds && typeof ds.getSubjectsForGrade === 'function')
-                ? ds.getSubjectsForGrade(ctx.pola, ctx.deptId || null, ctx.stage || null, ctx.branch || null)
-                : [];
-
-            const allTeachers = (ds && typeof ds.getAllTeachers === 'function')
-                ? ds.getAllTeachers().filter(t => t.status !== 'pending' && t.status !== 'rejected')
-                : [];
-            const stageTeachers = allTeachers.filter(t => {
-                if (ctx.pola === 'univ') {
-                    const deptMatch = Array.isArray(t.departments) ? t.departments.includes(ctx.deptId) : false;
-                    const stageMatch = !Array.isArray(t.stages) || t.stages.length === 0 || t.stages.includes(String(ctx.stage));
-                    return deptMatch && stageMatch;
-                }
-                return !Array.isArray(t.grades) || t.grades.length === 0 || t.grades.includes(String(ctx.pola));
-            });
-
-            const localMalzamas = (ds && typeof ds.getAllMalzamas === 'function')
-                ? ds.getAllMalzamas(true).filter(m => !isVideoAssetOrUrl(m) && itemMatchesStage(m, ctx, ds))
-                : [];
-
-            const cfRaw = (global.CloudflareLessons && typeof global.CloudflareLessons.getCachedLessons === 'function')
-                ? global.CloudflareLessons.getCachedLessons()
-                : [];
-            const cfNonVideo = cfRaw.filter(it => !isVideoAssetOrUrl(it) && itemMatchesStage(it, ctx, ds));
-
-            // Count excluded videos so user gets clear transparent feedback
-            const localVideos = (ds && typeof ds.getAllVideos === 'function')
-                ? ds.getAllVideos(true).filter(v => itemMatchesStage(v, ctx, ds))
-                : [];
-            const cfVideos = cfRaw.filter(it => isVideoAssetOrUrl(it) && itemMatchesStage(it, ctx, ds));
-            const skippedVideosCount = localVideos.length + cfVideos.length;
-
-            const stageFlashcards = (ds && typeof ds.getAllFlashcards === 'function')
-                ? ds.getAllFlashcards(true).filter(fc => itemMatchesStage(fc, ctx, ds))
-                : [];
-            const stageQuizzes = (ds && typeof ds.getAllQuizzes === 'function')
-                ? ds.getAllQuizzes(true).filter(q => itemMatchesStage(q, ctx, ds))
-                : [];
-
-            // Gather custom/stage subjects & univ stage counts metadata if present
-            let stageSubjectsRaw = [];
-            try {
-                if (ds && ds.STORAGE_KEY_STAGE_SUBJECTS) {
-                    stageSubjectsRaw = JSON.parse(localStorage.getItem(ds.STORAGE_KEY_STAGE_SUBJECTS) || '[]') || [];
-                }
-            } catch (e) {}
-
-            // 3. Prefetch HTML lessons, PDFs, images, teacher avatars into Cache Storage
-            const fileUrlsToCache = new Set();
-            const collectUrl = (u) => {
-                if (!u || typeof u !== 'string') return;
-                if (u.startsWith('data:') || u.startsWith('blob:')) return;
-                if (isVideoAssetOrUrl(u)) return;
-                fileUrlsToCache.add(u);
-            };
-
-            stageTeachers.forEach(t => collectUrl(t.avatar));
-            localMalzamas.forEach(m => collectUrl(m.fileUrl));
-            cfNonVideo.forEach(it => collectUrl(it.fileUrl));
-
-            const urlsArr = Array.from(fileUrlsToCache);
-            await ensureAppShellCached();
-
-            let cachedFilesCount = 0;
-            if (urlsArr.length > 0) {
-                cachedFilesCount = await cacheUrlList(urlsArr, (done, total) => {
-                    const pct = 30 + Math.round((done / total) * 60);
+            const stats = await downloadSingleStageBundle(ctx, {
+                skipRefresh: false,
+                skipShell: false,
+                onPhase: (_phase, msg) => {
+                    renderGradeOfflineBanner(ctx, { progressPct: 25, progressMsg: msg });
+                },
+                onFileProgress: (done, total) => {
+                    const pct = 30 + Math.round((done / total) * 65);
                     renderGradeOfflineBanner(ctx, {
                         progressPct: pct,
                         progressMsg: pt('stageProgressCaching', { done, total })
                     });
-                });
-            }
-
-            // Also enrich Cloudflare HTML items with fetched HTML body so they render smoothly in srcdoc offline
-            for (const item of cfNonVideo) {
-                const ft = String(item.fileType || '').toLowerCase();
-                if ((ft === 'html' || String(item.fileUrl || '').toLowerCase().includes('.html')) && !item.htmlContent && item.fileUrl && navigator.onLine !== false) {
-                    try {
-                        const r = await fetch(item.fileUrl, { mode: 'cors' });
-                        if (r && r.ok) {
-                            const txt = await r.text();
-                            if (txt && txt.length < 800000) {
-                                item.htmlContent = txt;
-                            }
-                        }
-                    } catch (e) {}
                 }
-            }
+            });
 
-            // 4. Persist structured stage data in Cache Storage (full) + localStorage
-            const stageBundle = {
-                stageKey: ctx.stageKey,
-                label: ctx.label,
-                pola: ctx.pola,
-                branch: ctx.branch,
-                deptId: ctx.deptId,
-                stage: ctx.stage,
-                downloadedAt: Date.now(),
-                subjects,
-                stageSubjects: Array.isArray(stageSubjectsRaw) ? stageSubjectsRaw : [],
-                teachers: stageTeachers,
-                malzamas: localMalzamas,
-                cfLessons: cfNonVideo,
-                flashcards: stageFlashcards,
-                quizzes: stageQuizzes
-            };
-
-            const bundleJson = JSON.stringify(stageBundle);
-            if ('caches' in window) {
-                try {
-                    const blobCache = await caches.open(OFFLINE_BLOBS_CACHE);
-                    await blobCache.put(
-                        '/__tp_offline_stage__/' + encodeURIComponent(ctx.stageKey),
-                        new Response(bundleJson, { headers: { 'Content-Type': 'application/json' } })
-                    );
-                } catch (e3) {}
-            }
-
-            let storedInLocalStorage = false;
-            try {
-                localStorage.setItem(OFFLINE_DATA_PREFIX + ctx.stageKey, bundleJson);
-                storedInLocalStorage = true;
-            } catch (quotaErr) {
-                // Keep light version in localStorage while full version resides in OFFLINE_BLOBS_CACHE
-                try {
-                    const slimBundle = Object.assign({}, stageBundle, {
-                        malzamas: localMalzamas.map(m => Object.assign({}, m, { fileData: '' })),
-                        cfLessons: cfNonVideo.map(c => Object.assign({}, c, {
-                            htmlContent: (c.htmlContent && c.htmlContent.length > 35000) ? '' : (c.htmlContent || '')
-                        }))
-                    });
-                    localStorage.setItem(OFFLINE_DATA_PREFIX + ctx.stageKey, JSON.stringify(slimBundle));
-                    storedInLocalStorage = true;
-                } catch (e2) {}
-            }
-
-            // Persist Cloudflare non-video lessons snapshot into localStorage & refresh in-memory cache
-            mergeArrayIntoLocalStorageKey(OFFLINE_CF_CACHE_KEY, cfNonVideo, 'id');
-            if (global.CloudflareLessons && typeof global.CloudflareLessons.reloadOfflineSnapshot === 'function') {
-                global.CloudflareLessons.reloadOfflineSnapshot();
-            }
-            if (ds) {
-                if (ds.STORAGE_KEY_TEACHERS && stageTeachers.length) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_TEACHERS, stageTeachers, 'id');
-                }
-                if (ds.STORAGE_KEY_MALZAMAS && localMalzamas.length) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_MALZAMAS, localMalzamas, 'id');
-                }
-                if (ds.STORAGE_KEY_FLASHCARDS && stageFlashcards.length) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_FLASHCARDS, stageFlashcards, 'id');
-                }
-                if (ds.STORAGE_KEY_QUIZZES && stageQuizzes.length) {
-                    mergeArrayIntoLocalStorageKey(ds.STORAGE_KEY_QUIZZES, stageQuizzes, 'id');
-                }
-            }
-
-            const totalItems = subjects.length + stageTeachers.length + localMalzamas.length + cfNonVideo.length + stageFlashcards.length + stageQuizzes.length;
-            const idx = readOfflineIndex();
-            idx[ctx.stageKey] = {
-                stageKey: ctx.stageKey,
-                label: ctx.label,
-                pola: ctx.pola,
-                branch: ctx.branch,
-                deptId: ctx.deptId,
-                stage: ctx.stage,
-                downloadedAt: Date.now(),
-                itemCount: totalItems,
-                fileCount: cachedFilesCount,
-                skippedVideosCount: skippedVideosCount,
-                storedInLocalStorage
-            };
-            writeOfflineIndex(idx);
-
-            try { sessionStorage.removeItem('tp_offline_dismissed_' + ctx.stageKey); } catch (e) {}
             isDownloadingStage = false;
             renderGradeOfflineBanner(ctx);
-            showToast(pt('stageDoneToast', { stage: ctx.label, items: totalItems }), 'success');
+            showToast(pt('stageDoneToast', { stage: ctx.label, items: stats.totalItems }), 'success');
         } catch (err) {
             isDownloadingStage = false;
             renderGradeOfflineBanner(ctx);
+            showToast(pt('stageErrToast') + (err && err.message ? err.message : ''), 'error');
+        }
+    }
+
+    function ensureBatchProgressModal() {
+        let modal = document.getElementById('tp-batch-offline-progress-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'tp-batch-offline-progress-modal';
+            modal.setAttribute('role', 'dialog');
+            modal.setAttribute('aria-modal', 'true');
+            modal.style.cssText = 'position:fixed;inset:0;z-index:2147482400;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.78);backdrop-filter:blur(7px);';
+            document.body.appendChild(modal);
+        }
+        return modal;
+    }
+
+    function renderBatchProgressModal(pct, msg) {
+        const modal = ensureBatchProgressModal();
+        const lang = getActiveLang();
+        const dir = isRtlLang(lang) ? 'rtl' : 'ltr';
+        const safePct = Math.max(3, Math.min(100, Math.round(Number(pct) || 0)));
+        modal.innerHTML = `
+            <div dir="${dir}" style="width:100%;max-width:440px;background:var(--surface-color,#131b2e);color:var(--primary-text,#f1f5f9);border:1px solid rgba(37,99,235,0.45);border-radius:20px;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,0.5);font-family:inherit;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+                    <div style="width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#2563EB,#10B981);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-size:1rem;font-weight:800;">${escapeHtml(pt('batchProgressTitle'))}</div>
+                        <div style="font-size:0.74rem;font-weight:700;color:#f59e0b;margin-top:2px;">${escapeHtml(pt('stageExcludesVideos'))}</div>
+                    </div>
+                    <div style="font-size:1.05rem;font-weight:900;color:#38bdf8;">${safePct}%</div>
+                </div>
+                <div style="width:100%;height:10px;border-radius:999px;background:rgba(148,163,184,0.2);overflow:hidden;margin-bottom:10px;">
+                    <div style="width:${safePct}%;height:100%;background:linear-gradient(90deg,#2563EB,#10B981);transition:width 0.22s ease;"></div>
+                </div>
+                <div style="font-size:0.82rem;font-weight:600;color:var(--secondary-text,#94a3b8);line-height:1.5;">${escapeHtml(msg || '')}</div>
+            </div>
+        `;
+        modal.style.display = 'flex';
+    }
+
+    async function downloadBatchOffline(contexts) {
+        const stageList = Array.isArray(contexts) && contexts.length ? contexts : buildStageContextsFromSettings();
+        if (isDownloadingStage) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            showToast(pt('stageErrToast') + pt('offlineBadge'), 'error');
+            return;
+        }
+        isDownloadingStage = true;
+        renderBatchProgressModal(5, pt('batchProgressData'));
+
+        try {
+            await refreshCloudDataOnce();
+            renderBatchProgressModal(12, pt('batchProgressShell', { done: 0, total: 80 }));
+
+            await ensureAppShellCached((done, total) => {
+                const ratio = total > 0 ? (done / total) : 1;
+                renderBatchProgressModal(12 + Math.round(ratio * 36), pt('batchProgressShell', { done, total }));
+            });
+
+            let aggItems = 0;
+            let aggFiles = 0;
+            const totalStages = stageList.length;
+            for (let i = 0; i < totalStages; i++) {
+                const ctx = stageList[i];
+                const basePct = 48 + Math.round((i / Math.max(1, totalStages)) * 50);
+                const stageSpan = Math.round(50 / Math.max(1, totalStages));
+                const stageLabelMsg = pt('batchProgressStage', { stage: ctx.label, idx: i + 1, totalStages });
+                renderBatchProgressModal(basePct, stageLabelMsg);
+
+                const res = await downloadSingleStageBundle(ctx, {
+                    skipRefresh: true,
+                    skipShell: true,
+                    onPhase: () => renderBatchProgressModal(basePct + Math.round(stageSpan * 0.2), stageLabelMsg),
+                    onFileProgress: (done, total) => {
+                        const fileRatio = total > 0 ? (done / total) : 1;
+                        renderBatchProgressModal(basePct + Math.round(stageSpan * (0.25 + fileRatio * 0.7)), stageLabelMsg);
+                    }
+                });
+                aggItems += Number(res.totalItems || 0);
+                aggFiles += Number(res.cachedFilesCount || 0);
+            }
+
+            // Also ensure non-video Cloudflare home feed snapshot is saved cleanly
+            try {
+                if (global.CloudflareLessons && typeof global.CloudflareLessons.getCachedLessons === 'function') {
+                    const allNonVid = global.CloudflareLessons.getCachedLessons().filter(it => !isVideoAssetOrUrl(it));
+                    mergeArrayIntoLocalStorageKey(OFFLINE_CF_CACHE_KEY, allNonVid, 'id');
+                    if (typeof global.CloudflareLessons.reloadOfflineSnapshot === 'function') {
+                        global.CloudflareLessons.reloadOfflineSnapshot();
+                    }
+                }
+            } catch (e) {}
+
+            renderBatchProgressModal(100, pt('batchDoneToast', { stages: totalStages, items: aggItems }));
+            isDownloadingStage = false;
+            setTimeout(() => {
+                const pModal = document.getElementById('tp-batch-offline-progress-modal');
+                if (pModal) pModal.style.display = 'none';
+            }, 650);
+            showToast(pt('batchDoneToast', { stages: totalStages, items: aggItems }), 'success');
+        } catch (err) {
+            isDownloadingStage = false;
+            const pModal = document.getElementById('tp-batch-offline-progress-modal');
+            if (pModal) pModal.style.display = 'none';
             showToast(pt('stageErrToast') + (err && err.message ? err.message : ''), 'error');
         }
     }
@@ -1639,7 +2068,7 @@
     }
 
     // =====================================================================
-    // 6. GRADE / STAGE PROMPT UI & INLINE BANNER
+    // 6. GRADE / STAGE & POST-SETTINGS OFFLINE PROMPT UI
     // =====================================================================
     function ensureGradeOfflineHost() {
         let host = document.getElementById('tp-grade-offline-host');
@@ -1667,6 +2096,88 @@
             });
         }
         return modal;
+    }
+
+    function openBatchOfflinePromptModal(contexts) {
+        const list = Array.isArray(contexts) && contexts.length ? contexts : buildStageContextsFromSettings();
+        if (!list.length) return;
+        const modal = ensureStagePromptModal();
+        const lang = getActiveLang();
+        const dir = isRtlLang(lang) ? 'rtl' : 'ltr';
+        const chipsHtml = list.slice(0, 6).map(c =>
+            `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;background:rgba(37,99,235,0.16);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;font-size:0.75rem;font-weight:800;">${escapeHtml(c.label)}</span>`
+        ).join('') + (list.length > 6
+            ? `<span style="display:inline-flex;align-items:center;padding:4px 9px;border-radius:8px;background:rgba(148,163,184,0.14);color:#cbd5e1;font-size:0.75rem;font-weight:800;">+${list.length - 6}</span>`
+            : '');
+
+        modal.innerHTML = `
+            <div dir="${dir}" style="width:100%;max-width:485px;background:var(--surface-color,#131b2e);color:var(--primary-text,#f1f5f9);border:1px solid var(--border-color,#243047);border-radius:20px;padding:22px 20px;box-shadow:0 24px 55px rgba(0,0,0,0.48);font-family:inherit;position:relative;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                    <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#0EA5E9,#10B981);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <div>
+                        <h3 style="margin:0 0 4px;font-size:1.05rem;font-weight:800;">${escapeHtml(pt('batchPromptTitle'))}</h3>
+                        <span style="display:inline-block;font-size:0.74rem;font-weight:800;padding:2px 8px;border-radius:7px;background:rgba(245,158,11,0.16);color:#f59e0b;">
+                            ${escapeHtml(pt('stageExcludesVideos'))}
+                        </span>
+                    </div>
+                </div>
+                <p style="margin:0 0 12px;font-size:0.86rem;line-height:1.6;color:var(--secondary-text,#94a3b8);">
+                    ${escapeHtml(pt('batchPromptBody'))}
+                </p>
+                <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border-color,#243047);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:0.76rem;font-weight:800;color:var(--primary-text,#e2e8f0);">${escapeHtml(pt('batchSelectedLabel'))}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">${chipsHtml}</div>
+                    <div style="display:flex;flex-direction:column;gap:4px;font-size:0.75rem;color:#34d399;font-weight:700;padding-top:4px;border-top:1px dashed rgba(148,163,184,0.22);">
+                        <span>✓ ${escapeHtml(pt('batchIncludesChip'))}</span>
+                        <span>✓ ${escapeHtml(pt('batchAppDesignChip'))}</span>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                    <button type="button" id="tp-batch-offline-confirm-btn" style="width:100%;min-height:44px;padding:10px 14px;border:none;border-radius:12px;background:linear-gradient(135deg,#2563EB,#10B981);color:#fff;font-family:inherit;font-size:0.92rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                        <span>${escapeHtml(pt('batchBtnDownload'))}</span>
+                    </button>
+                    <button type="button" id="tp-batch-offline-later-btn" style="width:100%;min-height:38px;padding:8px 14px;border-radius:11px;border:1px solid var(--border-color,#243047);background:transparent;color:var(--secondary-text,#94a3b8);font-family:inherit;font-size:0.84rem;font-weight:700;cursor:pointer;">
+                        ${escapeHtml(pt('batchBtnLater'))}
+                    </button>
+                </div>
+            </div>
+        `;
+        modal.style.display = 'flex';
+
+        document.getElementById('tp-batch-offline-confirm-btn').addEventListener('click', () => {
+            modal.style.display = 'none';
+            downloadBatchOffline(list);
+        });
+        document.getElementById('tp-batch-offline-later-btn').addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+    }
+
+    function promptDownloadForSettings(options = {}) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+        const contexts = buildStageContextsFromSettings();
+        if (!contexts.length) return false;
+        const idx = readOfflineIndex();
+        const activeLang = getActiveLang();
+        const missingOrStale = contexts.some(c => !idx[c.stageKey] || (idx[c.stageKey].lang && idx[c.stageKey].lang !== activeLang));
+        const shellReady = isAppShellFullyCached();
+
+        if (!options.forcePrompt && !missingOrStale && shellReady) {
+            return false;
+        }
+
+        const installGate = document.getElementById('tp-pwa-install-modal');
+        if (!isStandaloneMode() && installGate && getComputedStyle(installGate).display !== 'none') {
+            pendingSettingsOfflinePrompt = contexts;
+            return true;
+        }
+
+        pendingSettingsOfflinePrompt = null;
+        openBatchOfflinePromptModal(contexts);
+        return true;
     }
 
     function openStagePromptModal(ctx) {
@@ -1911,6 +2422,14 @@
     });
 
     window.addEventListener('tpInstallGateClosed', () => {
+        if (pendingSettingsOfflinePrompt && pendingSettingsOfflinePrompt.length) {
+            const list = pendingSettingsOfflinePrompt;
+            pendingSettingsOfflinePrompt = null;
+            if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+                setTimeout(() => openBatchOfflinePromptModal(list), 140);
+                return;
+            }
+        }
         if ((window.location.pathname || '').toLowerCase().endsWith('grade.html')) {
             setTimeout(evaluateGradeStagePrompt, 120);
         }
@@ -1969,6 +2488,12 @@
         evaluateGradeStagePrompt,
         hydrateCurrentStage,
         downloadStageOffline,
+        downloadBatchOffline,
+        promptDownloadForSettings,
+        openBatchOfflinePromptModal,
+        buildStageContextsFromSettings,
+        ensureAppShellCached,
+        isAppShellFullyCached,
         removeStageOffline,
         getOfflineStageIndex: readOfflineIndex,
         isVideoAssetOrUrl,

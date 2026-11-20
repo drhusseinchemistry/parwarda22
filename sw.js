@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v3';
+const APP_SHELL_CACHE = 'tp-app-shell-v4';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
@@ -13,6 +13,7 @@ const APP_SHELL_URLS = [
   '/university.html',
   '/teacher-dashboard.html',
   '/admin-panel.html',
+  '/admin.html',
   '/posts.html',
   '/book.html',
   '/calculated.html',
@@ -29,6 +30,8 @@ const APP_SHELL_URLS = [
   '/pola-11-quiz.html',
   '/pola-12-quiz.html',
   '/wena.html',
+  '/videos.html',
+  '/videos-teachers.html',
   '/style.css',
   '/board.css',
   '/chat.css',
@@ -37,6 +40,7 @@ const APP_SHELL_URLS = [
   '/quiz-style.css',
   '/style_calculate.css',
   '/wenastyle.css',
+  '/videos.css',
   '/user-key-bridge.js',
   '/cloudflare-db.js',
   '/translations.js',
@@ -68,9 +72,11 @@ const APP_SHELL_URLS = [
   '/script_calculated.js',
   '/script.js',
   '/app.js',
+  '/videos-script.js',
   '/broadcast-receiver.js',
   '/pwa-offline-manager.js',
   '/manifest.json',
+  '/ai-template.json',
   '/icon.svg',
   '/icon-logo.svg',
   '/icon-192.png',
@@ -434,6 +440,7 @@ self.addEventListener('fetch', (event) => {
           if (netRes && (netRes.ok || netRes.type === 'opaque')) {
             if (
               urlObj.hostname.includes('cdnjs.cloudflare.com') ||
+              urlObj.hostname.includes('cdn.jsdelivr.net') ||
               urlObj.hostname.includes('fonts.googleapis.com') ||
               urlObj.hostname.includes('fonts.gstatic.com') ||
               urlObj.hostname.includes('r2.dev') ||

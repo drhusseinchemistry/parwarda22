@@ -285,14 +285,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const currentSelectedId = (sel && sel.value) || (studentDeptPickerState[prefix] && studentDeptPickerState[prefix].selectedDeptId) || '';
+        const savedUnivGlobal = (typeof dataStore.getStudentUnivSelection === 'function') ? (dataStore.getStudentUnivSelection() || {}) : {};
+        const initialStage = (savedUnivGlobal && savedUnivGlobal.deptId === currentSelectedId) ? (savedUnivGlobal.stage || '') : '';
         const st = studentDeptPickerState[prefix] || (studentDeptPickerState[prefix] = {
             step: 'universities',
             uniId: '',
             catFilter: 'all',
             search: '',
-            selectedDeptId: currentSelectedId
+            selectedDeptId: currentSelectedId,
+            selectedStage: initialStage
         });
         if (currentSelectedId && !st.selectedDeptId) st.selectedDeptId = currentSelectedId;
+        if (st.selectedStage === undefined) st.selectedStage = initialStage;
 
         const selectedDeptObj = st.selectedDeptId
             ? ((typeof dataStore.getUniversityDepartmentById === 'function'
@@ -300,12 +304,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 : null) || allDepts.find(d => String(d.id) === String(st.selectedDeptId)))
             : null;
 
+        const stagePickWord = lang === 'en' ? 'Stage' : (lang === 'ku_so' ? 'قۆناغی' : (lang === 'ar' ? 'المرحلة' : (lang === 'syr' ? 'ܡܪܚܠܐ' : 'مەرحەلا')));
+        const allStagesWord = lang === 'en' ? 'All Stages' : (lang === 'ku_so' ? 'هەموو قۆناغەکان' : (lang === 'ar' ? 'كل المراحل' : (lang === 'syr' ? 'ܟܠ ܡܪ̈ܚܠܐ' : 'هەمی مەرحەلە')));
+        const univStageCount = selectedDeptObj
+            ? ((typeof dataStore.getDepartmentStageCount === 'function')
+                ? dataStore.getDepartmentStageCount(selectedDeptObj.id)
+                : Number(selectedDeptObj.durationYears || 4))
+            : 0;
+        const univStageBarHtml = (selectedDeptObj && univStageCount > 0)
+            ? `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(16,185,129,0.28);width:100%;">
+                    <button type="button" class="sudp-stage-pill" data-stage="" style="padding:4px 9px;border-radius:8px;border:1px solid ${!st.selectedStage ? '#10b981' : 'var(--border-color)'};background:${!st.selectedStage ? '#10b981' : 'var(--surface-color)'};color:${!st.selectedStage ? '#fff' : 'var(--primary-text)'};font-family:inherit;font-size:0.72rem;font-weight:800;cursor:pointer;">${esc(allStagesWord)}</button>
+                    ${Array.from({ length: univStageCount }, (_, idx) => {
+                        const sNum = String(idx + 1);
+                        const active = String(st.selectedStage || '') === sNum;
+                        return `<button type="button" class="sudp-stage-pill" data-stage="${sNum}" style="padding:4px 9px;border-radius:8px;border:1px solid ${active ? '#2563eb' : 'var(--border-color)'};background:${active ? '#2563eb' : 'var(--surface-color)'};color:${active ? '#fff' : 'var(--primary-text)'};font-family:inherit;font-size:0.72rem;font-weight:800;cursor:pointer;">${esc(stagePickWord)} ${sNum}</button>`;
+                    }).join('')}
+               </div>`
+            : '';
+
         const selectedPillHtml = selectedDeptObj
             ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 10px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); margin-bottom:10px; font-size:0.8rem;">
                     <span style="font-weight:800; color:#10b981;">
                         <i class="fas fa-check-circle"></i> ${esc(ui.selectedDept)} ${esc((selectedDeptObj.universityName ? locUniv(selectedDeptObj.universityName) + ' • ' : '') + locUniv(selectedDeptObj.deptName || selectedDeptObj.nameKu))}
                     </span>
                     ${st.step === 'universities' && selectedDeptObj.universityId ? `<button type="button" class="sudp-jump-uni-btn" data-uni="${esc(selectedDeptObj.universityId)}" style="background:none; border:1px solid rgba(16,185,129,0.45); color:#10b981; border-radius:8px; padding:3px 8px; font-family:inherit; font-size:0.74rem; font-weight:700; cursor:pointer;">${esc(ui.change)}</button>` : ''}
+                    ${univStageBarHtml}
                </div>`
             : '';
 
@@ -482,8 +505,15 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => {
                 const did = btn.getAttribute('data-dept-id') || '';
                 if (!did) return;
+                if (st.selectedDeptId !== did) st.selectedStage = '';
                 st.selectedDeptId = did;
                 if (sel) sel.value = did;
+                renderStudentUnivDeptPicker(prefix);
+            });
+        });
+        host.querySelectorAll('.sudp-stage-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                st.selectedStage = btn.getAttribute('data-stage') || '';
                 renderStudentUnivDeptPicker(prefix);
             });
         });
@@ -509,12 +539,14 @@ document.addEventListener('DOMContentLoaded', () => {
         sel.innerHTML = `<option value="">${escAttr(ui.pickPlaceholder)}</option>` + Object.keys(groups).map(g =>
             `<optgroup label="${escAttr(g)}">` + groups[g].map(d => `<option value="${escAttr(d.id)}" ${resolvedMine === d.id ? 'selected' : ''}>${escAttr(locUniv(d.deptName || d.nameKu))}</option>`).join('') + `</optgroup>`
         ).join('');
+        const savedUnivGlobal = (typeof dataStore.getStudentUnivSelection === 'function') ? (dataStore.getStudentUnivSelection() || {}) : {};
         studentDeptPickerState[prefix] = {
             step: 'universities',
             uniId: '',
             catFilter: 'all',
             search: '',
-            selectedDeptId: resolvedMine || ''
+            selectedDeptId: resolvedMine || '',
+            selectedStage: (savedUnivGlobal && savedUnivGlobal.deptId === resolvedMine) ? (savedUnivGlobal.stage || '') : ''
         };
         renderStudentUnivDeptPicker(prefix);
     }
@@ -542,13 +574,16 @@ document.addEventListener('DOMContentLoaded', () => {
             setMyDepts([val].concat(existing.filter(id => id !== val)));
             if (typeof dataStore.setStudentUnivSelection === 'function') {
                 const prevSel = dataStore.getStudentUnivSelection();
+                const pickedStage = (studentDeptPickerState[prefix] && typeof studentDeptPickerState[prefix].selectedStage === 'string')
+                    ? studentDeptPickerState[prefix].selectedStage
+                    : ((prevSel && prevSel.deptId === val) ? (prevSel.stage || '') : '');
                 const resolvedD = (typeof dataStore.getUniversityDepartmentById === 'function')
                     ? dataStore.getUniversityDepartmentById(val)
                     : null;
                 dataStore.setStudentUnivSelection({
                     uniId: (resolvedD && resolvedD.universityId) || '',
                     deptId: val,
-                    stage: (prevSel && prevSel.deptId === val) ? (prevSel.stage || '') : ''
+                    stage: pickedStage
                 }, { syncServer: false, updateDepartments: false });
             }
         }
@@ -1505,6 +1540,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 en: 'Your grades are saved! You can add more anytime in Settings.',
                 syr: 'ܣܕܪ̈ܝܟ ܐܬܢܛܪܘ! ܟܠܙܒܢ ܡܨܝܬ ܬܘܣܦ ܣܕܪ̈ܐ ܐܚܪ̈ܢܐ ܡܢ ܛܘܟܣ̈ܐ.'
             }), 'success');
+            if (window.TPPwaManager && typeof window.TPPwaManager.promptDownloadForSettings === 'function') {
+                setTimeout(() => {
+                    window.TPPwaManager.promptDownloadForSettings({ source: 'onboarding', forcePrompt: true });
+                }, 180);
+            }
         });
     }
 
@@ -1625,7 +1665,9 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser()) {
-                await window.CloudflareLessons.saveUserSettingsToServer(settingsSyncPayload);
+                try {
+                    await window.CloudflareLessons.saveUserSettingsToServer(settingsSyncPayload);
+                } catch (e) {}
                 showAppToast(msg5({
                     ku_ba: 'ڕێکخستنەکان لسەر هەژمارا تە ل سێرڤەری هاتنە پاراستن. ✅',
                     ku_so: 'ڕێکخستنەکان لەسەر هەژمارەکەت لە سێرڤەر پارێزران. ✅',
@@ -1638,6 +1680,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     dataStore.syncUserPreferencesToCloud(settingsSyncPayload);
                 }
                 showAppToast(tr('saved_success', 'ڕێکخستنەکان بە سەرکەوتوویی پاشەکەوت کران.'), 'success');
+            }
+
+            if (window.TPPwaManager && typeof window.TPPwaManager.promptDownloadForSettings === 'function') {
+                setTimeout(() => {
+                    window.TPPwaManager.promptDownloadForSettings({ source: 'settings', forcePrompt: true });
+                }, 120);
             }
         });
     }
@@ -2767,6 +2815,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cfUser) {
             if (authGateScreen) authGateScreen.style.display = 'none';
             if (profileSetupModal) profileSetupModal.style.display = 'none';
+            if (
+                !dataStore.hasStudentChosenGrades() &&
+                cfUser.settings &&
+                Array.isArray(cfUser.settings.grades) &&
+                cfUser.settings.grades.length > 0 &&
+                typeof dataStore.restoreUserPreferencesFromObject === 'function'
+            ) {
+                dataStore.restoreUserPreferencesFromObject(cfUser.settings);
+            }
             if (!dataStore.hasStudentChosenGrades() && cfUser.role !== 'teacher' && cfUser.role !== 'admin') {
                 if (mainAppContainer) mainAppContainer.style.display = 'block';
                 updateRoleUI();
@@ -3230,6 +3287,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cfHomeSearch) cfHomeSearch.addEventListener('input', renderHomeCloudflareLessons);
     if (cfHomeRefreshBtn) cfHomeRefreshBtn.addEventListener('click', loadHomeCloudflareLessons);
     window.addEventListener('cloudflareLessonsUpdated', renderHomeCloudflareLessons);
+    window.addEventListener('offline', renderHomeCloudflareLessons);
+    window.addEventListener('online', loadHomeCloudflareLessons);
 
     // Run initial state check & fetch Cloudflare lessons immediately on page load
     updateCfQuickComposeUI();

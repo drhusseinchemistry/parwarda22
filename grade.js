@@ -1357,6 +1357,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 currentStage = card.getAttribute('data-stage-num') || '1';
                 persistActiveUnivSelection();
                 showSubjectsView(true);
+                if (window.TPPwaManager && typeof window.TPPwaManager.evaluateGradeStagePrompt === 'function') {
+                    setTimeout(() => window.TPPwaManager.evaluateGradeStagePrompt(), 90);
+                }
             });
         });
     }
@@ -1402,6 +1405,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         currentStage = pill.getAttribute('data-stage-id') || '1';
                         persistActiveUnivSelection();
                         showSubjectsView(true);
+                        if (window.TPPwaManager && typeof window.TPPwaManager.evaluateGradeStagePrompt === 'function') {
+                            setTimeout(() => window.TPPwaManager.evaluateGradeStagePrompt(), 90);
+                        }
                     });
                 });
             }
@@ -1595,6 +1601,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (options.showToast) {
             const copy = getBranchModalCopy();
             notifyUser(copy.savedToast(norm === 'literary' ? copy.lit : copy.sci), 'success');
+        }
+        if (window.TPPwaManager && typeof window.TPPwaManager.evaluateGradeStagePrompt === 'function') {
+            setTimeout(() => window.TPPwaManager.evaluateGradeStagePrompt(), 90);
         }
     }
 

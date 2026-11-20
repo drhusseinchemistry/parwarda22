@@ -74,8 +74,9 @@
     }
 
     try {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-            cachedLessons = loadOfflineCfSnapshot();
+        const snap = loadOfflineCfSnapshot();
+        if (snap.length > 0) {
+            cachedLessons = snap;
         }
     } catch (e) {}
 
