@@ -2485,8 +2485,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let studioMode = 'flashcards'; // 'flashcards' | 'quizzes'
         let studioDraftItems = [];
-        let uploadedAiFileBase64 = '';
-        let uploadedAiFileType = '';
+        let studioAiAttachments = [];
         let uploadedCodeFileName = '';
 
         const branchWrap = document.getElementById('ap-studio-branch-wrap');
@@ -2509,6 +2508,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const chapterInput = document.getElementById('ap-studio-chapter');
         const countSel = document.getElementById('ap-studio-count');
         const aiFileInput = document.getElementById('ap-studio-ai-file');
+        const aiAttachBtn = document.getElementById('ap-studio-ai-attach-btn');
+        const aiCameraBtn = document.getElementById('ap-studio-ai-camera-btn');
+        const aiAttachmentsBar = document.getElementById('ap-studio-ai-attachments-bar');
         const notesInput = document.getElementById('ap-studio-notes');
         const aiGenBtn = document.getElementById('ap-studio-ai-generate-btn');
         const codeFileInput = document.getElementById('ap-studio-code-file');
@@ -2788,6 +2790,150 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         refreshStudioStagesAndSubjects();
 
+        function getApStudioLangSelection() {
+            if (!langSel) return '';
+            const raw = String(langSel.value || '').trim().toLowerCase();
+            if (!raw) return '';
+            if (raw === 'all') return 'all';
+            return normLang(raw, '');
+        }
+
+        if (window.MultiLangStudyStudio && langSel) {
+            window.MultiLangStudyStudio.ensureAllOptionOnSelect(langSel, getActiveAppLang());
+            window.addEventListener('languageChanged', () => {
+                const prevVal = langSel.value;
+                window.MultiLangStudyStudio.ensureAllOptionOnSelect(langSel, getActiveAppLang());
+                if (prevVal) langSel.value = prevVal;
+                if (apStudioCtrl) apStudioCtrl.render();
+            });
+        }
+
+        function getApStudioAiHeaders() {
+            const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
+            const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+            const headers = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
+            if (activeKey) headers['x-custom-key'] = activeKey;
+            return { headers, model: activeModel };
+        }
+
+        if (publishBtn) publishBtn.style.display = 'none';
+
+        const apStudioCtrl = window.MultiLangStudyStudio
+            ? window.MultiLangStudyStudio.createController({
+                instanceId: 'ap_studio',
+                getMode: () => studioMode,
+                containerEl: previewListEl,
+                hideWrapperWhenEmpty: false,
+                emptyHtml: `
+                    <div style="text-align:center; padding:26px; color:var(--secondary-text); font-size:0.9rem;">
+                        چ کارت یان پرسیار نەهاتینە ئامادەکرن. ب AI چێبکە، فایلێ کۆدێ ئەپلود بکە، یان ب دەستی زێدە بکە.
+                    </div>
+                `,
+                getActiveUiLang: () => getActiveAppLang(),
+                getScopeMeta: () => ({
+                    grade: gradeSel.value || '12',
+                    branch: (['10', '11', '12'].includes(String(gradeSel.value || '12')) && branchSel) ? (branchSel.value || '') : '',
+                    departmentId: gradeSel.value === 'univ' && deptSel ? deptSel.value : '',
+                    stage: gradeSel.value === 'univ' && stageSel ? stageSel.value : '',
+                    subject: getResolvedStudioSubject(),
+                    chapter: chapterInput ? chapterInput.value.trim() : ''
+                }),
+                getAiHeadersAndModel: getApStudioAiHeaders,
+                onStatus: (msg, kind) => showStudioStatus(msg, kind),
+                onCountChange: (activeCount, totalCount) => {
+                    if (!previewTitleEl) return;
+                    const modeLabel = studioMode === 'flashcards' ? 'فلاش کارت' : 'پرسیارێن هەلبژارتن';
+                    previewTitleEl.textContent = `پێشبینین و دەستکاریکرن — ${modeLabel} (${totalCount || activeCount} دانە)`;
+                },
+                onPublish: (langBatches, excludedLangs) => {
+                    const grade = gradeSel.value || '12';
+                    const branch = (['10', '11', '12'].includes(String(grade)) && branchSel) ? (branchSel.value || '') : '';
+                    if (['10', '11', '12'].includes(String(grade)) && !branch) {
+                        showStudioStatus(apt('branchReqErr'), 'error');
+                        if (branchSel) branchSel.focus();
+                        return false;
+                    }
+                    const departmentId = (grade === 'univ' && deptSel) ? deptSel.value : '';
+                    const stage = (grade === 'univ' && stageSel) ? stageSel.value : '';
+                    const subject = getResolvedStudioSubject();
+                    if (grade === 'univ' && departmentId && subjectSel.value === '__custom__' && typeof dataStore.addStageSubject === 'function') {
+                        dataStore.addStageSubject({ deptId: departmentId, stage: stage || '1', name: subject });
+                    }
+                    const defaultChapter = chapterInput ? chapterInput.value.trim() : '';
+
+                    const teachers = dataStore.getAllTeachers ? dataStore.getAllTeachers() : [];
+                    const activeCf = (window.CloudflareLessons && typeof window.CloudflareLessons.getCurrentUser === 'function')
+                        ? window.CloudflareLessons.getCurrentUser()
+                        : null;
+                    const activeProfile = (() => { try { return JSON.parse(localStorage.getItem('app_user_profile') || 'null'); } catch (e) { return null; } })();
+                    const fallbackTeacher = {
+                        id: (activeCf && activeCf.id) ? String(activeCf.id) : ((activeProfile && activeProfile.teacherId) || 'admin'),
+                        name: (activeCf && activeCf.full_name) || (activeProfile && activeProfile.name) || apt('adminDefault')
+                    };
+
+                    let totalSaved = 0;
+                    const langSummary = [];
+                    langBatches.forEach(({ lang, items }) => {
+                        const matchedTeacher = teachers.find(t => normLang(t.lang || t.dialect, 'ku_ba') === lang && dataStore.matchesSubject(t.subject, subject, departmentId)) || fallbackTeacher;
+                        if (studioMode === 'flashcards') {
+                            const validCards = items.map(c => ({
+                                teacherId: matchedTeacher.id,
+                                teacherName: matchedTeacher.name,
+                                grade,
+                                branch,
+                                departmentId,
+                                stage,
+                                subject,
+                                chapter: c.chapter || defaultChapter,
+                                front: String(c.front).trim(),
+                                back: String(c.back).trim(),
+                                hint: String(c.hint || '').trim(),
+                                lang,
+                                status: 'approved'
+                            }));
+                            if (validCards.length > 0) {
+                                const saved = dataStore.saveFlashcardsBatch(validCards);
+                                totalSaved += saved.length;
+                                langSummary.push(`${lang} (${saved.length})`);
+                            }
+                        } else {
+                            const validQuizzes = items.map(q => ({
+                                teacherId: matchedTeacher.id,
+                                teacherName: matchedTeacher.name,
+                                grade,
+                                branch,
+                                departmentId,
+                                stage,
+                                subject,
+                                chapter: q.chapter || defaultChapter,
+                                question: String(q.question).trim(),
+                                options: q.options.map(o => String(o).trim()),
+                                correctIndex: Number(q.correctIndex) || 0,
+                                explanation: String(q.explanation || '').trim(),
+                                difficulty: q.difficulty || 'ناوەند',
+                                lang,
+                                status: 'approved'
+                            }));
+                            if (validQuizzes.length > 0) {
+                                const saved = dataStore.saveQuizzesBatch(validQuizzes);
+                                totalSaved += saved.length;
+                                langSummary.push(`${lang} (${saved.length})`);
+                            }
+                        }
+                    });
+
+                    if (totalSaved === 0) {
+                        showStudioStatus('تکایە ناڤەرۆکێ پرسیار یان فلاش کارتان تژی بکە.', 'error');
+                        return false;
+                    }
+                    const excludedNote = excludedLangs.length ? ` | Excluded: ${excludedLangs.join(', ')}` : '';
+                    showStudioStatus(`${totalSaved} دانە ب سەرکەفتوویی د بابەتێ (${subject}) دا هاتنە بەلاڤکرن! (${langSummary.join(' • ')}${excludedNote}) ✅`, 'success');
+                    renderApprovals();
+                    return true;
+                }
+            })
+            : null;
+
         function updateModeButtons() {
             if (modeFcBtn && modeQuizBtn) {
                 if (studioMode === 'flashcards') {
@@ -2809,7 +2955,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modeFcBtn.addEventListener('click', () => {
                 if (studioMode === 'flashcards') return;
                 studioMode = 'flashcards';
-                studioDraftItems = [];
+                if (apStudioCtrl) apStudioCtrl.clear();
                 updateModeButtons();
             });
         }
@@ -2817,163 +2963,94 @@ document.addEventListener('DOMContentLoaded', () => {
             modeQuizBtn.addEventListener('click', () => {
                 if (studioMode === 'quizzes') return;
                 studioMode = 'quizzes';
-                studioDraftItems = [];
+                if (apStudioCtrl) apStudioCtrl.clear();
                 updateModeButtons();
             });
         }
 
-        if (aiFileInput) {
-            aiFileInput.addEventListener('change', () => {
-                const file = aiFileInput.files && aiFileInput.files[0];
-                uploadedAiFileBase64 = '';
-                uploadedAiFileType = '';
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    uploadedAiFileBase64 = String(reader.result || '');
-                    uploadedAiFileType = file.type || '';
-                };
-                reader.readAsDataURL(file);
+        function renderStudioAiAttachments() {
+            if (!window.AiMultiMediaHelper || !aiAttachmentsBar) return;
+            window.AiMultiMediaHelper.renderAttachmentTray(aiAttachmentsBar, studioAiAttachments, {
+                lang: getActiveAppLang(),
+                onRemove: (idx) => {
+                    studioAiAttachments.splice(idx, 1);
+                    renderStudioAiAttachments();
+                },
+                onClearAll: () => {
+                    studioAiAttachments = [];
+                    if (aiFileInput) aiFileInput.value = '';
+                    renderStudioAiAttachments();
+                }
+            });
+        }
+
+        if (aiAttachBtn && aiFileInput) {
+            aiAttachBtn.addEventListener('click', () => aiFileInput.click());
+            aiFileInput.addEventListener('change', async () => {
+                if (!aiFileInput.files || !aiFileInput.files.length || !window.AiMultiMediaHelper) return;
+                showStudioStatus(`(${aiFileInput.files.length}) ...`, 'info');
+                const { headers } = getApStudioAiHeaders();
+                const res = await window.AiMultiMediaHelper.processSelectedFiles(aiFileInput.files, {
+                    lang: getActiveAppLang(),
+                    headers
+                });
+                if (res.items && res.items.length) {
+                    res.items.forEach(item => studioAiAttachments.push(item));
+                }
+                if (res.errors && res.errors.length) {
+                    showStudioStatus(res.errors.join(' | '), 'error');
+                } else if (res.items && res.items.length) {
+                    showStudioStatus(`${res.items.length} فایل هاتنە زێدەکرن ✅`, 'info');
+                }
+                aiFileInput.value = '';
+                renderStudioAiAttachments();
+            });
+        }
+
+        if (aiCameraBtn) {
+            aiCameraBtn.addEventListener('click', () => {
+                if (!window.AiMultiMediaHelper) return;
+                window.AiMultiMediaHelper.openMultiCameraModal({
+                    lang: getActiveAppLang(),
+                    onDone: (photos) => {
+                        if (Array.isArray(photos) && photos.length) {
+                            photos.forEach(p => studioAiAttachments.push(p));
+                            renderStudioAiAttachments();
+                        }
+                    }
+                });
             });
         }
 
         if (codeFileInput) {
-            codeFileInput.addEventListener('change', () => {
-                const file = codeFileInput.files && codeFileInput.files[0];
-                if (!file) return;
-                uploadedCodeFileName = file.name;
-                if (codeFilenameEl) codeFilenameEl.textContent = file.name;
-                const reader = new FileReader();
-                reader.onload = () => {
-                    if (codeInput) codeInput.value = String(reader.result || '');
-                    showStudioStatus(`فایلێ (${file.name}) هاتە خوێندن. نوکە کلیک لسەر "گۆڕینا ڕاستەوخۆ" یان "گۆڕین ب AI" بکە.`, 'info');
-                };
-                reader.readAsText(file, 'utf-8');
+            codeFileInput.addEventListener('change', async () => {
+                const files = codeFileInput.files ? Array.from(codeFileInput.files) : [];
+                if (!files.length) return;
+                uploadedCodeFileName = files.map(f => f.name).join(', ');
+                if (codeFilenameEl) codeFilenameEl.textContent = uploadedCodeFileName;
+                const texts = await Promise.all(files.map(f => f.text().then(t => files.length > 1 ? `/* === ${f.name} === */\n${t}` : t)));
+                if (codeInput) codeInput.value = texts.join('\n\n');
+                showStudioStatus(`فایلێ (${uploadedCodeFileName}) هاتە خوێندن. نوکە کلیک لسەر "گۆڕینا ڕاستەوخۆ" یان "گۆڕین ب AI" بکە.`, 'info');
             });
         }
 
         function renderStudioPreview() {
-            if (!previewListEl || !previewTitleEl) return;
-            const modeLabel = studioMode === 'flashcards' ? 'فلاش کارت' : 'پرسیارێن هەلبژارتن';
-            previewTitleEl.textContent = `پێشبینین و دەستکاریکرن — ${modeLabel} (${studioDraftItems.length} دانە)`;
-
-            if (studioDraftItems.length === 0) {
-                previewListEl.innerHTML = `
-                    <div style="text-align:center; padding:26px; color:var(--secondary-text); font-size:0.9rem;">
-                        چ ${modeLabel} نەهاتینە ئامادەکرن. ب AI چێبکە، فایلێ کۆدێ ئەپلود بکە، یان ب دەستی زێدە بکە.
-                    </div>
-                `;
-                return;
+            if (apStudioCtrl) {
+                apStudioCtrl.render();
             }
-
-            if (studioMode === 'flashcards') {
-                previewListEl.innerHTML = studioDraftItems.map((item, idx) => `
-                    <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--bg-color); display:flex; flex-direction:column; gap:8px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <strong style="font-size:0.86rem; color:#0ea5e9;">فلاش کارت #${idx + 1}</strong>
-                            <button type="button" class="btn-delete-action ap-studio-del-btn" data-idx="${idx}" style="padding:4px 10px; font-size:0.78rem;">
-                                <i class="fas fa-trash"></i> ژێبرن
-                            </button>
-                        </div>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
-                            <div>
-                                <label style="font-size:0.75rem; color:var(--secondary-text);">ڕووێ پێشێ (پرسیار / زاراوە):</label>
-                                <textarea class="ap-fc-edit-front" data-idx="${idx}" rows="2" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">${esc(item.front)}</textarea>
-                            </div>
-                            <div>
-                                <label style="font-size:0.75rem; color:var(--secondary-text);">ڕووێ پشتێ (بەرسڤ / پێناسە):</label>
-                                <textarea class="ap-fc-edit-back" data-idx="${idx}" rows="2" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">${esc(item.back)}</textarea>
-                            </div>
-                        </div>
-                        <input type="text" class="ap-fc-edit-hint" data-idx="${idx}" value="${esc(item.hint || '')}" placeholder="تێبینی / Hint (ئیختیاری)" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.83rem; box-sizing:border-box;">
-                    </div>
-                `).join('');
-
-                previewListEl.querySelectorAll('.ap-fc-edit-front').forEach(el => {
-                    el.addEventListener('input', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        if (studioDraftItems[i]) studioDraftItems[i].front = el.value;
-                    });
-                });
-                previewListEl.querySelectorAll('.ap-fc-edit-back').forEach(el => {
-                    el.addEventListener('input', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        if (studioDraftItems[i]) studioDraftItems[i].back = el.value;
-                    });
-                });
-                previewListEl.querySelectorAll('.ap-fc-edit-hint').forEach(el => {
-                    el.addEventListener('input', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        if (studioDraftItems[i]) studioDraftItems[i].hint = el.value;
-                    });
-                });
-            } else {
-                previewListEl.innerHTML = studioDraftItems.map((item, idx) => `
-                    <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--bg-color); display:flex; flex-direction:column; gap:8px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <strong style="font-size:0.86rem; color:#7c3aed;">پرسیار #${idx + 1}</strong>
-                            <button type="button" class="btn-delete-action ap-studio-del-btn" data-idx="${idx}" style="padding:4px 10px; font-size:0.78rem;">
-                                <i class="fas fa-trash"></i> ژێبرن
-                            </button>
-                        </div>
-                        <textarea class="ap-qz-edit-q" data-idx="${idx}" rows="2" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">${esc(item.question)}</textarea>
-                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:6px;">
-                            ${(item.options || ['', '', '', '']).map((opt, oIdx) => `
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <input type="radio" name="ap-qz-correct-${idx}" class="ap-qz-edit-correct" data-idx="${idx}" value="${oIdx}" ${Number(item.correctIndex) === oIdx ? 'checked' : ''} title="بەرسڤا درست">
-                                    <input type="text" class="ap-qz-edit-opt" data-idx="${idx}" data-opt="${oIdx}" value="${esc(opt)}" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
-                                </div>
-                            `).join('')}
-                        </div>
-                        <input type="text" class="ap-qz-edit-exp" data-idx="${idx}" value="${esc(item.explanation || '')}" placeholder="شیکار و ڕوونکردنەوە (ئیختیاری)" style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.83rem; box-sizing:border-box;">
-                    </div>
-                `).join('');
-
-                previewListEl.querySelectorAll('.ap-qz-edit-q').forEach(el => {
-                    el.addEventListener('input', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        if (studioDraftItems[i]) studioDraftItems[i].question = el.value;
-                    });
-                });
-                previewListEl.querySelectorAll('.ap-qz-edit-opt').forEach(el => {
-                    el.addEventListener('input', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        const o = Number(el.getAttribute('data-opt'));
-                        if (studioDraftItems[i] && Array.isArray(studioDraftItems[i].options)) {
-                            studioDraftItems[i].options[o] = el.value;
-                        }
-                    });
-                });
-                previewListEl.querySelectorAll('.ap-qz-edit-correct').forEach(el => {
-                    el.addEventListener('change', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        if (studioDraftItems[i]) studioDraftItems[i].correctIndex = Number(el.value) || 0;
-                    });
-                });
-                previewListEl.querySelectorAll('.ap-qz-edit-exp').forEach(el => {
-                    el.addEventListener('input', () => {
-                        const i = Number(el.getAttribute('data-idx'));
-                        if (studioDraftItems[i]) studioDraftItems[i].explanation = el.value;
-                    });
-                });
-            }
-
-            previewListEl.querySelectorAll('.ap-studio-del-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const i = Number(btn.getAttribute('data-idx'));
-                    studioDraftItems.splice(i, 1);
-                    renderStudioPreview();
-                });
-            });
         }
+        renderStudioPreview();
 
         async function runStudioAiRequest(actionType) {
-            const studioLang = normLang(langSel ? langSel.value : '', '');
-            if (!studioLang) {
+            const selectedLang = getApStudioLangSelection();
+            if (!selectedLang) {
                 showStudioStatus(apt('langReqErr'), 'error');
                 if (langSel) langSel.focus();
                 return;
             }
+            const isAllMode = selectedLang === 'all';
+            const genLang = isAllMode ? getActiveAppLang() : selectedLang;
+
             const btn = actionType === 'convert_code' ? codeAiBtn : aiGenBtn;
             const origHtml = btn ? btn.innerHTML : '';
             if (btn) {
@@ -2982,10 +3059,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             try {
                 showStudioStatus('AI...', 'info');
-                const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
-                const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
-                const studioHeaders = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
-                if (activeKey) studioHeaders['x-custom-key'] = activeKey;
+                const { headers: studioHeaders, model: activeModel } = getApStudioAiHeaders();
                 const resp = await fetch('/api/gemini/generate-study-items', {
                     method: 'POST',
                     headers: studioHeaders,
@@ -2999,13 +3073,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         stage: gradeSel.value === 'univ' && stageSel ? stageSel.value : '',
                         subject: getResolvedStudioSubject(),
                         chapter: chapterInput ? chapterInput.value.trim() : '',
-                        lang: studioLang,
+                        lang: genLang,
                         count: countSel ? Number(countSel.value) : 10,
                         topicNotes: notesInput ? notesInput.value.trim() : '',
                         sourceCode: actionType === 'convert_code' && codeInput ? codeInput.value : '',
-                        fileData: actionType === 'generate' ? uploadedAiFileBase64 : '',
-                        fileType: actionType === 'generate' ? uploadedAiFileType : '',
-                        fileName: uploadedCodeFileName
+                        fileName: uploadedCodeFileName,
+                        attachments: actionType === 'generate' && window.AiMultiMediaHelper
+                            ? window.AiMultiMediaHelper.buildApiAttachmentsPayload(studioAiAttachments)
+                            : []
                     })
                 });
                 const data = await resp.json().catch(() => ({}));
@@ -3016,9 +3091,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (newItems.length === 0) {
                     throw new Error('چ کارت یان پرسیار ژ ڤی کۆد/دەقی نەهاتنە دەرهێنان.');
                 }
-                studioDraftItems = [...studioDraftItems, ...newItems];
-                renderStudioPreview();
-                showStudioStatus(`${newItems.length} دانە ب سەرکەفتوویی هاتنە ئامادەکرن! دەستکاریێ بکە یان بەلاڤ بکە. ✅`, 'success');
+                if (apStudioCtrl) {
+                    apStudioCtrl.addItems(newItems, genLang);
+                    if (isAllMode) {
+                        await apStudioCtrl.translateAll(btn);
+                    } else {
+                        showStudioStatus(`${newItems.length} دانە ب سەرکەفتوویی هاتنە ئامادەکرن! دشێی وەرگێرانی بۆ زمانێن دی بکەی یان بەلاڤ بکەی ✅`, 'success');
+                    }
+                }
             } catch (err) {
                 showStudioStatus(err.message || 'هەڵەیەک چێبوو د پەیوەندیا AI دا.', 'error');
             } finally {
@@ -3034,7 +3114,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (codeParseBtn) {
-            codeParseBtn.addEventListener('click', () => {
+            codeParseBtn.addEventListener('click', async () => {
                 const raw = codeInput ? codeInput.value.trim() : '';
                 if (!raw) {
                     showStudioStatus('تکایە بەراهیێ کۆدەکێ بنڤیسە یان فایلەکێ ئەپلود بکە.', 'error');
@@ -3053,9 +3133,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     showStudioStatus('کۆد ب شێوازێ ڕاستەوخۆ نەهاتە ناسین. کلیک لسەر "گۆڕین ب AI" بکە دا ژیریا دەستکرد بخو بگۆڕیت!', 'error');
                     return;
                 }
-                studioDraftItems = [...studioDraftItems, ...parsed];
-                renderStudioPreview();
-                showStudioStatus(`${parsed.length} دانە ڕاستەوخۆ ژ کۆدێ هاتنە گۆڕین! ✅`, 'success');
+                const selLang = getApStudioLangSelection();
+                const seedLang = (selLang && selLang !== 'all') ? selLang : getActiveAppLang();
+                if (apStudioCtrl) {
+                    apStudioCtrl.addItems(parsed, seedLang);
+                    if (selLang === 'all') {
+                        await apStudioCtrl.translateAll(codeParseBtn);
+                    } else {
+                        showStudioStatus(`${parsed.length} دانە ڕاستەوخۆ ژ کۆدێ هاتنە گۆڕین! ✅`, 'success');
+                    }
+                }
             });
         }
 
@@ -3072,126 +3159,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (addManualBtn) {
             addManualBtn.addEventListener('click', () => {
                 const ch = chapterInput ? chapterInput.value.trim() : '';
-                if (studioMode === 'flashcards') {
-                    studioDraftItems.push({ front: '', back: '', hint: '', chapter: ch });
-                } else {
-                    studioDraftItems.push({
+                const selLang = getApStudioLangSelection();
+                const seedLang = (selLang && selLang !== 'all') ? selLang : getActiveAppLang();
+                const item = studioMode === 'flashcards'
+                    ? { front: '', back: '', hint: '', chapter: ch }
+                    : {
                         question: '',
                         options: ['بژاردە A', 'بژاردە B', 'بژاردە C', 'بژاردە D'],
                         correctIndex: 0,
                         explanation: '',
                         chapter: ch,
                         difficulty: 'ناوەند'
-                    });
+                    };
+                if (apStudioCtrl) {
+                    apStudioCtrl.addItems([item], seedLang);
                 }
-                renderStudioPreview();
             });
         }
 
         if (clearBtn) {
             clearBtn.addEventListener('click', () => {
-                studioDraftItems = [];
-                renderStudioPreview();
+                if (apStudioCtrl) apStudioCtrl.clear();
                 if (statusEl) statusEl.style.display = 'none';
             });
         }
 
         if (publishBtn) {
             publishBtn.addEventListener('click', () => {
-                const lang = normLang(langSel ? langSel.value : '', '');
-                if (!lang) {
-                    showStudioStatus(apt('langReqErr'), 'error');
-                    if (langSel) langSel.focus();
-                    return;
-                }
-                if (studioDraftItems.length === 0) {
-                    showStudioStatus('چ دانە د لیستا پێشبینینێ دا نینن بۆ بەلاڤکرنێ.', 'error');
-                    return;
-                }
-                const grade = gradeSel.value || '12';
-                const branch = (['10', '11', '12'].includes(String(grade)) && branchSel) ? (branchSel.value || '') : '';
-                if (['10', '11', '12'].includes(String(grade)) && !branch) {
-                    showStudioStatus(apt('branchReqErr'), 'error');
-                    if (branchSel) branchSel.focus();
-                    return;
-                }
-                const departmentId = (grade === 'univ' && deptSel) ? deptSel.value : '';
-                const stage = (grade === 'univ' && stageSel) ? stageSel.value : '';
-                const subject = getResolvedStudioSubject();
-                if (grade === 'univ' && departmentId && subjectSel.value === '__custom__' && typeof dataStore.addStageSubject === 'function') {
-                    dataStore.addStageSubject({ deptId: departmentId, stage: stage || '1', name: subject });
-                }
-                const defaultChapter = chapterInput ? chapterInput.value.trim() : '';
-
-                const teachers = dataStore.getAllTeachers ? dataStore.getAllTeachers() : [];
-                const activeCf = (window.CloudflareLessons && typeof window.CloudflareLessons.getCurrentUser === 'function')
-                    ? window.CloudflareLessons.getCurrentUser()
-                    : null;
-                const activeProfile = (() => { try { return JSON.parse(localStorage.getItem('app_user_profile') || 'null'); } catch (e) { return null; } })();
-                const fallbackTeacher = {
-                    id: (activeCf && activeCf.id) ? String(activeCf.id) : ((activeProfile && activeProfile.teacherId) || 'admin'),
-                    name: (activeCf && activeCf.full_name) || (activeProfile && activeProfile.name) || apt('adminDefault')
-                };
-                const matchedTeacher = teachers.find(t => normLang(t.lang || t.dialect, 'ku_ba') === lang && dataStore.matchesSubject(t.subject, subject, departmentId)) ||
-                    fallbackTeacher;
-
-                if (studioMode === 'flashcards') {
-                    const validCards = studioDraftItems
-                        .filter(c => String(c.front || '').trim() && String(c.back || '').trim())
-                        .map(c => ({
-                            teacherId: matchedTeacher.id,
-                            teacherName: matchedTeacher.name,
-                            grade,
-                            branch,
-                            departmentId,
-                            stage,
-                            subject,
-                            chapter: c.chapter || defaultChapter,
-                            front: String(c.front).trim(),
-                            back: String(c.back).trim(),
-                            hint: String(c.hint || '').trim(),
-                            lang,
-                            status: 'approved'
-                        }));
-                    if (validCards.length === 0) {
-                        showStudioStatus('تکایە ڕووێ پێشێ و پشتێ یێ فلاش کارتان تژی بکە.', 'error');
-                        return;
-                    }
-                    const saved = dataStore.saveFlashcardsBatch(validCards);
-                    showStudioStatus(`${saved.length} فلاش کارت ب سەرکەفتوویی ل بابەتێ (${subject}) هاتنە بەلاڤکرن! ✅`, 'success');
-                    studioDraftItems = [];
-                    renderStudioPreview();
-                    renderApprovals();
-                } else {
-                    const validQuizzes = studioDraftItems
-                        .filter(q => String(q.question || '').trim() && Array.isArray(q.options) && q.options.length >= 2)
-                        .map(q => ({
-                            teacherId: matchedTeacher.id,
-                            teacherName: matchedTeacher.name,
-                            grade,
-                            branch,
-                            departmentId,
-                            stage,
-                            subject,
-                            chapter: q.chapter || defaultChapter,
-                            question: String(q.question).trim(),
-                            options: q.options.map(o => String(o).trim()),
-                            correctIndex: Number(q.correctIndex) || 0,
-                            explanation: String(q.explanation || '').trim(),
-                            difficulty: q.difficulty || 'ناوەند',
-                            lang,
-                            status: 'approved'
-                        }));
-                    if (validQuizzes.length === 0) {
-                        showStudioStatus('تکایە دەقێ پرسیار و بژاردان تژی بکە.', 'error');
-                        return;
-                    }
-                    const saved = dataStore.saveQuizzesBatch(validQuizzes);
-                    showStudioStatus(`${saved.length} پرسیارێن هەلبژارتن ب سەرکەفتوویی ل بابەتێ (${subject}) هاتنە بەلاڤکرن! ✅`, 'success');
-                    studioDraftItems = [];
-                    renderStudioPreview();
-                    renderApprovals();
-                }
+                if (apStudioCtrl) apStudioCtrl.publishSelected();
             });
         }
     }

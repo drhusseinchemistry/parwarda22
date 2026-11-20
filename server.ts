@@ -9,6 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import * as webPush from 'web-push';
 import multer from 'multer';
+import zlib from 'zlib';
 import { generatePowerPointHtml, PresentationData } from './slide-template-engine.js';
 
 dotenv.config();
@@ -681,7 +682,8 @@ Return STRICT JSON complying with the requested schema. No markdown formatting o
         sourceCode = '',
         fileData = '',
         fileType = '',
-        fileName = ''
+        fileName = '',
+        attachments = []
       } = req.body || {};
 
       const targetMode = mode === 'quizzes' ? 'quizzes' : 'flashcards';
@@ -700,8 +702,40 @@ Return STRICT JSON complying with the requested schema. No markdown formatting o
           : 'Kurdish Badini (کوردی بادینی / بهديني)';
 
       const promptParts: any[] = [];
+      const extractedTextBlocks: string[] = [];
 
-      if (fileData && typeof fileData === 'string') {
+      if (Array.isArray(attachments) && attachments.length > 0) {
+        attachments.slice(0, 12).forEach((att: any, idx: number) => {
+          if (!att || typeof att !== 'object') return;
+          const attName = String(att.name || `file-${idx + 1}`).slice(0, 180);
+          const rawMime = String(att.inlineMime || att.mimeType || '').toLowerCase();
+          const rawB64 = typeof att.base64Data === 'string' ? att.base64Data : '';
+          const cleanB64 = rawB64.replace(/^data:[^;]+;base64,/, '');
+          const isInlineAllowed =
+            rawMime &&
+            (rawMime.startsWith('image/') ||
+              rawMime === 'application/pdf' ||
+              rawMime.startsWith('audio/') ||
+              rawMime.startsWith('video/'));
+
+          if (cleanB64 && isInlineAllowed) {
+            promptParts.push({
+              inlineData: {
+                mimeType: rawMime,
+                data: cleanB64
+              }
+            });
+            extractedTextBlocks.push(`[Attached Media #${idx + 1}: "${attName}" (${rawMime})]`);
+          }
+          if (typeof att.extractedText === 'string' && att.extractedText.trim()) {
+            extractedTextBlocks.push(
+              `[Attached File #${idx + 1}: "${attName}" (${rawMime || 'text'})]\n${att.extractedText.slice(0, 45000)}`
+            );
+          }
+        });
+      }
+
+      if (fileData && typeof fileData === 'string' && promptParts.length === 0) {
         const detectedMime = fileType || (fileData.match(/^data:([^;]+);base64,/)?.[1] || '');
         if (detectedMime && (detectedMime.startsWith('image/') || detectedMime === 'application/pdf')) {
           const cleanBase64 = fileData.replace(/^data:[^;]+;base64,/, '');
@@ -717,7 +751,7 @@ Return STRICT JSON complying with the requested schema. No markdown formatting o
       }
 
       const trimmedCode = String(sourceCode || '').slice(0, 120000);
-      if (targetAction === 'convert_code' && !trimmedCode && promptParts.length === 0) {
+      if (targetAction === 'convert_code' && !trimmedCode && promptParts.length === 0 && extractedTextBlocks.length === 0) {
         return res.status(400).json({
           success: false,
           error: 'تکایە کۆد یان فایلێ بنڤیسە بۆ گۆڕینێ'
@@ -733,7 +767,9 @@ Return STRICT JSON complying with the requested schema. No markdown formatting o
               targetMode === 'flashcards'
                 ? 'study flashcards (front question/term/concept, back concise accurate answer/formula/definition, optional short memory hint, chapter)'
                 : 'multiple-choice questions with 4 distinct choices, 0-based correctIndex (0..3), and a clear explanation'
-            } for Kurdistan KRG curriculum in ${dialectName}.`;
+            } for Kurdistan KRG curriculum in ${dialectName}. Examine ALL attached images, photos, PDFs, documents, and notes carefully.`;
+
+      const combinedAttachmentsText = extractedTextBlocks.join('\n\n').slice(0, 90000);
 
       const promptText = `
 You are an expert curriculum designer for Kurdistan schools.
@@ -745,6 +781,7 @@ Context:
 - Requested Output Mode: ${targetMode}
 
 ${topicNotes ? `Teacher/Admin Notes or Study Content:\n"""\n${String(topicNotes).slice(0, 30000)}\n"""\n` : ''}
+${combinedAttachmentsText ? `Uploaded Documents & Photos Context:\n"""\n${combinedAttachmentsText}\n"""\n` : ''}
 ${trimmedCode ? `Source Code / File Content to Convert (${fileName || 'code'}):\n\`\`\`\n${trimmedCode}\n\`\`\`\n` : ''}
 
 Task:
@@ -871,6 +908,345 @@ Return STRICT JSON matching the schema. Do not include markdown fences.
       res.status(status >= 400 && status < 600 ? status : 500).json({
         success: false,
         error: err?.message || 'Error occurred while contacting Gemini API'
+      });
+    }
+  });
+
+  // =========================================================================
+  // GEMINI MULTI-LANGUAGE TRANSLATION FOR FLASHCARDS & QUIZZES (1-CLICK)
+  // =========================================================================
+  app.post('/api/gemini/translate-study-items', async (req, res) => {
+    try {
+      const ai = getServerAiClient(req.headers);
+      const {
+        mode = 'flashcards',
+        sourceLang = 'auto',
+        targetLangs = VALID_SERVER_LANGS,
+        items = [],
+        subject = '',
+        grade = '',
+        chapter = ''
+      } = req.body || {};
+
+      const targetMode = mode === 'quizzes' ? 'quizzes' : 'flashcards';
+      if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'No items provided to translate.'
+        });
+      }
+
+      const cleanItems = items.slice(0, 60);
+      const normalizedSource =
+        sourceLang && sourceLang !== 'auto' && sourceLang !== 'all'
+          ? normalizeServerLang(sourceLang, '')
+          : '';
+
+      const requestedTargets = (Array.isArray(targetLangs) && targetLangs.length > 0
+        ? targetLangs
+        : Array.from(VALID_SERVER_LANGS)
+      )
+        .map((l: any) => normalizeServerLang(l, ''))
+        .filter((l: string) => Boolean(l));
+
+      const uniqueTargets = Array.from(new Set(requestedTargets));
+      if (uniqueTargets.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'No valid target languages provided.'
+        });
+      }
+
+      const langDescriptions: Record<string, string> = {
+        ku_ba: 'Kurdish Badini (کوردی بادینی / بەهدینی in Arabic script — use natural Badini grammar like دێ، ڤی، بەرسڤ، هەلبژێرە، چێدکەتن, NOT Sorani)',
+        ku_so: 'Kurdish Sorani (کوردی سۆرانی in Arabic script — use natural Sorani grammar like دەبێت، وەڵام، هەڵبژێرە، دەکات, NOT Badini)',
+        ar: 'Modern Standard Arabic (العربية الفصحى التعليمية)',
+        en: 'Clear Academic English',
+        syr: 'Syriac / Sureth (ܣܘܪܝܝܐ in Syriac script, clear educational terminology)'
+      };
+
+      const translateModel = req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen';
+      const resolvedModel = resolveServerModel(String(translateModel));
+      const useFallback = hasRequestCustomKey(req.headers);
+
+      const responseSchema =
+        targetMode === 'flashcards'
+          ? {
+              type: Type.OBJECT,
+              properties: {
+                items: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      front: { type: Type.STRING },
+                      back: { type: Type.STRING },
+                      hint: { type: Type.STRING },
+                      chapter: { type: Type.STRING }
+                    },
+                    required: ['front', 'back']
+                  }
+                }
+              },
+              required: ['items']
+            }
+          : {
+              type: Type.OBJECT,
+              properties: {
+                items: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      question: { type: Type.STRING },
+                      options: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING }
+                      },
+                      correctIndex: { type: Type.INTEGER },
+                      explanation: { type: Type.STRING },
+                      chapter: { type: Type.STRING },
+                      difficulty: { type: Type.STRING }
+                    },
+                    required: ['question', 'options', 'correctIndex', 'explanation']
+                  }
+                }
+              },
+              required: ['items']
+            };
+
+      const translations: Record<string, any[]> = {};
+      const failedLangs: Record<string, string> = {};
+
+      await Promise.all(
+        uniqueTargets.map(async (targetLang) => {
+          if (normalizedSource && targetLang === normalizedSource) {
+            translations[targetLang] = cleanItems.map((it: any) =>
+              targetMode === 'flashcards'
+                ? {
+                    front: String(it?.front || '').trim(),
+                    back: String(it?.back || '').trim(),
+                    hint: String(it?.hint || '').trim(),
+                    chapter: String(it?.chapter || chapter || '').trim()
+                  }
+                : {
+                    question: String(it?.question || '').trim(),
+                    options: Array.isArray(it?.options) ? it.options.map((o: any) => String(o ?? '').trim()).slice(0, 4) : ['', '', '', ''],
+                    correctIndex: Number(it?.correctIndex) || 0,
+                    explanation: String(it?.explanation || '').trim(),
+                    chapter: String(it?.chapter || chapter || '').trim(),
+                    difficulty: String(it?.difficulty || '').trim()
+                  }
+            );
+            return;
+          }
+
+          const langDesc = langDescriptions[targetLang] || targetLang;
+          const promptText = `
+You are an expert educational translator for Kurdistan KRG curriculum.
+Context: Subject="${subject || 'General'}", Grade="${grade || ''}", Chapter="${chapter || ''}".
+Task: Translate EVERY item in the input JSON array below from ${normalizedSource || 'the source language'} into ${langDesc}.
+
+Strict Rules:
+1. Keep the EXACT SAME number of items (${cleanItems.length}) in the EXACT SAME order.
+2. Preserve all mathematical formulas, equations, chemical symbols (e.g., H2O, CO2, x^2, \\frac{a}{b}), numbers, and units accurately.
+3. ${
+            targetMode === 'flashcards'
+              ? 'Translate "front", "back", "hint" (leave empty if empty), and "chapter".'
+              : 'Translate "question", all 4 strings in "options", "explanation", "chapter", and "difficulty". Keep "correctIndex" pointing to the EXACT SAME correct choice (0..3).'
+          }
+4. Do NOT mix dialects (e.g. if translating to Badini ku_ba, use authentic Badini; if Sorani ku_so, use authentic Sorani; if Syriac syr, use Syriac script ܣܘܪܝܝܐ).
+
+Input Items JSON:
+${JSON.stringify(cleanItems)}
+
+Return STRICT JSON matching the schema.
+`;
+
+          try {
+            const response = await generateContentWithFallback(
+              ai,
+              resolvedModel,
+              {
+                contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                config: {
+                  systemInstruction:
+                    'You are a precise educational translator. Output strict JSON matching the schema while keeping exact item count, formula accuracy, and correctIndex.',
+                  responseMimeType: 'application/json',
+                  responseSchema
+                }
+              },
+              useFallback
+            );
+
+            const parsed = parseGeminiJson(response.text || '{}');
+            const outRaw = Array.isArray(parsed.items) ? parsed.items : [];
+            if (targetMode === 'flashcards') {
+              translations[targetLang] = cleanItems.map((orig: any, idx: number) => {
+                const tr = outRaw[idx] || {};
+                return {
+                  front: String(tr.front || orig.front || '').trim(),
+                  back: String(tr.back || orig.back || '').trim(),
+                  hint: String(tr.hint ?? orig.hint ?? '').trim(),
+                  chapter: String(tr.chapter || orig.chapter || chapter || '').trim()
+                };
+              });
+            } else {
+              translations[targetLang] = cleanItems.map((orig: any, idx: number) => {
+                const tr = outRaw[idx] || {};
+                const origOpts = Array.isArray(orig.options) ? orig.options : [];
+                const trOpts = Array.isArray(tr.options)
+                  ? tr.options.map((o: any) => String(o ?? '').trim()).filter(Boolean).slice(0, 4)
+                  : [];
+                while (trOpts.length < 4) {
+                  trOpts.push(String(origOpts[trOpts.length] || `Option ${trOpts.length + 1}`));
+                }
+                const origIdx = Number(orig.correctIndex);
+                const trIdx = Number(tr.correctIndex);
+                const safeIdx =
+                  Number.isInteger(origIdx) && origIdx >= 0 && origIdx < 4
+                    ? origIdx
+                    : Number.isInteger(trIdx) && trIdx >= 0 && trIdx < 4
+                    ? trIdx
+                    : 0;
+                return {
+                  question: String(tr.question || orig.question || '').trim(),
+                  options: trOpts,
+                  correctIndex: safeIdx,
+                  explanation: String(tr.explanation ?? orig.explanation ?? '').trim(),
+                  chapter: String(tr.chapter || orig.chapter || chapter || '').trim(),
+                  difficulty: String(tr.difficulty || orig.difficulty || 'ناوەند').trim()
+                };
+              });
+            }
+          } catch (langErr: any) {
+            console.error(`Translation failed for ${targetLang}:`, langErr);
+            failedLangs[targetLang] = langErr?.message || 'Translation failed';
+          }
+        })
+      );
+
+      if (Object.keys(translations).length === 0) {
+        return res.status(500).json({
+          success: false,
+          error: Object.values(failedLangs)[0] || 'Translation failed for all languages.'
+        });
+      }
+
+      res.json({
+        success: true,
+        mode: targetMode,
+        translations,
+        failedLangs
+      });
+    } catch (err: any) {
+      console.error('Error in /api/gemini/translate-study-items:', err);
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      res.status(status >= 400 && status < 600 ? status : 500).json({
+        success: false,
+        error: err?.message || 'Error occurred while translating study items'
+      });
+    }
+  });
+
+  // =========================================================================
+  // UNIVERSAL FILE TEXT EXTRACTOR FOR SUBJECT AI CHAT (DOCX/PPTX/XLSX/ODT/TEXT)
+  // =========================================================================
+  function extractTextFromZipBuffer(buf: Buffer): string {
+    const texts: string[] = [];
+    let offset = 0;
+    while (offset + 30 <= buf.length) {
+      if (buf.readUInt32LE(offset) !== 0x04034b50) {
+        offset++;
+        continue;
+      }
+      const compressionMethod = buf.readUInt16LE(offset + 8);
+      const compressedSize = buf.readUInt32LE(offset + 18);
+      const nameLen = buf.readUInt16LE(offset + 26);
+      const extraLen = buf.readUInt16LE(offset + 28);
+      const dataStart = offset + 30 + nameLen + extraLen;
+      const entryName = buf.subarray(offset + 30, offset + 30 + nameLen).toString('utf8');
+      if (compressedSize > 0 && dataStart + compressedSize <= buf.length) {
+        const lowerName = entryName.toLowerCase();
+        const isReadableXml =
+          (lowerName.endsWith('.xml') || lowerName.endsWith('.txt') || lowerName.endsWith('.html')) &&
+          (lowerName.includes('document') ||
+            lowerName.includes('slide') ||
+            lowerName.includes('sharedstrings') ||
+            lowerName.includes('sheet') ||
+            lowerName.includes('content') ||
+            lowerName.includes('notes') ||
+            !lowerName.includes('theme'));
+        if (isReadableXml) {
+          try {
+            const rawSlice = buf.subarray(dataStart, dataStart + compressedSize);
+            const contentBuf =
+              compressionMethod === 8
+                ? zlib.inflateRawSync(rawSlice)
+                : compressionMethod === 0
+                ? rawSlice
+                : null;
+            if (contentBuf) {
+              const xmlStr = contentBuf.toString('utf8');
+              const stripped = xmlStr
+                .replace(/<\/(w:p|a:p|text:p|tr|div|li|h[1-6]|p)>/gi, '\n')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/&amp;/g, '&')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/[ \t]+/g, ' ')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+              if (stripped) texts.push(stripped);
+            }
+          } catch (_e) {
+            // Skip malformed/encrypted entry
+          }
+        }
+        offset = dataStart + compressedSize;
+      } else {
+        offset += 30 + nameLen + extraLen;
+      }
+    }
+    return texts.join('\n\n').slice(0, 80000);
+  }
+
+  app.post('/api/gemini/extract-file-text', express.json({ limit: '25mb' }), (req, res) => {
+    try {
+      const { fileName = '', base64Data = '' } = req.body || {};
+      if (!base64Data || typeof base64Data !== 'string') {
+        return res.status(400).json({ success: false, error: 'Missing file data' });
+      }
+      const cleanB64 = base64Data.replace(/^data:[^;]*;base64,/, '');
+      const buf = Buffer.from(cleanB64, 'base64');
+      let extracted = '';
+
+      // Check ZIP/OOXML signature PK\x03\x04
+      if (buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) {
+        extracted = extractTextFromZipBuffer(buf);
+      }
+      if (!extracted) {
+        // Fallback: decode UTF-8 / Latin readable text runs (strip binary control chars)
+        const utf = buf.toString('utf8');
+        const cleaned = utf
+          .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFD]/g, ' ')
+          .replace(/[ \t]{2,}/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        extracted = cleaned.slice(0, 60000);
+      }
+
+      res.json({
+        success: true,
+        fileName,
+        text: extracted
+      });
+    } catch (err: any) {
+      res.status(500).json({
+        success: false,
+        error: err?.message || 'Failed to extract file text'
       });
     }
   });

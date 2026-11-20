@@ -596,6 +596,7 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
                     <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:6px;"><span data-ap-i18n="v8LangLbl">شێوەزار / زمان</span> <span style="color:#ef4444;">*</span></label>
                     <select id="ap-studio-lang" required data-lang-select="true" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-alt, var(--bg-color)); color:var(--primary-text); font-family:inherit;">
                         <option value="" data-ap-i18n="selectLangOpt">-- زمانێ بەلاڤکرنێ هەلبژێرە --</option>
+                        <option value="all">🌐 هەمی زمان پێکڤە (هەموو زمانەکان)</option>
                         <option value="ku_ba">کوردی بادینی</option>
                         <option value="ku_so">کوردی سۆرانی</option>
                         <option value="ar">العربية</option>
@@ -628,7 +629,7 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
                     <h3 style="margin:0; font-size:1.05rem; color:#0ea5e9;">
                         <i class="fas fa-magic"></i> <span data-ap-i18n="v8AiPanelTitle">شێوازێ ١: چێکرن ب AI</span>
                     </h3>
-                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <label data-ap-i18n="v8CountLbl" style="font-size:0.83rem; font-weight:700;">ژمارە:</label>
                         <select id="ap-studio-count" style="padding:7px 12px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit;">
                             <option value="5">5</option>
@@ -637,9 +638,15 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
                             <option value="20">20</option>
                             <option value="30">30</option>
                         </select>
-                        <label data-ap-i18n="v8PdfLbl" style="font-size:0.82rem; color:var(--secondary-text);">PDF یان وێنە (ئیختیاری):</label>
-                        <input type="file" id="ap-studio-ai-file" accept=".pdf,image/*" style="font-size:0.8rem; max-width:220px;">
+                        <input type="file" id="ap-studio-ai-file" multiple accept="*/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                        <button type="button" id="ap-studio-ai-attach-btn" class="btn-cancel" style="padding:7px 12px; font-size:0.82rem; border-color:rgba(14,165,233,0.45); color:#0ea5e9; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fas fa-paperclip"></i> <span data-ap-i18n="v8MultiFilesBtn">ئەپلودا فایلان (چەند فایل)</span>
+                        </button>
+                        <button type="button" id="ap-studio-ai-camera-btn" class="btn-cancel" style="padding:7px 12px; font-size:0.82rem; border-color:rgba(16,185,129,0.45); color:#10b981; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fas fa-camera"></i> <span data-ap-i18n="v8CameraBtn">کامێرا (چەند وێنە)</span>
+                        </button>
                     </div>
+                    <div id="ap-studio-ai-attachments-bar" style="display:none; padding:8px; border-radius:10px; background:rgba(14,165,233,0.06); border:1px dashed rgba(14,165,233,0.35);"></div>
                     <textarea id="ap-studio-notes" data-ap-ph="v8NotesPh" rows="4" placeholder="ناڤەرۆکا وانێ، یاسایان، یان داخوازیێن خۆ ل ڤێرە بنڤیسە دا AI بکەتە فلاش کارت یان پرسیار..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit; resize:vertical; box-sizing:border-box;"></textarea>
                     <button type="button" id="ap-studio-ai-generate-btn" class="btn-save" style="background:linear-gradient(135deg,#0ea5e9,#2563eb); border:none; padding:10px 16px;">
                         <i class="fas fa-sparkles"></i> <span data-ap-i18n="v8AiGenBtn">چێکرن ب AI</span>
@@ -652,7 +659,7 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
                         <i class="fas fa-file-code"></i> <span data-ap-i18n="v8CodePanelTitle">شێوازێ ٢: ئەپلودا فایلێ کۆدێ (Code -> کارت/پرسیار)</span>
                     </h3>
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <input type="file" id="ap-studio-code-file" accept=".html,.htm,.js,.json,.txt,.csv" style="font-size:0.82rem;">
+                        <input type="file" id="ap-studio-code-file" multiple accept=".html,.htm,.js,.json,.txt,.csv" style="font-size:0.82rem;">
                         <span id="ap-studio-code-filename" style="font-size:0.78rem; color:var(--secondary-text);">HTML, JS, JSON, CSV, TXT</span>
                     </div>
                     <textarea id="ap-studio-code-input" rows="4" dir="ltr" placeholder="Paste JSON / JS array / HTML flashcard or quiz code / CSV / Q&A text here..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:monospace; font-size:0.82rem; resize:vertical; box-sizing:border-box;"></textarea>
@@ -944,6 +951,8 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
     <script src="auth-guard.js"></script>
     <script src="google-drive-integration.js"></script>
     <script src="cloudflare-lessons.js"></script>
+    <script src="multi-lang-study-studio.js"></script>
+    <script src="ai-multi-media-helper.js"></script>
     <script src="admin-panel-script.js"></script>
 <script id="yt-fix">
 (function(){

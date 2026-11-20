@@ -1759,22 +1759,34 @@ document.addEventListener('DOMContentLoaded', function () {
     const fcLangSelect = document.getElementById('fc-lang');
     const tdLangSelect = document.getElementById('td-lang-select');
 
+    function getStudyLangSelection(selEl) {
+        if (!selEl) return '';
+        const raw = String(selEl.value || '').trim().toLowerCase();
+        if (!raw) return '';
+        if (raw === 'all') return 'all';
+        return normLang(raw, '');
+    }
+
     function refreshPublishLangSelectOptions() {
+        const activeAppLang = getActiveAppLang();
         const selects = [
-            { el: aiLangSelect, includeEmpty: true },
-            { el: malzamaLangSelect, includeEmpty: true },
-            { el: videoLangSelect, includeEmpty: true },
-            { el: quizLangSelect, includeEmpty: true },
-            { el: fcLangSelect, includeEmpty: true },
-            { el: document.getElementById('prof-lang'), includeEmpty: true }
+            { el: aiLangSelect, includeEmpty: true, includeAll: false },
+            { el: malzamaLangSelect, includeEmpty: true, includeAll: false },
+            { el: videoLangSelect, includeEmpty: true, includeAll: false },
+            { el: quizLangSelect, includeEmpty: true, includeAll: true },
+            { el: fcLangSelect, includeEmpty: true, includeAll: true },
+            { el: document.getElementById('prof-lang'), includeEmpty: true, includeAll: false }
         ];
-        selects.forEach(({ el, includeEmpty }) => {
+        selects.forEach(({ el, includeEmpty, includeAll }) => {
             if (!el) return;
             const prev = el.value;
             if (typeof window.renderLanguageSelectOptions === 'function') {
-                el.innerHTML = window.renderLanguageSelectOptions(prev, includeEmpty);
+                el.innerHTML = window.renderLanguageSelectOptions(prev === 'all' ? '' : prev, includeEmpty);
             } else if (includeEmpty && el.options && el.options[0]) {
                 el.options[0].textContent = tdt('selectPublishLangPh');
+            }
+            if (includeAll && window.MultiLangStudyStudio && typeof window.MultiLangStudyStudio.ensureAllOptionOnSelect === 'function') {
+                window.MultiLangStudyStudio.ensureAllOptionOnSelect(el, activeAppLang);
             }
             if (prev) el.value = prev;
         });
@@ -2593,8 +2605,74 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. ADD QUIZ QUESTION (MCQ)
     // ==========================================
     const addQuizForm = document.getElementById('add-quiz-form');
+    const tdQuizManualTranslateBtn = document.getElementById('td-quiz-manual-translate-btn');
+
+    function sendManualQuizToMultiLangStudio(triggerBtn) {
+        const quizScope = hierarchyControllers.quiz ? hierarchyControllers.quiz.getValues() : {
+            grade: quizGradeSelect.value,
+            branch: (document.getElementById('quiz-branch') || {}).value || '',
+            departmentId: '',
+            stage: '',
+            subject: (document.getElementById('quiz-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
+        };
+        const { grade, branch, departmentId, stage } = quizScope;
+        if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
+            showSubmissionToast(tdt('scopeDeniedTitle'), tdt('scopeDeniedMsg'), false);
+            return;
+        }
+        if (['10', '11', '12'].includes(String(grade)) && !branch) {
+            showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
+            if (hierarchyControllers.quiz) hierarchyControllers.quiz.focusBranch();
+            return;
+        }
+        const chapter = document.getElementById('quiz-chapter').value.trim();
+        const question = document.getElementById('quiz-question').value.trim();
+        const opt0 = document.getElementById('quiz-opt-0').value.trim();
+        const opt1 = document.getElementById('quiz-opt-1').value.trim();
+        const opt2 = document.getElementById('quiz-opt-2').value.trim();
+        const opt3 = document.getElementById('quiz-opt-3').value.trim();
+        const correctIndex = Number(document.getElementById('quiz-correct-index').value) || 0;
+        const explanation = document.getElementById('quiz-explanation') ? document.getElementById('quiz-explanation').value.trim() : '';
+
+        if (!question || !opt0 || !opt1) {
+            showSubmissionToast(tdt('missingInfoTitle'), tdt('qzNoValid'), false);
+            return;
+        }
+        const selectedLang = getStudyLangSelection(quizLangSelect);
+        const seedLang = (selectedLang && selectedLang !== 'all') ? selectedLang : getActiveAppLang();
+        const ctrl = window.__tdQuizStudioController;
+        if (!ctrl) return;
+        ctrl.addItems([{
+            question,
+            options: [opt0, opt1, opt2, opt3],
+            correctIndex,
+            explanation,
+            chapter
+        }], seedLang);
+        const wrap = document.getElementById('td-quiz-studio-preview-wrap');
+        if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        ctrl.translateAll(triggerBtn);
+    }
+
+    if (tdQuizManualTranslateBtn) {
+        tdQuizManualTranslateBtn.addEventListener('click', () => {
+            sendManualQuizToMultiLangStudio(tdQuizManualTranslateBtn);
+        });
+    }
+
     addQuizForm.addEventListener('submit', (e) => {
         e.preventDefault();
+
+        const selectedLang = getStudyLangSelection(quizLangSelect);
+        if (!selectedLang) {
+            showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
+            if (quizLangSelect) quizLangSelect.focus();
+            return;
+        }
+        if (selectedLang === 'all') {
+            sendManualQuizToMultiLangStudio(tdQuizManualTranslateBtn);
+            return;
+        }
 
         const quizScope = hierarchyControllers.quiz ? hierarchyControllers.quiz.getValues() : {
             grade: quizGradeSelect.value,
@@ -2613,12 +2691,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (hierarchyControllers.quiz) hierarchyControllers.quiz.focusBranch();
             return;
         }
-        const lang = quizLangSelect ? normLang(quizLangSelect.value, '') : '';
-        if (!lang) {
-            showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
-            if (quizLangSelect) quizLangSelect.focus();
-            return;
-        }
+        const lang = selectedLang;
         const chapter = document.getElementById('quiz-chapter').value.trim();
         const question = document.getElementById('quiz-question').value.trim();
         const opt0 = document.getElementById('quiz-opt-0').value.trim();
@@ -4290,9 +4363,17 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        // --- A. Teacher Flashcards Studio ---
-        let fcDrafts = [];
+        function getAiReqHeaders() {
+            const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
+            const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+            const headers = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
+            if (activeKey) headers['x-custom-key'] = activeKey;
+            return { headers, model: activeModel };
+        }
+
+        // --- A. Teacher Flashcards Studio (Multi-Language + 1-Click Translate + Selective Publish) ---
         let fcCodeFileName = '';
+        let fcAiAttachments = [];
         const fcStatusEl = document.getElementById('fc-studio-status');
         const fcPreviewWrap = document.getElementById('fc-studio-preview-wrap');
         const fcPreviewList = document.getElementById('fc-studio-preview');
@@ -4300,72 +4381,186 @@ document.addEventListener('DOMContentLoaded', function () {
         const fcCodeFile = document.getElementById('fc-code-file');
         const fcCodeInput = document.getElementById('fc-code-input');
         const fcAiNotes = document.getElementById('fc-ai-notes');
+        const fcAiFilesInput = document.getElementById('fc-ai-files');
+        const fcAiAttachBtn = document.getElementById('fc-ai-attach-btn');
+        const fcAiCameraBtn = document.getElementById('fc-ai-camera-btn');
+        const fcAiAttachmentsBar = document.getElementById('fc-ai-attachments-bar');
         const fcAiCount = document.getElementById('fc-ai-count');
         const fcAiGenBtn = document.getElementById('fc-ai-generate-btn');
         const fcCodeParseBtn = document.getElementById('fc-code-parse-btn');
         const fcCodeAiBtn = document.getElementById('fc-code-ai-btn');
         const fcSubmitBatchBtn = document.getElementById('fc-studio-submit-btn');
         const addFlashcardForm = document.getElementById('add-flashcard-form');
+        const fcManualTranslateBtn = document.getElementById('td-fc-manual-translate-btn');
 
-        function renderFcDrafts() {
-            if (!fcPreviewWrap || !fcPreviewList || !fcCountEl) return;
-            fcPreviewWrap.style.display = fcDrafts.length > 0 ? 'block' : 'none';
-            fcCountEl.textContent = tdt('fcReadyCount', fcDrafts.length);
-            fcPreviewList.innerHTML = fcDrafts.map((c, idx) => `
-                <div style="padding:10px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-color); display:flex; flex-direction:column; gap:6px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <strong style="font-size:0.82rem; color:#0ea5e9;">#${idx + 1}</strong>
-                        <button type="button" class="btn-cancel td-fc-del-btn" data-idx="${idx}" style="padding:2px 9px; font-size:0.75rem; color:#ef4444;">${tdt('fcDelBtn')}</button>
-                    </div>
-                    <input type="text" class="td-fc-front" data-idx="${idx}" value="${escHtml(c.front)}" placeholder="${escHtml(tdt('fcFrontPh'))}" style="padding:7px; border-radius:7px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
-                    <input type="text" class="td-fc-back" data-idx="${idx}" value="${escHtml(c.back)}" placeholder="${escHtml(tdt('fcBackPh'))}" style="padding:7px; border-radius:7px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
-                </div>
-            `).join('');
+        function renderFcAiAttachments() {
+            if (!window.AiMultiMediaHelper || !fcAiAttachmentsBar) return;
+            window.AiMultiMediaHelper.renderAttachmentTray(fcAiAttachmentsBar, fcAiAttachments, {
+                lang: getActiveAppLang(),
+                onRemove: (idx) => {
+                    fcAiAttachments.splice(idx, 1);
+                    renderFcAiAttachments();
+                },
+                onClearAll: () => {
+                    fcAiAttachments = [];
+                    if (fcAiFilesInput) fcAiFilesInput.value = '';
+                    renderFcAiAttachments();
+                }
+            });
+        }
 
-            fcPreviewList.querySelectorAll('.td-fc-front').forEach(el => {
-                el.addEventListener('input', () => {
-                    const i = Number(el.getAttribute('data-idx'));
-                    if (fcDrafts[i]) fcDrafts[i].front = el.value;
+        if (fcAiAttachBtn && fcAiFilesInput) {
+            fcAiAttachBtn.addEventListener('click', () => fcAiFilesInput.click());
+            fcAiFilesInput.addEventListener('change', async () => {
+                if (!fcAiFilesInput.files || !fcAiFilesInput.files.length || !window.AiMultiMediaHelper) return;
+                setInlineStatus(fcStatusEl, `(${fcAiFilesInput.files.length}) ...`, 'info');
+                const { headers } = getAiReqHeaders();
+                const res = await window.AiMultiMediaHelper.processSelectedFiles(fcAiFilesInput.files, {
+                    lang: getActiveAppLang(),
+                    headers
                 });
+                if (res.items && res.items.length) {
+                    res.items.forEach(item => fcAiAttachments.push(item));
+                }
+                if (res.errors && res.errors.length) {
+                    setInlineStatus(fcStatusEl, res.errors.join(' | '), 'error');
+                } else if (res.items && res.items.length) {
+                    setInlineStatus(fcStatusEl, tdt('fcFileRead', res.items.map(i => i.name).join(', ')), 'info');
+                }
+                fcAiFilesInput.value = '';
+                renderFcAiAttachments();
             });
-            fcPreviewList.querySelectorAll('.td-fc-back').forEach(el => {
-                el.addEventListener('input', () => {
-                    const i = Number(el.getAttribute('data-idx'));
-                    if (fcDrafts[i]) fcDrafts[i].back = el.value;
-                });
-            });
-            fcPreviewList.querySelectorAll('.td-fc-del-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    fcDrafts.splice(Number(btn.getAttribute('data-idx')), 1);
-                    renderFcDrafts();
+        }
+
+        if (fcAiCameraBtn) {
+            fcAiCameraBtn.addEventListener('click', () => {
+                if (!window.AiMultiMediaHelper) return;
+                window.AiMultiMediaHelper.openMultiCameraModal({
+                    lang: getActiveAppLang(),
+                    onDone: (photos) => {
+                        if (Array.isArray(photos) && photos.length) {
+                            photos.forEach(p => fcAiAttachments.push(p));
+                            renderFcAiAttachments();
+                        }
+                    }
                 });
             });
         }
 
+        if (fcSubmitBatchBtn) fcSubmitBatchBtn.style.display = 'none';
+        if (fcPreviewList) fcPreviewList.style.maxHeight = 'none';
+
+        const fcController = window.MultiLangStudyStudio
+            ? window.MultiLangStudyStudio.createController({
+                instanceId: 'td_fc',
+                mode: 'flashcards',
+                containerEl: fcPreviewList,
+                wrapperEl: fcPreviewWrap,
+                getActiveUiLang: () => getActiveAppLang(),
+                getScopeMeta: () => {
+                    const sc = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
+                        grade: fcGradeEl ? fcGradeEl.value : '12',
+                        branch: (document.getElementById('fc-branch') || {}).value || '',
+                        departmentId: '',
+                        stage: '',
+                        subject: fcSubjectEl ? fcSubjectEl.value : (currentTeacher.subject || 'کیمیا')
+                    };
+                    return { ...sc, chapter: fcChapterEl ? fcChapterEl.value.trim() : '' };
+                },
+                getAiHeadersAndModel: getAiReqHeaders,
+                onStatus: (msg, kind) => setInlineStatus(fcStatusEl, msg, kind),
+                onCountChange: (activeCount, totalCount) => {
+                    if (fcCountEl) fcCountEl.textContent = tdt('fcReadyCount', totalCount || activeCount);
+                },
+                onPublish: (langBatches, excludedLangs) => {
+                    const fcScope = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
+                        grade: fcGradeEl ? fcGradeEl.value : '12',
+                        branch: (document.getElementById('fc-branch') || {}).value || '',
+                        departmentId: '',
+                        stage: '',
+                        subject: fcSubjectEl ? fcSubjectEl.value : (currentTeacher.subject || 'کیمیا')
+                    };
+                    const { grade, branch, departmentId, stage, subject } = fcScope;
+                    if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
+                        setInlineStatus(fcStatusEl, tdt('scopeDeniedMsg'), 'error');
+                        return false;
+                    }
+                    if (['10', '11', '12'].includes(String(grade)) && !branch) {
+                        setInlineStatus(fcStatusEl, tdt('branchReqErr'), 'error');
+                        showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
+                        if (hierarchyControllers.fc) hierarchyControllers.fc.focusBranch();
+                        return false;
+                    }
+                    const ch = fcChapterEl ? fcChapterEl.value.trim() : '';
+                    const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+
+                    let totalSaved = 0;
+                    const publishedLangs = [];
+                    langBatches.forEach(({ lang, items }) => {
+                        const valid = items.map(c => ({
+                            teacherId: currentTeacher.id,
+                            teacherName: currentTeacher.name,
+                            grade,
+                            branch,
+                            departmentId,
+                            stage,
+                            subject,
+                            chapter: c.chapter || ch,
+                            front: String(c.front).trim(),
+                            back: String(c.back).trim(),
+                            hint: String(c.hint || '').trim(),
+                            lang,
+                            status: finalStatus
+                        }));
+                        if (valid.length > 0) {
+                            const saved = dataStore.saveFlashcardsBatch(valid);
+                            totalSaved += saved.length;
+                            publishedLangs.push(`${lang} (${saved.length})`);
+                        }
+                    });
+
+                    if (!totalSaved) {
+                        setInlineStatus(fcStatusEl, tdt('fcNoValid'), 'error');
+                        return false;
+                    }
+                    refreshTeacherProfileUI();
+                    const detailNote = `${publishedLangs.join(' • ')}${excludedLangs.length ? ` | Excluded: ${excludedLangs.join(', ')}` : ''}`;
+                    setInlineStatus(fcStatusEl, `${tdt('fcSavedTitle', totalSaved)} (${detailNote})`, 'success');
+                    showSubmissionToast(
+                        tdt('fcSavedTitle', totalSaved),
+                        `${finalStatus === 'approved' ? tdt('fcSavedApproved') : tdt('fcSavedPending')} (${publishedLangs.join(', ')})`
+                    );
+                    return true;
+                }
+            })
+            : null;
+
+        window.__tdFcStudioController = fcController;
+
         const fcCodeFilenameEl = document.getElementById('fc-code-filename');
         if (fcCodeFile) {
-            fcCodeFile.addEventListener('change', () => {
-                const file = fcCodeFile.files && fcCodeFile.files[0];
-                if (!file) return;
-                fcCodeFileName = file.name;
-                if (fcCodeFilenameEl) fcCodeFilenameEl.textContent = file.name;
-                const r = new FileReader();
-                r.onload = () => {
-                    if (fcCodeInput) fcCodeInput.value = String(r.result || '');
-                    setInlineStatus(fcStatusEl, tdt('fcFileRead', file.name), 'info');
-                };
-                r.readAsText(file, 'utf-8');
+            fcCodeFile.addEventListener('change', async () => {
+                const files = fcCodeFile.files ? Array.from(fcCodeFile.files) : [];
+                if (!files.length) return;
+                fcCodeFileName = files.map(f => f.name).join(', ');
+                if (fcCodeFilenameEl) fcCodeFilenameEl.textContent = fcCodeFileName;
+                const texts = await Promise.all(files.map(f => f.text().then(t => files.length > 1 ? `/* === ${f.name} === */\n${t}` : t)));
+                if (fcCodeInput) fcCodeInput.value = texts.join('\n\n');
+                setInlineStatus(fcStatusEl, tdt('fcFileRead', fcCodeFileName), 'info');
             });
         }
 
         async function runFcAi(actionType, triggerBtn) {
-            const lang = fcLangEl ? normLang(fcLangEl.value, '') : '';
-            if (!lang) {
+            const selectedLang = getStudyLangSelection(fcLangEl);
+            if (!selectedLang) {
                 setInlineStatus(fcStatusEl, tdt('langReqErr'), 'error');
                 showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
                 if (fcLangEl) fcLangEl.focus();
                 return;
             }
+            const isAllMode = selectedLang === 'all';
+            const genLang = isAllMode ? getActiveAppLang() : selectedLang;
+
             const orig = triggerBtn ? triggerBtn.innerHTML : '';
             if (triggerBtn) {
                 triggerBtn.disabled = true;
@@ -4373,10 +4568,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             try {
                 setInlineStatus(fcStatusEl, tdt('fcAiWorking'), 'info');
-                const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
-                const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
-                const fcHeaders = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
-                if (activeKey) fcHeaders['x-custom-key'] = activeKey;
+                const { headers: fcHeaders, model: activeModel } = getAiReqHeaders();
                 const fcScope = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
                     grade: fcGradeEl ? fcGradeEl.value : '12',
                     branch: (document.getElementById('fc-branch') || {}).value || '',
@@ -4384,6 +4576,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     stage: '',
                     subject: fcSubjectEl ? fcSubjectEl.value : (currentTeacher.subject || 'کیمیا')
                 };
+                const attachmentsPayload = (actionType === 'generate' && window.AiMultiMediaHelper)
+                    ? window.AiMultiMediaHelper.buildApiAttachmentsPayload(fcAiAttachments)
+                    : [];
                 const resp = await fetch('/api/gemini/generate-study-items', {
                     method: 'POST',
                     headers: fcHeaders,
@@ -4397,20 +4592,26 @@ document.addEventListener('DOMContentLoaded', function () {
                         stage: fcScope.stage,
                         subject: fcScope.subject,
                         chapter: fcChapterEl ? fcChapterEl.value.trim() : '',
-                        lang: lang,
+                        lang: genLang,
                         count: fcAiCount ? Number(fcAiCount.value) : 10,
                         topicNotes: fcAiNotes ? fcAiNotes.value.trim() : '',
                         sourceCode: actionType === 'convert_code' && fcCodeInput ? fcCodeInput.value : '',
-                        fileName: fcCodeFileName
+                        fileName: fcCodeFileName,
+                        attachments: attachmentsPayload
                     })
                 });
                 const data = await resp.json().catch(() => ({}));
                 if (!resp.ok || !data.success) throw new Error(data.error || tdt('fcAiFail'));
                 const items = Array.isArray(data.items) ? data.items : [];
                 if (items.length === 0) throw new Error(tdt('fcAiEmpty'));
-                fcDrafts = [...fcDrafts, ...items];
-                renderFcDrafts();
-                setInlineStatus(fcStatusEl, tdt('fcAiDone', items.length), 'success');
+                if (fcController) {
+                    fcController.addItems(items, genLang);
+                    if (isAllMode) {
+                        await fcController.translateAll(triggerBtn);
+                    } else {
+                        setInlineStatus(fcStatusEl, tdt('fcAiDone', items.length), 'success');
+                    }
+                }
             } catch (err) {
                 setInlineStatus(fcStatusEl, err.message || tdt('fcAiFail'), 'error');
             } finally {
@@ -4432,7 +4633,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
         if (fcCodeParseBtn) {
-            fcCodeParseBtn.addEventListener('click', () => {
+            fcCodeParseBtn.addEventListener('click', async () => {
                 const raw = fcCodeInput ? fcCodeInput.value.trim() : '';
                 if (!raw) {
                     setInlineStatus(fcStatusEl, tdt('fcParseEmpty'), 'error');
@@ -4444,72 +4645,77 @@ document.addEventListener('DOMContentLoaded', function () {
                     setInlineStatus(fcStatusEl, tdt('fcParseFail'), 'error');
                     return;
                 }
-                fcDrafts = [...fcDrafts, ...parsed];
-                renderFcDrafts();
-                setInlineStatus(fcStatusEl, tdt('fcParseDone', parsed.length), 'success');
+                const selLang = getStudyLangSelection(fcLangEl);
+                const seedLang = (selLang && selLang !== 'all') ? selLang : getActiveAppLang();
+                if (fcController) {
+                    fcController.addItems(parsed, seedLang);
+                    if (selLang === 'all') {
+                        await fcController.translateAll(fcCodeParseBtn);
+                    } else {
+                        setInlineStatus(fcStatusEl, tdt('fcParseDone', parsed.length), 'success');
+                    }
+                }
             });
         }
-        if (fcSubmitBatchBtn) {
-            fcSubmitBatchBtn.addEventListener('click', () => {
-                const fcScope = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
-                    grade: fcGradeEl ? fcGradeEl.value : '12',
-                    branch: (document.getElementById('fc-branch') || {}).value || '',
-                    departmentId: '',
-                    stage: '',
-                    subject: fcSubjectEl ? fcSubjectEl.value : (currentTeacher.subject || 'کیمیا')
-                };
-                const { grade, branch, departmentId, stage, subject } = fcScope;
-                if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
-                    setInlineStatus(fcStatusEl, tdt('scopeDeniedMsg'), 'error');
-                    return;
-                }
-                if (['10', '11', '12'].includes(String(grade)) && !branch) {
-                    setInlineStatus(fcStatusEl, tdt('branchReqErr'), 'error');
-                    showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
-                    if (hierarchyControllers.fc) hierarchyControllers.fc.focusBranch();
-                    return;
-                }
-                const lang = fcLangEl ? normLang(fcLangEl.value, '') : '';
-                if (!lang) {
-                    setInlineStatus(fcStatusEl, tdt('langReqErr'), 'error');
-                    showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
-                    if (fcLangEl) fcLangEl.focus();
-                    return;
-                }
-                const ch = fcChapterEl ? fcChapterEl.value.trim() : '';
-                const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
-                const valid = fcDrafts.filter(c => String(c.front || '').trim() && String(c.back || '').trim()).map(c => ({
-                    teacherId: currentTeacher.id,
-                    teacherName: currentTeacher.name,
-                    grade,
-                    branch,
-                    departmentId,
-                    stage,
-                    subject,
-                    chapter: c.chapter || ch,
-                    front: String(c.front).trim(),
-                    back: String(c.back).trim(),
-                    hint: String(c.hint || '').trim(),
-                    lang,
-                    status: finalStatus
-                }));
-                if (!valid.length) {
-                    setInlineStatus(fcStatusEl, tdt('fcNoValid'), 'error');
-                    return;
-                }
-                const saved = dataStore.saveFlashcardsBatch(valid);
-                fcDrafts = [];
-                renderFcDrafts();
-                refreshTeacherProfileUI();
-                showSubmissionToast(
-                    tdt('fcSavedTitle', saved.length),
-                    finalStatus === 'approved' ? tdt('fcSavedApproved') : tdt('fcSavedPending')
-                );
-            });
+
+        function sendManualFcToMultiLangStudio(triggerBtn) {
+            const fcScope = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
+                grade: fcGradeEl ? fcGradeEl.value : '12',
+                branch: (document.getElementById('fc-branch') || {}).value || '',
+                departmentId: '',
+                stage: '',
+                subject: fcSubjectEl ? fcSubjectEl.value : (currentTeacher.subject || 'کیمیا')
+            };
+            const { grade, branch, departmentId, stage } = fcScope;
+            if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
+                setInlineStatus(fcStatusEl, tdt('scopeDeniedMsg'), 'error');
+                return;
+            }
+            if (['10', '11', '12'].includes(String(grade)) && !branch) {
+                setInlineStatus(fcStatusEl, tdt('branchReqErr'), 'error');
+                showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
+                if (hierarchyControllers.fc) hierarchyControllers.fc.focusBranch();
+                return;
+            }
+            const front = (document.getElementById('fc-front') || {}).value?.trim() || '';
+            const back = (document.getElementById('fc-back') || {}).value?.trim() || '';
+            const hint = (document.getElementById('fc-hint') || {}).value?.trim() || '';
+            if (!front || !back) {
+                setInlineStatus(fcStatusEl, tdt('fcNoValid'), 'error');
+                return;
+            }
+            const selLang = getStudyLangSelection(fcLangEl);
+            const seedLang = (selLang && selLang !== 'all') ? selLang : getActiveAppLang();
+            if (fcController) {
+                fcController.addItems([{
+                    front,
+                    back,
+                    hint,
+                    chapter: fcChapterEl ? fcChapterEl.value.trim() : ''
+                }], seedLang);
+                if (fcPreviewWrap) fcPreviewWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                fcController.translateAll(triggerBtn);
+            }
         }
+
+        if (fcManualTranslateBtn) {
+            fcManualTranslateBtn.addEventListener('click', () => sendManualFcToMultiLangStudio(fcManualTranslateBtn));
+        }
+
         if (addFlashcardForm) {
             addFlashcardForm.addEventListener('submit', (e) => {
                 e.preventDefault();
+                const selectedLang = getStudyLangSelection(fcLangEl);
+                if (!selectedLang) {
+                    setInlineStatus(fcStatusEl, tdt('langReqErr'), 'error');
+                    showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
+                    if (fcLangEl) fcLangEl.focus();
+                    return;
+                }
+                if (selectedLang === 'all') {
+                    sendManualFcToMultiLangStudio(fcManualTranslateBtn);
+                    return;
+                }
                 const fcScope = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
                     grade: fcGradeEl ? fcGradeEl.value : '12',
                     branch: (document.getElementById('fc-branch') || {}).value || '',
@@ -4526,13 +4732,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     setInlineStatus(fcStatusEl, tdt('branchReqErr'), 'error');
                     showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
                     if (hierarchyControllers.fc) hierarchyControllers.fc.focusBranch();
-                    return;
-                }
-                const lang = fcLangEl ? normLang(fcLangEl.value, '') : '';
-                if (!lang) {
-                    setInlineStatus(fcStatusEl, tdt('langReqErr'), 'error');
-                    showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
-                    if (fcLangEl) fcLangEl.focus();
                     return;
                 }
                 const front = (document.getElementById('fc-front') || {}).value?.trim() || '';
@@ -4552,7 +4751,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     front,
                     back,
                     hint,
-                    lang,
+                    lang: selectedLang,
                     status: finalStatus
                 });
                 addFlashcardForm.reset();
@@ -4563,15 +4762,19 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        // --- B. Teacher Smart Quiz Converter (AI + Code File Upload) ---
-        let tdQuizDrafts = [];
+        // --- B. Teacher Smart Quiz Converter (Multi-Language + 1-Click Translate + Selective Publish) ---
         let tdQuizCodeFileName = '';
+        let quizAiAttachments = [];
         const qStatusEl = document.getElementById('td-quiz-studio-status');
         const qPreviewWrap = document.getElementById('td-quiz-studio-preview-wrap');
         const qPreviewList = document.getElementById('td-quiz-studio-preview');
         const qCountLabel = document.getElementById('td-quiz-studio-count');
         const qAiCount = document.getElementById('td-quiz-ai-count');
         const qAiNotes = document.getElementById('td-quiz-ai-notes');
+        const qAiFilesInput = document.getElementById('td-quiz-ai-files');
+        const qAiAttachBtn = document.getElementById('td-quiz-ai-attach-btn');
+        const qAiCameraBtn = document.getElementById('td-quiz-ai-camera-btn');
+        const qAiAttachmentsBar = document.getElementById('td-quiz-ai-attachments-bar');
         const qAiBtn = document.getElementById('td-quiz-ai-gen-btn');
         const qCodeFile = document.getElementById('td-quiz-code-file');
         const qCodeInput = document.getElementById('td-quiz-code-input');
@@ -4579,54 +4782,176 @@ document.addEventListener('DOMContentLoaded', function () {
         const qCodeAiBtn = document.getElementById('td-quiz-code-ai-btn');
         const qSubmitBatchBtn = document.getElementById('td-quiz-studio-submit-btn');
 
-        function renderTdQuizDrafts() {
-            if (!qPreviewWrap || !qPreviewList || !qCountLabel) return;
-            qPreviewWrap.style.display = tdQuizDrafts.length > 0 ? 'block' : 'none';
-            qCountLabel.textContent = tdt('qzReadyCount', tdQuizDrafts.length);
-            qPreviewList.innerHTML = tdQuizDrafts.map((q, idx) => `
-                <div style="padding:10px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-color); display:flex; flex-direction:column; gap:6px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <strong style="font-size:0.82rem; color:#7c3aed;">${tdt('qzItemPrefix', idx + 1)}</strong>
-                        <button type="button" class="btn-cancel td-qz-del-btn" data-idx="${idx}" style="padding:2px 9px; font-size:0.75rem; color:#ef4444;">${tdt('fcDelBtn')}</button>
-                    </div>
-                    <div style="font-weight:700; font-size:0.9rem;">${escHtml(q.question)}</div>
-                    <div style="font-size:0.8rem; color:var(--secondary-text);">
-                        ${(q.options || []).map((o, oi) => `<span style="margin-inline-end:10px; ${oi === Number(q.correctIndex) ? 'color:#10b981; font-weight:700;' : ''}">${oi === Number(q.correctIndex) ? '✓ ' : ''}${escHtml(o)}</span>`).join('')}
-                    </div>
-                </div>
-            `).join('');
-            qPreviewList.querySelectorAll('.td-qz-del-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    tdQuizDrafts.splice(Number(btn.getAttribute('data-idx')), 1);
-                    renderTdQuizDrafts();
+        function renderQuizAiAttachments() {
+            if (!window.AiMultiMediaHelper || !qAiAttachmentsBar) return;
+            window.AiMultiMediaHelper.renderAttachmentTray(qAiAttachmentsBar, quizAiAttachments, {
+                lang: getActiveAppLang(),
+                onRemove: (idx) => {
+                    quizAiAttachments.splice(idx, 1);
+                    renderQuizAiAttachments();
+                },
+                onClearAll: () => {
+                    quizAiAttachments = [];
+                    if (qAiFilesInput) qAiFilesInput.value = '';
+                    renderQuizAiAttachments();
+                }
+            });
+        }
+
+        if (qAiAttachBtn && qAiFilesInput) {
+            qAiAttachBtn.addEventListener('click', () => qAiFilesInput.click());
+            qAiFilesInput.addEventListener('change', async () => {
+                if (!qAiFilesInput.files || !qAiFilesInput.files.length || !window.AiMultiMediaHelper) return;
+                setInlineStatus(qStatusEl, `(${qAiFilesInput.files.length}) ...`, 'info');
+                const { headers } = getAiReqHeaders();
+                const res = await window.AiMultiMediaHelper.processSelectedFiles(qAiFilesInput.files, {
+                    lang: getActiveAppLang(),
+                    headers
+                });
+                if (res.items && res.items.length) {
+                    res.items.forEach(item => quizAiAttachments.push(item));
+                }
+                if (res.errors && res.errors.length) {
+                    setInlineStatus(qStatusEl, res.errors.join(' | '), 'error');
+                } else if (res.items && res.items.length) {
+                    setInlineStatus(qStatusEl, tdt('qzFileRead', res.items.map(i => i.name).join(', ')), 'info');
+                }
+                qAiFilesInput.value = '';
+                renderQuizAiAttachments();
+            });
+        }
+
+        if (qAiCameraBtn) {
+            qAiCameraBtn.addEventListener('click', () => {
+                if (!window.AiMultiMediaHelper) return;
+                window.AiMultiMediaHelper.openMultiCameraModal({
+                    lang: getActiveAppLang(),
+                    onDone: (photos) => {
+                        if (Array.isArray(photos) && photos.length) {
+                            photos.forEach(p => quizAiAttachments.push(p));
+                            renderQuizAiAttachments();
+                        }
+                    }
                 });
             });
         }
 
+        if (qSubmitBatchBtn) qSubmitBatchBtn.style.display = 'none';
+        if (qPreviewList) qPreviewList.style.maxHeight = 'none';
+
+        const tdQuizController = window.MultiLangStudyStudio
+            ? window.MultiLangStudyStudio.createController({
+                instanceId: 'td_qz',
+                mode: 'quizzes',
+                containerEl: qPreviewList,
+                wrapperEl: qPreviewWrap,
+                getActiveUiLang: () => getActiveAppLang(),
+                getScopeMeta: () => {
+                    const sc = hierarchyControllers.quiz ? hierarchyControllers.quiz.getValues() : {
+                        grade: quizGradeSelect ? quizGradeSelect.value : '12',
+                        branch: (document.getElementById('quiz-branch') || {}).value || '',
+                        departmentId: '',
+                        stage: '',
+                        subject: (document.getElementById('quiz-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
+                    };
+                    return { ...sc, chapter: (document.getElementById('quiz-chapter') || {}).value?.trim() || '' };
+                },
+                getAiHeadersAndModel: getAiReqHeaders,
+                onStatus: (msg, kind) => setInlineStatus(qStatusEl, msg, kind),
+                onCountChange: (activeCount, totalCount) => {
+                    if (qCountLabel) qCountLabel.textContent = tdt('qzReadyCount', totalCount || activeCount);
+                },
+                onPublish: (langBatches, excludedLangs) => {
+                    const quizScope = hierarchyControllers.quiz ? hierarchyControllers.quiz.getValues() : {
+                        grade: quizGradeSelect ? quizGradeSelect.value : '12',
+                        branch: (document.getElementById('quiz-branch') || {}).value || '',
+                        departmentId: '',
+                        stage: '',
+                        subject: (document.getElementById('quiz-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
+                    };
+                    const { grade, branch, departmentId, stage, subject } = quizScope;
+                    if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
+                        setInlineStatus(qStatusEl, tdt('scopeDeniedMsg'), 'error');
+                        return false;
+                    }
+                    if (['10', '11', '12'].includes(String(grade)) && !branch) {
+                        setInlineStatus(qStatusEl, tdt('branchReqErr'), 'error');
+                        showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
+                        if (hierarchyControllers.quiz) hierarchyControllers.quiz.focusBranch();
+                        return false;
+                    }
+                    const ch = (document.getElementById('quiz-chapter') || {}).value?.trim() || '';
+                    const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+
+                    let totalSaved = 0;
+                    const publishedLangs = [];
+                    langBatches.forEach(({ lang, items }) => {
+                        const valid = items.map(q => ({
+                            teacherId: currentTeacher.id,
+                            teacherName: currentTeacher.name,
+                            grade,
+                            branch,
+                            departmentId,
+                            stage,
+                            subject,
+                            chapter: q.chapter || ch,
+                            question: String(q.question).trim(),
+                            options: q.options.map(o => String(o).trim()),
+                            correctIndex: Number(q.correctIndex) || 0,
+                            explanation: String(q.explanation || '').trim(),
+                            difficulty: q.difficulty || tdt('aiDifficultyMed'),
+                            lang,
+                            status: finalStatus
+                        }));
+                        if (valid.length > 0) {
+                            const saved = dataStore.saveQuizzesBatch(valid);
+                            totalSaved += saved.length;
+                            publishedLangs.push(`${lang} (${saved.length})`);
+                        }
+                    });
+
+                    if (!totalSaved) {
+                        setInlineStatus(qStatusEl, tdt('qzNoValid'), 'error');
+                        return false;
+                    }
+                    refreshTeacherProfileUI();
+                    const detailNote = `${publishedLangs.join(' • ')}${excludedLangs.length ? ` | Excluded: ${excludedLangs.join(', ')}` : ''}`;
+                    setInlineStatus(qStatusEl, `${tdt('qzSavedTitle', totalSaved)} (${detailNote})`, 'success');
+                    showSubmissionToast(
+                        tdt('qzSavedTitle', totalSaved),
+                        `${finalStatus === 'approved' ? tdt('fcSavedApproved') : tdt('fcSavedPending')} (${publishedLangs.join(', ')})`
+                    );
+                    return true;
+                }
+            })
+            : null;
+
+        window.__tdQuizStudioController = tdQuizController;
+
         const qCodeFilenameEl = document.getElementById('td-quiz-code-filename');
         if (qCodeFile) {
-            qCodeFile.addEventListener('change', () => {
-                const file = qCodeFile.files && qCodeFile.files[0];
-                if (!file) return;
-                tdQuizCodeFileName = file.name;
-                if (qCodeFilenameEl) qCodeFilenameEl.textContent = file.name;
-                const r = new FileReader();
-                r.onload = () => {
-                    if (qCodeInput) qCodeInput.value = String(r.result || '');
-                    setInlineStatus(qStatusEl, tdt('qzFileRead', file.name), 'info');
-                };
-                r.readAsText(file, 'utf-8');
+            qCodeFile.addEventListener('change', async () => {
+                const files = qCodeFile.files ? Array.from(qCodeFile.files) : [];
+                if (!files.length) return;
+                tdQuizCodeFileName = files.map(f => f.name).join(', ');
+                if (qCodeFilenameEl) qCodeFilenameEl.textContent = tdQuizCodeFileName;
+                const texts = await Promise.all(files.map(f => f.text().then(t => files.length > 1 ? `/* === ${f.name} === */\n${t}` : t)));
+                if (qCodeInput) qCodeInput.value = texts.join('\n\n');
+                setInlineStatus(qStatusEl, tdt('qzFileRead', tdQuizCodeFileName), 'info');
             });
         }
 
         async function runQuizAi(actionType, triggerBtn) {
-            const lang = quizLangSelect ? normLang(quizLangSelect.value, '') : '';
-            if (!lang) {
+            const selectedLang = getStudyLangSelection(quizLangSelect);
+            if (!selectedLang) {
                 setInlineStatus(qStatusEl, tdt('langReqErr'), 'error');
                 showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
                 if (quizLangSelect) quizLangSelect.focus();
                 return;
             }
+            const isAllMode = selectedLang === 'all';
+            const genLang = isAllMode ? getActiveAppLang() : selectedLang;
+
             const orig = triggerBtn ? triggerBtn.innerHTML : '';
             if (triggerBtn) {
                 triggerBtn.disabled = true;
@@ -4641,10 +4966,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     subject: (document.getElementById('quiz-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
                 };
                 setInlineStatus(qStatusEl, tdt('qzAiWorking'), 'info');
-                const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
-                const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
-                const qHeaders = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
-                if (activeKey) qHeaders['x-custom-key'] = activeKey;
+                const { headers: qHeaders, model: activeModel } = getAiReqHeaders();
+                const attachmentsPayload = (actionType === 'generate' && window.AiMultiMediaHelper)
+                    ? window.AiMultiMediaHelper.buildApiAttachmentsPayload(quizAiAttachments)
+                    : [];
                 const resp = await fetch('/api/gemini/generate-study-items', {
                     method: 'POST',
                     headers: qHeaders,
@@ -4658,20 +4983,26 @@ document.addEventListener('DOMContentLoaded', function () {
                         stage: quizScope.stage,
                         subject: quizScope.subject,
                         chapter: (document.getElementById('quiz-chapter') || {}).value?.trim() || '',
-                        lang: lang,
+                        lang: genLang,
                         count: qAiCount ? Number(qAiCount.value) : 10,
                         topicNotes: qAiNotes ? qAiNotes.value.trim() : '',
                         sourceCode: actionType === 'convert_code' && qCodeInput ? qCodeInput.value : '',
-                        fileName: tdQuizCodeFileName
+                        fileName: tdQuizCodeFileName,
+                        attachments: attachmentsPayload
                     })
                 });
                 const data = await resp.json().catch(() => ({}));
                 if (!resp.ok || !data.success) throw new Error(data.error || tdt('fcAiFail'));
                 const items = Array.isArray(data.items) ? data.items : [];
                 if (!items.length) throw new Error(tdt('qzAiEmpty'));
-                tdQuizDrafts = [...tdQuizDrafts, ...items];
-                renderTdQuizDrafts();
-                setInlineStatus(qStatusEl, tdt('qzAiDone', items.length), 'success');
+                if (tdQuizController) {
+                    tdQuizController.addItems(items, genLang);
+                    if (isAllMode) {
+                        await tdQuizController.translateAll(triggerBtn);
+                    } else {
+                        setInlineStatus(qStatusEl, tdt('qzAiDone', items.length), 'success');
+                    }
+                }
             } catch (err) {
                 setInlineStatus(qStatusEl, err.message || tdt('fcAiFail'), 'error');
             } finally {
@@ -4693,7 +5024,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
         if (qCodeParseBtn) {
-            qCodeParseBtn.addEventListener('click', () => {
+            qCodeParseBtn.addEventListener('click', async () => {
                 const raw = qCodeInput ? qCodeInput.value.trim() : '';
                 if (!raw) {
                     setInlineStatus(qStatusEl, tdt('fcParseEmpty'), 'error');
@@ -4705,75 +5036,22 @@ document.addEventListener('DOMContentLoaded', function () {
                     setInlineStatus(qStatusEl, tdt('fcParseFail'), 'error');
                     return;
                 }
-                tdQuizDrafts = [...tdQuizDrafts, ...parsed];
-                renderTdQuizDrafts();
-                setInlineStatus(qStatusEl, tdt('qzParseDone', parsed.length), 'success');
-            });
-        }
-        if (qSubmitBatchBtn) {
-            qSubmitBatchBtn.addEventListener('click', () => {
-                const quizScope = hierarchyControllers.quiz ? hierarchyControllers.quiz.getValues() : {
-                    grade: quizGradeSelect ? quizGradeSelect.value : '12',
-                    branch: (document.getElementById('quiz-branch') || {}).value || '',
-                    departmentId: '',
-                    stage: '',
-                    subject: (document.getElementById('quiz-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
-                };
-                const { grade, branch, departmentId, stage, subject } = quizScope;
-                if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
-                    setInlineStatus(qStatusEl, tdt('scopeDeniedMsg'), 'error');
-                    return;
+                const selLang = getStudyLangSelection(quizLangSelect);
+                const seedLang = (selLang && selLang !== 'all') ? selLang : getActiveAppLang();
+                if (tdQuizController) {
+                    tdQuizController.addItems(parsed, seedLang);
+                    if (selLang === 'all') {
+                        await tdQuizController.translateAll(qCodeParseBtn);
+                    } else {
+                        setInlineStatus(qStatusEl, tdt('qzParseDone', parsed.length), 'success');
+                    }
                 }
-                if (['10', '11', '12'].includes(String(grade)) && !branch) {
-                    setInlineStatus(qStatusEl, tdt('branchReqErr'), 'error');
-                    showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
-                    if (hierarchyControllers.quiz) hierarchyControllers.quiz.focusBranch();
-                    return;
-                }
-                const lang = quizLangSelect ? normLang(quizLangSelect.value, '') : '';
-                if (!lang) {
-                    setInlineStatus(qStatusEl, tdt('langReqErr'), 'error');
-                    showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
-                    if (quizLangSelect) quizLangSelect.focus();
-                    return;
-                }
-                const ch = (document.getElementById('quiz-chapter') || {}).value?.trim() || '';
-                const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
-                const valid = tdQuizDrafts.filter(q => String(q.question || '').trim() && Array.isArray(q.options) && q.options.length >= 2).map(q => ({
-                    teacherId: currentTeacher.id,
-                    teacherName: currentTeacher.name,
-                    grade,
-                    branch,
-                    departmentId,
-                    stage,
-                    subject,
-                    chapter: q.chapter || ch,
-                    question: String(q.question).trim(),
-                    options: q.options.map(o => String(o).trim()),
-                    correctIndex: Number(q.correctIndex) || 0,
-                    explanation: String(q.explanation || '').trim(),
-                    difficulty: q.difficulty || tdt('aiDifficultyMed'),
-                    lang,
-                    status: finalStatus
-                }));
-                if (!valid.length) {
-                    setInlineStatus(qStatusEl, tdt('qzNoValid'), 'error');
-                    return;
-                }
-                const saved = dataStore.saveQuizzesBatch(valid);
-                tdQuizDrafts = [];
-                renderTdQuizDrafts();
-                refreshTeacherProfileUI();
-                showSubmissionToast(
-                    tdt('qzSavedTitle', saved.length),
-                    finalStatus === 'approved' ? tdt('fcSavedApproved') : tdt('fcSavedPending')
-                );
             });
         }
 
         window.addEventListener('tdStudyToolsRefresh', () => {
-            if (fcDrafts.length > 0) renderFcDrafts();
-            if (tdQuizDrafts.length > 0) renderTdQuizDrafts();
+            if (fcController) fcController.render();
+            if (tdQuizController) tdQuizController.render();
         });
     }
 

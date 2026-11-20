@@ -1020,6 +1020,16 @@
                             </select>
                         </div>
                         <textarea id="td-quiz-ai-notes" rows="3" data-translate-placeholder="td_quiz_ai_notes_ph" placeholder="..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;"></textarea>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <input type="file" id="td-quiz-ai-files" multiple accept="*/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                            <button type="button" id="td-quiz-ai-attach-btn" class="btn-cancel" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.8rem; border-color:rgba(14,165,233,0.45); color:#0ea5e9; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fas fa-paperclip"></i> <span data-translate-key="td_attach_multi_files">ئەپلودا فایلان (چەند فایل)</span>
+                            </button>
+                            <button type="button" id="td-quiz-ai-camera-btn" class="btn-cancel" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.8rem; border-color:rgba(16,185,129,0.45); color:#10b981; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                                <i class="fas fa-camera"></i> <span data-translate-key="td_camera_multi">کامێرا (چەند وێنە)</span>
+                            </button>
+                        </div>
+                        <div id="td-quiz-ai-attachments-bar" style="display:none; padding:8px; border-radius:10px; background:rgba(14,165,233,0.06); border:1px dashed rgba(14,165,233,0.35);"></div>
                         <button type="button" id="td-quiz-ai-gen-btn" class="btn-save" style="padding:8px 14px; background:#0ea5e9; border-color:#0ea5e9;">
                             <i class="fas fa-sparkles"></i> <span data-translate-key="td_gen_with_ai">چێکرن ب AI</span>
                         </button>
@@ -1032,7 +1042,7 @@
                             </label>
                             <span id="td-quiz-code-filename" style="font-size:0.78rem; color:var(--secondary-text);">HTML, JS, JSON, CSV, TXT</span>
                         </div>
-                        <input type="file" id="td-quiz-code-file" accept=".html,.htm,.js,.json,.txt,.csv" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                        <input type="file" id="td-quiz-code-file" multiple accept=".html,.htm,.js,.json,.txt,.csv" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
                         <textarea id="td-quiz-code-input" rows="3" dir="ltr" placeholder="Paste JSON / JS quiz array / HTML quiz code / Q&A text..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:monospace; font-size:0.8rem; box-sizing:border-box;"></textarea>
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
                             <button type="button" id="td-quiz-code-parse-btn" class="btn-save" style="flex:1; padding:7px 10px; font-size:0.82rem; background:#7c3aed; border-color:#7c3aed;">
@@ -1090,6 +1100,7 @@
                         <label data-translate-key="td_lang_lbl">زمانێ پرسیارێ</label>
                         <select id="quiz-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
                             <option value="">--</option>
+                            <option value="all">🌐 هەمی زمان پێکڤە (هەموو زمانەکان)</option>
                             <option value="ku_ba">کوردی (بادینی)</option>
                             <option value="ku_so">کوردی (سۆرانی)</option>
                             <option value="ar">العربية</option>
@@ -1141,8 +1152,11 @@
                         <input type="text" id="quiz-explanation" data-translate-placeholder="td_quiz_exp_ph" placeholder="...">
                     </div>
                 </div>
-                <div class="form-actions" style="margin-top:20px;">
-                    <button type="submit" class="btn-save" style="width:100%; padding:12px;">
+                <div class="form-actions" style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" id="td-quiz-manual-translate-btn" class="btn-save" style="flex:1; min-width:210px; padding:12px; background:linear-gradient(135deg,#0ea5e9,#7c3aed); border:none;">
+                        <i class="fas fa-language"></i> <span data-translate-key="td_translate_review_btn">وەرگێران بۆ زمانێن دی و پێداچوون</span>
+                    </button>
+                    <button type="submit" class="btn-save" style="flex:1; min-width:210px; padding:12px;">
                         <i class="fas fa-check"></i> <span data-translate-key="td_quiz_submit">تۆمارکرن و ناردن بۆ پەسەندکرنێ</span>
                     </button>
                 </div>
@@ -1193,6 +1207,7 @@
                     <label data-translate-key="td_fc_lang_lbl">زمان</label>
                     <select id="fc-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
                         <option value="">--</option>
+                        <option value="all">🌐 هەمی زمان پێکڤە (هەموو زمانەکان)</option>
                         <option value="ku_ba">کوردی (بادینی)</option>
                         <option value="ku_so">کوردی (سۆرانی)</option>
                         <option value="ar">العربية</option>
@@ -1220,6 +1235,16 @@
                         </select>
                     </div>
                     <textarea id="fc-ai-notes" rows="3" data-translate-placeholder="td_fc_ai_notes_ph" placeholder="..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;"></textarea>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="file" id="fc-ai-files" multiple accept="*/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                        <button type="button" id="fc-ai-attach-btn" class="btn-cancel" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.8rem; border-color:rgba(14,165,233,0.45); color:#0ea5e9; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                            <i class="fas fa-paperclip"></i> <span data-translate-key="td_attach_multi_files">ئەپلودا فایلان (چەند فایل)</span>
+                        </button>
+                        <button type="button" id="fc-ai-camera-btn" class="btn-cancel" style="flex:1; min-width:120px; padding:7px 10px; font-size:0.8rem; border-color:rgba(16,185,129,0.45); color:#10b981; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                            <i class="fas fa-camera"></i> <span data-translate-key="td_camera_multi">کامێرا (چەند وێنە)</span>
+                        </button>
+                    </div>
+                    <div id="fc-ai-attachments-bar" style="display:none; padding:8px; border-radius:10px; background:rgba(14,165,233,0.06); border:1px dashed rgba(14,165,233,0.35);"></div>
                     <button type="button" id="fc-ai-generate-btn" class="btn-save" style="background:#0ea5e9; border-color:#0ea5e9; padding:8px 14px;">
                         <i class="fas fa-sparkles"></i> <span data-translate-key="td_fc_ai_btn">چێکرنا فلاش کارتان ب AI</span>
                     </button>
@@ -1233,7 +1258,7 @@
                         </label>
                         <span id="fc-code-filename" style="font-size:0.78rem; color:var(--secondary-text);">HTML, JS, JSON, CSV, TXT</span>
                     </div>
-                    <input type="file" id="fc-code-file" accept=".html,.htm,.js,.json,.txt,.csv" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                    <input type="file" id="fc-code-file" multiple accept=".html,.htm,.js,.json,.txt,.csv" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
                     <textarea id="fc-code-input" rows="3" dir="ltr" placeholder="Paste JSON / JS / HTML / CSV / Q&A text..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:monospace; font-size:0.8rem; box-sizing:border-box;"></textarea>
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         <button type="button" id="fc-code-parse-btn" class="btn-save" style="flex:1; padding:7px 10px; font-size:0.82rem; background:#7c3aed; border-color:#7c3aed;">
@@ -1275,9 +1300,14 @@
                     <label data-translate-key="td_fc_hint_lbl">تێبینی / Hint (ئیختیاری)</label>
                     <input type="text" id="fc-hint" data-translate-placeholder="td_fc_hint_ph" placeholder="...">
                 </div>
-                <button type="submit" class="btn-save" style="width:100%; padding:11px; margin-top:8px;">
-                    <i class="fas fa-plus-circle"></i> <span data-translate-key="td_fc_submit">زێدەکرنا فلاش کارتا تاک</span>
-                </button>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                    <button type="button" id="td-fc-manual-translate-btn" class="btn-save" style="flex:1; min-width:210px; padding:11px; background:linear-gradient(135deg,#0ea5e9,#7c3aed); border:none;">
+                        <i class="fas fa-language"></i> <span data-translate-key="td_translate_review_btn">وەرگێران بۆ زمانێن دی و پێداچوون</span>
+                    </button>
+                    <button type="submit" class="btn-save" style="flex:1; min-width:210px; padding:11px;">
+                        <i class="fas fa-plus-circle"></i> <span data-translate-key="td_fc_submit">زێدەکرنا فلاش کارتا تاک</span>
+                    </button>
+                </div>
             </form>
         </div>
 
@@ -1518,6 +1548,8 @@
     <script src="google-drive-integration.js"></script>
     <script src="slide-template-engine.js"></script>
     <script src="cloudflare-lessons.js"></script>
+    <script src="multi-lang-study-studio.js"></script>
+    <script src="ai-multi-media-helper.js"></script>
     <script src="teacher-dashboard.js"></script>
 <script id="me-sync">
 (function(){
