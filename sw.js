@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v2';
+const APP_SHELL_CACHE = 'tp-app-shell-v3';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
@@ -107,15 +107,38 @@ const CORE_ENTRY_URLS = [
 ];
 
 function fetchWithTimeout(request, timeoutMs = 2800, fetchOpts = undefined) {
-  if (typeof AbortController === 'undefined') {
-    return fetchOpts ? fetch(request, fetchOpts) : fetch(request);
+  const fetchPromise = (typeof request === 'string' && fetchOpts)
+    ? fetch(request, fetchOpts)
+    : fetch(request);
+
+  // Prevent unhandled rejection when timeout wins the race
+  fetchPromise.catch(() => {});
+
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('Fetch timeout'));
+    }, timeoutMs);
+  });
+
+  return Promise.race([fetchPromise, timeoutPromise]).finally(() => {
+    clearTimeout(timer);
+  });
+}
+
+async function makeCleanResponse(res) {
+  if (!res || res.type === 'opaque' || res.type === 'opaqueredirect') return res;
+  if (!res.redirected) return res;
+  try {
+    const body = [204, 205, 304].includes(res.status) ? null : await res.arrayBuffer();
+    return new Response(body, {
+      status: res.status,
+      statusText: res.statusText,
+      headers: new Headers(res.headers)
+    });
+  } catch (e) {
+    return res;
   }
-  const controller = new AbortController();
-  const timer = setTimeout(() => {
-    try { controller.abort(); } catch (e) {}
-  }, timeoutMs);
-  const opts = Object.assign({}, fetchOpts || {}, { signal: controller.signal });
-  return fetch(request, opts).finally(() => clearTimeout(timer));
 }
 
 function isOfflineNavigator() {
@@ -133,8 +156,11 @@ self.addEventListener('install', (event) => {
       await Promise.all(
         CORE_ENTRY_URLS.map(async (url) => {
           try {
-            const res = await fetchWithTimeout(url, 4000, { cache: 'no-cache' });
-            if (res && res.ok) await cache.put(url, res);
+            const rawRes = await fetchWithTimeout(url, 4000, { cache: 'no-cache' });
+            if (rawRes && rawRes.ok) {
+              const cleanRes = await makeCleanResponse(rawRes);
+              await cache.put(url, cleanRes);
+            }
           } catch (e) {}
         })
       );
@@ -144,8 +170,11 @@ self.addEventListener('install', (event) => {
           try {
             const existing = await cache.match(url);
             if (existing) return;
-            const res = await fetchWithTimeout(url, 5000);
-            if (res && res.ok) await cache.put(url, res);
+            const rawRes = await fetchWithTimeout(url, 5000);
+            if (rawRes && rawRes.ok) {
+              const cleanRes = await makeCleanResponse(rawRes);
+              await cache.put(url, cleanRes);
+            }
           } catch (e) {}
         })
       ).catch(() => {});
@@ -255,18 +284,34 @@ self.addEventListener('notificationclick', (event) => {
 
 async function matchFromAllCaches(request, urlObj, sameOrigin) {
   const exact = await caches.match(request, { ignoreVary: true });
-  if (exact) return exact;
+  if (exact) return makeCleanResponse(exact);
 
   if (sameOrigin) {
-    const byPathname = await caches.match(urlObj.pathname, { ignoreVary: true });
-    if (byPathname) return byPathname;
-    if (urlObj.pathname === '/' || urlObj.pathname === '') {
+    const path = urlObj.pathname || '/';
+    const byPathname = await caches.match(path, { ignoreVary: true });
+    if (byPathname) return makeCleanResponse(byPathname);
+
+    const ignoreSearch = await caches.match(request, { ignoreVary: true, ignoreSearch: true });
+    if (ignoreSearch) return makeCleanResponse(ignoreSearch);
+
+    // Support clean URLs (/grade <-> /grade.html) used by edge hosts
+    if (path.endsWith('.html')) {
+      const cleanPath = path.slice(0, -5) || '/';
+      const byClean = await caches.match(cleanPath, { ignoreVary: true });
+      if (byClean) return makeCleanResponse(byClean);
+    } else if (path !== '/' && !path.includes('.')) {
+      const withHtml = await caches.match(path + '.html', { ignoreVary: true });
+      if (withHtml) return makeCleanResponse(withHtml);
+    }
+
+    if (path === '/' || path === '') {
       const idx = await caches.match('/index.html', { ignoreVary: true });
-      if (idx) return idx;
+      if (idx) return makeCleanResponse(idx);
     }
   }
 
-  return caches.match(request.url, { ignoreVary: true });
+  const byUrl = await caches.match(request.url, { ignoreVary: true });
+  return byUrl ? makeCleanResponse(byUrl) : null;
 }
 
 self.addEventListener('fetch', (event) => {
@@ -332,7 +377,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin HTML Navigation (supports /grade.html?pola=12, /index.html, etc. when offline; leaves cross-origin iframes to OFFLINE_MEDIA_CACHE!)
+  // Same-origin HTML Navigation (supports /grade.html?pola=12, /grade?pola=12, /index.html, etc. when offline; leaves cross-origin iframes to OFFLINE_MEDIA_CACHE!)
   if (sameOrigin && (request.mode === 'navigate' || urlObj.pathname.endsWith('.html'))) {
     event.respondWith((async () => {
       if (isOfflineNavigator()) {
@@ -341,10 +386,14 @@ self.addEventListener('fetch', (event) => {
       }
       try {
         const res = await fetchWithTimeout(request, 2500);
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(APP_SHELL_CACHE).then((cache) => cache.put(urlObj.pathname || '/', copy)).catch(() => {});
+        if (res && res.type === 'opaqueredirect') {
           return res;
+        }
+        if (res && res.ok) {
+          const cleanRes = await makeCleanResponse(res);
+          const copy = cleanRes.clone();
+          caches.open(APP_SHELL_CACHE).then((cache) => cache.put(urlObj.pathname || '/', copy)).catch(() => {});
+          return cleanRes;
         }
         const cachedBad = await matchFromAllCaches(request, urlObj, true);
         if (cachedBad) return cachedBad;
@@ -353,7 +402,8 @@ self.addEventListener('fetch', (event) => {
         const cached = await matchFromAllCaches(request, urlObj, true);
         if (cached) return cached;
         const fallback = await caches.match('/index.html', { ignoreVary: true });
-        return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });
+        if (fallback) return makeCleanResponse(fallback);
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
       }
     })());
     return;

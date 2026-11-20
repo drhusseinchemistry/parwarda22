@@ -478,8 +478,11 @@
     // =====================================================================
     function registerServiceWorker() {
         if (!('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('/sw.js').then((reg) => {
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
             swRegistration = reg;
+            if (typeof reg.update === 'function') {
+                reg.update().catch(() => {});
+            }
         }).catch(() => {});
     }
 
@@ -1284,11 +1287,22 @@
             'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2'
         ];
         try {
-            const cache = await caches.open('tp-app-shell-v2');
+            const cache = await caches.open('tp-app-shell-v3');
             await Promise.all(shellUrls.map(async (u) => {
                 try {
                     const r = await fetch(u, { cache: 'no-cache' });
-                    if (r && r.ok) await cache.put(u, r);
+                    if (r && r.ok) {
+                        let putRes = r;
+                        if (r.redirected) {
+                            const buf = await r.arrayBuffer();
+                            putRes = new Response(buf, {
+                                status: r.status,
+                                statusText: r.statusText,
+                                headers: new Headers(r.headers)
+                            });
+                        }
+                        await cache.put(u, putRes);
+                    }
                 } catch (e) {}
             }));
             const mediaCache = await caches.open(OFFLINE_FILES_CACHE);

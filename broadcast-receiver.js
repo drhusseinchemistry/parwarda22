@@ -959,7 +959,7 @@
   async function registerServiceWorkerAndSyncPush() {
     if (!('serviceWorker' in navigator)) return null;
     try {
-      const reg = await navigator.serviceWorker.register('/sw.js');
+      const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
       swRegistration = reg;
       if ('Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) {
         await subscribePushWithRegistration(reg);
