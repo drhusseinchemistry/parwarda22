@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پۆستێن گشتی | پلاتفۆرما کیمیایێ</title>
+    <script src="/user-key-bridge.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="posts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container posts-page-shell">
+        <!-- Top Controls (clean non-overlapping bar above hero header) -->
+        <div class="page-controls posts-topbar">
+            <div class="posts-topbar-group">
+                <a href="index.html" class="posts-top-btn" id="posts-back-home-btn" title="زڤرین بۆ سەرەکی">
+                    <i class="fas fa-home"></i> <span id="posts-home-label">سەرەکی</span>
+                </a>
+                <button id="posts-user-chip" type="button" class="posts-top-btn" title="هەژمارا من">
+                    <i class="fas fa-user-circle"></i> <span id="posts-user-chip-label">چوونەژوور</span>
+                </button>
+            </div>
+            <div class="posts-topbar-group">
+                <select id="posts-lang-select" class="posts-top-btn" aria-label="Choose language" title="زمان / Language" style="font-family:inherit; padding:0 10px;">
+                    <option value="ku_ba">کوردی (بادینی)</option>
+                    <option value="ku_so">کوردی (سۆرانی)</option>
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                    <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                </select>
+                <button id="posts-admin-unlock-btn" type="button" class="posts-top-icon-btn" title="چوونا ژوور یا ئەدمینی">
+                    <i class="fas fa-shield-alt"></i>
+                </button>
+                <button id="theme-toggle-btn" type="button" class="posts-top-icon-btn" title="گوهۆڕینا تێمایێ">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="posts-hero-header" id="admin-login-trigger">
+            <div class="posts-hero-icon">
+                <i class="fas fa-newspaper"></i>
+            </div>
+            <div style="flex:1; min-width:190px;">
+                <h1 id="posts-hero-title">پۆستێن گشتی و گفتوگۆیا قوتابییان</h1>
+                <p id="posts-hero-subtitle">نڤیسینێن قوتابییان بێ وێنە دهێنە پێداچوون • کۆمێنت و شێرکرن بۆ هەمیا ڤەکرینە</p>
+            </div>
+            <button type="button" id="posts-hero-plus-btn" class="posts-plus-btn" title="نڤیسینا پۆستەکێ نوو" aria-label="نڤیسینا پۆستەکێ نوو">
+                <i class="fas fa-plus"></i>
+            </button>
+        </header>
+
+        <!-- ADMIN PANEL TOOLBAR (Visible ONLY when Admin is active) -->
+        <section id="posts-admin-toolbar" class="posts-admin-card" style="display:none;">
+            <div class="posts-admin-top">
+                <div>
+                    <h3><i class="fas fa-user-shield"></i> دەسەڵاتا ئەدمینی — پێداچوونا پۆستان و ڕێکپێدانا وێنەی</h3>
+                    <p id="admin-pending-summary">چاڤەڕێی بارکرنێ...</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="admin-panel.html" class="posts-btn-secondary" style="text-decoration:none;">
+                        <i class="fas fa-tachometer-alt"></i> پەناڵی ئەدمین
+                    </a>
+                    <button type="button" id="admin-lock-btn" class="posts-btn-danger-outline">
+                        <i class="fas fa-lock"></i> گرتنا مۆدا ئەدمینی
+                    </button>
+                </div>
+            </div>
+
+            <!-- Single-user Image Permission Grant Box -->
+            <div class="admin-perm-box">
+                <div class="admin-perm-header">
+                    <strong><i class="fas fa-image" style="color:#7c3aed;"></i> ڕێکپێدانا بەلاڤکرنا وێنەی بۆ کەسەکێ دیارکری:</strong>
+                    <span class="perm-hint">ئەدمین هەردەم دشێت وێنە و نڤیسینێ بەلاڤ بکەت؛ ل ڤێرە دشێی ڕێکێ بدەییە کەسەکێ دی ژی (بەلێ پۆستێ وی تەنێ پشتی وەرگرتنا ئەدمینی بۆ هەمیا دیار دبیت).</span>
+                </div>
+                <form id="admin-grant-image-form" class="admin-perm-form">
+                    <input type="text" id="grant-username-input" placeholder="یوزەرنەیم یان ئایدی (username) بنڤیسە..." required>
+                    <label class="perm-checkbox-label">
+                        <input type="checkbox" id="grant-single-only" checked>
+                        <span>تەنێ بۆ ئەڤی کەسی بیت (ئێک کەس)</span>
+                    </label>
+                    <button type="submit" class="posts-btn-primary">
+                        <i class="fas fa-user-check"></i> ڕێکپێدان
+                    </button>
+                </form>
+                <div id="admin-authorized-list" class="authorized-chips-row"></div>
+            </div>
+
+            <!-- Pending Posts Review Queue -->
+            <div id="admin-pending-queue" class="admin-pending-queue"></div>
+        </section>
+
+        <!-- FILTER TABS (All Approved / My Posts including Pending) -->
+        <div class="posts-filter-bar">
+            <div class="posts-filter-pills">
+                <button type="button" class="p-filter-btn active" data-filter="all">
+                    <i class="fas fa-globe"></i> <span id="filter-all-label">هەمی پۆست</span> (<span id="count-all-posts">0</span>)
+                </button>
+                <button type="button" class="p-filter-btn" data-filter="mine" id="filter-mine-btn" style="display:none;">
+                    <i class="fas fa-user-clock"></i> <span id="filter-mine-label">پۆستێن من</span> (<span id="count-my-posts">0</span>)
+                </button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button type="button" id="posts-open-composer-btn" class="posts-btn-primary" style="padding:8px 14px; font-size:0.84rem;" title="نڤیسینا پۆستەکێ نوو">
+                    <i class="fas fa-plus"></i> <span id="posts-new-post-label">پۆستەکێ نوو</span>
+                </button>
+                <button type="button" id="posts-refresh-btn" class="posts-btn-secondary" style="padding:7px 12px; font-size:0.82rem;">
+                    <i class="fas fa-sync-alt"></i> <span id="posts-refresh-label">نوێکرن</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- POSTS FEED -->
+        <main id="posts-container" class="posts-container">
+            <p class="loading-text">پۆست دهێنە بارکرن...</p>
+        </main>
+
+        <!-- FLOATING + ACTION BUTTON -->
+        <button type="button" id="posts-fab-btn" class="posts-fab-btn" title="نڤیسینا پۆستەکێ نوو" aria-label="نڤیسینا پۆستەکێ نوو">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- DEDICATED POST COMPOSER / EDIT PAGE MODAL -->
+        <div id="posts-composer-modal" class="modal-overlay posts-composer-modal" style="display:none;">
+            <section class="posts-composer-card posts-composer-page-card" id="posts-composer-section">
+                <div class="composer-modal-topbar">
+                    <button type="button" id="close-composer-modal-btn" class="posts-btn-secondary" style="padding:7px 13px; font-size:0.84rem;">
+                        <i class="fas fa-arrow-right"></i> زڤرین
+                    </button>
+                    <span id="composer-role-badge" class="composer-role-pill"></span>
+                </div>
+
+                <div id="composer-guest-notice" class="composer-guest-notice" style="display:none;">
+                    <div>
+                        <strong><i class="fas fa-pen-nib" style="color:var(--blue-accent);"></i> تە دڤێت پۆستەکێ بنڤیسی؟</strong>
+                        <p>بۆ نڤیسینا پۆستان و کۆمێنتان، سەرەتا بچۆ ژوور یان هەژمارەکا نوو دروست بکە.</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="composer-login-btn" class="posts-btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> چوونەژوور
+                        </button>
+                        <button type="button" id="composer-register-btn" class="posts-btn-secondary">
+                            <i class="fas fa-user-plus"></i> هەژمارەکا نوو
+                        </button>
+                    </div>
+                </div>
+
+                <form id="community-post-form" style="display:none;">
+                    <div class="composer-header-row">
+                        <div>
+                            <h3 style="margin:0; font-size:1.12rem; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-feather-alt" style="color:var(--blue-accent);"></i>
+                                <span id="composer-heading-text">نڤیسینا پۆستەکێ نوو</span>
+                            </h3>
+                            <p id="composer-rule-hint" class="composer-rule-hint"></p>
+                        </div>
+                    </div>
+
+                    <div class="composer-fields">
+                        <div style="display:flex; flex-direction:column; gap:4px; margin-bottom:2px;">
+                            <label for="cp-lang" id="cp-lang-label" style="font-size:0.84rem; font-weight:700; color:var(--primary-text);">زمانێ پۆستی دیار بکە (پێدڤیە) *</label>
+                            <select id="cp-lang" required data-lang-select="true" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.9rem;">
+                                <option value="">-- زمانێ بەلاڤکرنێ هەلبژێرە --</option>
+                                <option value="all">🌐 گشتی (هەمی زمان)</option>
+                                <option value="ku_ba">کوردی (بادینی)</option>
+                                <option value="ku_so">کوردی (سۆرانی)</option>
+                                <option value="ar">العربية</option>
+                                <option value="en">English</option>
+                                <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                            </select>
+                        </div>
+                        <input type="text" id="cp-title" maxlength="140" placeholder="ناڤونیشانێ پۆستێ خۆ بنڤیسە..." required>
+                        <textarea id="cp-content" rows="5" maxlength="3000" placeholder="ناوەڕۆکێ پۆستێ خۆ ل ڤێرە بنڤیسە..." required></textarea>
+
+                        <!-- Image & Link controls: Strictly shown ONLY to Admin or Authorized Image Poster -->
+                        <div id="cp-media-controls" class="cp-media-controls" style="display:none;">
+                            <div class="cp-media-row">
+                                <label class="cp-upload-label">
+                                    <i class="fas fa-image"></i>
+                                    <span id="cp-image-filename">هەڵبژارتنا وێنەکی (تەنێ ئەدمین / ڕێکپێدایی)</span>
+                                    <input type="file" id="cp-image-input" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" id="cp-clear-image-btn" class="posts-btn-danger-outline" style="display:none; padding:6px 10px; font-size:0.8rem;">
+                                    <i class="fas fa-times"></i> لادانا وێنەی
+                                </button>
+                            </div>
+                            <img id="cp-image-preview" src="" alt="پێشبینینا وێنەی" class="cp-image-preview" style="display:none;">
+                            <input type="url" id="cp-link-input" placeholder="لینکەکێ دەرەکی (ئارەزوومەندانە: https://...)">
+                        </div>
+                    </div>
+
+                    <div id="cp-form-error" class="cp-form-error" style="display:none;"></div>
+
+                    <div class="composer-footer-row">
+                        <span id="cp-approval-note" class="cp-approval-note"></span>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" id="cp-cancel-edit-btn" class="posts-btn-secondary" style="display:none;">
+                                <i class="fas fa-times"></i> پەشیمانبوون
+                            </button>
+                            <button type="submit" id="cp-submit-btn" class="posts-btn-primary">
+                                <i class="fas fa-paper-plane"></i> بەلاڤکرن
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <footer class="contact-footer" style="margin-top:28px;">
+            <a href="index.html" class="posts-btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                <i class="fas fa-arrow-right"></i> زڤرین بۆ لاپەڕا سەرەکی
+            </a>
+        </footer>
+    </div>
+
+    <!-- Image Viewer Modal -->
+    <div id="image-viewer-modal" class="modal-overlay image-viewer">
+        <span class="close-viewer" id="close-image-viewer">&times;</span>
+        <img class="modal-content-viewer" id="full-image" alt="وێنە">
+    </div>
+
+    <!-- External Share Modal (Fallback & Multi-App Picker) -->
+    <div id="share-post-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width:440px; text-align:start;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <h3 id="share-modal-heading" style="margin:0; font-size:1.12rem;"><i class="fas fa-share-alt" style="color:var(--blue-accent);"></i> شێرکرنا پۆستێ بۆ بەرنامێن دی</h3>
+                <button type="button" id="close-share-modal-btn" class="posts-icon-close">&times;</button>
+            </div>
+            <p id="share-post-preview-title" style="margin:0 0 14px; font-weight:700; color:var(--primary-text); font-size:0.95rem;"></p>
+            <div class="share-apps-grid">
+                <a id="share-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="share-app-btn whatsapp">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <a id="share-telegram-link" href="#" target="_blank" rel="noopener noreferrer" class="share-app-btn telegram">
+                    <i class="fab fa-telegram-plane"></i> Telegram
+                </a>
+                <a id="share-facebook-link" href="#" target="_blank" rel="noopener noreferrer" class="share-app-btn facebook">
+                    <i class="fab fa-facebook-f"></i> Facebook
+                </a>
+                <button type="button" id="share-copy-btn" class="share-app-btn copy">
+                    <i class="fas fa-copy"></i> <span id="share-copy-label">کۆپیکرنا دەق و لینکێ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (No window.confirm) -->
+    <div id="delete-post-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width:400px; text-align:center;">
+            <div style="width:54px; height:54px; border-radius:50%; background:rgba(220,38,38,0.12); color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:10px;">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3 id="delete-modal-heading" style="margin:0 0 8px; font-size:1.12rem;">پشتراستکرنا ژێبرنێ</h3>
+            <p id="delete-post-confirm-msg" style="margin:0 0 16px; color:var(--secondary-text); font-size:0.9rem; line-height:1.5;"></p>
+            <div style="display:flex; gap:10px;">
+                <button type="button" id="cancel-delete-post-btn" class="posts-btn-secondary" style="flex:1; justify-content:center;">پەشیمانبوون</button>
+                <button type="button" id="confirm-delete-post-btn" class="posts-btn-danger" style="flex:1; justify-content:center;">
+                    <i class="fas fa-trash"></i> <span id="delete-confirm-label">بەلێ، ژێببە</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Unlock Modal -->
+    <div id="admin-unlock-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width:410px; text-align:start;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <h3 id="admin-unlock-heading" style="margin:0; font-size:1.12rem;"><i class="fas fa-user-shield" style="color:#dc2626;"></i> چوونا ژوور یا ئەدمینی</h3>
+                <button type="button" id="close-admin-unlock-btn" class="posts-icon-close">&times;</button>
+            </div>
+            <form id="admin-unlock-form">
+                <p id="admin-unlock-hint" style="margin:0 0 12px; font-size:0.86rem; color:var(--secondary-text);">یوزەرنەیم و پاسوۆردێ ئەدمینی بنڤیسە بۆ بەلاڤکرنا پۆستان (وێنە و نڤیسین) و پێداچوونێ:</p>
+                <input type="text" id="admin-username-input" placeholder="یوزەرنەیمێ ئەدمینی..." autocomplete="username" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box; margin-bottom:10px; direction:ltr; text-align:start;">
+                <input type="password" id="admin-pass-input" placeholder="پاسوۆردێ ئەدمینی..." autocomplete="current-password" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box; margin-bottom:10px;">
+                <div id="admin-unlock-error" class="cp-form-error" style="display:none; margin-bottom:10px;"></div>
+                <button type="submit" id="admin-unlock-submit-btn" class="posts-btn-primary" style="width:100%; justify-content:center; background:#dc2626;">
+                    <i class="fas fa-unlock"></i> چالاککرنا مۆدا ئەدمینی
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-toast-container" style="position:fixed; bottom:20px; left:20px; z-index:999999; display:flex; flex-direction:column; gap:8px;"></div>
+
+    <script src="cloudflare-db.js"></script>
+    <script src="translations.js"></script>
+    <script src="avatar-presets.js"></script>
+    <script src="university-catalog.js"></script>
+    <script src="educational-data.js"></script>
+    <script src="cloudflare-lessons.js"></script>
+    <script src="posts-script.js"></script>
+    <script src="broadcast-receiver.js"></script>
+</body>
+</html>

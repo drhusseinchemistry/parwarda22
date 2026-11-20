@@ -1,0 +1,1821 @@
+import express from 'express';
+import http from 'http';
+import { WebSocketServer, WebSocket } from 'ws';
+import { createServer as createViteServer } from 'vite';
+import { GoogleGenAI, Type } from '@google/genai';
+import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import * as webPush from 'web-push';
+import multer from 'multer';
+import { generatePowerPointHtml, PresentationData } from './slide-template-engine.js';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const TEMPLATE_FILE = path.join(__dirname, 'ai-template.json');
+const COMMUNITY_POSTS_FILE = path.join(__dirname, 'community-posts.json');
+const COMMUNITY_UPLOADS_DIR = path.join(__dirname, 'community-uploads');
+const BROADCASTS_FILE = path.join(__dirname, 'broadcasts.json');
+const PUSH_SUBSCRIPTIONS_FILE = path.join(__dirname, 'push-subscriptions.json');
+const VAPID_KEYS_FILE = path.join(__dirname, 'vapid-keys.json');
+const BROADCAST_UPLOADS_DIR = path.join(__dirname, 'broadcast-uploads');
+const FLASHCARDS_FILE = path.join(__dirname, 'flashcards.json');
+const QUIZZES_FILE = path.join(__dirname, 'quizzes.json');
+const MALZAMAS_FILE = path.join(__dirname, 'malzamas.json');
+const VIDEOS_FILE = path.join(__dirname, 'videos.json');
+
+function readJsonStore(filePath: string): any[] {
+  try {
+    if (fs.existsSync(filePath)) {
+      const data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      if (Array.isArray(data)) return data;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function writeJsonStore(filePath: string, data: any[]) {
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+}
+
+interface CommunityComment {
+  id: string;
+  author_id: string;
+  author_name: string;
+  author_role: string;
+  text: string;
+  createdAt: number;
+}
+
+interface CommunityPost {
+  id: string;
+  author_id: string;
+  author_name: string;
+  author_username: string;
+  author_role: string;
+  lang?: string;
+  dialect?: string;
+  title: string;
+  content: string;
+  imageUrl: string;
+  link: string;
+  status: 'pending' | 'approved' | 'rejected';
+  comments: CommunityComment[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+const VALID_SERVER_LANGS = ['ku_ba', 'ku_so', 'ar', 'en', 'syr'] as const;
+function normalizeServerLang(raw?: any, fallback = 'ku_ba'): string {
+  const s = String(raw || '').trim();
+  if (!s) return fallback;
+  const low = s.toLowerCase();
+  if (low === 'ku_ba' || low === 'badini' || low.includes('بادینی') || low.includes('بهديني')) return 'ku_ba';
+  if (low === 'ku_so' || low === 'sorani' || low.includes('سۆرانی') || low.includes('سورانی')) return 'ku_so';
+  if (low === 'ar' || low === 'arabic' || low.includes('عەرەبی') || low.includes('عربي') || low.includes('عربى')) return 'ar';
+  if (low === 'en' || low === 'english' || low.includes('ئینگلیزی') || low.includes('ئینگلێزی')) return 'en';
+  if (low === 'syr' || low === 'syriac' || low.includes('سریانی') || low.includes('سرياني') || low.includes('ܣܘܪܝܝܐ')) return 'syr';
+  return (VALID_SERVER_LANGS as readonly string[]).includes(s) ? s : fallback;
+}
+function serverLangToDialect(lang: string): string {
+  const code = normalizeServerLang(lang, 'ku_ba');
+  if (code === 'ku_so') return 'سۆرانی';
+  if (code === 'ar') return 'عەرەبی';
+  if (code === 'en') return 'ئینگلیزی';
+  if (code === 'syr') return 'سریانی';
+  return 'بادینی';
+}
+
+interface AuthorizedImageUser {
+  id?: string;
+  username: string;
+  full_name?: string;
+  grantedAt: number;
+}
+
+interface CommunityStore {
+  authorizedImageUsers: AuthorizedImageUser[];
+  posts: CommunityPost[];
+}
+
+function readCommunityStore(): CommunityStore {
+  try {
+    if (fs.existsSync(COMMUNITY_POSTS_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(COMMUNITY_POSTS_FILE, 'utf-8'));
+      return {
+        authorizedImageUsers: Array.isArray(raw.authorizedImageUsers) ? raw.authorizedImageUsers : [],
+        posts: Array.isArray(raw.posts) ? raw.posts : []
+      };
+    }
+  } catch (e) {
+    console.error('Failed to read community-posts.json:', e);
+  }
+  return { authorizedImageUsers: [], posts: [] };
+}
+
+function writeCommunityStore(store: CommunityStore) {
+  fs.writeFileSync(COMMUNITY_POSTS_FILE, JSON.stringify(store, null, 2), 'utf-8');
+}
+
+function saveBase64PostImage(dataUrl: string, postId: string): string {
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) return '';
+  const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+  if (!match) return '';
+  const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+  const base64Data = match[2];
+  if (!fs.existsSync(COMMUNITY_UPLOADS_DIR)) {
+    fs.mkdirSync(COMMUNITY_UPLOADS_DIR, { recursive: true });
+  }
+  const fileName = `${postId}.${ext}`;
+  const fullPath = path.join(COMMUNITY_UPLOADS_DIR, fileName);
+  fs.writeFileSync(fullPath, Buffer.from(base64Data, 'base64'));
+  return `/community-uploads/${fileName}`;
+}
+
+function isUserAuthorizedForImages(store: CommunityStore, userId: string, username: string): boolean {
+  const cleanId = String(userId || '').trim();
+  const cleanUsername = String(username || '').trim().toLowerCase();
+  return store.authorizedImageUsers.some(u =>
+    (cleanId && u.id && String(u.id) === cleanId) ||
+    (cleanUsername && u.username && String(u.username).trim().toLowerCase() === cleanUsername)
+  );
+}
+
+function getAiTemplateConfig() {
+  try {
+    if (fs.existsSync(TEMPLATE_FILE)) {
+      return JSON.parse(fs.readFileSync(TEMPLATE_FILE, 'utf-8'));
+    }
+  } catch (e) {
+    console.error('Failed to read ai-template.json:', e);
+  }
+  return {
+    version: 1,
+    themeName: 'Royal Dark Presentation',
+    primaryColor: '#00b4d8',
+    accentColor: '#7209b7',
+    backgroundColor: '#0a0f1d',
+    slideBackground: '#131b2e',
+    textColor: '#f8fafc',
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    brandingText: 'ماڵپەرێ فەرمی یێ مامۆستایان - وانە و پوختەیا پاوەرپۆینت',
+    systemPromptInstructions: 'تۆ مامۆستایەکی شارەزای پرۆگرامی پەروەردەی هەرێمی کوردستانی. وانەکان بە شێوازی سلایدی پاوەرپۆینتی پێشکەوتوو بە زمانی کوردی بە ڕوونی، خاڵبەندی جوان، پێناسە، یاسا و نموونە ئامادە بکە.'
+  };
+}
+
+async function startServer() {
+  const app = express();
+  const PORT = Number(process.env.PORT) || 3000;
+
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+  // Shared server-side Gemini AI client (checks optional x-custom-key header, falling back to process.env.GEMINI_API_KEY)
+  let cachedAiClient: GoogleGenAI | null = null;
+  let cachedServerKey = '';
+
+  function resolveRequestGeminiApiKey(headers?: Record<string, string | string[] | undefined>): string {
+    const rawHeader = headers ? headers['x-custom-key'] : undefined;
+    const headerVal = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+    const customKey = typeof headerVal === 'string' ? headerVal.trim() : '';
+    if (customKey && customKey !== 'server-proxy') {
+      return customKey;
+    }
+    return process.env.GEMINI_API_KEY?.trim() || '';
+  }
+
+  function getServerAiClient(headers?: Record<string, string | string[] | undefined>): GoogleGenAI {
+    const serverKey = process.env.GEMINI_API_KEY?.trim() || '';
+    const apiKey = resolveRequestGeminiApiKey(headers);
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY is not configured on the server.');
+    }
+    if (apiKey === serverKey) {
+      if (!cachedAiClient || cachedServerKey !== serverKey) {
+        cachedServerKey = serverKey;
+        cachedAiClient = new GoogleGenAI({
+          apiKey: serverKey,
+          httpOptions: {
+            headers: {
+              'User-Agent': 'aistudio-build',
+            }
+          }
+        });
+      }
+      return cachedAiClient;
+    }
+    return new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
+      }
+    });
+  }
+
+  // Health check endpoint
+  app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', server: 'fullstack-express-vite' });
+  });
+
+  // =========================================================================
+  // ADMIN TEMPLATE ENDPOINTS
+  // =========================================================================
+  app.get('/api/admin/template', (req, res) => {
+    res.json(getAiTemplateConfig());
+  });
+
+  app.post('/api/admin/template', (req, res) => {
+    try {
+      const newConfig = { ...getAiTemplateConfig(), ...req.body, updatedAt: Date.now() };
+      fs.writeFileSync(TEMPLATE_FILE, JSON.stringify(newConfig, null, 2), 'utf-8');
+      res.json({ success: true, config: newConfig });
+    } catch (e: any) {
+      console.error('Error saving template config:', e);
+      res.status(500).json({ error: e.message || 'Failed to save template configuration' });
+    }
+  });
+
+  // =========================================================================
+  // SERVER-SIDE GEMINI STATUS CHECK & PROXY ENDPOINTS
+  // =========================================================================
+  app.get('/api/gemini/status', async (req, res) => {
+    const apiKey = resolveRequestGeminiApiKey(req.headers);
+    if (!apiKey) {
+      return res.json({
+        success: false,
+        ready: false,
+        error: 'GEMINI_API_KEY is not configured on the server.'
+      });
+    }
+
+    if (req.query.probe === '1') {
+      try {
+        const client = getServerAiClient(req.headers);
+        const testRes = await client.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: 'Reply with OK'
+        });
+        return res.json({
+          success: Boolean(testRes?.text),
+          ready: Boolean(testRes?.text),
+          model: 'gemini-4-hydrogen'
+        });
+      } catch (err: any) {
+        console.error('Server Gemini status check failed:', err);
+        return res.status(500).json({
+          success: false,
+          ready: false,
+          error: err.message || 'Gemini service is unavailable on the server.'
+        });
+      }
+    }
+
+    return res.json({
+      success: true,
+      ready: true,
+      serverProxy: true,
+      model: 'gemini-4-hydrogen'
+    });
+  });
+
+  function resolveServerModel(requestedModel: string): string {
+    const clean = String(requestedModel || '').replace(/^models\//, '').trim();
+    const legacyMap: Record<string, string> = {
+      'gemini-2.0-flash': 'gemini-4-hydrogen',
+      'gemini-2.0-flash-lite': 'gemini-3.1-flash-lite',
+      'gemini-1.5-flash': 'gemini-4-hydrogen',
+      'gemini-1.5-pro': 'gemini-4-hydrogen',
+      'gemini-2.0-pro': 'gemini-4-hydrogen',
+      'gemini-pro': 'gemini-4-hydrogen'
+    };
+    const normalized = legacyMap[clean] || clean;
+    const supported = new Set([
+      'gemini-4-hydrogen',
+      'gemini-3.1-flash-lite',
+      'gemini-4-argon',
+      'gemini-4-carbon',
+      'gemini-2.5-flash',
+      'gemini-2.5-pro'
+    ]);
+    if (supported.has(normalized)) return normalized;
+    return 'gemini-4-hydrogen';
+  }
+
+  function hasRequestCustomKey(headers?: Record<string, string | string[] | undefined>): boolean {
+    const rawHeader = headers ? headers['x-custom-key'] : undefined;
+    const headerVal = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+    const customKey = typeof headerVal === 'string' ? headerVal.trim() : '';
+    return Boolean(customKey && customKey !== 'server-proxy');
+  }
+
+  async function generateContentWithFallback(
+    ai: GoogleGenAI,
+    requestedModel: string,
+    params: { contents: any; config?: any },
+    allowFallback: boolean
+  ) {
+    const primary = resolveServerModel(requestedModel);
+    const candidates = allowFallback
+      ? Array.from(
+          new Set([
+            primary,
+            'gemini-4-hydrogen',
+            'gemini-3.1-flash-lite'
+          ])
+        )
+      : [primary];
+
+    let lastErr: any = null;
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        return await ai.models.generateContent({
+          model: candidates[i],
+          contents: params.contents,
+          config: params.config
+        });
+      } catch (err: any) {
+        lastErr = err;
+        const msg = String(err?.message || '');
+        const isNotFound = err?.status === 404 || /not found|not supported/i.test(msg);
+        if (!isNotFound || i === candidates.length - 1) {
+          throw err;
+        }
+      }
+    }
+    throw lastErr;
+  }
+
+  function parseGeminiJson(rawText: string): any {
+    const cleaned = String(rawText || '')
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```\s*$/, '')
+      .trim();
+    try {
+      return JSON.parse(cleaned || '{}');
+    } catch (e) {
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start !== -1 && end > start) {
+        return JSON.parse(cleaned.slice(start, end + 1));
+      }
+      throw e;
+    }
+  }
+
+  app.post('/api/gemini/v1beta/models/:modelAction', async (req, res) => {
+    try {
+      const ai = getServerAiClient(req.headers);
+      const rawParam = String(req.params.modelAction || '');
+      const colonIdx = rawParam.indexOf(':');
+      const requestedModel = colonIdx >= 0 ? rawParam.slice(0, colonIdx) : rawParam;
+      const action = colonIdx >= 0 ? rawParam.slice(colonIdx + 1) : 'generateContent';
+      const resolvedModel = resolveServerModel(requestedModel);
+
+      const body = req.body || {};
+      const contents = body.contents || [{ role: 'user', parts: [{ text: '' }] }];
+      const config: Record<string, any> = {};
+
+      if (body.systemInstruction) {
+        if (typeof body.systemInstruction === 'string') {
+          config.systemInstruction = body.systemInstruction;
+        } else if (Array.isArray(body.systemInstruction.parts)) {
+          const sysText = body.systemInstruction.parts
+            .map((p: any) => (typeof p?.text === 'string' ? p.text : ''))
+            .filter(Boolean)
+            .join('\n');
+          if (sysText) config.systemInstruction = sysText;
+        }
+      }
+
+      if (body.generationConfig && typeof body.generationConfig === 'object') {
+        const gc = body.generationConfig;
+        if (gc.responseMimeType) config.responseMimeType = gc.responseMimeType;
+        if (gc.responseSchema) config.responseSchema = gc.responseSchema;
+        if (typeof gc.maxOutputTokens === 'number') config.maxOutputTokens = gc.maxOutputTokens;
+      }
+
+      const isStream = action === 'streamGenerateContent' || req.query.alt === 'sse';
+
+      if (isStream) {
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Connection', 'keep-alive');
+
+        const stream = await ai.models.generateContentStream({
+          model: resolvedModel,
+          contents,
+          config
+        });
+
+        for await (const chunk of stream) {
+          const chunkText = chunk.text || '';
+          const payload = {
+            candidates: [
+              {
+                content: {
+                  parts: chunkText ? [{ text: chunkText }] : []
+                }
+              }
+            ]
+          };
+          res.write(`data: ${JSON.stringify(payload)}\n\n`);
+        }
+        res.end();
+        return;
+      }
+
+      const response = await generateContentWithFallback(
+        ai,
+        resolvedModel,
+        { contents, config },
+        hasRequestCustomKey(req.headers)
+      );
+
+      res.json({
+        candidates: [
+          {
+            content: {
+              parts: [{ text: response.text || '' }]
+            }
+          }
+        ]
+      });
+    } catch (err: any) {
+      console.error('Server Gemini proxy error:', err);
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      if (!res.headersSent) {
+        res.status(status >= 400 && status < 600 ? status : 500).json({
+          error: {
+            message: err?.message || 'Error occurred while contacting Gemini API'
+          }
+        });
+      } else {
+        res.write(`data: ${JSON.stringify({ error: { message: err?.message || 'Stream error' } })}\n\n`);
+        res.end();
+      }
+    }
+  });
+
+  // =========================================================================
+  // GEMINI TEACHER CONTENT GENERATION ENDPOINT (Server-Side Only)
+  // =========================================================================
+  app.post('/api/gemini/generate-teacher-content', async (req, res) => {
+    try {
+      const ai = getServerAiClient(req.headers);
+      const {
+        subject = 'کیمیا',
+        grade = '12',
+        chapter = 'بەشی ١',
+        title = '',
+        lang = 'ku_ba', // ku_ba, ku_so, ar, en
+        questionsCount = 5,
+        teacherIdeas = '',
+        sourceText = '',
+        fileData = '',
+        fileType = '',
+        teacherName = 'م. حسێن ئەکرەم زێباری'
+      } = req.body;
+
+      const templateConfig = getAiTemplateConfig();
+      const numQuestions = Math.min(Math.max(Number(questionsCount) || 5, 1), 1000);
+      const normalizedLang = normalizeServerLang(lang, 'ku_ba');
+
+      const dialectName =
+        normalizedLang === 'ku_so'
+          ? 'Kurdish Sorani (کوردی سۆرانی)'
+          : normalizedLang === 'ar'
+          ? 'Arabic (العربية)'
+          : normalizedLang === 'en'
+          ? 'English'
+          : normalizedLang === 'syr'
+          ? 'Syriac (ܣܘܪܝܝܐ / السريانية / سریانی)'
+          : 'Kurdish Badini (کوردی بادینی / بهديني)';
+
+      const promptParts: any[] = [];
+
+      // Attach uploaded image or PDF as inlineData when provided
+      if (fileData && typeof fileData === 'string') {
+        const detectedMime = fileType || (fileData.match(/^data:([^;]+);base64,/)?.[1] || '');
+        if (detectedMime && (detectedMime.startsWith('image/') || detectedMime === 'application/pdf')) {
+          const cleanBase64 = fileData.replace(/^data:[^;]+;base64,/, '');
+          if (cleanBase64) {
+            promptParts.push({
+              inlineData: {
+                mimeType: detectedMime,
+                data: cleanBase64
+              }
+            });
+          }
+        }
+      }
+
+      // Build comprehensive prompt
+      const promptText = `
+You are an expert curriculum educator and master presentation designer for Kurdistan schools (KRG Ministry of Education).
+Generate educational content for the following context:
+
+- Subject: ${subject}
+- Grade: Grade ${grade} (پۆلی ${grade})
+- Chapter / Topic: ${chapter || 'بابەتی سەرەکی'}
+- Title: ${title || `${subject} - وانە و پوختە`}
+- Teacher Name: ${teacherName}
+- Target Language: ${dialectName} (Please use authentic educational terminology in ${dialectName})
+- Number of Multiple-Choice Questions: ${numQuestions}
+
+${teacherIdeas ? `Teacher's specific ideas & directions: "${teacherIdeas}"` : 'Teacher requests automatic curriculum-aligned presentation and high-yield questions.'}
+${sourceText ? `Provided study text / notes / document content:\n"""\n${sourceText}\n"""` : ''}
+
+Admin System Guidelines:
+${templateConfig.systemPromptInstructions}
+
+Requirements:
+1. Create a 5 to 7 slide PowerPoint-style presentation structure.
+   - Slide 1 must be the Title/Intro slide with layout "intro".
+   - Following slides must cover: Core definitions, Key laws or scientific principles, Practical examples or formulas, and Key Summary & Review.
+   - Each slide must have a clear title, a badge tag (e.g., پێناسە, یاسا, نموونە, گرنگ), a short summary banner, and 3-4 bullet points.
+   - If applicable to the subject, include "formulaBox" with mathematical/chemical equation (e.g. C = n/V, F = m*a, etc.).
+   - Include a golden tip / key takeaway in "keyTakeaway".
+   - Suggest a FontAwesome icon name (e.g. "fa-flask", "fa-atom", "fa-calculator", "fa-dna", "fa-lightbulb", "fa-graduation-cap").
+
+2. Create exactly ${numQuestions} modern interactive multiple-choice questions (پرسیارێن هەڵبژارتن) in ${dialectName}:
+   - 4 choices per question (A, B, C, D).
+   - "correctIndex" (0, 1, 2, or 3).
+   - Detailed "explanation" clarifying why that answer is correct and reinforcing the learning point.
+   - "difficulty" level: "ئاسان" | "ناوەند" | "پێشکەوتوو".
+
+Return STRICT JSON complying with the requested schema. No markdown formatting outside of JSON.
+`;
+
+      const requestedModel = req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen';
+      const resolvedModel = resolveServerModel(String(requestedModel));
+
+      promptParts.push({ text: promptText });
+
+      // Call selected Gemini model on the server
+      const response = await generateContentWithFallback(
+        ai,
+        resolvedModel,
+        {
+          contents: { parts: promptParts },
+          config: {
+            systemInstruction: 'You are an educational AI assistant generating structured Kurdish curriculum PowerPoint slides and multiple choice questions.',
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                presentationTitle: { type: Type.STRING },
+                presentationSubtitle: { type: Type.STRING },
+                chapter: { type: Type.STRING },
+                slides: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      id: { type: Type.INTEGER },
+                      title: { type: Type.STRING },
+                      badge: { type: Type.STRING },
+                      layout: { type: Type.STRING },
+                      summary: { type: Type.STRING },
+                      bullets: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING }
+                      },
+                      formulaBox: { type: Type.STRING },
+                      keyTakeaway: { type: Type.STRING },
+                      icon: { type: Type.STRING }
+                    },
+                    required: ['id', 'title', 'bullets']
+                  }
+                },
+                quizzes: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      question: { type: Type.STRING },
+                      options: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING }
+                      },
+                      correctIndex: { type: Type.INTEGER },
+                      explanation: { type: Type.STRING },
+                      chapter: { type: Type.STRING },
+                      difficulty: { type: Type.STRING }
+                    },
+                    required: ['question', 'options', 'correctIndex', 'explanation']
+                  }
+                }
+              },
+              required: ['presentationTitle', 'slides', 'quizzes']
+            }
+          }
+        },
+        hasRequestCustomKey(req.headers)
+      );
+
+      let parsedData: any = {};
+      try {
+        parsedData = parseGeminiJson(response.text || '{}');
+      } catch (parseErr) {
+        console.error('Failed to parse Gemini JSON output:', parseErr, response.text);
+        throw new Error('Gemini output could not be parsed as JSON');
+      }
+
+      // Compile the PowerPoint-style HTML presentation using Admin template config
+      const presentationPayload: PresentationData = {
+        presentationTitle: parsedData.presentationTitle || title || `${subject} - وانە و پوختە`,
+        presentationSubtitle: parsedData.presentationSubtitle || chapter,
+        grade: String(grade),
+        subject,
+        teacherName,
+        chapter: parsedData.chapter || chapter,
+        lang: normalizedLang,
+        themeConfig: templateConfig,
+        slides: parsedData.slides || []
+      };
+
+      const fullHtmlPresentation = generatePowerPointHtml(presentationPayload);
+
+      res.json({
+        success: true,
+        presentationTitle: presentationPayload.presentationTitle,
+        presentationSubtitle: presentationPayload.presentationSubtitle,
+        chapter: presentationPayload.chapter,
+        slides: presentationPayload.slides,
+        quizzes: parsedData.quizzes || [],
+        htmlContent: fullHtmlPresentation,
+        templateConfig
+      });
+    } catch (err: any) {
+      console.error('Error generating teacher content with Gemini:', err);
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      res.status(status >= 400 && status < 600 ? status : 500).json({
+        success: false,
+        error: err.message || 'Error occurred while contacting Gemini API'
+      });
+    }
+  });
+
+  // =========================================================================
+  // GEMINI STUDY STUDIO (FLASHCARDS & MCQS - AI GENERATE OR CODE CONVERSION)
+  // =========================================================================
+  app.post('/api/gemini/generate-study-items', async (req, res) => {
+    try {
+      const ai = getServerAiClient(req.headers);
+      const {
+        mode = 'flashcards', // 'flashcards' | 'quizzes'
+        action = 'generate', // 'generate' | 'convert_code'
+        subject = 'کیمیا',
+        grade = '12',
+        chapter = 'بەشی ١',
+        lang = 'ku_ba',
+        count = 10,
+        topicNotes = '',
+        sourceCode = '',
+        fileData = '',
+        fileType = '',
+        fileName = ''
+      } = req.body || {};
+
+      const targetMode = mode === 'quizzes' ? 'quizzes' : 'flashcards';
+      const targetAction = action === 'convert_code' ? 'convert_code' : 'generate';
+      const numItems = Math.min(Math.max(Number(count) || 10, 1), 60);
+      const normalizedLang = normalizeServerLang(lang, 'ku_ba');
+      const dialectName =
+        normalizedLang === 'ku_so'
+          ? 'Kurdish Sorani (کوردی سۆرانی)'
+          : normalizedLang === 'ar'
+          ? 'Arabic (العربية)'
+          : normalizedLang === 'en'
+          ? 'English'
+          : normalizedLang === 'syr'
+          ? 'Syriac (ܣܘܪܝܝܐ / السريانية / سریانی)'
+          : 'Kurdish Badini (کوردی بادینی / بهديني)';
+
+      const promptParts: any[] = [];
+
+      if (fileData && typeof fileData === 'string') {
+        const detectedMime = fileType || (fileData.match(/^data:([^;]+);base64,/)?.[1] || '');
+        if (detectedMime && (detectedMime.startsWith('image/') || detectedMime === 'application/pdf')) {
+          const cleanBase64 = fileData.replace(/^data:[^;]+;base64,/, '');
+          if (cleanBase64) {
+            promptParts.push({
+              inlineData: {
+                mimeType: detectedMime,
+                data: cleanBase64
+              }
+            });
+          }
+        }
+      }
+
+      const trimmedCode = String(sourceCode || '').slice(0, 120000);
+      if (targetAction === 'convert_code' && !trimmedCode && promptParts.length === 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'تکایە کۆد یان فایلێ بنڤیسە بۆ گۆڕینێ'
+        });
+      }
+
+      const taskInstruction =
+        targetAction === 'convert_code'
+          ? `Analyze and extract/convert ALL educational items found inside the provided code/file (${fileName || 'uploaded code'}) into clean ${
+              targetMode === 'flashcards' ? 'flashcards (front, back, hint, chapter)' : 'multiple-choice questions (4 options, correctIndex, explanation, chapter, difficulty)'
+            }. Preserve the exact scientific/educational accuracy and convert into ${dialectName} if text is mixed or preserve the original ${dialectName} terms cleanly. If the code contains an interactive quiz/flashcard script, HTML DOM cards, JS arrays, JSON objects, or notes, extract every item (up to ${Math.max(numItems, 50)} items).`
+          : `Create ${numItems} high-yield, exam-focused ${
+              targetMode === 'flashcards'
+                ? 'study flashcards (front question/term/concept, back concise accurate answer/formula/definition, optional short memory hint, chapter)'
+                : 'multiple-choice questions with 4 distinct choices, 0-based correctIndex (0..3), and a clear explanation'
+            } for Kurdistan KRG curriculum in ${dialectName}.`;
+
+      const promptText = `
+You are an expert curriculum designer for Kurdistan schools.
+Context:
+- Grade: ${grade}
+- Subject: ${subject}
+- Chapter: ${chapter || 'وانەیا سەرەکی'}
+- Target Language: ${dialectName}
+- Requested Output Mode: ${targetMode}
+
+${topicNotes ? `Teacher/Admin Notes or Study Content:\n"""\n${String(topicNotes).slice(0, 30000)}\n"""\n` : ''}
+${trimmedCode ? `Source Code / File Content to Convert (${fileName || 'code'}):\n\`\`\`\n${trimmedCode}\n\`\`\`\n` : ''}
+
+Task:
+${taskInstruction}
+
+Return STRICT JSON matching the schema. Do not include markdown fences.
+`;
+
+      promptParts.push({ text: promptText });
+
+      const responseSchema =
+        targetMode === 'flashcards'
+          ? {
+              type: Type.OBJECT,
+              properties: {
+                items: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      front: { type: Type.STRING },
+                      back: { type: Type.STRING },
+                      hint: { type: Type.STRING },
+                      chapter: { type: Type.STRING }
+                    },
+                    required: ['front', 'back']
+                  }
+                }
+              },
+              required: ['items']
+            }
+          : {
+              type: Type.OBJECT,
+              properties: {
+                items: {
+                  type: Type.ARRAY,
+                  items: {
+                    type: Type.OBJECT,
+                    properties: {
+                      question: { type: Type.STRING },
+                      options: {
+                        type: Type.ARRAY,
+                        items: { type: Type.STRING }
+                      },
+                      correctIndex: { type: Type.INTEGER },
+                      explanation: { type: Type.STRING },
+                      chapter: { type: Type.STRING },
+                      difficulty: { type: Type.STRING }
+                    },
+                    required: ['question', 'options', 'correctIndex', 'explanation']
+                  }
+                }
+              },
+              required: ['items']
+            };
+
+      const studyModel = req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen';
+      const resolvedStudyModel = resolveServerModel(String(studyModel));
+
+      const response = await generateContentWithFallback(
+        ai,
+        resolvedStudyModel,
+        {
+          contents: { parts: promptParts },
+          config: {
+            systemInstruction:
+              targetMode === 'flashcards'
+                ? 'You extract and create accurate, concise study flashcards as strict JSON.'
+                : 'You extract and create accurate 4-option multiple-choice questions as strict JSON.',
+            responseMimeType: 'application/json',
+            responseSchema
+          }
+        },
+        hasRequestCustomKey(req.headers)
+      );
+
+      let parsed: any = {};
+      try {
+        parsed = parseGeminiJson(response.text || '{}');
+      } catch (e) {
+        console.error('Failed to parse study-items JSON:', e, response.text);
+        throw new Error('Gemini output could not be parsed as JSON');
+      }
+
+      const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+      const items =
+        targetMode === 'flashcards'
+          ? rawItems
+              .map((it: any) => ({
+                front: String(it?.front || '').trim(),
+                back: String(it?.back || '').trim(),
+                hint: String(it?.hint || '').trim(),
+                chapter: String(it?.chapter || chapter || '').trim()
+              }))
+              .filter((it: any) => it.front && it.back)
+          : rawItems
+              .map((it: any) => {
+                const opts = Array.isArray(it?.options)
+                  ? it.options.map((o: any) => String(o ?? '').trim()).filter(Boolean).slice(0, 4)
+                  : [];
+                while (opts.length < 4) opts.push(`بژاردە ${opts.length + 1}`);
+                const idxRaw = Number(it?.correctIndex);
+                const correctIndex = Number.isInteger(idxRaw) && idxRaw >= 0 && idxRaw < 4 ? idxRaw : 0;
+                return {
+                  question: String(it?.question || '').trim(),
+                  options: opts,
+                  correctIndex,
+                  explanation: String(it?.explanation || '').trim(),
+                  chapter: String(it?.chapter || chapter || '').trim(),
+                  difficulty: String(it?.difficulty || 'ناوەند').trim()
+                };
+              })
+              .filter((it: any) => it.question && it.options.length >= 2);
+
+      res.json({
+        success: true,
+        mode: targetMode,
+        action: targetAction,
+        items
+      });
+    } catch (err: any) {
+      console.error('Error in /api/gemini/generate-study-items:', err);
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      res.status(status >= 400 && status < 600 ? status : 500).json({
+        success: false,
+        error: err?.message || 'Error occurred while contacting Gemini API'
+      });
+    }
+  });
+
+  // =========================================================================
+  // COMMUNITY POSTS, MODERATION, COMMENTS & IMAGE PERMISSIONS API
+  // =========================================================================
+  if (!fs.existsSync(COMMUNITY_UPLOADS_DIR)) {
+    fs.mkdirSync(COMMUNITY_UPLOADS_DIR, { recursive: true });
+  }
+  app.use('/community-uploads', express.static(COMMUNITY_UPLOADS_DIR));
+
+  const SERVER_POST_LANG_TAG_RE = /\s*\[\[lang:([a-z_]+)\]\]/gi;
+  const normalizeCommunityPostLang = (raw?: any, fallback = 'ku_ba'): string => {
+    const low = String(raw || '').trim().toLowerCase();
+    if (!low) return fallback;
+    if (low === 'all' || low === 'public' || low === 'global' || low === 'general' || low === 'گشتی' || low === 'عام') {
+      return 'all';
+    }
+    return normalizeServerLang(low, fallback);
+  };
+  const extractServerPostLangTag = (text: string): { lang: string; text: string } => {
+    let foundLang = '';
+    const cleaned = String(text || '').replace(SERVER_POST_LANG_TAG_RE, (_, code) => {
+      if (!foundLang && code) {
+        const parsed = normalizeCommunityPostLang(code, '');
+        if (parsed) foundLang = parsed;
+      }
+      return '';
+    }).trim();
+    return { lang: foundLang, text: cleaned };
+  };
+
+  app.get('/api/community-posts', (req, res) => {
+    const store = readCommunityStore();
+    const userId = String(req.query.userId || '').trim();
+    const username = String(req.query.username || '').trim();
+    const isAdmin = req.query.isAdmin === 'true';
+    const rawLangFilter = String(req.query.lang || '').trim();
+    const hasLangFilter = rawLangFilter && rawLangFilter !== 'all';
+    const normalizedFilter = hasLangFilter ? normalizeServerLang(rawLangFilter, 'ku_ba') : '';
+
+    const visiblePosts = store.posts
+      .map(p => {
+        const parsedTitle = extractServerPostLangTag(String(p.title || ''));
+        const parsedContent = extractServerPostLangTag(String(p.content || ''));
+        const tagLang = parsedContent.lang || parsedTitle.lang;
+        const normLang = normalizeCommunityPostLang(tagLang || p.lang || p.dialect, 'ku_ba');
+        return {
+          ...p,
+          title: parsedTitle.text,
+          content: parsedContent.text,
+          lang: normLang,
+          dialect: normLang === 'all' ? 'all' : (p.dialect || serverLangToDialect(normLang))
+        };
+      })
+      .filter(p => {
+        if (hasLangFilter && p.lang !== 'all' && p.lang !== normalizedFilter) return false;
+        if (isAdmin) return true;
+        if (p.status === 'approved') return true;
+        if (userId && String(p.author_id) === userId) return true;
+        return false;
+      })
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    res.json({
+      posts: visiblePosts,
+      authorizedImageUsers: isAdmin ? store.authorizedImageUsers : [],
+      canCurrentUserPostImages: isAdmin || isUserAuthorizedForImages(store, userId, username)
+    });
+  });
+
+  app.post('/api/community-posts', (req, res) => {
+    try {
+      const store = readCommunityStore();
+      const body = req.body || {};
+      const userId = String(body.user_id || body.author_id || '').trim();
+      const authorName = String(body.author_name || 'بەکارهێنەر').trim();
+      const authorUsername = String(body.author_username || '').trim();
+      const authorRole = String(body.author_role || 'student').trim();
+      const isAdmin = Boolean(body.isAdmin === true || authorRole === 'admin');
+      const parsedTitle = extractServerPostLangTag(String(body.title || ''));
+      const parsedContent = extractServerPostLangTag(String(body.content || ''));
+      const title = parsedTitle.text;
+      const content = parsedContent.text;
+      const rawImage = String(body.imageData || body.imageUrl || '').trim();
+      const rawLink = String(body.link || '').trim();
+      const rawLangInput = body.lang || body.dialect || parsedContent.lang || parsedTitle.lang || '';
+      if (!String(rawLangInput).trim()) {
+        return res.status(400).json({ error: 'تکایە دیار بکە کا ئەڤ بابەتە بۆ کیش زمانی یە.' });
+      }
+      const postLang = normalizeCommunityPostLang(rawLangInput, 'ku_ba');
+      const postDialect = postLang === 'all' ? 'all' : serverLangToDialect(postLang);
+
+      if (!userId) {
+        return res.status(401).json({ error: 'تکایە سەرەتا بچۆ ژوور.' });
+      }
+      if (!title && !content) {
+        return res.status(400).json({ error: 'تکایە ناڤونیشان یان دەقێ پۆستێ بنڤیسە.' });
+      }
+
+      const canPostImage = isAdmin || isUserAuthorizedForImages(store, userId, authorUsername);
+      if (!canPostImage && rawImage) {
+        return res.status(403).json({
+          error: 'بتنی ئەدمین یان ئەو کەسێ ئەدمینی ڕێک پێ دایی دشێن وێنەی بەلاڤ بکەن؛ قوتابی بتنی دشێن نڤیسینێ بەلاڤ بکەن.'
+        });
+      }
+
+      const postId = 'cp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      let finalImageUrl = '';
+      if (canPostImage && rawImage) {
+        if (rawImage.startsWith('data:image/')) {
+          finalImageUrl = saveBase64PostImage(rawImage, postId);
+        } else if (/^https?:\/\//i.test(rawImage) || rawImage.startsWith('/community-uploads/')) {
+          finalImageUrl = rawImage;
+        }
+      }
+
+      const finalLink = canPostImage ? rawLink : '';
+      const now = Date.now();
+      const newPost: CommunityPost = {
+        id: postId,
+        author_id: userId,
+        author_name: authorName,
+        author_username: authorUsername,
+        author_role: isAdmin ? 'admin' : authorRole,
+        lang: postLang,
+        dialect: postDialect,
+        title,
+        content,
+        imageUrl: finalImageUrl,
+        link: finalLink,
+        status: isAdmin ? 'approved' : 'pending',
+        comments: [],
+        createdAt: now,
+        updatedAt: now
+      };
+
+      store.posts.unshift(newPost);
+      writeCommunityStore(store);
+
+      res.json({
+        success: true,
+        post: newPost,
+        pendingReview: newPost.status === 'pending'
+      });
+    } catch (err: any) {
+      console.error('Error creating community post:', err);
+      res.status(500).json({ error: err.message || 'نەشیا پۆستی تۆمار بکەت.' });
+    }
+  });
+
+  app.post('/api/community-posts/:id/moderate', (req, res) => {
+    const store = readCommunityStore();
+    const { id } = req.params;
+    const { isAdmin, status } = req.body || {};
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'بتنی ئەدمین دشێت پێداچوونێ بکەت.' });
+    }
+    if (status !== 'approved' && status !== 'rejected') {
+      return res.status(400).json({ error: 'Invalid status' });
+    }
+    const post = store.posts.find(p => p.id === id);
+    if (!post) {
+      return res.status(404).json({ error: 'پۆست نەهاتە دیتن.' });
+    }
+    post.status = status;
+    post.updatedAt = Date.now();
+    writeCommunityStore(store);
+    res.json({ success: true, post });
+  });
+
+  app.delete('/api/community-posts/:id', (req, res) => {
+    const store = readCommunityStore();
+    const { id } = req.params;
+    const userId = String((req.body && req.body.user_id) || req.query.userId || '').trim();
+    const isAdmin = Boolean((req.body && req.body.isAdmin === true) || req.query.isAdmin === 'true');
+
+    const idx = store.posts.findIndex(p => p.id === id);
+    if (idx === -1) {
+      return res.status(404).json({ error: 'پۆست نەهاتە دیتن.' });
+    }
+    const target = store.posts[idx];
+    if (!isAdmin && (!userId || String(target.author_id) !== userId)) {
+      return res.status(403).json({ error: 'تۆ بتنی دشێی پۆستێن خۆ ژێببەی.' });
+    }
+
+    if (target.imageUrl && target.imageUrl.startsWith('/community-uploads/')) {
+      const filePath = path.join(COMMUNITY_UPLOADS_DIR, path.basename(target.imageUrl));
+      if (fs.existsSync(filePath)) {
+        try { fs.unlinkSync(filePath); } catch (e) {}
+      }
+    }
+
+    store.posts.splice(idx, 1);
+    writeCommunityStore(store);
+    res.json({ success: true });
+  });
+
+  app.post('/api/community-posts/:id/comments', (req, res) => {
+    const store = readCommunityStore();
+    const { id } = req.params;
+    const { user_id, author_name, author_role, role, text, content } = req.body || {};
+
+    if (!user_id) {
+      return res.status(401).json({ error: 'بۆ نڤیسینا کۆمێنتێ، تکایە سەرەتا بچۆ ژوور.' });
+    }
+    const cleanText = String(content || text || '').trim();
+    if (!cleanText) {
+      return res.status(400).json({ error: 'تکایە کۆمێنتا خۆ بنڤیسە.' });
+    }
+
+    const post = store.posts.find(p => p.id === id);
+    if (!post) {
+      return res.status(404).json({ error: 'پۆست نەهاتە دیتن.' });
+    }
+    if (post.status !== 'approved') {
+      return res.status(403).json({ error: 'کۆمێنت بتنی ل سەر پۆستێن پەسەندکری ڤەکرینە.' });
+    }
+
+    const comment: CommunityComment = {
+      id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      author_id: String(user_id),
+      author_name: String(author_name || 'بەکارهێنەر'),
+      author_role: String(author_role || role || 'student'),
+      text: cleanText,
+      createdAt: Date.now()
+    };
+
+    post.comments = Array.isArray(post.comments) ? post.comments : [];
+    post.comments.push(comment);
+    post.updatedAt = Date.now();
+    writeCommunityStore(store);
+    res.json({ success: true, comment, post });
+  });
+
+  app.delete('/api/community-posts/:id/comments/:commentId', (req, res) => {
+    const store = readCommunityStore();
+    const { id, commentId } = req.params;
+    const userId = String((req.body && req.body.user_id) || req.query.userId || '').trim();
+    const isAdmin = Boolean((req.body && req.body.isAdmin === true) || req.query.isAdmin === 'true');
+
+    const post = store.posts.find(p => p.id === id);
+    if (!post) return res.status(404).json({ error: 'پۆست نەهاتە دیتن.' });
+    const comments = Array.isArray(post.comments) ? post.comments : [];
+    const cIdx = comments.findIndex(c => c.id === commentId);
+    if (cIdx === -1) return res.status(404).json({ error: 'کۆمێنت نەهاتە دیتن.' });
+
+    if (!isAdmin && (!userId || String(comments[cIdx].author_id) !== userId)) {
+      return res.status(403).json({ error: 'تۆ بتنی دشێی کۆمێنتا خۆ ژێببەی.' });
+    }
+    comments.splice(cIdx, 1);
+    post.updatedAt = Date.now();
+    writeCommunityStore(store);
+    res.json({ success: true, post });
+  });
+
+  app.get('/api/community-posts/permissions', (req, res) => {
+    const store = readCommunityStore();
+    res.json({ authorizedImageUsers: store.authorizedImageUsers });
+  });
+
+  app.post('/api/community-posts/permissions', (req, res) => {
+    const store = readCommunityStore();
+    const { isAdmin, action, username, user_id, full_name, singleOnly } = req.body || {};
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'بتنی ئەدمین دشێت دەسەڵاتێ بدەت.' });
+    }
+    const cleanUsername = String(username || '').trim();
+    const cleanId = String(user_id || '').trim();
+
+    if (action === 'revoke') {
+      store.authorizedImageUsers = store.authorizedImageUsers.filter(u =>
+        (cleanUsername ? u.username.toLowerCase() !== cleanUsername.toLowerCase() : true) &&
+        (cleanId ? String(u.id || '') !== cleanId : true)
+      );
+    } else if (action === 'grant') {
+      if (!cleanUsername && !cleanId) {
+        return res.status(400).json({ error: 'تکایە یوزەرنەیم بنڤیسە.' });
+      }
+      const nextEntry: AuthorizedImageUser = {
+        id: cleanId || undefined,
+        username: cleanUsername,
+        full_name: String(full_name || '').trim() || undefined,
+        grantedAt: Date.now()
+      };
+      if (singleOnly) {
+        store.authorizedImageUsers = [nextEntry];
+      } else {
+        const exists = store.authorizedImageUsers.some(
+          u => u.username && cleanUsername && u.username.toLowerCase() === cleanUsername.toLowerCase()
+        );
+        if (!exists) {
+          store.authorizedImageUsers.push(nextEntry);
+        }
+      }
+    }
+    writeCommunityStore(store);
+    res.json({ success: true, authorizedImageUsers: store.authorizedImageUsers });
+  });
+
+  // Flashcards & Quizzes API Endpoints
+  app.get('/api/flashcards', (req, res) => {
+    res.json(readJsonStore(FLASHCARDS_FILE));
+  });
+
+  app.post('/api/flashcards', express.json({ limit: '5mb' }), (req, res) => {
+    const card = req.body;
+    if (!card || !card.front || !card.back) {
+      return res.status(400).json({ error: 'Invalid flashcard data' });
+    }
+    const cards = readJsonStore(FLASHCARDS_FILE);
+    const idx = cards.findIndex((c: any) => c.id === card.id);
+    if (idx >= 0) {
+      cards[idx] = card;
+    } else {
+      cards.unshift(card);
+    }
+    writeJsonStore(FLASHCARDS_FILE, cards);
+    res.json({ success: true, card });
+  });
+
+  app.get('/api/quizzes', (req, res) => {
+    res.json(readJsonStore(QUIZZES_FILE));
+  });
+
+  app.post('/api/quizzes', express.json({ limit: '5mb' }), (req, res) => {
+    const quiz = req.body;
+    if (!quiz || !quiz.question) {
+      return res.status(400).json({ error: 'Invalid quiz data' });
+    }
+    const quizzes = readJsonStore(QUIZZES_FILE);
+    const idx = quizzes.findIndex((q: any) => q.id === quiz.id);
+    if (idx >= 0) {
+      quizzes[idx] = quiz;
+    } else {
+      quizzes.unshift(quiz);
+    }
+    writeJsonStore(QUIZZES_FILE, quizzes);
+    res.json({ success: true, quiz });
+  });
+
+  app.get('/api/malzamas', (req, res) => {
+    res.json(readJsonStore(MALZAMAS_FILE));
+  });
+
+  app.post('/api/malzamas', express.json({ limit: '10mb' }), (req, res) => {
+    const item = req.body;
+    const items = readJsonStore(MALZAMAS_FILE);
+    const idx = items.findIndex((i: any) => i.id === item.id);
+    if (idx >= 0) items[idx] = item; else items.unshift(item);
+    writeJsonStore(MALZAMAS_FILE, items);
+    res.json({ success: true, item });
+  });
+
+  app.get('/api/videos', (req, res) => {
+    res.json(readJsonStore(VIDEOS_FILE));
+  });
+
+  app.post('/api/videos', express.json({ limit: '5mb' }), (req, res) => {
+    const item = req.body;
+    const items = readJsonStore(VIDEOS_FILE);
+    const idx = items.findIndex((i: any) => i.id === item.id);
+    if (idx >= 0) items[idx] = item; else items.unshift(item);
+    writeJsonStore(VIDEOS_FILE, items);
+    res.json({ success: true, item });
+  });
+
+  // =========================================================================
+  // ADMIN BROADCASTS, RICH ATTACHMENTS & REAL-TIME / LOCK-SCREEN WEB PUSH
+  // =========================================================================
+  if (!fs.existsSync(BROADCAST_UPLOADS_DIR)) {
+    fs.mkdirSync(BROADCAST_UPLOADS_DIR, { recursive: true });
+  }
+  app.use('/broadcast-uploads', express.static(BROADCAST_UPLOADS_DIR));
+
+  interface BroadcastAttachment {
+    url: string;
+    name: string;
+    mimeType: string;
+    size: number;
+    kind: 'video' | 'audio' | 'image' | 'pdf' | 'word' | 'excel' | 'ppt' | 'archive' | 'file';
+  }
+
+  interface AdminBroadcast {
+    id: string;
+    title: string;
+    text: string;
+    link: string;
+    deliveryMode: 'on_visit' | 'immediate';
+    targetType: 'all' | 'role' | 'user';
+    targetValue: string;
+    attachments: BroadcastAttachment[];
+    senderName: string;
+    createdAt: number;
+    pushStats?: {
+      sent: number;
+      failed: number;
+      liveClients: number;
+    };
+  }
+
+  interface StoredPushSubscription {
+    endpoint: string;
+    expirationTime?: number | null;
+    keys: {
+      p256dh: string;
+      auth: string;
+    };
+    userId: string;
+    username: string;
+    role: string;
+    userAgent: string;
+    updatedAt: number;
+  }
+
+  function detectAttachmentKind(mimeType: string, fileName: string): BroadcastAttachment['kind'] {
+    const mime = String(mimeType || '').toLowerCase();
+    const ext = path.extname(String(fileName || '')).toLowerCase();
+    if (mime.startsWith('video/') || ['.mp4', '.webm', '.mov', '.mkv', '.m4v', '.avi'].includes(ext)) return 'video';
+    if (mime.startsWith('audio/') || ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus'].includes(ext)) return 'audio';
+    if (mime.startsWith('image/') || ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.bmp'].includes(ext)) return 'image';
+    if (mime === 'application/pdf' || ext === '.pdf') return 'pdf';
+    if (mime.includes('wordprocessingml') || mime === 'application/msword' || ['.doc', '.docx', '.rtf', '.odt'].includes(ext)) return 'word';
+    if (mime.includes('spreadsheetml') || mime === 'application/vnd.ms-excel' || ['.xls', '.xlsx', '.csv', '.ods'].includes(ext)) return 'excel';
+    if (mime.includes('presentationml') || mime === 'application/vnd.ms-powerpoint' || ['.ppt', '.pptx', '.odp'].includes(ext)) return 'ppt';
+    if (['.zip', '.rar', '.7z', '.tar', '.gz'].includes(ext)) return 'archive';
+    return 'file';
+  }
+
+  function getOrCreateVapidKeys(): { publicKey: string; privateKey: string } {
+    const envPub = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+    const envPriv = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+    if (envPub && envPriv) {
+      return { publicKey: envPub, privateKey: envPriv };
+    }
+    try {
+      if (fs.existsSync(VAPID_KEYS_FILE)) {
+        const parsed = JSON.parse(fs.readFileSync(VAPID_KEYS_FILE, 'utf-8'));
+        if (parsed && parsed.publicKey && parsed.privateKey) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    const generated = webPush.generateVAPIDKeys();
+    try {
+      fs.writeFileSync(VAPID_KEYS_FILE, JSON.stringify(generated, null, 2), 'utf-8');
+    } catch (e) {}
+    return generated;
+  }
+
+  const vapidKeys = getOrCreateVapidKeys();
+  try {
+    webPush.setVapidDetails(
+      process.env.VAPID_SUBJECT || 'mailto:admin@parwarda-chemistry.local',
+      vapidKeys.publicKey,
+      vapidKeys.privateKey
+    );
+  } catch (err) {
+    console.warn('VAPID initialization warning:', err);
+  }
+
+  const broadcastUploadStorage = multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      if (!fs.existsSync(BROADCAST_UPLOADS_DIR)) {
+        fs.mkdirSync(BROADCAST_UPLOADS_DIR, { recursive: true });
+      }
+      cb(null, BROADCAST_UPLOADS_DIR);
+    },
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase().replace(/[^a-z0-9.]/g, '');
+      const unique = `bc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${ext || ''}`;
+      cb(null, unique);
+    }
+  });
+
+  const broadcastUpload = multer({
+    storage: broadcastUploadStorage,
+    limits: {
+      fileSize: 100 * 1024 * 1024 // up to 100MB per attachment (videos, audio, PDFs, Office files)
+    }
+  });
+
+  interface BroadcastWsMeta {
+    userId: string;
+    username: string;
+    role: string;
+  }
+  const broadcastClients = new Map<WebSocket, BroadcastWsMeta>();
+
+  function matchesBroadcastTarget(
+    b: AdminBroadcast,
+    target: { userId?: string; username?: string; role?: string }
+  ): boolean {
+    const tType = b.targetType || 'all';
+    if (tType === 'all') return true;
+    const tVal = String(b.targetValue || '').trim().toLowerCase();
+    if (!tVal) return true;
+    if (tType === 'role') {
+      const userRole = String(target.role || 'student').trim().toLowerCase();
+      return userRole === tVal;
+    }
+    if (tType === 'user') {
+      const uid = String(target.userId || '').trim().toLowerCase();
+      const uname = String(target.username || '').trim().toLowerCase();
+      return (Boolean(uid) && uid === tVal) || (Boolean(uname) && uname === tVal);
+    }
+    return true;
+  }
+
+  function buildBroadcastPushSummary(b: AdminBroadcast): string {
+    const cleanText = String(b.text || '').trim();
+    if (cleanText) {
+      return cleanText.length > 140 ? cleanText.slice(0, 137) + '...' : cleanText;
+    }
+    const atts = Array.isArray(b.attachments) ? b.attachments : [];
+    if (atts.length > 0) {
+      const labels = atts.map(a => a.name).slice(0, 2).join('، ');
+      return `فایلەکا هاوپێچ هاتە هنارتن: ${labels}`;
+    }
+    if (b.link) return b.link;
+    return 'پەیامەکێ نوو ژ ئەدمینی گەهشت.';
+  }
+
+  async function dispatchImmediateBroadcast(broadcast: AdminBroadcast) {
+    let liveClients = 0;
+    const wsPayload = JSON.stringify({ type: 'broadcast:new', broadcast });
+    for (const [clientWs, meta] of broadcastClients.entries()) {
+      if (clientWs.readyState === WebSocket.OPEN && matchesBroadcastTarget(broadcast, meta)) {
+        try {
+          clientWs.send(wsPayload);
+          liveClients++;
+        } catch (e) {}
+      }
+    }
+
+    const subs: StoredPushSubscription[] = readJsonStore(PUSH_SUBSCRIPTIONS_FILE);
+    const matchingSubs = subs.filter(s => matchesBroadcastTarget(broadcast, s));
+    const pushPayload = JSON.stringify({
+      type: 'admin_broadcast',
+      broadcastId: broadcast.id,
+      title: broadcast.title || 'ئاگەهداری ژ ئەدمینی 🔔',
+      body: buildBroadcastPushSummary(broadcast),
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      url: `/index.html?broadcast=${encodeURIComponent(broadcast.id)}`,
+      createdAt: broadcast.createdAt
+    });
+
+    let sent = 0;
+    let failed = 0;
+    const expiredEndpoints = new Set<string>();
+
+    await Promise.all(
+      matchingSubs.map(async (sub) => {
+        try {
+          await webPush.sendNotification(
+            {
+              endpoint: sub.endpoint,
+              expirationTime: sub.expirationTime ?? null,
+              keys: sub.keys
+            },
+            pushPayload,
+            {
+              TTL: 86400,
+              urgency: 'high'
+            }
+          );
+          sent++;
+        } catch (err: any) {
+          failed++;
+          const statusCode = Number(err?.statusCode || 0);
+          if (statusCode === 404 || statusCode === 410) {
+            expiredEndpoints.add(sub.endpoint);
+          }
+        }
+      })
+    );
+
+    if (expiredEndpoints.size > 0) {
+      const cleaned = subs.filter(s => !expiredEndpoints.has(s.endpoint));
+      writeJsonStore(PUSH_SUBSCRIPTIONS_FILE, cleaned);
+    }
+
+    return { sent, failed, liveClients };
+  }
+
+  app.get('/api/push/vapid-public-key', (_req, res) => {
+    res.json({ publicKey: vapidKeys.publicKey });
+  });
+
+  app.post('/api/push/subscribe', (req, res) => {
+    try {
+      const body = req.body || {};
+      const subscription = body.subscription || body;
+      if (!subscription || !subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
+        return res.status(400).json({ error: 'Invalid push subscription payload' });
+      }
+      const subs: StoredPushSubscription[] = readJsonStore(PUSH_SUBSCRIPTIONS_FILE);
+      const record: StoredPushSubscription = {
+        endpoint: String(subscription.endpoint),
+        expirationTime: subscription.expirationTime ?? null,
+        keys: {
+          p256dh: String(subscription.keys.p256dh),
+          auth: String(subscription.keys.auth)
+        },
+        userId: String(body.userId || '').trim(),
+        username: String(body.username || '').trim(),
+        role: String(body.role || 'student').trim(),
+        userAgent: String(req.headers['user-agent'] || '').slice(0, 200),
+        updatedAt: Date.now()
+      };
+      const idx = subs.findIndex(s => s.endpoint === record.endpoint);
+      if (idx >= 0) subs[idx] = record;
+      else subs.push(record);
+      writeJsonStore(PUSH_SUBSCRIPTIONS_FILE, subs);
+      res.json({ success: true, totalSubscriptions: subs.length });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'Failed to store push subscription' });
+    }
+  });
+
+  app.post('/api/push/unsubscribe', (req, res) => {
+    const endpoint = String(req.body?.endpoint || '').trim();
+    if (!endpoint) return res.json({ success: true });
+    const subs: StoredPushSubscription[] = readJsonStore(PUSH_SUBSCRIPTIONS_FILE);
+    const filtered = subs.filter(s => s.endpoint !== endpoint);
+    writeJsonStore(PUSH_SUBSCRIPTIONS_FILE, filtered);
+    res.json({ success: true });
+  });
+
+  app.post('/api/broadcasts/upload', broadcastUpload.array('files', 10), (req, res) => {
+    try {
+      const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+      if (uploadedFiles.length === 0) {
+        return res.status(400).json({ error: 'چ فایل نەهاتینە هەلبژارتن.' });
+      }
+      const files: BroadcastAttachment[] = uploadedFiles.map((f: any) => {
+        let originalName = f.originalname || f.filename;
+        try {
+          originalName = Buffer.from(originalName, 'latin1').toString('utf8');
+        } catch (e) {}
+        return {
+          url: `/broadcast-uploads/${f.filename}`,
+          name: originalName,
+          mimeType: f.mimetype || 'application/octet-stream',
+          size: Number(f.size || 0),
+          kind: detectAttachmentKind(f.mimetype, originalName)
+        };
+      });
+      res.json({ success: true, files });
+    } catch (err: any) {
+      console.error('Broadcast file upload error:', err);
+      res.status(500).json({ error: err.message || 'ئەپلودکرنا فایلی سەرنەگرت.' });
+    }
+  });
+
+  app.get('/api/broadcasts', (req, res) => {
+    const isAdmin = req.query.isAdmin === 'true';
+    const userId = String(req.query.userId || '').trim();
+    const username = String(req.query.username || '').trim();
+    const role = String(req.query.role || 'student').trim();
+
+    const allBroadcasts: AdminBroadcast[] = readJsonStore(BROADCASTS_FILE);
+    const visible = (isAdmin
+      ? allBroadcasts
+      : allBroadcasts.filter(b => matchesBroadcastTarget(b, { userId, username, role }))
+    ).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const subs: StoredPushSubscription[] = isAdmin ? readJsonStore(PUSH_SUBSCRIPTIONS_FILE) : [];
+    res.json({
+      broadcasts: visible,
+      stats: isAdmin ? {
+        totalBroadcasts: allBroadcasts.length,
+        totalSubscriptions: subs.length,
+        liveClients: broadcastClients.size
+      } : undefined
+    });
+  });
+
+  app.post('/api/broadcasts', async (req, res) => {
+    try {
+      const body = req.body || {};
+      if (!body.isAdmin) {
+        return res.status(403).json({ error: 'بتنی ئەدمین دشێت ریسالان بنێریت.' });
+      }
+      const title = String(body.title || '').trim();
+      const text = String(body.text || '').trim();
+      const link = String(body.link || '').trim();
+      const deliveryMode: 'on_visit' | 'immediate' = body.deliveryMode === 'immediate' ? 'immediate' : 'on_visit';
+      const targetType: 'all' | 'role' | 'user' =
+        body.targetType === 'role' ? 'role' : (body.targetType === 'user' ? 'user' : 'all');
+      const targetValue = String(body.targetValue || '').trim();
+      const senderName = String(body.senderName || 'ئەدمینێ گشتی').trim();
+      const attachments: BroadcastAttachment[] = Array.isArray(body.attachments)
+        ? body.attachments.filter((a: any) => a && a.url).map((a: any) => ({
+            url: String(a.url),
+            name: String(a.name || 'فایل'),
+            mimeType: String(a.mimeType || 'application/octet-stream'),
+            size: Number(a.size || 0),
+            kind: detectAttachmentKind(a.mimeType, a.name)
+          }))
+        : [];
+
+      if (!title && !text && !link && attachments.length === 0) {
+        return res.status(400).json({ error: 'تکایە ناڤونیشان، نڤیسین، لینک، یان فایلەکێ بنڤیسە/زێدە بکە.' });
+      }
+      if (targetType === 'user' && !targetValue) {
+        return res.status(400).json({ error: 'تکایە یوزەرنەیم یان ID یا بەکارهێنەری بنڤیسە.' });
+      }
+
+      const broadcast: AdminBroadcast = {
+        id: 'bc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        title: title || 'پەیام ژ ئەدمینی',
+        text,
+        link,
+        deliveryMode,
+        targetType,
+        targetValue,
+        attachments,
+        senderName,
+        createdAt: Date.now()
+      };
+
+      if (deliveryMode === 'immediate') {
+        broadcast.pushStats = await dispatchImmediateBroadcast(broadcast);
+      }
+
+      const store: AdminBroadcast[] = readJsonStore(BROADCASTS_FILE);
+      store.unshift(broadcast);
+      writeJsonStore(BROADCASTS_FILE, store);
+
+      res.json({ success: true, broadcast });
+    } catch (err: any) {
+      console.error('Error creating broadcast:', err);
+      res.status(500).json({ error: err.message || 'نەشیا ریسالێ بنێریت.' });
+    }
+  });
+
+  app.post('/api/broadcasts/:id/resend', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const isAdmin = Boolean(req.body?.isAdmin);
+      if (!isAdmin) {
+        return res.status(403).json({ error: 'بتنی ئەدمین دشێت دوبارە بنێریت.' });
+      }
+      const store: AdminBroadcast[] = readJsonStore(BROADCASTS_FILE);
+      const target = store.find(b => b.id === id);
+      if (!target) {
+        return res.status(404).json({ error: 'ریسال نەهاتە دیتن.' });
+      }
+      target.pushStats = await dispatchImmediateBroadcast(target);
+      writeJsonStore(BROADCASTS_FILE, store);
+      res.json({ success: true, broadcast: target, pushStats: target.pushStats });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message || 'دوبارە هنارتن سەرنەگرت.' });
+    }
+  });
+
+  app.delete('/api/broadcasts/:id', (req, res) => {
+    const { id } = req.params;
+    const isAdmin = Boolean(req.body?.isAdmin === true || req.query.isAdmin === 'true');
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'بتنی ئەدمین دشێت ژێببەت.' });
+    }
+    const store: AdminBroadcast[] = readJsonStore(BROADCASTS_FILE);
+    const idx = store.findIndex(b => b.id === id);
+    if (idx === -1) {
+      return res.status(404).json({ error: 'ریسال نەهاتە دیتن.' });
+    }
+    const removed = store[idx];
+    if (Array.isArray(removed.attachments)) {
+      removed.attachments.forEach(att => {
+        if (att.url && att.url.startsWith('/broadcast-uploads/')) {
+          const fullPath = path.join(BROADCAST_UPLOADS_DIR, path.basename(att.url));
+          if (fs.existsSync(fullPath)) {
+            try { fs.unlinkSync(fullPath); } catch (e) {}
+          }
+        }
+      });
+    }
+    store.splice(idx, 1);
+    writeJsonStore(BROADCASTS_FILE, store);
+
+    const delMsg = JSON.stringify({ type: 'broadcast:deleted', id });
+    for (const clientWs of broadcastClients.keys()) {
+      if (clientWs.readyState === WebSocket.OPEN) {
+        try { clientWs.send(delMsg); } catch (e) {}
+      }
+    }
+    res.json({ success: true });
+  });
+
+  // =========================================================================
+  // VITE DEV MIDDLEWARE OR STATIC SERVING
+  // =========================================================================
+  if (process.env.NODE_ENV === 'production') {
+    app.use('/api', (_req, res) => {
+      res.status(404).json({ error: 'API route not found' });
+    });
+    app.use(express.static(path.join(__dirname, 'dist')));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    });
+  } else {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa'
+    });
+    app.use(vite.middlewares);
+  }
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ noServer: true });
+  const broadcastWss = new WebSocketServer({ noServer: true });
+
+  broadcastWss.on('connection', (clientWs, req) => {
+    const meta: BroadcastWsMeta = { userId: '', username: '', role: 'student' };
+    try {
+      const parsed = new URL(req?.url || '', 'http://localhost');
+      meta.userId = String(parsed.searchParams.get('userId') || '').trim();
+      meta.username = String(parsed.searchParams.get('username') || '').trim();
+      meta.role = String(parsed.searchParams.get('role') || 'student').trim();
+    } catch (e) {}
+    broadcastClients.set(clientWs, meta);
+
+    clientWs.on('message', (raw) => {
+      try {
+        const msg = JSON.parse(String(raw));
+        if (msg?.type === 'hello') {
+          broadcastClients.set(clientWs, {
+            userId: String(msg.userId || meta.userId || '').trim(),
+            username: String(msg.username || meta.username || '').trim(),
+            role: String(msg.role || meta.role || 'student').trim()
+          });
+        } else if (msg?.type === 'ping') {
+          if (clientWs.readyState === WebSocket.OPEN) {
+            clientWs.send(JSON.stringify({ type: 'pong', ts: Date.now() }));
+          }
+        }
+      } catch (e) {}
+    });
+
+    clientWs.on('close', () => {
+      broadcastClients.delete(clientWs);
+    });
+    clientWs.on('error', () => {
+      broadcastClients.delete(clientWs);
+    });
+  });
+
+  server.on('upgrade', (request, socket, head) => {
+    let pathname = '';
+    try {
+      pathname = new URL(request.url || '', 'http://localhost').pathname;
+    } catch (e) {
+      socket.destroy();
+      return;
+    }
+    if (pathname === '/api/gemini/live') {
+      wss.handleUpgrade(request, socket, head, (ws) => {
+        wss.emit('connection', ws, request);
+      });
+    } else if (pathname === '/api/broadcasts/live') {
+      broadcastWss.handleUpgrade(request, socket, head, (ws) => {
+        broadcastWss.emit('connection', ws, request);
+      });
+    } else {
+      socket.destroy();
+    }
+  });
+
+  wss.on('connection', (clientWs, req) => {
+    let customWsKey = '';
+    try {
+      const parsedWsUrl = new URL(req?.url || '', 'http://localhost');
+      customWsKey = String(parsedWsUrl.searchParams.get('customKey') || '').trim();
+    } catch (e) {}
+    const apiKey = (customWsKey && customWsKey !== 'server-proxy')
+      ? customWsKey
+      : resolveRequestGeminiApiKey(req?.headers);
+    if (!apiKey) {
+      clientWs.send(JSON.stringify({ error: { message: 'GEMINI_API_KEY is not configured on the server.' } }));
+      clientWs.close(1011, 'Server key missing');
+      return;
+    }
+
+    const upstreamUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+    const upstreamWs = new WebSocket(upstreamUrl, {
+      headers: { 'User-Agent': 'aistudio-build' }
+    });
+
+    const pendingMessages: Array<{ data: any; isBinary: boolean }> = [];
+    let upstreamOpen = false;
+
+    upstreamWs.on('open', () => {
+      upstreamOpen = true;
+      while (pendingMessages.length > 0) {
+        const msg = pendingMessages.shift();
+        if (msg && upstreamWs.readyState === WebSocket.OPEN) {
+          upstreamWs.send(msg.data, { binary: msg.isBinary });
+        }
+      }
+    });
+
+    upstreamWs.on('message', (data, isBinary) => {
+      if (clientWs.readyState === WebSocket.OPEN) {
+        clientWs.send(data, { binary: isBinary });
+      }
+    });
+
+    upstreamWs.on('error', (err) => {
+      console.error('Gemini Live upstream WebSocket error:', err);
+      if (clientWs.readyState === WebSocket.OPEN) {
+        clientWs.send(JSON.stringify({ error: { message: err.message || 'Upstream connection error' } }));
+        clientWs.close(1011, 'Upstream error');
+      }
+    });
+
+    upstreamWs.on('close', (code, reason) => {
+      if (clientWs.readyState === WebSocket.OPEN) {
+        clientWs.close(code || 1000, reason?.toString() || '');
+      }
+    });
+
+    clientWs.on('message', (data, isBinary) => {
+      if (upstreamOpen && upstreamWs.readyState === WebSocket.OPEN) {
+        upstreamWs.send(data, { binary: isBinary });
+      } else if (upstreamWs.readyState === WebSocket.CONNECTING) {
+        pendingMessages.push({ data, isBinary });
+      }
+    });
+
+    clientWs.on('close', () => {
+      if (upstreamWs.readyState === WebSocket.OPEN || upstreamWs.readyState === WebSocket.CONNECTING) {
+        upstreamWs.close();
+      }
+    });
+  });
+
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running at http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch(err => {
+  console.error('Server failed to start:', err);
+});

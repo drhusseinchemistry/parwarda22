@@ -1,0 +1,639 @@
+// =========================================================================
+// Register Page Controller — Connected to Cloudflare Worker POST /register
+// Supports 5 languages (ku_ba, ku_so, ar, en, syr) + explicit required language
+// =========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('userTheme') || localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    function normLang(raw, fb = 'ku_ba') {
+        if (typeof window.normalizeLangCode === 'function') return window.normalizeLangCode(raw, fb);
+        const s = String(raw || '').trim().toLowerCase();
+        if (s === 'ku_ba' || s === 'ku_so' || s === 'ar' || s === 'en' || s === 'syr') return s;
+        return fb;
+    }
+
+    function getActiveLang() {
+        try {
+            const stored = localStorage.getItem('userLanguage') || localStorage.getItem('app_active_language');
+            if (stored) return normLang(stored, 'ku_ba');
+        } catch (e) {}
+        return 'ku_ba';
+    }
+
+    const R_UI = {
+        ku_ba: {
+            pageTitle: 'دروستکرنا هەژمارێ (Register) | پەروەردە و فێربوون',
+            title: 'دروستکرنا هەژمارێ (Register)',
+            subtitle: 'وەک قوتابی یان مامۆستا خۆ تۆمار بکە دا هەموو تایبەتمەندییان بکاربینی',
+            lblFullname: 'ناڤێ تەمام (Full Name)',
+            phFullname: 'بۆ نموونە: ئەحمەد حسێن عەلی',
+            lblUsername: 'یوزەرنەیم (Username)',
+            phUsername: 'بۆ نموونە: ahmed_99',
+            lblPassword: 'پاسوۆرد (Password)',
+            lblRole: 'جۆرێ هەژمارێ هەلبژێرە:',
+            studentTitle: 'قوتابی (Student)',
+            studentDesc: 'وانە، پسیار و نیشانکرن',
+            teacherTitle: 'مامۆستا (Teacher)',
+            teacherDesc: 'بەلاڤکرنا وانە و فایلان',
+            lblSpecialty: 'پسپۆریا تە (Specialty)',
+            phSpecialty: 'بۆ نموونە: کیمیا، فیزیا، دەرمانزانی...',
+            lblScope: 'ل کیژ قۆناغ یان بەشێ دەرسی دبێژی؟ (ئەدمین دێ پەسەند کەت)',
+            lblSchool: 'قوتابخانە',
+            lblUniversity: 'زانکۆ',
+            lblInstitute: 'پەیمانگا',
+            lblGrades: 'پۆلێن قوتابخانێ هەلبژێرە:',
+            lblUnivDepts: 'بەشێ زانکۆیێ هەلبژێرە (ئێکەم جار زانکۆ پاش بەش):',
+            lblInstDepts: 'بەشێ پەیمانگایێ هەلبژێرە (ئێکەم جار پەیمانگا پاش بەش):',
+            lblStages: 'مەرحەلە (قۆناغێن زانکۆ/پەیمانگا):',
+            stagePrefix: 'مەرحەلا',
+            lblLang: 'زمانێ خواندنێ / وانەگۆتنێ (پێدڤیە)',
+            langPh: '-- زمانێ خۆ هەلبژێرە --',
+            lblAvatarTitle: 'وێنێ پرۆفایلێ هەلبژێرە',
+            lblAvatarSub: 'ئاڤاتار و لوگۆیێن تایبەت ب ڕۆڵێ تە',
+            avatarRandom: 'عەشوایی',
+            avatarUpload: 'ئەپلۆد',
+            submitText: 'دروستکرنا هەژمارێ (Register)',
+            submitting: 'دروستکرنا هەژمارێ...',
+            haveAccount: 'هەژمارا تە یا هەی؟',
+            loginLink: 'ل ڤێرە بچۆ ژوور (Login)',
+            backHome: 'زڤرین بۆ لاپەڕێ سەرەکی',
+            errRequired: 'تکایە ناڤێ تەمام، یوزەرنەیم و پاسوۆردی بنڤیسە.',
+            errLangReq: 'تکایە زمانێ خۆ یێ خواندنێ یان وانەگۆتنێ هەلبژێرە!',
+            errScopeReq: 'تکایە ب لایێ کەم پۆلەکێ یان بەشەکێ زانکۆ/پەیمانگایێ هەلبژێرە.',
+            errServerDown: 'سیستەمێ سێرڤەری ئامادە نینە.',
+            errRegisterFail: 'دروستکرنا هەژمارێ سەرنەگرت.',
+            successTeacher: 'هەژمار هاتە دروستکرن! ئەدمین دێ داخوازییا تە و پۆل/بەشێن تە پەسەند کەت دا بشێی بابەتان بەلاڤ بکەی.',
+            successStudent: 'هەژمار هاتە دروستکرن! تو دشێی ڕاستەوخۆ هەمی تشتان ببینی.'
+        },
+        ku_so: {
+            pageTitle: 'دروستکردنی هەژمار (Register) | پەروەردە و فێربوون',
+            title: 'دروستکردنی هەژمار (Register)',
+            subtitle: 'وەک قوتابی یان مامۆستا خۆت تۆمار بکە بۆ بەکارهێنانی هەموو تایبەتمەندییەکان',
+            lblFullname: 'ناوی تەواو (Full Name)',
+            phFullname: 'بۆ نموونە: ئەحمەد حسێن عەلی',
+            lblUsername: 'ناوی بەکارهێنەر (Username)',
+            phUsername: 'بۆ نموونە: ahmed_99',
+            lblPassword: 'وشەی نهێنی (Password)',
+            lblRole: 'جۆری هەژمار هەڵبژێرە:',
+            studentTitle: 'قوتابی (Student)',
+            studentDesc: 'وانە، پرسیار و نیشانکردن',
+            teacherTitle: 'مامۆستا (Teacher)',
+            teacherDesc: 'بڵاوکردنەوەی وانە و فایل',
+            lblSpecialty: 'پسپۆڕیت (Specialty)',
+            phSpecialty: 'بۆ نموونە: کیمیا، فیزیا، دەرمانسازی...',
+            lblScope: 'لە کام قۆناغ یان بەش دەرس دەڵێیتەوە؟ (ئەدمین پەسەندی دەکات)',
+            lblSchool: 'قوتابخانە',
+            lblUniversity: 'زانکۆ',
+            lblInstitute: 'پەیمانگا',
+            lblGrades: 'پۆلەکانی قوتابخانە هەڵبژێرە:',
+            lblUnivDepts: 'بەشی زانکۆ هەڵبژێرە (یەکەم جار زانکۆ پاشان بەش):',
+            lblInstDepts: 'بەشی پەیمانگا هەڵبژێرە (یەکەم جار پەیمانگا پاشان بەش):',
+            lblStages: 'قۆناغەکان (زانکۆ/پەیمانگا):',
+            stagePrefix: 'قۆناغی',
+            lblLang: 'زمانی خوێندن / وانەوتنەوە (پێویستە)',
+            langPh: '-- زمانەکەت هەڵبژێرە --',
+            lblAvatarTitle: 'وێنەی پرۆفایل هەڵبژێرە',
+            lblAvatarSub: 'ئاڤاتار و لۆگۆی تایبەت بە ڕۆڵەکەت',
+            avatarRandom: 'هەڕەمەکی',
+            avatarUpload: 'بارکردن',
+            submitText: 'دروستکردنی هەژمار (Register)',
+            submitting: 'دروستکردنی هەژمار...',
+            haveAccount: 'هەژمارت هەیە؟',
+            loginLink: 'لێرەوە بچۆ ژوورەوە (Login)',
+            backHome: 'گەڕانەوە بۆ پەڕەی سەرەکی',
+            errRequired: 'تکایە ناوی تەواو، ناوی بەکارهێنەر و وشەی نهێنی بنووسە.',
+            errLangReq: 'تکایە زمانی خوێندن یان وانەوتنەوە هەڵبژێرە!',
+            errScopeReq: 'تکایە لانیکەم پۆلێک یان بەشێکی زانکۆ/پەیمانگا هەڵبژێرە.',
+            errServerDown: 'سیستەمی سێرڤەر ئامادە نییە.',
+            errRegisterFail: 'دروستکردنی هەژمار سەرکەوتوو نەبوو.',
+            successTeacher: 'هەژمار دروستکرا! ئەدمین داواکاری و پۆل/بەشەکانت پەسەند دەکات بۆ ئەوەی بتوانیت بابەت بڵاو بکەیتەوە.',
+            successStudent: 'هەژمار دروستکرا! دەتوانیت ڕاستەوخۆ هەموو شتەکان ببینیت.'
+        },
+        ar: {
+            pageTitle: 'إنشاء حساب جديد (Register) | منصة التعليم',
+            title: 'إنشاء حساب جديد (Register)',
+            subtitle: 'سجّل كطالب أو أستاذ للوصول إلى جميع الدروس والميزات',
+            lblFullname: 'الاسم الكامل (Full Name)',
+            phFullname: 'مثال: أحمد حسين علي',
+            lblUsername: 'اسم المستخدم (Username)',
+            phUsername: 'مثال: ahmed_99',
+            lblPassword: 'كلمة المرور (Password)',
+            lblRole: 'اختر نوع الحساب:',
+            studentTitle: 'طالب (Student)',
+            studentDesc: 'دروس، أسئلة واختبارات',
+            teacherTitle: 'أستاذ (Teacher)',
+            teacherDesc: 'نشر الدروس والملفات',
+            lblSpecialty: 'التخصص (Specialty)',
+            phSpecialty: 'مثال: كيمياء، فيزياء، صيدلة...',
+            lblScope: 'في أي مرحلة أو قسم تدرّس؟ (يعتمدها المشرف)',
+            lblSchool: 'مدرسة',
+            lblUniversity: 'جامعة',
+            lblInstitute: 'معهد',
+            lblGrades: 'اختر الصفوف المدرسية:',
+            lblUnivDepts: 'اختر قسم الجامعة (اختر الجامعة ثم القسم):',
+            lblInstDepts: 'اختر قسم المعهد (اختر المعهد ثم القسم):',
+            lblStages: 'المراحل الدراسية (جامعة/معهد):',
+            stagePrefix: 'المرحلة',
+            lblLang: 'لغة الدراسة / التدريس (إلزامي)',
+            langPh: '-- اختر اللغة --',
+            lblAvatarTitle: 'اختر صورة الملف الشخصي',
+            lblAvatarSub: 'صور وشعارات مخصصة لدورك',
+            avatarRandom: 'عشوائي',
+            avatarUpload: 'رفع صورة',
+            submitText: 'إنشاء الحساب (Register)',
+            submitting: 'جاري إنشاء الحساب...',
+            haveAccount: 'لديك حساب بالفعل؟',
+            loginLink: 'سجّل الدخول من هنا (Login)',
+            backHome: 'العودة إلى الصفحة الرئيسية',
+            errRequired: 'يرجى إدخال الاسم الكامل واسم المستخدم وكلمة المرور.',
+            errLangReq: 'يرجى اختيار لغة الدراسة أو التدريس!',
+            errScopeReq: 'يرجى اختيار صف دراسي واحد أو قسم جامعي على الأقل.',
+            errServerDown: 'نظام الخادم غير جاهز حالياً.',
+            errRegisterFail: 'تعذّر إنشاء الحساب.',
+            successTeacher: 'تم إنشاء الحساب! سيقوم المشرف بالموافقة على طلبك وصفوفك لتتمكن من النشر.',
+            successStudent: 'تم إنشاء الحساب بنجاح! يمكنك الآن تصفح جميع الدروس.'
+        },
+        en: {
+            pageTitle: 'Create Account (Register) | Education & Learning',
+            title: 'Create Account (Register)',
+            subtitle: 'Register as a student or teacher to access all platform features',
+            lblFullname: 'Full Name',
+            phFullname: 'e.g. Ahmed Hussein Ali',
+            lblUsername: 'Username',
+            phUsername: 'e.g. ahmed_99',
+            lblPassword: 'Password',
+            lblRole: 'Choose account role:',
+            studentTitle: 'Student',
+            studentDesc: 'Lessons, quizzes & progress',
+            teacherTitle: 'Teacher',
+            teacherDesc: 'Publish lessons & materials',
+            lblSpecialty: 'Your Specialty',
+            phSpecialty: 'e.g. Chemistry, Physics, Pharmacy...',
+            lblScope: 'Which stages or departments do you teach? (Admin will approve)',
+            lblSchool: 'School',
+            lblUniversity: 'University',
+            lblInstitute: 'Institute',
+            lblGrades: 'Select school grades:',
+            lblUnivDepts: 'Select university department (pick university then department):',
+            lblInstDepts: 'Select institute department (pick institute then department):',
+            lblStages: 'University / Institute stages:',
+            stagePrefix: 'Stage',
+            lblLang: 'Study / Teaching Language (Required)',
+            langPh: '-- Choose Language --',
+            lblAvatarTitle: 'Choose Profile Avatar',
+            lblAvatarSub: 'Avatars & badges tailored to your role',
+            avatarRandom: 'Random',
+            avatarUpload: 'Upload',
+            submitText: 'Create Account (Register)',
+            submitting: 'Creating account...',
+            haveAccount: 'Already have an account?',
+            loginLink: 'Sign in here (Login)',
+            backHome: 'Back to Home Page',
+            errRequired: 'Please enter full name, username, and password.',
+            errLangReq: 'Please select your study or teaching language!',
+            errScopeReq: 'Please select at least one grade or university/institute department.',
+            errServerDown: 'Server system is unavailable.',
+            errRegisterFail: 'Account registration failed.',
+            successTeacher: 'Account created! The admin will approve your teacher request and assigned grades/departments.',
+            successStudent: 'Account created! You can now explore all lessons right away.'
+        },
+        syr: {
+            pageTitle: 'ܒܪܝܬܐ ܕܚܫܒܘܢܐ (Register) | ܬܪܒܝܬܐ ܘܝܘܠܦܢܐ',
+            title: 'ܒܪܝܬܐ ܕܚܫܒܘܢܐ (Register)',
+            subtitle: 'ܟܬܘܒ ܫܡܟ ܐܝܟ ܝܠܘܦܐ ܐܘ ܡܠܦܢܐ ܠܡܦܠܚܘ ܟܠܗܘܢ ܡܠܘܐ̈ܐ',
+            lblFullname: 'ܫܡܐ ܡܫܠܡܢܐ (Full Name)',
+            phFullname: 'ܐܝܟ: ܐܚܡܕ ܚܣܝܢ',
+            lblUsername: 'ܫܡܐ ܕܡܦܠܚܢܐ (Username)',
+            phUsername: 'ܐܝܟ: ahmed_99',
+            lblPassword: 'ܡܠܬܐ ܕܥܒܪܐ (Password)',
+            lblRole: 'ܓܒܝ ܐܕܫܐ ܕܚܫܒܘܢܐ:',
+            studentTitle: 'ܝܠܘܦܐ (Student)',
+            studentDesc: 'ܗܪ̈ܓܐ، ܫܘܐܠ̈ܐ ܘܒܘܚܪ̈ܢܐ',
+            teacherTitle: 'ܡܠܦܢܐ (Teacher)',
+            teacherDesc: 'ܦܪܣܬܐ ܕܗܪ̈ܓܐ ܘܦܝܠ̈ܐ',
+            lblSpecialty: 'ܡܬܚܡܢܘܬܟ (Specialty)',
+            phSpecialty: 'ܐܝܟ: ܟܝܡܝܐ، ܦܝܙܝܐ...',
+            lblScope: 'ܒܐܝܢܐ ܣܕܪܐ ܐܘ ܦܣܘܩܐ ܡܠܦܬ؟ (ܡܕܒܪܢܐ ܒܕ ܡܩܒܠ)',
+            lblSchool: 'ܒܝܬ ܣܦܪܐ',
+            lblUniversity: 'ܒܝܬ ܨܘܒܐ',
+            lblInstitute: 'ܡܕܪܫܬܐ',
+            lblGrades: 'ܓܒܝ ܣܕܪ̈ܐ ܕܒܝܬ ܣܦܪܐ:',
+            lblUnivDepts: 'ܓܒܝ ܦܣܘܩܐ ܕܒܝܬ ܨܘܒܐ:',
+            lblInstDepts: 'ܓܒܝ ܦܣܘܩܐ ܕܡܕܪܫܬܐ:',
+            lblStages: 'ܫܘܝ̈ܐ (ܒܝܬ ܨܘܒܐ / ܡܕܪܫܬܐ):',
+            stagePrefix: 'ܫܘܝܐ',
+            lblLang: 'ܠܫܢܐ ܕܝܘܠܦܢܐ / ܡܠܦܢܘܬܐ (ܐܠܨܝܐ)',
+            langPh: '-- ܓܒܝ ܠܫܢܟ --',
+            lblAvatarTitle: 'ܓܒܝ ܨܘܪܬܐ ܕܦܪܘܦܝܠ',
+            lblAvatarSub: 'ܨܘܪ̈ܬܐ ܕܠܚܡܢ ܠܕܪܓܟ',
+            avatarRandom: 'ܒܓܕܫܐ',
+            avatarUpload: 'ܐܣܩ',
+            submitText: 'ܒܪܝ ܚܫܒܘܢܐ (Register)',
+            submitting: 'ܒܪܝܐ ܕܚܫܒܘܢܐ...',
+            haveAccount: 'ܐܝܬ ܠܟ ܚܫܒܘܢܐ؟',
+            loginLink: 'ܥܘܠ ܡܢ ܗܪܟܐ (Login)',
+            backHome: 'ܗܦܘܟ ܠܦܐܬܐ ܪܝܫܝܬܐ',
+            errRequired: 'ܒܒܥܘ ܟܬܘܒ ܫܡܐ ܡܫܠܡܢܐ، ܫܡܐ ܕܡܦܠܚܢܐ ܘܡܠܬܐ ܕܥܒܪܐ.',
+            errLangReq: 'ܒܒܥܘ ܓܒܝ ܠܫܢܐ ܕܝܘܠܦܢܐ ܐܘ ܡܠܦܢܘܬܐ!',
+            errScopeReq: 'ܒܒܥܘ ܓܒܝ ܚܕ ܣܕܪܐ ܐܘ ܦܣܘܩܐ ܒܨܝܪ.',
+            errServerDown: 'ܣܝܪܒܪ ܠܐ ܡܛܝܒܐ ܝܠܗ.',
+            errRegisterFail: 'ܒܪܝܬܐ ܕܚܫܒܘܢܐ ܠܐ ܡܬܡܨܝܬܐ ܝܠܗ.',
+            successTeacher: 'ܚܫܒܘܢܐ ܐܬܒܪܝ! ܡܕܒܪܢܐ ܒܕ ܡܩܒܠ ܒܥܘܬܟ ܘܣܕܪ̈ܝܟ.',
+            successStudent: 'ܚܫܒܘܢܐ ܐܬܒܪܝ ܒܡܢܬܘܬܐ! ܡܨܝܬ ܕܚܙܝܬ ܟܠ ܗܪ̈ܓܐ.'
+        }
+    };
+
+    function rt(key) {
+        const lang = getActiveLang();
+        const dict = R_UI[lang] || R_UI.ku_ba;
+        return dict[key] !== undefined ? dict[key] : R_UI.ku_ba[key];
+    }
+
+    const registerForm = document.getElementById('register-form');
+    const registerError = document.getElementById('register-error');
+    const registerSuccess = document.getElementById('register-success');
+    const cardStudent = document.getElementById('reg-card-student');
+    const cardTeacher = document.getElementById('reg-card-teacher');
+    const teacherMetaGroup = document.getElementById('teacher-meta-group');
+    const subjectFieldWrap = document.getElementById('subject-field-wrap');
+    const teacherScopeWrap = document.getElementById('teacher-scope-wrap');
+    const regInstSchool = document.getElementById('reg-inst-school');
+    const regInstUniversity = document.getElementById('reg-inst-university');
+    const regInstInstitute = document.getElementById('reg-inst-institute');
+    const regSchoolGradesWrap = document.getElementById('reg-school-grades-wrap');
+    const regSchoolGradesList = document.getElementById('reg-school-grades-list');
+    const regUniversityDeptsWrap = document.getElementById('reg-university-depts-wrap');
+    const regUniversityDeptsList = document.getElementById('reg-university-depts-list');
+    const regInstituteDeptsWrap = document.getElementById('reg-institute-depts-wrap');
+    const regInstituteDeptsList = document.getElementById('reg-institute-depts-list');
+    const regStagesWrap = document.getElementById('reg-stages-wrap');
+    const regStagesList = document.getElementById('reg-stages-list');
+    const teacherSubjectInput = document.getElementById('teacher_subject');
+    const teacherDialectInput = document.getElementById('teacher_dialect');
+    const regAvatarPreview = document.getElementById('reg-avatar-preview');
+    const regAvatarGallery = document.getElementById('reg-avatar-gallery');
+    const regAvatarRandomBtn = document.getElementById('reg-avatar-random-btn');
+    const regAvatarUpload = document.getElementById('reg-avatar-upload');
+    const regLangSelect = document.getElementById('reg-lang-select');
+
+    let selectedAvatarUrl = window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('student') : '';
+    let hasCustomUploadedAvatar = false;
+
+    let regUnivPicker = null;
+    let regInstPicker = null;
+
+    function getLocalizedGradeLabel(g) {
+        const ds = window.EducationalData;
+        const lang = getActiveLang();
+        if (ds && typeof ds.getLocalizedGradeName === 'function') {
+            return ds.getLocalizedGradeName(g.id, lang);
+        }
+        return g.shortName || g.name || String(g.id);
+    }
+
+    function renderStagesCheckboxes() {
+        if (!regStagesList) return;
+        const prevChecked = new Set(Array.from(regStagesList.querySelectorAll('.reg-stage-cb:checked')).map(cb => cb.value));
+        const hasPrev = regStagesList.querySelectorAll('.reg-stage-cb').length > 0;
+        const selDepts = [
+            ...(regUnivPicker ? regUnivPicker.getSelected() : []),
+            ...(regInstPicker ? regInstPicker.getSelected() : [])
+        ];
+        const ds = window.EducationalData;
+        let maxStages = 4;
+        if (selDepts.length > 0 && ds && typeof ds.getDepartmentStageCount === 'function') {
+            maxStages = Math.max(...selDepts.map(id => ds.getDepartmentStageCount(id)));
+            if (!maxStages || maxStages < 1) maxStages = 4;
+        }
+        const stageNums = Array.from({ length: maxStages }, (_, idx) => String(idx + 1));
+        regStagesList.innerHTML = stageNums.map(st => {
+            const isChecked = hasPrev ? prevChecked.has(st) : true;
+            return `
+                <label style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:7px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.76rem; cursor:pointer;">
+                    <input type="checkbox" class="reg-stage-cb" value="${st}" ${isChecked ? 'checked' : ''}>
+                    <span>${rt('stagePrefix')} ${st}</span>
+                </label>
+            `;
+        }).join('');
+    }
+
+    function renderTeacherScopeOptions() {
+        const prevGrades = new Set(
+            regSchoolGradesList
+                ? Array.from(regSchoolGradesList.querySelectorAll('.reg-school-grade-cb:checked')).map(cb => cb.value)
+                : ['10', '11', '12']
+        );
+        const hadGrades = regSchoolGradesList && regSchoolGradesList.querySelectorAll('.reg-school-grade-cb').length > 0;
+        const gradesCfg = (window.GRADES_CONFIG || []).filter(g => g.id !== 'univ');
+        if (regSchoolGradesList) {
+            regSchoolGradesList.innerHTML = gradesCfg.map(g => {
+                const checked = hadGrades ? prevGrades.has(String(g.id)) : ['10', '11', '12'].includes(String(g.id));
+                return `
+                    <label style="display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.78rem; cursor:pointer;">
+                        <input type="checkbox" class="reg-school-grade-cb" value="${g.id}" ${checked ? 'checked' : ''}>
+                        <span>${getLocalizedGradeLabel(g)}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+        const ds = window.EducationalData;
+        if (!regUnivPicker && regUniversityDeptsList && ds && typeof ds.mountDepartmentPicker === 'function') {
+            regUnivPicker = ds.mountDepartmentPicker(regUniversityDeptsList, {
+                mode: 'multi',
+                categoryFilter: 'university',
+                onChange: () => renderStagesCheckboxes()
+            });
+        }
+        if (!regInstPicker && regInstituteDeptsList && ds && typeof ds.mountDepartmentPicker === 'function') {
+            regInstPicker = ds.mountDepartmentPicker(regInstituteDeptsList, {
+                mode: 'multi',
+                categoryFilter: 'institute',
+                onChange: () => renderStagesCheckboxes()
+            });
+        }
+        renderStagesCheckboxes();
+    }
+
+    function syncTeacherScopeVisibility() {
+        const showSchool = Boolean(regInstSchool && regInstSchool.checked);
+        const showUniv = Boolean(regInstUniversity && regInstUniversity.checked);
+        const showInst = Boolean(regInstInstitute && regInstInstitute.checked);
+        if (regSchoolGradesWrap) regSchoolGradesWrap.style.display = showSchool ? 'block' : 'none';
+        if (regUniversityDeptsWrap) regUniversityDeptsWrap.style.display = showUniv ? 'block' : 'none';
+        if (regInstituteDeptsWrap) regInstituteDeptsWrap.style.display = showInst ? 'block' : 'none';
+        if (regStagesWrap) regStagesWrap.style.display = (showUniv || showInst) ? 'block' : 'none';
+    }
+
+    function applyRegisterTranslations() {
+        const lang = getActiveLang();
+        document.title = rt('pageTitle');
+        if (regLangSelect) regLangSelect.value = lang;
+
+        const setText = (id, key) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = rt(key);
+        };
+
+        setText('reg-title', 'title');
+        setText('reg-subtitle', 'subtitle');
+        setText('reg-lbl-fullname', 'lblFullname');
+        setText('reg-lbl-username', 'lblUsername');
+        setText('reg-lbl-password', 'lblPassword');
+        setText('reg-lbl-role', 'lblRole');
+        setText('reg-role-student-title', 'studentTitle');
+        setText('reg-role-student-desc', 'studentDesc');
+        setText('reg-role-teacher-title', 'teacherTitle');
+        setText('reg-role-teacher-desc', 'teacherDesc');
+        setText('reg-lbl-specialty', 'lblSpecialty');
+        setText('reg-lbl-scope', 'lblScope');
+        setText('reg-lbl-school', 'lblSchool');
+        setText('reg-lbl-university', 'lblUniversity');
+        setText('reg-lbl-institute', 'lblInstitute');
+        setText('reg-lbl-grades', 'lblGrades');
+        setText('reg-lbl-univ-depts', 'lblUnivDepts');
+        setText('reg-lbl-inst-depts', 'lblInstDepts');
+        setText('reg-lbl-stages', 'lblStages');
+        setText('reg-lbl-lang', 'lblLang');
+        setText('reg-lang-ph', 'langPh');
+        setText('reg-lbl-avatar-title', 'lblAvatarTitle');
+        setText('reg-lbl-avatar-sub', 'lblAvatarSub');
+        setText('reg-avatar-random-label', 'avatarRandom');
+        setText('reg-avatar-upload-label', 'avatarUpload');
+        setText('reg-submit-text', 'submitText');
+        setText('reg-have-account', 'haveAccount');
+        setText('reg-login-link', 'loginLink');
+        setText('reg-back-home', 'backHome');
+
+        const fullNameInput = document.getElementById('full_name');
+        if (fullNameInput) fullNameInput.placeholder = rt('phFullname');
+        const usernameInput = document.getElementById('username');
+        if (usernameInput) usernameInput.placeholder = rt('phUsername');
+        if (teacherSubjectInput) teacherSubjectInput.placeholder = rt('phSpecialty');
+
+        const arrow = document.getElementById('reg-back-arrow');
+        if (arrow) arrow.className = lang === 'en' ? 'fas fa-arrow-left' : 'fas fa-arrow-right';
+
+        renderTeacherScopeOptions();
+        const roleRadio = document.querySelector('input[name="role"]:checked');
+        syncAvatarPickerForRole(roleRadio ? roleRadio.value : 'student');
+    }
+
+    if (regLangSelect) {
+        regLangSelect.value = getActiveLang();
+        regLangSelect.addEventListener('change', (e) => {
+            const val = normLang(e.target.value, 'ku_ba');
+            if (typeof window.switchAppLanguage === 'function') {
+                window.switchAppLanguage(val);
+            } else {
+                localStorage.setItem('userLanguage', val);
+                localStorage.setItem('app_active_language', val);
+                applyRegisterTranslations();
+            }
+        });
+    }
+    window.addEventListener('languageChanged', applyRegisterTranslations);
+
+    renderTeacherScopeOptions();
+    [regInstSchool, regInstUniversity, regInstInstitute].forEach(cb => {
+        if (cb) cb.addEventListener('change', syncTeacherScopeVisibility);
+    });
+    syncTeacherScopeVisibility();
+
+    function syncAvatarPickerForRole(role) {
+        if (!window.AvatarPresets) return;
+        if (!hasCustomUploadedAvatar && (!selectedAvatarUrl || !window.AvatarPresets.isRolePreset(selectedAvatarUrl, role))) {
+            selectedAvatarUrl = window.AvatarPresets.getDefaultAvatar(role);
+        }
+        if (regAvatarPreview && selectedAvatarUrl) {
+            regAvatarPreview.src = selectedAvatarUrl;
+        }
+        if (regAvatarGallery) {
+            window.AvatarPresets.renderAvatarPicker(regAvatarGallery, {
+                role: role,
+                selectedUrl: selectedAvatarUrl,
+                compact: true,
+                onSelect: (url) => {
+                    hasCustomUploadedAvatar = false;
+                    selectedAvatarUrl = url;
+                    if (regAvatarPreview) regAvatarPreview.src = url;
+                }
+            });
+        }
+    }
+
+    function setSelectedRole(role) {
+        const isTeacher = role === 'teacher';
+        const targetRadio = document.querySelector(`input[name="role"][value="${role}"]`);
+        if (targetRadio) targetRadio.checked = true;
+
+        if (cardStudent) cardStudent.classList.toggle('active-student', !isTeacher);
+        if (cardTeacher) cardTeacher.classList.toggle('active-teacher', isTeacher);
+        if (teacherMetaGroup) teacherMetaGroup.style.display = 'block';
+        if (subjectFieldWrap) subjectFieldWrap.style.display = isTeacher ? 'block' : 'none';
+        if (teacherScopeWrap) teacherScopeWrap.style.display = isTeacher ? 'block' : 'none';
+        if (!isTeacher && teacherSubjectInput) teacherSubjectInput.value = '';
+        syncAvatarPickerForRole(role);
+    }
+
+    const initialRoleRadio = document.querySelector('input[name="role"]:checked');
+    setSelectedRole(initialRoleRadio ? initialRoleRadio.value : 'student');
+    applyRegisterTranslations();
+
+    if (cardStudent) cardStudent.addEventListener('click', () => setSelectedRole('student'));
+    if (cardTeacher) cardTeacher.addEventListener('click', () => setSelectedRole('teacher'));
+
+    if (regAvatarRandomBtn) {
+        regAvatarRandomBtn.addEventListener('click', () => {
+            if (!window.AvatarPresets) return;
+            const roleRadio = document.querySelector('input[name="role"]:checked');
+            const role = roleRadio ? roleRadio.value : 'student';
+            hasCustomUploadedAvatar = false;
+            selectedAvatarUrl = window.AvatarPresets.getRandomAvatar(role, selectedAvatarUrl);
+            syncAvatarPickerForRole(role);
+        });
+    }
+
+    if (regAvatarUpload) {
+        regAvatarUpload.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                hasCustomUploadedAvatar = true;
+                selectedAvatarUrl = ev.target.result;
+                if (regAvatarPreview) regAvatarPreview.src = selectedAvatarUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const full_name = document.getElementById('full_name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const roleRadio = document.querySelector('input[name="role"]:checked');
+            const role = roleRadio ? roleRadio.value : 'student';
+            const rawSubject = teacherSubjectInput ? teacherSubjectInput.value.trim() : '';
+            const subject = role === 'teacher' ? (rawSubject || 'کیمیا') : 'کیمیا';
+            const langCode = normLang(teacherDialectInput ? teacherDialectInput.value : '', '');
+
+            if (registerError) registerError.style.display = 'none';
+            if (registerSuccess) registerSuccess.style.display = 'none';
+
+            if (!full_name || !username || !password) {
+                if (registerError) {
+                    registerError.textContent = rt('errRequired');
+                    registerError.style.display = 'block';
+                }
+                return;
+            }
+
+            if (!langCode) {
+                if (registerError) {
+                    registerError.textContent = rt('errLangReq');
+                    registerError.style.display = 'block';
+                }
+                if (teacherDialectInput) teacherDialectInput.focus();
+                return;
+            }
+
+            let selectedGrades = [];
+            let selectedDepartments = [];
+            let selectedStages = [];
+            let institutionType = 'school';
+
+            if (role === 'teacher') {
+                const useSchool = Boolean(regInstSchool && regInstSchool.checked);
+                const useUniv = Boolean(regInstUniversity && regInstUniversity.checked);
+                const useInst = Boolean(regInstInstitute && regInstInstitute.checked);
+
+                if (useSchool && regSchoolGradesList) {
+                    selectedGrades = Array.from(regSchoolGradesList.querySelectorAll('.reg-school-grade-cb:checked')).map(cb => cb.value);
+                }
+                if (useUniv && regUnivPicker) {
+                    selectedDepartments.push(...regUnivPicker.getSelected());
+                }
+                if (useInst && regInstPicker) {
+                    selectedDepartments.push(...regInstPicker.getSelected());
+                }
+                selectedDepartments = Array.from(new Set(selectedDepartments));
+                if (selectedDepartments.length > 0 && !selectedGrades.includes('univ')) {
+                    selectedGrades.push('univ');
+                }
+                if ((useUniv || useInst) && regStagesList) {
+                    selectedStages = Array.from(regStagesList.querySelectorAll('.reg-stage-cb:checked')).map(cb => cb.value);
+                }
+
+                const types = [];
+                if (useSchool) types.push('school');
+                if (useUniv) types.push('university');
+                if (useInst) types.push('institute');
+                institutionType = types.length > 1 ? 'mixed' : (types[0] || 'school');
+
+                if (selectedGrades.length === 0 && selectedDepartments.length === 0) {
+                    if (registerError) {
+                        registerError.textContent = rt('errScopeReq');
+                        registerError.style.display = 'block';
+                    }
+                    return;
+                }
+            }
+
+            const submitButton = registerForm.querySelector('button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${rt('submitting')}`;
+            }
+
+            try {
+                if (!window.CloudflareLessons) {
+                    throw new Error(rt('errServerDown'));
+                }
+
+                await window.CloudflareLessons.registerAccount({
+                    name: full_name,
+                    full_name: full_name,
+                    username: username,
+                    password: password,
+                    role: role,
+                    subject: subject,
+                    lang: langCode,
+                    dialect: langCode,
+                    institutionType: institutionType,
+                    grades: selectedGrades,
+                    departments: selectedDepartments,
+                    stages: selectedStages,
+                    canAddDeptSubjects: true,
+                    avatar: selectedAvatarUrl || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar(role) : '')
+                });
+
+                try { localStorage.setItem('tp_pwa_post_auth_guide', '1'); } catch (e) {}
+
+                const successMsg = role === 'teacher' ? rt('successTeacher') : rt('successStudent');
+                if (registerSuccess) {
+                    registerSuccess.textContent = successMsg;
+                    registerSuccess.style.display = 'block';
+                }
+                if (window.CloudflareLessons && typeof window.CloudflareLessons.showToast === 'function') {
+                    window.CloudflareLessons.showToast(successMsg, 'success');
+                }
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1100);
+            } catch (error) {
+                console.error('Register Error:', error);
+                if (registerError) {
+                    registerError.textContent = error.message || rt('errRegisterFail');
+                    registerError.style.display = 'block';
+                }
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = `<i class="fas fa-user-plus"></i> <span id="reg-submit-text">${rt('submitText')}</span>`;
+                }
+            }
+        });
+    }
+});

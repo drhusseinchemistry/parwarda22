@@ -1,0 +1,3228 @@
+// =========================================================================
+// Homepage Controller (UPDATED)
+// Manages:
+// 1. All 13 Grades (KG to 12) & Student Chosen Grades Filter
+// 2. Student Grade Onboarding Modal (Automatic on first entry)
+// 3. Settings Modal (بەشێ ڕێکخستن) for changing followed grades & language
+// 4. Role Selection (Student vs Teacher vs Super Admin)
+// 5. Strict Language Matching for Content and Teachers
+// =========================================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    const dataStore = window.EducationalData;
+    const gradesConfig = window.GRADES_CONFIG;
+
+    function getAuthHeaders(isJson = true) {
+        const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+        const headers = {};
+        if (token) {
+            headers['Authorization'] = 'Bearer ' + token;
+        }
+        if (isJson) {
+            headers['Content-Type'] = 'application/json';
+        }
+        return headers;
+    }
+    window.getAuthHeaders = getAuthHeaders;
+
+    const tr = (key, fallback) => (typeof window.t === 'function' ? window.t(key) : (fallback || key));
+    const normLang = (val, fb = 'ku_ba') => {
+        if (typeof window.normalizeLangCode === 'function') return window.normalizeLangCode(val, fb);
+        if (dataStore && typeof dataStore.normalizeLangCode === 'function') return dataStore.normalizeLangCode(val, fb);
+        return val || fb;
+    };
+    const activeLangCode = () => normLang(dataStore.getActiveLanguage(), 'ku_ba');
+    const msg5 = (map) => {
+        const l = activeLangCode();
+        return (map && (map[l] || map.ku_ba)) || '';
+    };
+    const locSys = (val) => (typeof window.localizeSystemValue === 'function' ? window.localizeSystemValue(val, activeLangCode()) : String(val || ''));
+    const locSubj = (val) => (typeof window.localizeSubjectName === 'function' ? window.localizeSubjectName(val, activeLangCode()) : String(val || ''));
+    const locUniv = (val) => (typeof window.localizeUniversityText === 'function' ? window.localizeUniversityText(val, activeLangCode()) : String(val || ''));
+    const langText = (code) => {
+        if (typeof window.getLanguageLabelText === 'function') return window.getLanguageLabelText(code);
+        if (dataStore && typeof dataStore.getLanguageLabel === 'function') return dataStore.getLanguageLabel(code);
+        return code;
+    };
+    const localGradeName = (gradeId, fallbackName) => {
+        const lang = dataStore.getActiveLanguage();
+        if (dataStore && typeof dataStore.getLocalizedGradeName === 'function') {
+            return dataStore.getLocalizedGradeName(gradeId, lang);
+        }
+        return fallbackName || String(gradeId);
+    };
+
+    // Elements
+    const gradesContainer = document.getElementById('grades-grid-container');
+    const filterButtons = document.querySelectorAll('.g-filter-btn');
+    const totalVisibleGradesCount = document.getElementById('total-visible-grades-count');
+
+    // Followed Grades Banner
+    const followedBanner = document.getElementById('followed-grades-banner');
+    const followedGradesNames = document.getElementById('followed-grades-names');
+    const editFollowedBtn = document.getElementById('edit-followed-grades-btn');
+    const showAllGradesToggle = document.getElementById('show-all-grades-toggle');
+
+    // Container and Auth Gate
+    const authGateScreen = document.getElementById('auth-gate-screen');
+    const mainAppContainer = document.getElementById('main-app-container');
+    const profileSetupModal = document.getElementById('profile-setup-modal');
+
+    // Role Indicator & Personalized Profile Elements
+    const homeRoleBadge = document.getElementById('home-role-badge');
+    const homeRoleText = document.getElementById('home-role-text');
+    const homeTeacherLink = document.getElementById('home-teacher-link');
+    const homeAdminLink = document.getElementById('home-admin-link');
+    const homeLangIndicator = document.getElementById('home-lang-indicator');
+    const openRoleSelectorBtn = document.getElementById('open-role-selector-btn');
+    const topUserAvatar = document.getElementById('top-user-avatar');
+    const topUserName = document.getElementById('top-user-name');
+    const topUserBio = document.getElementById('top-user-bio');
+    const personalizedUserCard = document.getElementById('personalized-user-card');
+    const editMyProfileBtn = document.getElementById('edit-my-profile-btn');
+    const btnTopSignout = document.getElementById('btn-top-signout');
+    const pendingTeacherVerifyBtn = document.getElementById('pending-teacher-verify-btn');
+
+    // Cloudflare Quick Compose & Feed Elements (declared early to prevent TDZ ReferenceErrors)
+    const cfHomeGrid = document.getElementById('cf-home-lessons-grid');
+    const cfHomeStatus = document.getElementById('cf-home-lessons-status');
+    const cfHomeGradeFilter = document.getElementById('cf-home-grade-filter');
+    const cfHomeSearch = document.getElementById('cf-home-search');
+    const cfHomeRefreshBtn = document.getElementById('cf-home-refresh-btn');
+    const cfTypeFilterBtns = document.querySelectorAll('#cf-home-type-filters .g-filter-btn');
+    const cfBookmarksCountEl = document.getElementById('cf-bookmarks-count');
+    const cfComposeGuestBanner = document.getElementById('cf-compose-guest-banner');
+    const cfQuickComposeBox = document.getElementById('cf-quick-compose-box');
+    const cfComposeSummaryLabel = document.getElementById('cf-compose-summary-label');
+    const cfQuickComposeForm = document.getElementById('cf-quick-compose-form');
+    const cfPostTitleInput = document.getElementById('cf-post-title');
+    const cfPostGradeSelect = document.getElementById('cf-post-grade');
+    const cfPostContentInput = document.getElementById('cf-post-content');
+    const cfPostFileInput = document.getElementById('cf-post-file');
+    const cfPostFileLabel = document.getElementById('cf-post-file-label');
+    const cfPostSubmitBtn = document.getElementById('cf-post-submit-btn');
+    const cfQuickPostError = document.getElementById('cf-quick-post-error');
+    const cfBannerLoginBtn = document.getElementById('cf-banner-login-btn');
+    const cfBannerRegisterBtn = document.getElementById('cf-banner-register-btn');
+    const cfStudentPostsBanner = document.getElementById('cf-student-posts-banner');
+    const cfFilterMineBtn = document.getElementById('cf-filter-mine-btn');
+
+    // Modals
+    const roleModal = document.getElementById('role-selection-modal');
+    const closeRoleModalBtn = document.getElementById('close-role-modal-btn');
+    const chooseStudentBtn = document.getElementById('choose-student-btn');
+    const chooseTeacherBtn = document.getElementById('choose-teacher-btn');
+    const chooseAdminBtn = document.getElementById('choose-admin-btn');
+
+    // Student Onboarding Modal
+    const studentGradesModal = document.getElementById('student-grades-modal');
+    const onboardGradesGrid = document.getElementById('onboard-grades-grid');
+    const saveStudentGradesBtn = document.getElementById('save-student-grades-btn');
+    const presetGradesBtns = document.querySelectorAll('.preset-grades-btn');
+
+    // Settings Modal (بەشێ ڕێکخستن)
+    const settingsModal = document.getElementById('settings-modal');
+    const settingsToggleBtn = document.getElementById('settings-toggle-btn');
+    const openSettingsBtn = document.getElementById('open-settings-btn');
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const settingsGradesGrid = document.getElementById('settings-grades-grid');
+    const saveAllSettingsBtn = document.getElementById('save-all-settings-btn');
+    const settingsCheckAllBtn = document.getElementById('settings-check-all-btn');
+    const settingsCheckHighBtn = document.getElementById('settings-check-high-btn');
+    const setLightThemeBtn = document.getElementById('set-light-theme-btn');
+    const setDarkThemeBtn = document.getElementById('set-dark-theme-btn');
+
+    // Teacher Register Modal
+    const teacherRegModal = document.getElementById('teacher-register-modal');
+    const closeTeacherRegBtn = document.getElementById('close-teacher-reg-btn');
+    const teacherRegForm = document.getElementById('teacher-register-form');
+
+    // Admin Fast Login
+    const loginModal = document.getElementById('login-modal');
+    const adminLoginTrigger = document.getElementById('admin-login-trigger');
+    const fastAdminAuthBtn = document.getElementById('fast-admin-auth-btn');
+
+    let currentLevelFilter = 'all';
+    let isShowingAllTemporarily = false;
+
+    const homeMenuToggleBtn = document.getElementById('home-menu-toggle-btn');
+    const homeActionsDrawer = document.getElementById('home-actions-drawer');
+    const roleStatusBarEl = document.getElementById('role-status-bar');
+
+    function setHomeDrawerOpen(isOpen) {
+        if (!homeActionsDrawer || !homeMenuToggleBtn) return;
+        homeActionsDrawer.style.display = isOpen ? 'flex' : 'none';
+        homeMenuToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        homeMenuToggleBtn.innerHTML = isOpen
+            ? '<i class="fas fa-times"></i>'
+            : '<i class="fas fa-bars"></i>';
+    }
+
+    if (homeMenuToggleBtn && homeActionsDrawer) {
+        homeMenuToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = homeActionsDrawer.style.display === 'flex';
+            setHomeDrawerOpen(!isOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (homeActionsDrawer.style.display === 'flex' && roleStatusBarEl && !roleStatusBarEl.contains(e.target)) {
+                setHomeDrawerOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && homeActionsDrawer.style.display === 'flex') {
+                setHomeDrawerOpen(false);
+            }
+        });
+
+        [editMyProfileBtn, openSettingsBtn, editFollowedBtn, btnTopSignout].forEach(btn => {
+            if (btn) btn.addEventListener('click', () => setHomeDrawerOpen(false));
+        });
+    }
+
+    // ==========================================
+    // 1. POPULATE ONBOARDING & SETTINGS CHECKBOXES
+    // ==========================================
+    // ==========================================
+    // بەشێ خواندنا زانکۆیێ (My Department) — هەمان کلیل د university.html دا
+    // ==========================================
+    const DEPT_KEY = 'app_learn_student_departments';
+    function getMyDepts() {
+        try {
+            const a = JSON.parse(localStorage.getItem(DEPT_KEY) || '[]');
+            return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+    }
+    function setMyDepts(arr) {
+        try { localStorage.setItem(DEPT_KEY, JSON.stringify(arr)); } catch (e) {}
+        try {
+            if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser && window.CloudflareLessons.getCurrentUser()) {
+                window.CloudflareLessons.saveUserSettingsToServer({ departments: arr });
+            }
+        } catch (e) {}
+    }
+    function deptBlockPrefixFor(containerEl) {
+        return containerEl && containerEl.id === 'settings-grades-grid' ? 'settings' : 'onboard';
+    }
+    const SUDP_UI = {
+        ku_ba: {
+            selectedDept: 'بەشێ هەلبژارتی:', change: 'گۆڕین', univFallback: 'زانکۆ',
+            backToUnis: 'زڤڕین بۆ ١٦ زانکۆیان', deptCount: (n) => `(${n} بەش)`,
+            searchDept: 'ل ناڤێ بەشی یان کۆلێژێ بگەڕە...', noDept: 'چ بەش نەهاتنە دیتن.',
+            stageUnit: 'مەرحەلە', all: (n) => `هەموو (${n})`, genUnis: 'زانکۆ گشتییەکان',
+            polyUnis: 'پۆلیتەکنیک / پەیمانگا', searchUni: 'ل ناڤێ زانکۆ یان بەشەکی بگەڕە (نموونە: دهۆک، پزیشکی)...',
+            noUni: 'چ زانکۆ نەهاتنە دیتن.', pubUni: 'زانکۆیا گشتی', polyLabel: 'پۆلیتەکنیک',
+            deptsCount: (n) => `${n} بەش و کۆلێژ`, viewDepts: 'بینینا بەشان',
+            matchingDepts: (n) => `بەشێن گونجای (${n}):`,
+            otherDepts: 'بەشێن دی', pickPlaceholder: '— بەشێ خۆ هەلبژێرە —',
+            errPickDept: 'تکایە ئێکەم جار زانکۆیەکێ هەلبژێرە و پاش بەشێ خواندنا خۆ دیار بکە.'
+        },
+        ku_so: {
+            selectedDept: 'بەشی هەڵبژێردراو:', change: 'گۆڕین', univFallback: 'زانکۆ',
+            backToUnis: 'گەڕانەوە بۆ ١٦ زانکۆکە', deptCount: (n) => `(${n} بەش)`,
+            searchDept: 'بۆ ناوی بەش یان کۆلێژ بگەڕێ...', noDept: 'هیچ بەشێک نەدۆزرایەوە.',
+            stageUnit: 'قۆناغ', all: (n) => `هەموو (${n})`, genUnis: 'زانکۆ گشتییەکان',
+            polyUnis: 'پۆلیتەکنیک / پەیمانگا', searchUni: 'بۆ ناوی زانکۆ یان بەشێک بگەڕێ (نموونە: دهۆک، پزیشکی)...',
+            noUni: 'هیچ زانکۆیەک نەدۆزرایەوە.', pubUni: 'زانکۆی گشتی', polyLabel: 'پۆلیتەکنیک',
+            deptsCount: (n) => `${n} بەش و کۆلێژ`, viewDepts: 'بینینی بەشەکان',
+            matchingDepts: (n) => `بەشە گونجاوەکان (${n}):`,
+            otherDepts: 'بەشەکانی تر', pickPlaceholder: '— بەشەکەت هەڵبژێرە —',
+            errPickDept: 'تکایە سەرەتا زانکۆیەک هەڵبژێرە و پاشان بەشی خوێندنەکەت دیاری بکە.'
+        },
+        ar: {
+            selectedDept: 'القسم المختار:', change: 'تغيير', univFallback: 'جامعة',
+            backToUnis: 'العودة إلى 16 جامعة', deptCount: (n) => `(${n} قسم)`,
+            searchDept: 'ابحث عن اسم القسم أو الكلية...', noDept: 'لم يتم العثور على أقسام.',
+            stageUnit: 'مرحلة', all: (n) => `الكل (${n})`, genUnis: 'الجامعات العامة',
+            polyUnis: 'التقنية / المعاهد', searchUni: 'ابحث عن جامعة أو قسم (مثال: دهوك، طب)...',
+            noUni: 'لم يتم العثور على جامعات.', pubUni: 'جامعة عامة', polyLabel: 'تقنية',
+            deptsCount: (n) => `${n} قسم وكلية`, viewDepts: 'عرض الأقسام',
+            matchingDepts: (n) => `الأقسام المطابقة (${n}):`,
+            otherDepts: 'أقسام أخرى', pickPlaceholder: '— اختر قسمك —',
+            errPickDept: 'يرجى اختيار الجامعة أولاً ثم تحديد قسمك الدراسي.'
+        },
+        en: {
+            selectedDept: 'Selected Dept:', change: 'Change', univFallback: 'University',
+            backToUnis: 'Back to 16 Universities', deptCount: (n) => `(${n} depts)`,
+            searchDept: 'Search department or college...', noDept: 'No departments found.',
+            stageUnit: 'stages', all: (n) => `All (${n})`, genUnis: 'Public Universities',
+            polyUnis: 'Polytechnic / Institutes', searchUni: 'Search university or department...',
+            noUni: 'No universities found.', pubUni: 'Public University', polyLabel: 'Polytechnic',
+            deptsCount: (n) => `${n} departments`, viewDepts: 'View Depts',
+            matchingDepts: (n) => `Matching Departments (${n}):`,
+            otherDepts: 'Other Departments', pickPlaceholder: '— Select your department —',
+            errPickDept: 'Please select a university first, then choose your department.'
+        },
+        syr: {
+            selectedDept: 'ܦܠܓܐ ܓܒܝܐ:', change: 'ܫܘܚܠܦܐ', univFallback: 'ܒܝܬ ܨܘܒܐ',
+            backToUnis: 'ܕܥܪܐ ܠـ 16 ܒܝܬ ܨܘܒ̈ܐ', deptCount: (n) => `(${n} ܦܠܓ̈ܐ)`,
+            searchDept: 'ܒܨܝ ܥܠ ܫܡܐ ܕܦܠܓܐ ܐܘ ܟܘܠܝܓܝܐ...', noDept: 'ܠܐ ܐܫܬܟܚܘ ܦܠܓ̈ܐ.',
+            stageUnit: 'ܡܪ̈ܚܠܐ', all: (n) => `ܟܠ (${n})`, genUnis: 'ܒܝܬ ܨܘܒ̈ܐ ܓܘܢܝ̈ܐ',
+            polyUnis: 'ܦܘܠܝܬܟܢܝܟ / ܡܥܗܕ̈ܐ', searchUni: 'ܒܨܝ ܥܠ ܒܝܬ ܨܘܒܐ ܐܘ ܦܠܓܐ...',
+            noUni: 'ܠܐ ܐܫܬܟܚܘ ܒܝܬ ܨܘܒ̈ܐ.', pubUni: 'ܒܝܬ ܨܘܒܐ ܓܘܢܝܐ', polyLabel: 'ܦܘܠܝܬܟܢܝܟ',
+            deptsCount: (n) => `${n} ܦܠܓ̈ܐ ܘܟܘܠܝܓܝ̈ܐ`, viewDepts: 'ܚܙܝܐ ܕܦܠܓ̈ܐ',
+            matchingDepts: (n) => `ܦܠܓ̈ܐ ܠܚܝܡ̈ܐ (${n}):`,
+            otherDepts: 'ܦܠܓ̈ܐ ܐܚܪ̈ܢܐ', pickPlaceholder: '— ܓܒܝ ܦܠܓܟ —',
+            errPickDept: 'ܒܒܥܘ ܓܒܝ ܒܝܬ ܨܘܒܐ ܩܕܡܐܝܬ ܘܒܬܪܟܢ ܦܠܓܐ ܕܝܘܠܦܢܟ.'
+        }
+    };
+    const studentDeptPickerState = {};
+    function renderStudentUnivDeptPicker(prefix) {
+        const host = document.getElementById(prefix + '-univ-dept-picker');
+        const sel = document.getElementById(prefix + '-dept-select');
+        if (!host) return;
+        const lang = activeLangCode();
+        const ui = SUDP_UI[lang] || SUDP_UI.ku_ba;
+
+        const allUnis = (typeof dataStore.getUniversities === 'function')
+            ? dataStore.getUniversities('all')
+            : (Array.isArray(window.UNIVERSITY_INSTITUTIONS) ? window.UNIVERSITY_INSTITUTIONS : []);
+        const allDepts = (typeof dataStore.getUniversityDepartments === 'function')
+            ? dataStore.getUniversityDepartments()
+            : (Array.isArray(window.UNIVERSITY_DEPARTMENTS) ? window.UNIVERSITY_DEPARTMENTS : []);
+
+        const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const currentSelectedId = (sel && sel.value) || (studentDeptPickerState[prefix] && studentDeptPickerState[prefix].selectedDeptId) || '';
+        const st = studentDeptPickerState[prefix] || (studentDeptPickerState[prefix] = {
+            step: 'universities',
+            uniId: '',
+            catFilter: 'all',
+            search: '',
+            selectedDeptId: currentSelectedId
+        });
+        if (currentSelectedId && !st.selectedDeptId) st.selectedDeptId = currentSelectedId;
+
+        const selectedDeptObj = st.selectedDeptId
+            ? ((typeof dataStore.getUniversityDepartmentById === 'function'
+                ? dataStore.getUniversityDepartmentById(st.selectedDeptId)
+                : null) || allDepts.find(d => String(d.id) === String(st.selectedDeptId)))
+            : null;
+
+        const selectedPillHtml = selectedDeptObj
+            ? `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 10px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); margin-bottom:10px; font-size:0.8rem;">
+                    <span style="font-weight:800; color:#10b981;">
+                        <i class="fas fa-check-circle"></i> ${esc(ui.selectedDept)} ${esc((selectedDeptObj.universityName ? locUniv(selectedDeptObj.universityName) + ' • ' : '') + locUniv(selectedDeptObj.deptName || selectedDeptObj.nameKu))}
+                    </span>
+                    ${st.step === 'universities' && selectedDeptObj.universityId ? `<button type="button" class="sudp-jump-uni-btn" data-uni="${esc(selectedDeptObj.universityId)}" style="background:none; border:1px solid rgba(16,185,129,0.45); color:#10b981; border-radius:8px; padding:3px 8px; font-family:inherit; font-size:0.74rem; font-weight:700; cursor:pointer;">${esc(ui.change)}</button>` : ''}
+               </div>`
+            : '';
+
+        if (st.step === 'departments' && st.uniId) {
+            const activeUni = allUnis.find(u => String(u.id) === String(st.uniId)) || { id: st.uniId, nameKu: ui.univFallback, color: '#7c3aed' };
+            const uniDepts = allDepts.filter(d => String(d.universityId) === String(activeUni.id));
+            const q = st.search.trim().toLowerCase();
+            const filteredDepts = q
+                ? uniDepts.filter(d =>
+                    String(d.deptName || '').toLowerCase().includes(q) ||
+                    String(d.nameKu || '').toLowerCase().includes(q) ||
+                    locUniv(d.deptName || d.nameKu || '').toLowerCase().includes(q) ||
+                    String(d.collegeName || '').toLowerCase().includes(q) ||
+                    String(d.code || '').includes(q)
+                )
+                : uniDepts;
+
+            host.innerHTML = `
+                ${selectedPillHtml}
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                    <button type="button" class="sudp-back-unis" style="display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.78rem; font-weight:800; cursor:pointer;">
+                        <i class="fas fa-arrow-right"></i> ${esc(ui.backToUnis)}
+                    </button>
+                    <span style="font-size:0.8rem; font-weight:800; color:#7c3aed;">
+                        ${esc(locUniv(activeUni.nameKu))} ${esc(ui.deptCount(uniDepts.length))}
+                    </span>
+                </div>
+                <input type="search" class="sudp-search-input" value="${esc(st.search)}" placeholder="${esc(ui.searchDept)}" style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem; margin-bottom:8px; box-sizing:border-box;">
+                <div style="max-height:270px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(185px, 1fr)); gap:8px; padding:2px;">
+                    ${filteredDepts.length === 0
+                        ? `<div style="grid-column:1 / -1; text-align:center; padding:18px; font-size:0.82rem; color:var(--secondary-text);">${esc(ui.noDept)}</div>`
+                        : filteredDepts.map(d => {
+                            const isSelected = String(st.selectedDeptId) === String(d.id);
+                            const stCount = (typeof dataStore.getDepartmentStageCount === 'function')
+                                ? dataStore.getDepartmentStageCount(d.id)
+                                : Number(d.durationYears || 4);
+                            return `
+                                <button type="button" class="sudp-dept-card" data-dept-id="${esc(d.id)}" style="text-align:start; padding:10px 11px; border-radius:12px; border:1.5px solid ${isSelected ? '#10b981' : 'var(--border-color)'}; background:${isSelected ? 'rgba(16,185,129,0.12)' : 'var(--surface-color)'}; color:var(--primary-text); font-family:inherit; cursor:pointer; display:flex; flex-direction:column; gap:4px; transition:all 0.15s;">
+                                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px;">
+                                        <span style="font-weight:800; font-size:0.83rem; line-height:1.35;">${esc(locUniv(d.deptName || d.nameKu))}</span>
+                                        ${isSelected ? '<i class="fas fa-check-circle" style="color:#10b981; flex-shrink:0;"></i>' : ''}
+                                    </div>
+                                    ${d.collegeName ? `<span style="font-size:0.72rem; color:var(--secondary-text);">${esc(locUniv(d.collegeName))}</span>` : ''}
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px; font-size:0.7rem; color:#7c3aed; font-weight:700;">
+                                        <span>${stCount} ${esc(ui.stageUnit)}</span>
+                                        <span>${d.code ? '#' + esc(d.code) : ''}</span>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                </div>
+            `;
+        } else {
+            const q = st.search.trim().toLowerCase();
+            let filteredUnis = allUnis;
+            if (st.catFilter === 'university') filteredUnis = filteredUnis.filter(u => u.category !== 'polytechnic');
+            else if (st.catFilter === 'polytechnic') filteredUnis = filteredUnis.filter(u => u.category === 'polytechnic');
+
+            if (q) {
+                const matchingUniIds = new Set(
+                    allDepts
+                        .filter(d =>
+                            String(d.deptName || '').toLowerCase().includes(q) ||
+                            String(d.nameKu || '').toLowerCase().includes(q) ||
+                            locUniv(d.deptName || d.nameKu || '').toLowerCase().includes(q) ||
+                            String(d.collegeName || '').toLowerCase().includes(q) ||
+                            String(d.universityName || '').toLowerCase().includes(q)
+                        )
+                        .map(d => String(d.universityId))
+                );
+                filteredUnis = filteredUnis.filter(u =>
+                    String(u.nameKu || '').toLowerCase().includes(q) ||
+                    locUniv(u.nameKu || '').toLowerCase().includes(q) ||
+                    String(u.cityKu || '').toLowerCase().includes(q) ||
+                    matchingUniIds.has(String(u.id))
+                );
+            }
+
+            const matchingDirectDepts = q.length >= 2
+                ? allDepts.filter(d =>
+                    String(d.deptName || '').toLowerCase().includes(q) ||
+                    String(d.nameKu || '').toLowerCase().includes(q) ||
+                    locUniv(d.deptName || d.nameKu || '').toLowerCase().includes(q) ||
+                    String(d.collegeName || '').toLowerCase().includes(q)
+                ).slice(0, 18)
+                : [];
+
+            host.innerHTML = `
+                ${selectedPillHtml}
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                    <button type="button" class="sudp-cat-btn" data-cat="all" style="padding:5px 10px; border-radius:9px; border:1px solid ${st.catFilter === 'all' ? '#2563eb' : 'var(--border-color)'}; background:${st.catFilter === 'all' ? '#2563eb' : 'var(--surface-color)'}; color:${st.catFilter === 'all' ? '#fff' : 'var(--primary-text)'}; font-family:inherit; font-size:0.75rem; font-weight:700; cursor:pointer;">${esc(ui.all(allUnis.length))}</button>
+                    <button type="button" class="sudp-cat-btn" data-cat="university" style="padding:5px 10px; border-radius:9px; border:1px solid ${st.catFilter === 'university' ? '#2563eb' : 'var(--border-color)'}; background:${st.catFilter === 'university' ? '#2563eb' : 'var(--surface-color)'}; color:${st.catFilter === 'university' ? '#fff' : 'var(--primary-text)'}; font-family:inherit; font-size:0.75rem; font-weight:700; cursor:pointer;">${esc(ui.genUnis)}</button>
+                    <button type="button" class="sudp-cat-btn" data-cat="polytechnic" style="padding:5px 10px; border-radius:9px; border:1px solid ${st.catFilter === 'polytechnic' ? '#2563eb' : 'var(--border-color)'}; background:${st.catFilter === 'polytechnic' ? '#2563eb' : 'var(--surface-color)'}; color:${st.catFilter === 'polytechnic' ? '#fff' : 'var(--primary-text)'}; font-family:inherit; font-size:0.75rem; font-weight:700; cursor:pointer;">${esc(ui.polyUnis)}</button>
+                </div>
+                <input type="search" class="sudp-search-input" value="${esc(st.search)}" placeholder="${esc(ui.searchUni)}" style="width:100%; padding:8px 11px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem; margin-bottom:8px; box-sizing:border-box;">
+                <div style="max-height:290px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:8px; padding:2px;">
+                    ${filteredUnis.length === 0
+                        ? `<div style="grid-column:1 / -1; text-align:center; padding:18px; font-size:0.82rem; color:var(--secondary-text);">${esc(ui.noUni)}</div>`
+                        : filteredUnis.map(u => {
+                            const isCurrentUni = selectedDeptObj && String(selectedDeptObj.universityId) === String(u.id);
+                            const uColor = u.color || '#2563eb';
+                            return `
+                                <button type="button" class="sudp-uni-card" data-uni-id="${esc(u.id)}" style="text-align:start; padding:10px 11px; border-radius:13px; border:1.5px solid ${isCurrentUni ? '#7c3aed' : 'var(--border-color)'}; background:${isCurrentUni ? 'rgba(124,58,237,0.1)' : 'var(--surface-color)'}; color:var(--primary-text); font-family:inherit; cursor:pointer; display:flex; flex-direction:column; gap:7px; transition:transform 0.14s, border-color 0.14s;">
+                                    <div style="display:flex; align-items:flex-start; gap:8px;">
+                                        <span style="width:34px; height:34px; border-radius:10px; background:${esc(uColor)}22; color:${esc(uColor)}; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1rem;">
+                                            <i class="fas ${u.isPolytechnic ? 'fa-cogs' : 'fa-university'}"></i>
+                                        </span>
+                                        <div style="min-width:0; flex:1;">
+                                            <div style="font-weight:800; font-size:0.82rem; line-height:1.35;">${esc(locUniv(u.nameKu))}</div>
+                                            <span style="display:inline-block; margin-top:3px; padding:2px 7px; border-radius:7px; background:rgba(100,116,139,0.14); color:var(--secondary-text); font-size:0.68rem; font-weight:700;">
+                                                ${esc(u.categoryKu ? locUniv(u.categoryKu) : (u.isPolytechnic ? ui.polyLabel : ui.pubUni))}${u.cityKu ? ' • ' + esc(locUniv(u.cityKu)) : ''}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border-color); padding-top:6px; font-size:0.72rem;">
+                                        <span style="color:var(--secondary-text);">${esc(ui.deptsCount(u.deptCount || 0))}</span>
+                                        <span style="color:#3b82f6; font-weight:800;">${esc(ui.viewDepts)} <i class="fas fa-chevron-left" style="font-size:0.65rem;"></i></span>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('')}
+                </div>
+                ${matchingDirectDepts.length > 0 ? `
+                    <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
+                        <div style="font-size:0.75rem; font-weight:800; color:#7c3aed; margin-bottom:6px;">${esc(ui.matchingDepts(matchingDirectDepts.length))}</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:5px; max-height:110px; overflow-y:auto;">
+                            ${matchingDirectDepts.map(d => `
+                                <button type="button" class="sudp-dept-card" data-dept-id="${esc(d.id)}" style="padding:5px 9px; border-radius:8px; border:1px solid rgba(124,58,237,0.35); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                                    ${esc(d.universityName ? locUniv(d.universityName) + ' • ' : '')}${esc(locUniv(d.deptName || d.nameKu))}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // Bind events cleanly
+        const searchInput = host.querySelector('.sudp-search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const pos = searchInput.selectionStart;
+                st.search = searchInput.value;
+                renderStudentUnivDeptPicker(prefix);
+                const nextInput = host.querySelector('.sudp-search-input');
+                if (nextInput) {
+                    nextInput.focus();
+                    try { nextInput.setSelectionRange(pos, pos); } catch (e) {}
+                }
+            });
+        }
+        host.querySelectorAll('.sudp-cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                st.catFilter = btn.getAttribute('data-cat') || 'all';
+                renderStudentUnivDeptPicker(prefix);
+            });
+        });
+        host.querySelectorAll('.sudp-uni-card, .sudp-jump-uni-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                st.uniId = btn.getAttribute('data-uni-id') || btn.getAttribute('data-uni') || '';
+                st.step = 'departments';
+                st.search = '';
+                renderStudentUnivDeptPicker(prefix);
+            });
+        });
+        host.querySelectorAll('.sudp-back-unis').forEach(btn => {
+            btn.addEventListener('click', () => {
+                st.step = 'universities';
+                st.search = '';
+                renderStudentUnivDeptPicker(prefix);
+            });
+        });
+        host.querySelectorAll('.sudp-dept-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const did = btn.getAttribute('data-dept-id') || '';
+                if (!did) return;
+                st.selectedDeptId = did;
+                if (sel) sel.value = did;
+                renderStudentUnivDeptPicker(prefix);
+            });
+        });
+    }
+
+    function populateDeptSelect(prefix) {
+        const sel = document.getElementById(prefix + '-dept-select');
+        if (!sel) return;
+        const ui = SUDP_UI[activeLangCode()] || SUDP_UI.ku_ba;
+        const list = (typeof dataStore.getUniversityDepartments === 'function')
+            ? dataStore.getUniversityDepartments()
+            : ((typeof UNIVERSITY_DEPARTMENTS !== 'undefined' && Array.isArray(UNIVERSITY_DEPARTMENTS)) ? UNIVERSITY_DEPARTMENTS : []);
+        const mine = getMyDepts();
+        const resolvedMine = (mine[0] && typeof dataStore.getUniversityDepartmentById === 'function')
+            ? (dataStore.getUniversityDepartmentById(mine[0])?.id || mine[0])
+            : mine[0];
+        const groups = {};
+        list.forEach(d => {
+            const k = locUniv(d.universityName || d.categoryKu) || ui.otherDepts;
+            (groups[k] = groups[k] || []).push(d);
+        });
+        const escAttr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        sel.innerHTML = `<option value="">${escAttr(ui.pickPlaceholder)}</option>` + Object.keys(groups).map(g =>
+            `<optgroup label="${escAttr(g)}">` + groups[g].map(d => `<option value="${escAttr(d.id)}" ${resolvedMine === d.id ? 'selected' : ''}>${escAttr(locUniv(d.deptName || d.nameKu))}</option>`).join('') + `</optgroup>`
+        ).join('');
+        studentDeptPickerState[prefix] = {
+            step: 'universities',
+            uniId: '',
+            catFilter: 'all',
+            search: '',
+            selectedDeptId: resolvedMine || ''
+        };
+        renderStudentUnivDeptPicker(prefix);
+    }
+    function syncDeptBlock(containerEl) {
+        const prefix = deptBlockPrefixFor(containerEl);
+        const block = document.getElementById(prefix + '-dept-block');
+        if (!block || !containerEl) return;
+        const univChecked = !!containerEl.querySelector('input[type="checkbox"][value="univ"]:checked');
+        block.style.display = univChecked ? 'block' : 'none';
+    }
+    function validateAndSaveDept(selectedGrades, prefix) {
+        if (!selectedGrades.includes('univ')) return true;
+        const ui = SUDP_UI[activeLangCode()] || SUDP_UI.ku_ba;
+        const sel = document.getElementById(prefix + '-dept-select');
+        const picked = studentDeptPickerState[prefix] && studentDeptPickerState[prefix].selectedDeptId;
+        const val = picked || (sel ? sel.value : '');
+        const existing = getMyDepts();
+        if (!val && existing.length === 0) {
+            showAppToast(ui.errPickDept, 'error');
+            const picker = document.getElementById(prefix + '-univ-dept-picker');
+            if (picker) picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+        if (val) {
+            setMyDepts([val].concat(existing.filter(id => id !== val)));
+            if (typeof dataStore.setStudentUnivSelection === 'function') {
+                const prevSel = dataStore.getStudentUnivSelection();
+                const resolvedD = (typeof dataStore.getUniversityDepartmentById === 'function')
+                    ? dataStore.getUniversityDepartmentById(val)
+                    : null;
+                dataStore.setStudentUnivSelection({
+                    uniId: (resolvedD && resolvedD.universityId) || '',
+                    deptId: val,
+                    stage: (prevSel && prevSel.deptId === val) ? (prevSel.stage || '') : ''
+                }, { syncServer: false, updateDepartments: false });
+            }
+        }
+        return true;
+    }
+
+    // ==========================================
+    // HIGH SCHOOL BRANCH PICKER (پۆلا ١٠، ١١، ١٢: زانستی یان وێژەیی سەربەخۆ بۆ هەر پۆلەکێ)
+    // ==========================================
+    const HIGH_TRACK_GRADES = ['10', '11', '12'];
+    const highBranchDraftState = {};
+    const BRANCH_UI = {
+        ku_ba: {
+            question: 'تە بەشێ زانستی دڤێت یان وێژەیی؟',
+            questionMulti: 'بۆ هەر پۆلەکێ ب جودا هەلبژێرە (علمی یان وێژەیی):',
+            scientific: 'بەشێ زانستی (علمی)',
+            scientificShort: 'علمی (١٤)',
+            scientificSub: '١٤ بابەت',
+            literary: 'بەشێ وێژەیی',
+            literaryShort: 'وێژەیی (١٥)',
+            literarySub: '١٥ بابەت',
+            quickLabel: 'هەلبژارتنا بلەز:',
+            allSci: 'هەمی علمی',
+            allLit: 'هەمی وێژەیی',
+            syncNote: 'دشێی بۆ نموونە پۆلا ١٠ علمی و پۆلا ١١ وێژەیی هەلبژێری؛ لسەر هەژمارا تە دێ هێتە پاراستن.',
+            errPickBranch: 'تکایە بۆ هەر پۆلەکا ئامادەیی (١٠ - ١٢) هەلبژێرە علمی یان وێژەیی!',
+            badgeSci: 'بەشێ زانستی',
+            badgeLit: 'بەشێ وێژەیی'
+        },
+        ku_so: {
+            question: 'بەشی زانستیت دەوێت یان وێژەیی؟',
+            questionMulti: 'بۆ هەر پۆلێک بە جیا هەڵبژێرە (زانستی یان وێژەیی):',
+            scientific: 'بەشی زانستی',
+            scientificShort: 'زانستی (١٤)',
+            scientificSub: '١٤ وانە',
+            literary: 'بەشی وێژەیی',
+            literaryShort: 'وێژەیی (١٥)',
+            literarySub: '١٥ وانە',
+            quickLabel: 'هەڵبژاردنی خێرا:',
+            allSci: 'هەمووی زانستی',
+            allLit: 'هەمووی وێژەیی',
+            syncNote: 'دەتوانیت بۆ نموونە پۆلی ١٠ زانستی و پۆلی ١١ وێژەیی هەڵبژێریت؛ لەسەر هەژمارەکەت پاشەکەوت دەکرێت.',
+            errPickBranch: 'تکایە بۆ هەر پۆلێکی ئامادەیی (١٠ - ١٢) زانستی یان وێژەیی هەڵبژێرە!',
+            badgeSci: 'بەشی زانستی',
+            badgeLit: 'بەشی وێژەیی'
+        },
+        ar: {
+            question: 'هل تريد الفرع العلمي أم الأدبي؟',
+            questionMulti: 'اختر الفرع لكل صف بشكل مستقل (علمي أو أدبي):',
+            scientific: 'الفرع العلمي',
+            scientificShort: 'علمي (14)',
+            scientificSub: '14 مادة',
+            literary: 'الفرع الأدبي',
+            literaryShort: 'أدبي (15)',
+            literarySub: '15 مادة',
+            quickLabel: 'اختيار سريع:',
+            allSci: 'الكل علمي',
+            allLit: 'الكل أدبي',
+            syncNote: 'يمكنك اختيار الصف 10 علمي والصف 11 أدبي بشكل مستقل وسيتم حفظها على حسابك.',
+            errPickBranch: 'يرجى اختيار الفرع (علمي أو أدبي) لكل صف ثانوي محدد!',
+            badgeSci: 'الفرع العلمي',
+            badgeLit: 'الفرع الأدبي'
+        },
+        en: {
+            question: 'Scientific or Literary branch?',
+            questionMulti: 'Choose Scientific or Literary independently for each grade:',
+            scientific: 'Scientific Branch',
+            scientificShort: 'Scientific (14)',
+            scientificSub: '14 Subjects',
+            literary: 'Literary Branch',
+            literaryShort: 'Literary (15)',
+            literarySub: '15 Subjects',
+            quickLabel: 'Quick set:',
+            allSci: 'All Scientific',
+            allLit: 'All Literary',
+            syncNote: 'You can mix freely (e.g. Grade 10 Scientific & Grade 11 Literary) — synced to your account.',
+            errPickBranch: 'Please choose Scientific or Literary for every selected grade (10–12)!',
+            badgeSci: 'Scientific',
+            badgeLit: 'Literary'
+        },
+        syr: {
+            question: 'ܒܥܝܬ ܦܣܘܩܐ ܕܝܘܠܦܢܐ ܐܘ ܕܣܦܪܝܘܬܐ؟',
+            questionMulti: 'ܓܒܝ ܦܣܘܩܐ ܠܟܠ ܣܕܪܐ ܒܠܚܘܕ (علمي ܐܘ وێژەیی):',
+            scientific: 'ܦܣܘܩܐ ܕܝܘܠܦܢܐ (علمي)',
+            scientificShort: 'علمي (14)',
+            scientificSub: '14 ܡܠܘ̈ܐܐ',
+            literary: 'ܦܣܘܩܐ ܕܣܦܪܝܘܬܐ (وێژەیی)',
+            literaryShort: 'وێژەیی (15)',
+            literarySub: '15 ܡܠܘ̈ܐܐ',
+            quickLabel: 'ܓܒܝܬܐ ܩܠܝܠܬܐ:',
+            allSci: 'ܟܠܗܘܢ علمي',
+            allLit: 'ܟܠܗܘܢ وێژەیی',
+            syncNote: 'ܡܨܝܬ ܓܒܝܬ ܠܟܠ ܣܕܪܐ ܒܠܚܘܕ؛ ܢܬܢܛܪ ܥܠ ܚܘܫܒܢܟ.',
+            errPickBranch: 'ܒܒܥܘ ܓܒܝ ܦܣܘܩܐ ܠܟܠ ܣܕܪܐ (10 - 12)!',
+            badgeSci: 'ܦܣܘܩܐ ܕܝܘܠܦܢܐ',
+            badgeLit: 'ܦܣܘܩܐ ܕܣܦܪܝܘܬܐ'
+        }
+    };
+    function getBranchUi() {
+        return BRANCH_UI[activeLangCode()] || BRANCH_UI.ku_ba;
+    }
+    function ensureBranchDraftMap(prefix, resetDraft = false) {
+        if (resetDraft || !highBranchDraftState[prefix] || typeof highBranchDraftState[prefix] !== 'object') {
+            const savedMap = (typeof dataStore.getStudentGradeBranches === 'function')
+                ? dataStore.getStudentGradeBranches()
+                : {};
+            const initMap = {};
+            HIGH_TRACK_GRADES.forEach(g => {
+                const v = savedMap[g] || (typeof dataStore.getStudentHighBranch === 'function' ? dataStore.getStudentHighBranch(g) : '');
+                if (v === 'scientific' || v === 'literary') initMap[g] = v;
+            });
+            highBranchDraftState[prefix] = initMap;
+        }
+        return highBranchDraftState[prefix];
+    }
+    function getGradeDisplayTitle(gId) {
+        const lang = activeLangCode();
+        if (dataStore && typeof dataStore.getLocalizedGradeName === 'function') {
+            return dataStore.getLocalizedGradeName(gId, lang);
+        }
+        const found = gradesConfig.find(x => String(x.id) === String(gId));
+        return found ? found.name : `پۆلا ${gId}`;
+    }
+    function renderHighBranchBlock(prefix, checkedTrackGrades) {
+        const block = document.getElementById(prefix + '-branch-block');
+        if (!block) return;
+        const ui = getBranchUi();
+        const draftMap = ensureBranchDraftMap(prefix, false);
+        const gradesList = Array.isArray(checkedTrackGrades) && checkedTrackGrades.length
+            ? HIGH_TRACK_GRADES.filter(g => checkedTrackGrades.map(String).includes(g))
+            : HIGH_TRACK_GRADES.slice();
+
+        if (gradesList.length === 1) {
+            const singleGrade = gradesList[0];
+            const activeVal = draftMap[singleGrade] || '';
+            const gradeTitle = getGradeDisplayTitle(singleGrade);
+            block.innerHTML = `
+                <div class="high-branch-picker-title">
+                    <i class="fas fa-code-branch" style="color:var(--blue-accent);"></i>
+                    <span>${ui.question} — <strong style="color:var(--blue-accent);">${gradeTitle}</strong></span>
+                </div>
+                <div class="high-branch-options-grid" role="radiogroup">
+                    <button type="button" class="high-branch-option-card ${activeVal === 'scientific' ? 'active' : ''}" data-grade-id="${singleGrade}" data-branch-choice="scientific" aria-pressed="${activeVal === 'scientific' ? 'true' : 'false'}">
+                        <i class="fas fa-check-circle hb-check"></i>
+                        <span class="hb-icon" style="background:rgba(37,99,235,0.14); color:#2563eb;"><i class="fas fa-atom"></i></span>
+                        <span class="hb-label">${ui.scientific}</span>
+                        <span class="hb-sub">${ui.scientificSub}</span>
+                    </button>
+                    <button type="button" class="high-branch-option-card ${activeVal === 'literary' ? 'active' : ''}" data-grade-id="${singleGrade}" data-branch-choice="literary" aria-pressed="${activeVal === 'literary' ? 'true' : 'false'}">
+                        <i class="fas fa-check-circle hb-check"></i>
+                        <span class="hb-icon" style="background:rgba(217,119,6,0.14); color:#d97706;"><i class="fas fa-book-open"></i></span>
+                        <span class="hb-label">${ui.literary}</span>
+                        <span class="hb-sub">${ui.literarySub}</span>
+                    </button>
+                </div>
+                <p class="high-branch-picker-note">
+                    <i class="fas fa-cloud-upload-alt" style="color:var(--blue-accent); margin-inline-end:4px;"></i>${ui.syncNote}
+                </p>
+            `;
+            block.querySelectorAll('.high-branch-option-card').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const gId = btn.getAttribute('data-grade-id');
+                    const choice = btn.getAttribute('data-branch-choice');
+                    if (!gId || (choice !== 'scientific' && choice !== 'literary')) return;
+                    draftMap[gId] = choice;
+                    block.querySelectorAll('.high-branch-option-card').forEach(c => {
+                        const isAct = c.getAttribute('data-branch-choice') === choice;
+                        c.classList.toggle('active', isAct);
+                        c.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+                    });
+                });
+            });
+            return;
+        }
+
+        const rowsHtml = gradesList.map(gId => {
+            const val = draftMap[gId] || '';
+            const gradeTitle = getGradeDisplayTitle(gId);
+            return `
+                <div class="high-branch-grade-row" data-branch-row="${gId}">
+                    <span class="high-branch-grade-name">
+                        <i class="fas fa-graduation-cap" style="color:var(--blue-accent); font-size:0.85rem;"></i>
+                        ${gradeTitle}
+                    </span>
+                    <div class="high-branch-row-btns" role="radiogroup" aria-label="${gradeTitle}">
+                        <button type="button" class="high-branch-row-btn sci ${val === 'scientific' ? 'active' : ''}" data-grade-id="${gId}" data-branch-choice="scientific" aria-pressed="${val === 'scientific' ? 'true' : 'false'}">
+                            <i class="fas fa-atom"></i>
+                            <span>${ui.scientificShort}</span>
+                        </button>
+                        <button type="button" class="high-branch-row-btn lit ${val === 'literary' ? 'active' : ''}" data-grade-id="${gId}" data-branch-choice="literary" aria-pressed="${val === 'literary' ? 'true' : 'false'}">
+                            <i class="fas fa-book-open"></i>
+                            <span>${ui.literaryShort}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        block.innerHTML = `
+            <div class="high-branch-picker-title">
+                <i class="fas fa-code-branch" style="color:var(--blue-accent);"></i>
+                <span>${ui.questionMulti}</span>
+            </div>
+            <div class="high-branch-quick-bar">
+                <span class="high-branch-quick-label">${ui.quickLabel}</span>
+                <div class="high-branch-quick-btns">
+                    <button type="button" class="high-branch-quick-btn" data-quick-all="scientific"><i class="fas fa-atom" style="color:#2563eb; margin-inline-end:4px;"></i>${ui.allSci}</button>
+                    <button type="button" class="high-branch-quick-btn" data-quick-all="literary"><i class="fas fa-book-open" style="color:#d97706; margin-inline-end:4px;"></i>${ui.allLit}</button>
+                </div>
+            </div>
+            <div class="high-branch-grade-rows">${rowsHtml}</div>
+            <p class="high-branch-picker-note">
+                <i class="fas fa-cloud-upload-alt" style="color:var(--blue-accent); margin-inline-end:4px;"></i>${ui.syncNote}
+            </p>
+        `;
+
+        block.querySelectorAll('.high-branch-row-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const gId = btn.getAttribute('data-grade-id');
+                const choice = btn.getAttribute('data-branch-choice');
+                if (!gId || (choice !== 'scientific' && choice !== 'literary')) return;
+                draftMap[gId] = choice;
+                const row = block.querySelector(`.high-branch-grade-row[data-branch-row="${gId}"]`);
+                if (row) {
+                    row.classList.remove('missing');
+                    row.querySelectorAll('.high-branch-row-btn').forEach(b => {
+                        const isAct = b.getAttribute('data-branch-choice') === choice;
+                        b.classList.toggle('active', isAct);
+                        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+                    });
+                }
+            });
+        });
+
+        block.querySelectorAll('.high-branch-quick-btn').forEach(qBtn => {
+            qBtn.addEventListener('click', () => {
+                const choice = qBtn.getAttribute('data-quick-all');
+                if (choice !== 'scientific' && choice !== 'literary') return;
+                gradesList.forEach(gId => { draftMap[gId] = choice; });
+                renderHighBranchBlock(prefix, gradesList);
+            });
+        });
+    }
+    function syncHighBranchBlock(containerEl, shouldScroll = false) {
+        const prefix = deptBlockPrefixFor(containerEl);
+        const block = document.getElementById(prefix + '-branch-block');
+        if (!block || !containerEl) return;
+        const checkedTrackGrades = HIGH_TRACK_GRADES.filter(g => !!containerEl.querySelector(`input[type="checkbox"][value="${g}"]:checked`));
+        const wasHidden = block.style.display === 'none' || !block.style.display;
+        if (checkedTrackGrades.length > 0) {
+            renderHighBranchBlock(prefix, checkedTrackGrades);
+            block.style.display = 'block';
+            if (shouldScroll && wasHidden) {
+                try { block.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+            }
+        } else {
+            block.style.display = 'none';
+        }
+    }
+    function validateAndSaveHighBranch(selectedGrades, prefix) {
+        const checkedTrackGrades = HIGH_TRACK_GRADES.filter(g => (selectedGrades || []).map(String).includes(g));
+        if (checkedTrackGrades.length === 0) return true;
+        const draftMap = ensureBranchDraftMap(prefix, false);
+        const missingGrades = [];
+        const mapToSave = {};
+        checkedTrackGrades.forEach(g => {
+            const val = draftMap[g] || (typeof dataStore.getStudentHighBranch === 'function' ? dataStore.getStudentHighBranch(g) : '');
+            if (val !== 'scientific' && val !== 'literary') {
+                missingGrades.push(g);
+            } else {
+                mapToSave[g] = val;
+            }
+        });
+        if (missingGrades.length > 0) {
+            const ui = getBranchUi();
+            const missingNames = missingGrades.map(g => getGradeDisplayTitle(g)).join('، ');
+            showAppToast(`${ui.errPickBranch} (${missingNames})`, 'error');
+            const block = document.getElementById(prefix + '-branch-block');
+            if (block) {
+                renderHighBranchBlock(prefix, checkedTrackGrades);
+                block.style.display = 'block';
+                missingGrades.forEach(g => {
+                    const row = block.querySelector(`.high-branch-grade-row[data-branch-row="${g}"]`);
+                    if (row) row.classList.add('missing');
+                });
+                try { block.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+            }
+            return false;
+        }
+        if (typeof dataStore.setStudentGradeBranchesMap === 'function') {
+            dataStore.setStudentGradeBranchesMap(mapToSave, { merge: true, syncServer: false });
+        } else if (typeof dataStore.setStudentHighBranch === 'function') {
+            Object.keys(mapToSave).forEach(g => {
+                dataStore.setStudentHighBranch(mapToSave[g], { gradeId: g, applyAll: false, syncServer: false });
+            });
+        }
+        return true;
+    }
+
+    function createGradeCheckboxes(containerEl, preSelectedIds = [], options = {}) {
+        if (!containerEl) return;
+        const activeLang = dataStore.getActiveLanguage();
+        const prefix = deptBlockPrefixFor(containerEl);
+        ensureBranchDraftMap(prefix, Boolean(options.resetDraft));
+        containerEl.innerHTML = gradesConfig.map(g => {
+            const isChecked = preSelectedIds.includes(g.id);
+            const gTitle = (dataStore && typeof dataStore.getLocalizedGradeName === 'function')
+                ? dataStore.getLocalizedGradeName(g.id, activeLang)
+                : g.name;
+            return `
+                <label class="grade-check-item">
+                    <input type="checkbox" value="${g.id}" ${isChecked ? 'checked' : ''} class="grade-check-box">
+                    <span>${gTitle}</span>
+                </label>
+            `;
+        }).join('');
+        populateDeptSelect(prefix);
+        syncDeptBlock(containerEl);
+        syncHighBranchBlock(containerEl, Boolean(options.scrollToBranch));
+        containerEl.onchange = (ev) => {
+            syncDeptBlock(containerEl);
+            const targetVal = ev && ev.target ? String(ev.target.value || '') : '';
+            const justCheckedTrack = Boolean(ev && ev.target && ev.target.checked && HIGH_TRACK_GRADES.includes(targetVal));
+            syncHighBranchBlock(containerEl, justCheckedTrack);
+        };
+    }
+
+    // ==========================================
+    // 2. RENDER HOMEPAGE GRADES GRID
+    // (Followed Grades Filter + Level Filter)
+    // ==========================================
+    const gradeLevelFilters = document.getElementById('grade-level-filters');
+    const gradesSectionTitle = document.getElementById('grades-section-title');
+    const gradesSectionSubtitle = document.getElementById('grades-section-subtitle');
+
+    function renderGrades() {
+        const userRole = dataStore.getUserRole();
+        const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const isAdminOrTeacher = userRole === 'admin' || userRole === 'super_admin' || userRole === 'teacher' || (cfUser && (cfUser.role === 'admin' || cfUser.role === 'teacher'));
+
+        const studentFollowed = dataStore.getStudentGrades();
+        const currentLang = normLang(dataStore.getActiveLanguage(), 'ku_ba');
+        const isFilteredToFollowed = Boolean(studentFollowed && studentFollowed.length > 0 && !isShowingAllTemporarily);
+
+        const localeCopy = {
+            ku_ba: {
+                myGrades: 'پۆلێن من یێن هەلبژارتی',
+                mySub: 'پۆلا خۆ ڤەکە داکو بابەت و مامۆستا و وانەیێن وێ ببینی',
+                allTitle: 'قۆناغ و پۆلێن خواندنێ',
+                allSub: 'ژ باخچەی ساوایان هەتا پۆلا دوازدێ و زانکۆ و پەیمانگەکان',
+                showAll: 'نیشاندانی هەموو پۆلەکان',
+                backMine: 'گەڕانەوە بۆ پۆلەکانی من',
+                showingAll: 'هەموو پۆلەکان پیشان دەدرێن',
+                pickedCount: (n) => `${n} پۆل هاتینە هەلبژارتن`,
+                allCount: (n, tot) => `${n} ژ ${tot} پۆل`,
+                subjects: 'بابەت',
+                teachers: 'مامۆستا',
+                myDept: 'بەشێ من: ',
+                allUnis: 'هەمی زانکۆ و پەیمانگەهێن کوردستانێ (٦٩٨ بەش)',
+                stage: 'مەرحەلا',
+                emptyTitle: 'هیچ پۆلێک لەم بەشەدا نییە بەپێی هەڵبژاردنی ئێوە'
+            },
+            ku_so: {
+                myGrades: 'پۆلە هەڵبژێردراوەکانم',
+                mySub: 'پۆلەکەت بکەرەوە بۆ بینینی بابەت و مامۆستا و وانەکان',
+                allTitle: 'قۆناغ و پۆلەکانی خوێندن',
+                allSub: 'لە باخچەی ساوایانەوە هەتا پۆلی دوازدە و زانکۆ و پەیمانگاکان',
+                showAll: 'پیشاندانی هەموو پۆلەکان',
+                backMine: 'گەڕانەوە بۆ پۆلەکانم',
+                showingAll: 'هەموو پۆلەکان پیشان دەدرێن',
+                pickedCount: (n) => `${n} پۆل هەڵبژێردراوە`,
+                allCount: (n, tot) => `${n} لە ${tot} پۆل`,
+                subjects: 'بابەت',
+                teachers: 'مامۆستا',
+                myDept: 'بەشەکەم: ',
+                allUnis: 'هەموو زانکۆ و پەیمانگاکانی کوردستان (٦٩٨ بەش)',
+                stage: 'قۆناغی',
+                emptyTitle: 'هیچ پۆلێک لەم بەشەدا نەدۆزرایەوە'
+            },
+            ar: {
+                myGrades: 'صفوفي المختارة',
+                mySub: 'افتح صفك لعرض المواد والمعلمين والدروس',
+                allTitle: 'المراحل والصفوف الدراسية',
+                allSub: 'من رياض الأطفال حتى الصف الثاني عشر والجامعات والمعاهد',
+                showAll: 'عرض جميع الصفوف',
+                backMine: 'العودة إلى صفوفي',
+                showingAll: 'يتم عرض جميع الصفوف حالياً',
+                pickedCount: (n) => `${n} صف مختار`,
+                allCount: (n, tot) => `${n} من ${tot} صف`,
+                subjects: 'مادة',
+                teachers: 'معلم',
+                myDept: 'قسمي: ',
+                allUnis: 'جميع جامعات ومعاهد إقليم كردستان (698 قسماً)',
+                stage: 'المرحلة',
+                emptyTitle: 'لا توجد صفوف مطابقة لهذا الفلتر'
+            },
+            en: {
+                myGrades: 'My Selected Grades',
+                mySub: 'Open your grade to browse subjects, teachers, and lessons',
+                allTitle: 'Grades & Educational Stages',
+                allSub: 'From Kindergarten through Grade 12, Universities & Institutes',
+                showAll: 'Show All Grades',
+                backMine: 'Back to My Grades',
+                showingAll: 'Showing all grades',
+                pickedCount: (n) => `${n} grade(s) selected`,
+                allCount: (n, tot) => `${n} of ${tot} grades`,
+                subjects: 'Subjects',
+                teachers: 'Teachers',
+                myDept: 'My Dept: ',
+                allUnis: 'All Kurdistan Universities & Institutes (698 Depts)',
+                stage: 'Stage',
+                emptyTitle: 'No grades found for this filter'
+            },
+            syr: {
+                myGrades: 'ܣܕܪ̈ܝ ܓܒܝ̈ܐ',
+                mySub: 'ܦܬܘܚ ܣܕܪܟ ܠܚܙܝܐ ܕܡܠܦܢ̈ܐ ܘܕܪ̈ܫܐ',
+                allTitle: 'ܣܕܪ̈ܐ ܘܡܪ̈ܚܠܐ ܕܝܘܠܦܢܐ',
+                allSub: 'ܡܢ ܓܢܬܐ ܕܫܒܪ̈ܐ ܥܕܡܐ ܠܣܕܪܐ ܬܪܥܣܪ ܘܒܝܬ ܨܘܒ̈ܐ',
+                showAll: 'ܚܘܝܐ ܕܟܠܗܘܢ ܣܕܪ̈ܐ',
+                backMine: 'ܕܥܪܐ ܠܣܕܪ̈ܝ',
+                showingAll: 'ܟܠܗܘܢ ܣܕܪ̈ܐ ܡܬܚܙܝܢ',
+                pickedCount: (n) => `${n} ܣܕܪ̈ܐ ܓܒܝ̈ܐ`,
+                allCount: (n, tot) => `${n} ܡܢ ${tot} ܣܕܪ̈ܐ`,
+                subjects: 'ܡܠܘܐ̈ܐ',
+                teachers: 'ܡܠܦܢ̈ܐ',
+                myDept: 'ܦܠܓܝ: ',
+                allUnis: 'ܟܠܗܘܢ ܒܝܬ ܨܘܒ̈ܐ ܘܡܥܗܕ̈ܐ (698 ܦܠܓ̈ܐ)',
+                stage: 'ܡܪܚܠܐ',
+                emptyTitle: 'ܠܝܬ ܣܕܪ̈ܐ ܒܗܢܐ ܓܒܝܐ'
+            }
+        }[currentLang] || {};
+
+        // Update banner & section headers
+        if (isFilteredToFollowed) {
+            if (followedBanner) followedBanner.style.display = 'flex';
+            const namesList = studentFollowed.map(id => localGradeName(id, id)).join('، ');
+            if (followedGradesNames) followedGradesNames.textContent = namesList;
+            if (showAllGradesToggle) showAllGradesToggle.textContent = localeCopy.showAll || 'نیشاندانی هەموو پۆلەکان';
+            if (gradeLevelFilters) gradeLevelFilters.style.display = 'none';
+            if (gradesSectionTitle) gradesSectionTitle.innerHTML = `<i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> ${localeCopy.myGrades}`;
+            if (gradesSectionSubtitle) gradesSectionSubtitle.textContent = localeCopy.mySub;
+        } else {
+            if (gradeLevelFilters) gradeLevelFilters.style.display = 'flex';
+            if (gradesSectionTitle) gradesSectionTitle.innerHTML = `<i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> ${localeCopy.allTitle}`;
+            if (gradesSectionSubtitle) gradesSectionSubtitle.textContent = localeCopy.allSub;
+            if (studentFollowed && studentFollowed.length > 0 && isShowingAllTemporarily) {
+                if (followedBanner) followedBanner.style.display = 'flex';
+                if (followedGradesNames) followedGradesNames.textContent = localeCopy.showingAll;
+                if (showAllGradesToggle) showAllGradesToggle.textContent = localeCopy.backMine;
+            } else {
+                if (followedBanner) followedBanner.style.display = 'none';
+            }
+        }
+
+        // Filter strictly by student preference unless showing all temporarily
+        let activeGrades = gradesConfig || [];
+        if (isFilteredToFollowed && Array.isArray(studentFollowed) && studentFollowed.length > 0) {
+            const subset = activeGrades.filter(g => studentFollowed.includes(g.id));
+            if (subset.length > 0) activeGrades = subset;
+        }
+
+        // Filter by educational level when browsing all
+        let filtered = activeGrades;
+        if (!isFilteredToFollowed && currentLevelFilter !== 'all') {
+            const levelSubset = activeGrades.filter(g => g.level === currentLevelFilter);
+            if (levelSubset.length > 0) filtered = levelSubset;
+        }
+
+        // Failsafe: if filtered somehow became empty, show all grades
+        if (!filtered || filtered.length === 0) {
+            filtered = gradesConfig || [];
+        }
+
+        if (totalVisibleGradesCount) {
+            totalVisibleGradesCount.textContent = isFilteredToFollowed
+                ? localeCopy.pickedCount(filtered.length)
+                : localeCopy.allCount(filtered.length, (gradesConfig || []).length);
+        }
+
+        if (filtered.length === 0) {
+            gradesContainer.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: var(--surface-color); border-radius: 14px; border: 1px solid var(--border-color); color: var(--secondary-text);">
+                    <i class="fas fa-filter" style="font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                    <h3>${localeCopy.emptyTitle}</h3>
+                    <button class="btn-save" id="reset-grade-view-btn" style="margin-top:10px; padding:8px 18px; font-size:0.85rem;">
+                        ${localeCopy.showAll}
+                    </button>
+                </div>
+            `;
+            const resetBtn = document.getElementById('reset-grade-view-btn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    isShowingAllTemporarily = true;
+                    currentLevelFilter = 'all';
+                    filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+                    renderGrades();
+                });
+            }
+            return;
+        }
+
+        gradesContainer.innerHTML = filtered.map(g => {
+            const teachersInGrade = dataStore.getTeachersForGrade(g.id, currentLang);
+            const teacherCount = teachersInGrade.length;
+            const isUniv = g.id === 'univ';
+            const isTrackG = HIGH_TRACK_GRADES.includes(String(g.id));
+            const savedBranchForG = (isTrackG && typeof dataStore.getStudentHighBranch === 'function')
+                ? dataStore.getStudentHighBranch(g.id)
+                : '';
+            const subjects = dataStore.getSubjectsForGrade
+                ? dataStore.getSubjectsForGrade(g.id, null, null, savedBranchForG || null)
+                : [];
+            const myDepts = isUniv ? getMyDepts() : [];
+            const savedUnivSel = (isUniv && typeof dataStore.getStudentUnivSelection === 'function')
+                ? dataStore.getStudentUnivSelection()
+                : { uniId: '', deptId: '', stage: '' };
+            const activeDeptId = myDepts[0] || savedUnivSel.deptId || '';
+            const activeStage = (savedUnivSel.stage && (!activeDeptId || !savedUnivSel.deptId || String(savedUnivSel.deptId) === String(activeDeptId)))
+                ? savedUnivSel.stage
+                : '';
+            let targetUrl = g.customUrl || `grade.html?pola=${g.id}`;
+            if (isUniv) {
+                if (activeDeptId) {
+                    const resolvedDept = (typeof dataStore.getUniversityDepartmentById === 'function')
+                        ? dataStore.getUniversityDepartmentById(activeDeptId)
+                        : ((typeof UNIVERSITY_DEPARTMENTS !== 'undefined' ? UNIVERSITY_DEPARTMENTS : []).find(x => x.id === activeDeptId));
+                    const deptIdParam = (resolvedDept && resolvedDept.id) || activeDeptId;
+                    const uniIdParam = (resolvedDept && resolvedDept.universityId) || savedUnivSel.uniId || '';
+                    targetUrl = `grade.html?pola=univ${uniIdParam ? '&uni=' + encodeURIComponent(uniIdParam) : ''}&dept=${encodeURIComponent(deptIdParam)}${activeStage ? '&stage=' + encodeURIComponent(activeStage) : ''}`;
+                } else if (savedUnivSel.uniId) {
+                    targetUrl = `grade.html?pola=univ&uni=${encodeURIComponent(savedUnivSel.uniId)}`;
+                } else {
+                    targetUrl = 'grade.html?pola=univ';
+                }
+            } else if (isTrackG && (savedBranchForG === 'scientific' || savedBranchForG === 'literary')) {
+                targetUrl = `grade.html?pola=${encodeURIComponent(g.id)}&branch=${encodeURIComponent(savedBranchForG)}`;
+            }
+
+            const displayDeptIds = myDepts.length ? myDepts : (activeDeptId ? [activeDeptId] : []);
+            const localizedGName = localGradeName(g.id, g.name);
+            const brUi = getBranchUi();
+            const branchBadgeText = isTrackG && savedBranchForG
+                ? (savedBranchForG === 'literary' ? brUi.badgeLit : brUi.badgeSci)
+                : '';
+
+            return `
+                <a href="${targetUrl}" class="grade-card-item" style="border-inline-start-color: ${g.color || '#2563eb'};">
+                    <div class="grade-card-icon" style="background: ${g.color}18; color: ${g.color || '#2563eb'};">
+                        <i class="fas ${g.icon || 'fa-school'}"></i>
+                    </div>
+                    <div class="grade-card-body">
+                        <h3 style="margin: 0 0 4px; font-size: 1.05rem; color: var(--primary-text); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                            <span>${localizedGName}</span>
+                            ${branchBadgeText ? `<span style="font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:999px; background:${savedBranchForG === 'literary' ? 'rgba(217,119,6,0.14)' : 'rgba(37,99,235,0.14)'}; color:${savedBranchForG === 'literary' ? '#d97706' : '#2563eb'};">${branchBadgeText}</span>` : ''}
+                        </h3>
+                        <p style="margin: 0; color: var(--secondary-text); font-size: 0.8rem;">
+                            ${isUniv
+                                ? (displayDeptIds.length
+                                    ? localeCopy.myDept + displayDeptIds.map(id => {
+                                        const d = (typeof dataStore.getUniversityDepartmentById === 'function')
+                                            ? dataStore.getUniversityDepartmentById(id)
+                                            : ((typeof UNIVERSITY_DEPARTMENTS !== 'undefined' ? UNIVERSITY_DEPARTMENTS : []).find(x => x.id === id));
+                                        return d ? locUniv(d.deptName || d.nameKu) : '';
+                                    }).filter(Boolean).join('، ') + (activeStage ? ` • ${localeCopy.stage} ${activeStage}` : '')
+                                    : localeCopy.allUnis)
+                                : `${subjects.length} ${localeCopy.subjects} • ${teacherCount} ${localeCopy.teachers} (${langText(currentLang)})`}
+                        </p>
+                    </div>
+                    <i class="fas fa-chevron-left grade-card-chevron" style="color: var(--secondary-text); font-size: 0.9rem; margin-inline-start:6px;"></i>
+                </a>
+            `;
+        }).join('');
+    }
+
+    // Level Filter Pills
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentLevelFilter = btn.getAttribute('data-filter');
+            renderGrades();
+        });
+    });
+
+    // Toggle Show All Grades vs Followed
+    if (showAllGradesToggle) {
+        showAllGradesToggle.addEventListener('click', () => {
+            isShowingAllTemporarily = !isShowingAllTemporarily;
+            renderGrades();
+        });
+    }
+
+    // ==========================================
+    // 3. ROLE MANAGEMENT & INITIAL LAUNCH
+    // ==========================================
+    function updateRoleUI() {
+        const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const profile = getUserProfile();
+        const role = (cfUser && cfUser.role) || (profile && profile.role) || dataStore.getUserRole() || 'student';
+        const isSuperAdmin = dataStore.isCurrentUserSuperAdmin();
+        const currentLang = normLang(dataStore.getActiveLanguage(), 'ku_ba');
+
+        if (homeLangIndicator) {
+            homeLangIndicator.textContent = langText(currentLang);
+        }
+
+        // Personalized Profile Info
+        if (cfUser) {
+            if (topUserName) topUserName.textContent = locSys(cfUser.full_name) || tr('student_role', 'بەکارهێنەر');
+            if (topUserAvatar) {
+                topUserAvatar.src = (profile && profile.avatar) || (cfUser.role === 'teacher' ? RANDOM_AVATARS[2] : RANDOM_AVATARS[0]);
+            }
+            if (topUserBio) {
+                const subText = (profile && profile.bio && profile.bio !== 'مامۆستا' && profile.bio !== 'قوتابی')
+                    ? locSys(profile.bio)
+                    : (cfUser.username ? `@${cfUser.username}` : '');
+                if (subText) {
+                    topUserBio.textContent = subText;
+                    topUserBio.style.display = 'block';
+                } else {
+                    topUserBio.style.display = 'none';
+                }
+            }
+        } else if (profile) {
+            if (topUserName) topUserName.textContent = locSys(profile.name) || tr('student_role', 'بەکارهێنەر');
+            if (topUserAvatar) {
+                topUserAvatar.src = profile.avatar || RANDOM_AVATARS[0];
+            }
+            if (topUserBio) {
+                if (profile.bio && profile.bio.trim()) {
+                    topUserBio.textContent = locSys(profile.bio);
+                    topUserBio.style.display = 'block';
+                } else {
+                    topUserBio.style.display = 'none';
+                }
+            }
+        }
+
+        // Default signout button appearance
+        if (btnTopSignout) {
+            if (role === 'guest' && !cfUser) {
+                btnTopSignout.innerHTML = `<i class="fas fa-sign-in-alt"></i> ${tr('login', 'چوونا ژوور')} / ${tr('register', 'تۆمارکرن')}`;
+                btnTopSignout.style.background = 'rgba(37, 99, 235, 0.12)';
+                btnTopSignout.style.color = 'var(--blue-accent)';
+                btnTopSignout.style.borderColor = 'rgba(37, 99, 235, 0.3)';
+            } else {
+                btnTopSignout.innerHTML = `<i class="fas fa-sign-out-alt"></i> ${tr('logout', 'دەرکەفتن')}`;
+                btnTopSignout.style.background = 'rgba(220,53,69,0.1)';
+                btnTopSignout.style.color = '#dc3545';
+                btnTopSignout.style.borderColor = 'rgba(220,53,69,0.25)';
+            }
+        }
+
+        if (isSuperAdmin) {
+            if (homeRoleBadge) {
+                homeRoleBadge.className = 'role-badge-pill admin';
+                homeRoleText.innerHTML = `<i class="fas fa-shield-alt"></i> ${tr('admin_role', 'ئەدمین')}`;
+            }
+            if (homeAdminLink) homeAdminLink.style.display = 'inline-flex';
+            if (homeTeacherLink) homeTeacherLink.style.display = 'inline-flex';
+            if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
+        } else if (role === 'teacher') {
+            const teacherRec = (profile && profile.teacherId ? dataStore.getTeacherById(profile.teacherId) : null) || dataStore.getCurrentTeacher();
+            const isVerifiedCfTeacher = Boolean(cfUser && cfUser.role === 'teacher' && cfUser.status === 'approved');
+            const teacherStatus = isVerifiedCfTeacher
+                ? 'approved'
+                : ((cfUser && cfUser.status === 'rejected') || (teacherRec && teacherRec.status === 'rejected')
+                    ? 'rejected'
+                    : ((teacherRec && teacherRec.status) || (profile && profile.teacherStatus) || 'pending'));
+
+            if (teacherStatus === 'approved') {
+                if (homeRoleBadge) {
+                    homeRoleBadge.className = 'role-badge-pill teacher';
+                    homeRoleBadge.style.background = '';
+                    homeRoleBadge.style.color = '';
+                    homeRoleText.innerHTML = `<i class="fas fa-chalkboard-teacher"></i> ${tr('teacher_role', 'مامۆستا')}`;
+                }
+                if (homeTeacherLink) homeTeacherLink.style.display = 'inline-flex';
+                if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
+            } else {
+                if (homeRoleBadge) {
+                    homeRoleBadge.className = 'role-badge-pill';
+                    homeRoleBadge.style.background = 'rgba(245, 158, 11, 0.15)';
+                    homeRoleBadge.style.color = '#d97706';
+                    homeRoleText.innerHTML = teacherStatus === 'rejected'
+                        ? `<i class="fas fa-ban"></i> ${tr('teacher_role', 'مامۆستا')} (✕)`
+                        : `<i class="fas fa-clock"></i> ${tr('teacher_role', 'مامۆستا')} (⏳)`;
+                }
+                if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+                if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'inline-flex';
+            }
+            if (homeAdminLink) homeAdminLink.style.display = 'none';
+        } else if (role === 'guest') {
+            if (homeRoleBadge) {
+                homeRoleBadge.className = 'role-badge-pill';
+                homeRoleBadge.style.background = 'rgba(100, 116, 139, 0.15)';
+                homeRoleBadge.style.color = 'var(--secondary-text)';
+                homeRoleText.innerHTML = `<i class="fas fa-user-clock"></i> ${locSys('مێڤان')}`;
+            }
+            if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+            if (homeAdminLink) homeAdminLink.style.display = 'none';
+            if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
+        } else {
+            if (homeRoleBadge) {
+                homeRoleBadge.className = 'role-badge-pill';
+                homeRoleBadge.style.background = '';
+                homeRoleBadge.style.color = '';
+                homeRoleText.innerHTML = `<i class="fas fa-user-graduate"></i> ${tr('student_role', 'قوتابی')}`;
+            }
+            if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+            if (homeAdminLink) homeAdminLink.style.display = 'none';
+            if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
+        }
+
+        try {
+            if (typeof updateCfQuickComposeUI === 'function') {
+                updateCfQuickComposeUI();
+            }
+        } catch (e) {
+            console.warn('updateCfQuickComposeUI notice:', e);
+        }
+
+        try {
+            renderGrades();
+        } catch (e) {
+            console.error('renderGrades error:', e);
+        }
+    }
+
+    // Open Role Selector Modal
+    if (openRoleSelectorBtn) {
+        openRoleSelectorBtn.addEventListener('click', () => {
+            if (roleModal) roleModal.style.display = 'flex';
+        });
+    }
+
+    if (closeRoleModalBtn) {
+        closeRoleModalBtn.addEventListener('click', () => {
+            if (roleModal) roleModal.style.display = 'none';
+        });
+    }
+
+    // Option 1: Choose Student -> Trigger Onboarding if no grades chosen
+    if (chooseStudentBtn) {
+        chooseStudentBtn.addEventListener('click', () => {
+            dataStore.setUserRole('student');
+            if (roleModal) roleModal.style.display = 'none';
+
+            // Check if student has chosen grades
+            if (!dataStore.hasStudentChosenGrades()) {
+                openStudentOnboardingModal();
+            } else {
+                updateRoleUI();
+            }
+        });
+    }
+
+    // Option 2: Choose Teacher -> Register or Dashboard
+    if (chooseTeacherBtn) {
+        chooseTeacherBtn.addEventListener('click', () => {
+            roleModal.style.display = 'none';
+            const currentTeacher = dataStore.getCurrentTeacher();
+            if (currentTeacher) {
+                dataStore.setUserRole('teacher');
+                window.location.href = 'teacher-dashboard.html';
+            } else {
+                teacherRegModal.style.display = 'flex';
+            }
+        });
+    }
+
+    // Option 3: Super Admin Fast Track (Only if element exists)
+    if (chooseAdminBtn) {
+        chooseAdminBtn.addEventListener('click', () => {
+            roleModal.style.display = 'none';
+            activateSuperAdminMode();
+        });
+    }
+
+    function activateSuperAdminMode() {
+        localStorage.setItem('parwarda_admin_unlocked', 'true');
+        localStorage.setItem('is_admin_mode_active', 'true');
+        dataStore.setUserRole('super_admin');
+        const cfNow = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const profNow = getUserProfile();
+        const resolvedAdminName = (cfNow && cfNow.full_name) || (profNow && profNow.name) || 'ئەدمینێ گشتی';
+        const resolvedAdminId = (cfNow && cfNow.username && ['hussein', 'hussein23'].includes(cfNow.username.toLowerCase()))
+            ? 't_hussein'
+            : ((cfNow && cfNow.id) || 't_hussein');
+        const adminTeacher = (resolvedAdminId === 't_hussein' ? dataStore.getTeacherById('t_hussein') : null) || {
+            id: resolvedAdminId,
+            name: resolvedAdminName,
+            username: (cfNow && cfNow.username) || '',
+            avatar: (profNow && profNow.avatar) || '',
+            subject: 'کیمیا (Chemistry)',
+            viewsCount: resolvedAdminId === 't_hussein' ? 4250 : 0,
+            grades: ['10', '11', '12', '9'],
+            lang: 'ku_ba',
+            status: 'approved'
+        };
+        dataStore.setCurrentTeacher(adminTeacher);
+        updateRoleUI();
+        showAppToast(msg5({
+            ku_ba: `بەخێربێیت ${locSys(resolvedAdminName)}! دەسەڵاتی ئەدمینی گشتی چالاک کرا.`,
+            ku_so: `بەخێربێیت ${locSys(resolvedAdminName)}! دەسەڵاتی ئەدمینی گشتی چالاک کرا.`,
+            ar: `مرحباً ${locSys(resolvedAdminName)}! تم تفعيل صلاحيات المشرف العام.`,
+            en: `Welcome ${locSys(resolvedAdminName)}! Super Admin mode activated.`,
+            syr: `ܒܫܝܢܐ ${locSys(resolvedAdminName)}! ܫܘܠܛܢܐ ܕܡܕܒܪܢܐ ܓܘܢܝܐ ܐܬܬܥܝܪ.`
+        }), 'success');
+        window.location.href = 'admin-panel.html';
+    }
+
+    // ==========================================
+    // 4. STUDENT ONBOARDING MODAL
+    // ==========================================
+    const onboardOpenAuthBtn = document.getElementById('onboard-open-auth-btn');
+    const onboardAvatarPreview = document.getElementById('onboard-avatar-preview');
+    const onboardAvatarGallery = document.getElementById('onboard-student-avatar-gallery');
+    let onboardSelectedAvatar = (window.AvatarPresets && window.AvatarPresets.getDefaultAvatar('student')) || '';
+
+    function openStudentOnboardingModal() {
+        const existingFollowed = dataStore.getStudentGrades() || [];
+        createGradeCheckboxes(onboardGradesGrid, existingFollowed);
+
+        const storedProfile = getUserProfile();
+        const storedUser = getStoredUser();
+        onboardSelectedAvatar = (storedProfile && storedProfile.avatar)
+            || (storedUser && storedUser.photoURL)
+            || (window.AvatarPresets && window.AvatarPresets.getDefaultAvatar('student'))
+            || '';
+        if (onboardAvatarPreview && onboardSelectedAvatar) {
+            onboardAvatarPreview.src = onboardSelectedAvatar;
+        }
+        if (onboardAvatarGallery && window.AvatarPresets) {
+            window.AvatarPresets.renderAvatarPicker(onboardAvatarGallery, {
+                role: 'student',
+                selectedUrl: onboardSelectedAvatar,
+                compact: true,
+                showHeader: false,
+                onSelect: (url) => {
+                    onboardSelectedAvatar = url;
+                    if (onboardAvatarPreview) onboardAvatarPreview.src = url;
+                }
+            });
+        }
+
+        if (studentGradesModal) studentGradesModal.style.display = 'flex';
+    }
+
+    if (onboardOpenAuthBtn) {
+        onboardOpenAuthBtn.addEventListener('click', () => {
+            if (studentGradesModal) studentGradesModal.style.display = 'none';
+            if (mainAppContainer) mainAppContainer.style.display = 'none';
+            if (authGateScreen) authGateScreen.style.display = 'flex';
+        });
+    }
+
+    presetGradesBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const preset = btn.getAttribute('data-preset');
+            let ids = [];
+            if (preset === 'high') ids = ['10', '11', '12'];
+            else if (preset === 'middle') ids = ['7', '8', '9'];
+            else if (preset === 'primary') ids = ['1', '2', '3', '4', '5', '6'];
+            else if (preset === 'all') ids = gradesConfig.map(g => g.id);
+
+            createGradeCheckboxes(onboardGradesGrid, ids, { scrollToBranch: preset === 'high' || preset === 'all' });
+        });
+    });
+
+    if (saveStudentGradesBtn) {
+        saveStudentGradesBtn.addEventListener('click', () => {
+            const checkedBoxes = onboardGradesGrid ? onboardGradesGrid.querySelectorAll('input[type="checkbox"]:checked') : [];
+            const selected = Array.from(checkedBoxes).map(cb => cb.value);
+
+            if (selected.length === 0) {
+                showAppToast(msg5({
+                    ku_ba: 'تکایە بەلایەنی کەمەوە پۆلێک هەڵبژێرە.',
+                    ku_so: 'تکایە بەلایەنی کەمەوە پۆلێک هەڵبژێرە.',
+                    ar: 'يرجى اختيار صف واحد على الأقل.',
+                    en: 'Please select at least one grade.',
+                    syr: 'ܒܒܥܘ ܓܒܝ ܚܕ ܣܕܪܐ ܡܝܬܪܐܝܬ.'
+                }), 'error');
+                return;
+            }
+            if (!validateAndSaveHighBranch(selected, 'onboard')) return;
+            if (!validateAndSaveDept(selected, 'onboard')) return;
+
+            const chosenAvatar = onboardSelectedAvatar || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('student') : RANDOM_AVATARS[0]);
+
+            // Ensure a local student session exists if user jumped straight into onboarding, or update chosen avatar
+            const currentStoredUser = getStoredUser();
+            const currentStoredProfile = getUserProfile();
+            if (!currentStoredUser && !(window.CloudflareLessons && window.CloudflareLessons.getCurrentUser())) {
+                const localStudent = {
+                    uid: 'student_' + Date.now(),
+                    displayName: 'قوتابی',
+                    email: '',
+                    photoURL: chosenAvatar,
+                    isGuest: true
+                };
+                saveUserSession(localStudent);
+                saveUserProfile({
+                    name: 'قوتابی',
+                    role: 'student',
+                    avatar: chosenAvatar,
+                    bio: 'پۆلێن هەلبژارتی',
+                    isProfileComplete: true,
+                    isGuest: true,
+                    updatedAt: Date.now()
+                });
+                dataStore.setUserRole('student');
+            } else if (chosenAvatar) {
+                if (currentStoredUser) {
+                    currentStoredUser.photoURL = chosenAvatar;
+                    saveUserSession(currentStoredUser);
+                }
+                if (currentStoredProfile) {
+                    currentStoredProfile.avatar = chosenAvatar;
+                    saveUserProfile(currentStoredProfile);
+                }
+            }
+
+            dataStore.setStudentGrades(selected);
+            const curSel = (typeof dataStore.getStudentUnivSelection === 'function') ? dataStore.getStudentUnivSelection() : { uniId: '', deptId: '', stage: '' };
+            const onboardBranch = typeof dataStore.getStudentHighBranch === 'function' ? dataStore.getStudentHighBranch() : '';
+            const onboardGradeBranches = typeof dataStore.getStudentGradeBranches === 'function' ? dataStore.getStudentGradeBranches() : {};
+            const onboardingSyncPayload = {
+                grades: selected,
+                highSchoolBranch: onboardBranch,
+                gradeBranches: onboardGradeBranches,
+                departments: getMyDepts(),
+                selectedUniversityId: curSel.uniId || '',
+                selectedDepartmentId: curSel.deptId || '',
+                selectedStage: curSel.stage || '',
+                pinnedTeachers: dataStore.getPinnedTeacherIds ? dataStore.getPinnedTeacherIds() : [],
+                avatar: chosenAvatar
+            };
+            if (typeof dataStore.syncUserPreferencesToCloud === 'function') {
+                dataStore.syncUserPreferencesToCloud(onboardingSyncPayload);
+            } else if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser()) {
+                window.CloudflareLessons.saveUserSettingsToServer(onboardingSyncPayload);
+            }
+            if (studentGradesModal) studentGradesModal.style.display = 'none';
+            if (authGateScreen) authGateScreen.style.display = 'none';
+            if (mainAppContainer) mainAppContainer.style.display = 'block';
+            isShowingAllTemporarily = false;
+            updateRoleUI();
+            try { window.dispatchEvent(new CustomEvent('tpEnterMainHome')); } catch (e) {}
+            showAppToast(msg5({
+                ku_ba: 'پۆلێن تە هاتنە پاراستن! هەرگاڤ دشێی د زەبتێ دا پۆلێن دی زێدە بکەی.',
+                ku_so: 'پۆلەکانت پاشەکەوتکران! هەمیشە دەتوانیت لە ڕێکخستنەکاندا پۆلی تر زیاد بکەیت.',
+                ar: 'تم حفظ صفوفك! يمكنك إضافة المزيد في أي وقت من الإعدادات.',
+                en: 'Your grades are saved! You can add more anytime in Settings.',
+                syr: 'ܣܕܪ̈ܝܟ ܐܬܢܛܪܘ! ܟܠܙܒܢ ܡܨܝܬ ܬܘܣܦ ܣܕܪ̈ܐ ܐܚܪ̈ܢܐ ܡܢ ܛܘܟܣ̈ܐ.'
+            }), 'success');
+        });
+    }
+
+    // ==========================================
+    // 5. SETTINGS MODAL (بەشێ ڕێکخستن)
+    // ==========================================
+    function openSettingsModal() {
+        const currentFollowed = dataStore.getStudentGrades() || ['10', '11', '12'];
+        createGradeCheckboxes(settingsGradesGrid, currentFollowed);
+
+        // Language Radios
+        const currentLang = dataStore.getActiveLanguage();
+        document.querySelectorAll('#settings-lang-grid .lang-radio-box').forEach(box => {
+            const radio = box.querySelector('input[type="radio"]');
+            if (box.getAttribute('data-lang') === currentLang) {
+                box.classList.add('active');
+                if (radio) radio.checked = true;
+            } else {
+                box.classList.remove('active');
+                if (radio) radio.checked = false;
+            }
+        });
+
+        if (settingsModal) settingsModal.style.display = 'flex';
+    }
+
+    if (settingsToggleBtn) settingsToggleBtn.addEventListener('click', openSettingsModal);
+    if (openSettingsBtn) openSettingsBtn.addEventListener('click', openSettingsModal);
+    if (editFollowedBtn) editFollowedBtn.addEventListener('click', openSettingsModal);
+
+    if (closeSettingsBtn) {
+        closeSettingsBtn.addEventListener('click', () => {
+            if (settingsModal) settingsModal.style.display = 'none';
+        });
+    }
+
+    // Language radio clicks inside settings
+    document.querySelectorAll('#settings-lang-grid .lang-radio-box').forEach(box => {
+        box.addEventListener('click', () => {
+            document.querySelectorAll('#settings-lang-grid .lang-radio-box').forEach(b => b.classList.remove('active'));
+            box.classList.add('active');
+            const radio = box.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        });
+    });
+
+    if (settingsCheckAllBtn) {
+        settingsCheckAllBtn.addEventListener('click', () => {
+            createGradeCheckboxes(settingsGradesGrid, gradesConfig.map(g => g.id), { scrollToBranch: true });
+        });
+    }
+
+    if (settingsCheckHighBtn) {
+        settingsCheckHighBtn.addEventListener('click', () => {
+            createGradeCheckboxes(settingsGradesGrid, ['10', '11', '12'], { scrollToBranch: true });
+        });
+    }
+
+    // Theme buttons inside settings
+    if (setLightThemeBtn) {
+        setLightThemeBtn.addEventListener('click', () => {
+            document.documentElement.setAttribute('data-theme', 'light');
+            localStorage.setItem('userTheme', 'light');
+            if (window.CloudflareLessons) {
+                window.CloudflareLessons.saveUserSettingsToServer({ theme: 'light' });
+            }
+        });
+    }
+
+    if (setDarkThemeBtn) {
+        setDarkThemeBtn.addEventListener('click', () => {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('userTheme', 'dark');
+            if (window.CloudflareLessons) {
+                window.CloudflareLessons.saveUserSettingsToServer({ theme: 'dark' });
+            }
+        });
+    }
+
+    // Save All Settings (also syncs to Cloudflare /settings)
+    if (saveAllSettingsBtn) {
+        saveAllSettingsBtn.addEventListener('click', async () => {
+            const checkedBoxes = settingsGradesGrid ? settingsGradesGrid.querySelectorAll('input[type="checkbox"]:checked') : [];
+            const selected = Array.from(checkedBoxes).map(cb => cb.value);
+
+            if (selected.length > 0 && !validateAndSaveHighBranch(selected, 'settings')) return;
+            if (selected.length > 0 && !validateAndSaveDept(selected, 'settings')) return;
+            if (selected.length > 0) {
+                dataStore.setStudentGrades(selected);
+            }
+
+            const pickedLangRadio = document.querySelector('#settings-lang-grid input[type="radio"]:checked');
+            const pickedLang = (pickedLangRadio && pickedLangRadio.value) || dataStore.getActiveLanguage();
+            if (pickedLangRadio && pickedLangRadio.value) {
+                dataStore.setActiveLanguage(pickedLangRadio.value);
+            }
+
+            const activeTheme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('userTheme') || 'light';
+
+            if (settingsModal) settingsModal.style.display = 'none';
+            isShowingAllTemporarily = false;
+            updateRoleUI();
+
+            const settingsUnivSel = (typeof dataStore.getStudentUnivSelection === 'function') ? dataStore.getStudentUnivSelection() : { uniId: '', deptId: '', stage: '' };
+            const settingsBranch = typeof dataStore.getStudentHighBranch === 'function' ? dataStore.getStudentHighBranch() : '';
+            const settingsGradeBranches = typeof dataStore.getStudentGradeBranches === 'function' ? dataStore.getStudentGradeBranches() : {};
+            const settingsSyncPayload = {
+                grades: selected.length > 0 ? selected : dataStore.getStudentGrades(),
+                highSchoolBranch: settingsBranch,
+                gradeBranches: settingsGradeBranches,
+                departments: getMyDepts(),
+                selectedUniversityId: settingsUnivSel.uniId || '',
+                selectedDepartmentId: settingsUnivSel.deptId || '',
+                selectedStage: settingsUnivSel.stage || '',
+                pinnedTeachers: dataStore.getPinnedTeacherIds ? dataStore.getPinnedTeacherIds() : [],
+                lang: pickedLang,
+                theme: activeTheme
+            };
+
+            if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser()) {
+                await window.CloudflareLessons.saveUserSettingsToServer(settingsSyncPayload);
+                showAppToast(msg5({
+                    ku_ba: 'ڕێکخستنەکان لسەر هەژمارا تە ل سێرڤەری هاتنە پاراستن. ✅',
+                    ku_so: 'ڕێکخستنەکان لەسەر هەژمارەکەت لە سێرڤەر پارێزران. ✅',
+                    ar: 'تم حفظ الإعدادات على حسابك في الخادم. ✅',
+                    en: 'Settings saved to your server account. ✅',
+                    syr: 'ܛܘܟܣ̈ܐ ܐܬܢܛܪܘ ܥܠ ܚܘܫܒܢܟ ܒܣܪܒܪ. ✅'
+                }), 'success');
+            } else {
+                if (typeof dataStore.syncUserPreferencesToCloud === 'function') {
+                    dataStore.syncUserPreferencesToCloud(settingsSyncPayload);
+                }
+                showAppToast(tr('saved_success', 'ڕێکخستنەکان بە سەرکەوتوویی پاشەکەوت کران.'), 'success');
+            }
+        });
+    }
+
+    // ==========================================
+    // 6. TEACHER ONBOARDING FORM
+    // ==========================================
+    if (closeTeacherRegBtn) {
+        closeTeacherRegBtn.addEventListener('click', () => {
+            if (teacherRegModal) teacherRegModal.style.display = 'none';
+        });
+    }
+
+    if (teacherRegForm) {
+        teacherRegForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-teacher-name').value.trim();
+            const subject = document.getElementById('reg-teacher-subject').value.trim();
+            const contact = document.getElementById('reg-teacher-contact').value.trim();
+            const langEl = document.getElementById('reg-teacher-lang');
+            const rawLang = langEl ? langEl.value.trim() : '';
+            if (!rawLang) {
+                showAppToast(tr('lang_required_error', 'تکایە زمانێ بەلاڤکرنێ هەلبژێرە!'), 'error');
+                if (langEl) langEl.focus();
+                return;
+            }
+            const lang = normLang(rawLang, 'ku_ba');
+            const select = document.getElementById('reg-teacher-grades');
+            const selectedGrades = Array.from(select.selectedOptions).map(opt => opt.value);
+
+            const isAdminUser = dataStore.isCurrentUserSuperAdmin();
+            const newTeacher = dataStore.saveTeacher({
+                name: name,
+                subject: subject,
+                email: contact.includes('@') ? contact : '',
+                phone: !contact.includes('@') ? contact : '',
+                grades: selectedGrades.length ? selectedGrades : ['10', '11', '12'],
+                lang: lang,
+                dialect: typeof window.langToDialect === 'function' ? window.langToDialect(lang) : lang,
+                status: isAdminUser ? 'approved' : 'pending',
+                viewsCount: 15
+            });
+
+            dataStore.setUserRole('teacher');
+            teacherRegModal.style.display = 'none';
+            if (isAdminUser) {
+                window.location.href = 'teacher-dashboard.html';
+            } else {
+                openTeacherVerifyModal(newTeacher);
+            }
+        });
+    }
+
+    // ==========================================
+    // 7. ADMIN FAST AUTH MODAL
+    // ==========================================
+    if (fastAdminAuthBtn) {
+        fastAdminAuthBtn.addEventListener('click', () => {
+            if (loginModal) loginModal.style.display = 'none';
+            activateSuperAdminMode();
+        });
+    }
+
+    // ==========================================
+    // 8. RANDOM AVATARS & PROFILE MANAGEMENT
+    // ==========================================
+    const RANDOM_AVATARS = (window.AvatarPresets && window.AvatarPresets.ALL_AVATARS.length)
+        ? window.AvatarPresets.ALL_AVATARS.map(a => a.url)
+        : [
+            'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%230ea5e9"/><polygon points="20,45 50,30 80,45 50,60" fill="%231e293b"/></svg>'
+        ];
+
+    function getRandomAvatar(role = 'student') {
+        if (window.AvatarPresets) {
+            return window.AvatarPresets.getRandomAvatar(role);
+        }
+        const idx = Math.floor(Math.random() * RANDOM_AVATARS.length);
+        return RANDOM_AVATARS[idx];
+    }
+
+    function getUserProfile() {
+        try {
+            const raw = localStorage.getItem('app_user_profile');
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveUserProfile(profileData) {
+        if (!profileData) {
+            localStorage.removeItem('app_user_profile');
+        } else {
+            localStorage.setItem('app_user_profile', JSON.stringify(profileData));
+        }
+    }
+
+    // Toast Notification helper
+    function showAppToast(message, type = 'info') {
+        const container = document.getElementById('app-toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `app-toast ${type}`;
+        const iconClass = type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle');
+        const color = type === 'success' ? '#28a745' : (type === 'error' ? '#dc3545' : '#4285F4');
+        toast.innerHTML = `<i class="fas ${iconClass}" style="font-size:1.25rem; color:${color}; flex-shrink:0;"></i><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(15px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    }
+
+    // Load initial user state (Firebase or Local Session)
+    function getStoredUser() {
+        try {
+            const raw = localStorage.getItem('app_logged_in_user');
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function saveUserSession(user) {
+        if (!user) {
+            localStorage.removeItem('app_logged_in_user');
+        } else {
+            const userData = {
+                displayName: user.displayName || user.fullName || 'بەکارهێنەر',
+                email: user.email || '',
+                photoURL: user.photoURL || '',
+                uid: user.uid || 'user-' + Date.now()
+            };
+            localStorage.setItem('app_logged_in_user', JSON.stringify(userData));
+        }
+    }
+
+    // ==========================================
+    // 9. PROFILE SETUP MODAL CONTROLLER
+    // (داخازا پرۆفایلی: مامۆستا یان قوتابی، وێنەی عەشوایی یان ئەپلۆد، تێبینی)
+    // ==========================================
+    const profileRoleStudentCard = document.getElementById('profile-role-student-card');
+    const profileRoleTeacherCard = document.getElementById('profile-role-teacher-card');
+    const profileTeacherFields = document.getElementById('profile-teacher-fields');
+    const profileTeacherSubject = document.getElementById('profile-teacher-subject');
+    const profileTeacherPhone = document.getElementById('profile-teacher-phone');
+    const profileTeacherLang = document.getElementById('profile-teacher-lang');
+    const profileInstSchool = document.getElementById('profile-inst-school');
+    const profileInstUniv = document.getElementById('profile-inst-university');
+    const profileInstInst = document.getElementById('profile-inst-institute');
+    const profileSchoolGradesList = document.getElementById('profile-school-grades-list');
+    const profileUnivDeptsWrap = document.getElementById('profile-univ-depts-wrap');
+    const profileInstDeptsWrap = document.getElementById('profile-inst-depts-wrap');
+
+    let profUnivPicker = null;
+    let profInstPicker = null;
+
+    function populateProfileTeacherScopeOptions(existingTeacher) {
+        const gradesCfg = (window.GRADES_CONFIG || []).filter(g => g.id !== 'univ');
+        const curGrades = (existingTeacher && Array.isArray(existingTeacher.grades)) ? existingTeacher.grades.map(String) : ['10', '11', '12'];
+        const curDepts = (existingTeacher && Array.isArray(existingTeacher.departments)) ? existingTeacher.departments.map(String) : [];
+        const allDepts = (typeof dataStore.getUniversityDepartments === 'function')
+            ? dataStore.getUniversityDepartments()
+            : (Array.isArray(window.UNIVERSITY_DEPARTMENTS) ? window.UNIVERSITY_DEPARTMENTS : []);
+        const uDepts = allDepts.filter(d => d.category !== 'polytechnic');
+        const pDepts = allDepts.filter(d => d.category === 'polytechnic');
+
+        const hasSchool = curGrades.some(g => g !== 'univ');
+        const hasUniv = curDepts.some(id => uDepts.some(d => d.id === id));
+        const hasInst = curDepts.some(id => pDepts.some(d => d.id === id));
+
+        if (profileInstSchool) profileInstSchool.checked = existingTeacher ? hasSchool : true;
+        if (profileInstUniv) profileInstUniv.checked = hasUniv;
+        if (profileInstInst) profileInstInst.checked = hasInst;
+
+        if (profileSchoolGradesList) {
+            profileSchoolGradesList.innerHTML = gradesCfg.map(g => `
+                <label style="display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:7px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.75rem; cursor:pointer;">
+                    <input type="checkbox" class="prof-grade-cb" value="${g.id}" ${curGrades.includes(String(g.id)) ? 'checked' : ''}>
+                    <span>${localGradeName(g.id, g.shortName || g.name)}</span>
+                </label>
+            `).join('');
+        }
+        if (profileUnivDeptsWrap) {
+            const univHeader = msg5({
+                ku_ba: 'بەشێن زانکۆیێ (ئێکەم جار زانکۆ پاش بەش):',
+                ku_so: 'بەشەکانی زانکۆ (سەرەتا زانکۆ پاشان بەش):',
+                ar: 'أقسام الجامعة (الجامعة أولاً ثم القسم):',
+                en: 'University Departments (University first, then Dept):',
+                syr: 'ܦܠܓ̈ܐ ܕܒܝܬ ܨܘܒܐ (ܩܕܡܐܝܬ ܒܝܬ ܨܘܒܐ ܘܒܬܪܟܢ ܦܠܓܐ):'
+            });
+            profileUnivDeptsWrap.innerHTML = `<div style="font-size:0.75rem; font-weight:700; color:#7209b7; margin-bottom:6px;">${univHeader}</div><div id="prof-univ-picker-box"></div>`;
+            const uBox = document.getElementById('prof-univ-picker-box');
+            if (uBox && typeof dataStore.mountDepartmentPicker === 'function') {
+                profUnivPicker = dataStore.mountDepartmentPicker(uBox, {
+                    mode: 'multi',
+                    categoryFilter: 'university',
+                    selectedDeptIds: curDepts.filter(id => uDepts.some(d => d.id === id))
+                });
+            }
+        }
+        if (profileInstDeptsWrap) {
+            const instHeader = msg5({
+                ku_ba: 'بەشێن پەیمانگایان (ئێکەم جار پەیمانگا پاش بەش):',
+                ku_so: 'بەشەکانی پەیمانگاکان (سەرەتا پەیمانگا پاشان بەش):',
+                ar: 'أقسام المعاهد (المعهد أولاً ثم القسم):',
+                en: 'Institute Departments (Institute first, then Dept):',
+                syr: 'ܦܠܓ̈ܐ ܕܡܥܗܕ̈ܐ (ܩܕܡܐܝܬ ܡܥܗܕܐ ܘܒܬܪܟܢ ܦܠܓܐ):'
+            });
+            profileInstDeptsWrap.innerHTML = `<div style="font-size:0.75rem; font-weight:700; color:#0284c7; margin-bottom:6px;">${instHeader}</div><div id="prof-inst-picker-box"></div>`;
+            const iBox = document.getElementById('prof-inst-picker-box');
+            if (iBox && typeof dataStore.mountDepartmentPicker === 'function') {
+                profInstPicker = dataStore.mountDepartmentPicker(iBox, {
+                    mode: 'multi',
+                    categoryFilter: 'institute',
+                    selectedDeptIds: curDepts.filter(id => pDepts.some(d => d.id === id))
+                });
+            }
+        }
+        const syncTeacherBranchBlock = () => {
+            const profBranchBlock = document.getElementById('profile-teacher-branch-block');
+            if (!profBranchBlock || !profileSchoolGradesList) return;
+            const showSchool = !profileInstSchool || profileInstSchool.checked;
+            const checkedTrack = showSchool
+                ? HIGH_TRACK_GRADES.filter(g => !!profileSchoolGradesList.querySelector(`.prof-grade-cb[value="${g}"]:checked`))
+                : [];
+            if (checkedTrack.length > 0) {
+                renderHighBranchBlock('profile-teacher', checkedTrack);
+                profBranchBlock.style.display = 'block';
+            } else {
+                profBranchBlock.style.display = 'none';
+            }
+        };
+        if (profileSchoolGradesList) {
+            profileSchoolGradesList.onchange = syncTeacherBranchBlock;
+        }
+        const syncVis = () => {
+            if (profileSchoolGradesList && profileInstSchool) profileSchoolGradesList.style.display = profileInstSchool.checked ? 'flex' : 'none';
+            if (profileUnivDeptsWrap && profileInstUniv) profileUnivDeptsWrap.style.display = profileInstUniv.checked ? 'block' : 'none';
+            if (profileInstDeptsWrap && profileInstInst) profileInstDeptsWrap.style.display = profileInstInst.checked ? 'block' : 'none';
+            syncTeacherBranchBlock();
+        };
+        [profileInstSchool, profileInstUniv, profileInstInst].forEach(el => {
+            if (el && !el._boundProfScope) {
+                el._boundProfScope = true;
+                el.addEventListener('change', syncVis);
+            }
+        });
+        syncVis();
+    }
+    const profilePreviewAvatar = document.getElementById('profile-preview-avatar');
+    const profileAvatarGallery = document.getElementById('profile-avatar-gallery');
+    const btnRandomAvatar = document.getElementById('btn-random-avatar');
+    const profileAvatarUpload = document.getElementById('profile-avatar-upload');
+    const avatarUploadProgress = document.getElementById('avatar-upload-progress');
+    const avatarUploadPercent = document.getElementById('avatar-upload-percent');
+    const avatarUploadBar = document.getElementById('avatar-upload-bar');
+    const profileInputName = document.getElementById('profile-input-name');
+    const profileInputBio = document.getElementById('profile-input-bio');
+    const profileFormError = document.getElementById('profile-form-error');
+    const btnSaveProfile = document.getElementById('btn-save-profile');
+    const profileGuestSkipBtn = document.getElementById('profile-guest-skip-btn');
+    const closeProfileSetupBtn = document.getElementById('close-profile-setup-btn');
+    const profileAiSettingsCard = document.getElementById('profile-ai-settings-card');
+    const profileGeminiKeyInput = document.getElementById('profile-gemini-key-input');
+    const profileGeminiKeyToggle = document.getElementById('profile-gemini-key-toggle');
+    const profileGeminiModelSelect = document.getElementById('profile-gemini-model-select');
+    const profileGeminiStatus = document.getElementById('profile-gemini-status');
+    const btnSaveProfileAiOnly = document.getElementById('btn-save-profile-ai-only');
+
+    // Teacher WhatsApp / Telegram Verification Modal Elements
+    const teacherVerifyModal = document.getElementById('teacher-whatsapp-verify-modal');
+    const teacherVerifyMsgPreview = document.getElementById('teacher-verify-msg-preview');
+    const teacherSendWhatsappLink = document.getElementById('teacher-send-whatsapp-link');
+    const teacherSendTelegramLink = document.getElementById('teacher-send-telegram-link');
+    const copyAdminPhoneBtn = document.getElementById('copy-admin-phone-btn');
+    const copyTeacherVerifyMsgBtn = document.getElementById('copy-teacher-verify-msg-btn');
+    const teacherVerifyBrowseHomeBtn = document.getElementById('teacher-verify-browse-home-btn');
+
+    const ADMIN_CONTACT_LOCAL = '07501990353';
+    const ADMIN_CONTACT_INTL = '9647501990353';
+
+    let currentSetupRole = 'student';
+    let currentSetupAvatar = (window.AvatarPresets && window.AvatarPresets.getDefaultAvatar('student')) || RANDOM_AVATARS[0];
+    let hasCustomSetupUpload = false;
+
+    function buildTeacherVerificationMessage(teacherObj) {
+        const t = teacherObj || {};
+        const l = activeLangCode();
+        if (l === 'en') {
+            return [
+                'Hello Admin, I am applying for a Teacher account:',
+                `• Name: ${t.name || locSys('مامۆستایێ نوو')}`,
+                `• Subject: ${locSubj(t.subject || 'کیمیا')}`,
+                t.phone ? `• Phone: ${t.phone}` : null,
+                t.email && !t.email.endsWith('@chem.vip') ? `• Email: ${t.email}` : null,
+                t.id ? `• Request ID: ${t.id}` : null,
+                'Please approve my teacher account. Thank you!'
+            ].filter(Boolean).join('\n');
+        }
+        if (l === 'ar') {
+            return [
+                'مرحباً أستاذ حسين، أطلب الموافقة على حسابي كمعلم:',
+                `• الاسم: ${t.name || locSys('مامۆستایێ نوو')}`,
+                `• المادة: ${locSubj(t.subject || 'کیمیا')}`,
+                t.phone ? `• الهاتف: ${t.phone}` : null,
+                t.email && !t.email.endsWith('@chem.vip') ? `• البريد: ${t.email}` : null,
+                t.id ? `• رمز الطلب: ${t.id}` : null,
+                'يرجى تفعيل حسابي كمعلم. شكراً!'
+            ].filter(Boolean).join('\n');
+        }
+        if (l === 'syr') {
+            return [
+                'ܫܠܡܐ ܡܠܦܢܐ ܚܘܣܝܢ، ܒܥܐ ܐܢܐ ܫܪܪܐ ܕܚܘܫܒܢܐ ܕܡܠܦܢܐ:',
+                `• ܫܡܐ: ${t.name || locSys('مامۆستایێ نوو')}`,
+                `• ܡܠܘܐܐ: ${locSubj(t.subject || 'کیمیا')}`,
+                t.phone ? `• ܬܝܠܝܦܘܢ: ${t.phone}` : null,
+                t.email && !t.email.endsWith('@chem.vip') ? `• ܒܝܠܕܪܐ: ${t.email}` : null,
+                t.id ? `• ܟܘܕܐ ܕܫܐܠܬܐ: ${t.id}` : null,
+                'ܒܒܥܘ ܩܒܘܠ ܚܘܫܒܢܝ ܐܝܟ ܡܠܦܢܐ. ܬܘܕܝ!'
+            ].filter(Boolean).join('\n');
+        }
+        const lines = [
+            'سڵاڤ مامۆستا حوسێن، ئەز داخوازیا بوونە مامۆستا ل ماڵپەڕێ فێرکاری دکەم:',
+            `• ناڤ: ${t.name || locSys('مامۆستایێ نوو')}`,
+            `• وانە / بابەت: ${t.subject || 'کیمیا (Chemistry)'}`,
+            t.phone ? `• ژمارا مۆبایلێ: ${t.phone}` : null,
+            t.email && !t.email.endsWith('@chem.vip') ? `• ئیمەیل: ${t.email}` : null,
+            t.id ? `• کۆدێ داخوازیێ: ${t.id}` : null,
+            'تکایە هەژمارا من وەک مامۆستا وەربگرە. سوپاس!'
+        ].filter(Boolean);
+        return lines.join('\n');
+    }
+
+    function openTeacherVerifyModal(teacherObj) {
+        const storedProfile = getUserProfile();
+        const storedUser = getStoredUser();
+        const resolvedTeacher = teacherObj
+            || (storedProfile && storedProfile.teacherId ? dataStore.getTeacherById(storedProfile.teacherId) : null)
+            || dataStore.getCurrentTeacher()
+            || {
+                id: (storedProfile && storedProfile.teacherId) || '',
+                name: (storedProfile && storedProfile.name) || (storedUser && storedUser.displayName) || locSys('مامۆستایێ نوو'),
+                subject: (storedProfile && storedProfile.subject) || locSubj('کیمیا'),
+                phone: (storedProfile && storedProfile.phone) || '',
+                email: (storedUser && storedUser.email) || ''
+            };
+
+        const msgText = buildTeacherVerificationMessage(resolvedTeacher);
+        const encodedMsg = encodeURIComponent(msgText);
+
+        if (teacherVerifyMsgPreview) {
+            teacherVerifyMsgPreview.textContent = msgText;
+        }
+        if (teacherSendWhatsappLink) {
+            teacherSendWhatsappLink.href = `https://wa.me/${ADMIN_CONTACT_INTL}?text=${encodedMsg}`;
+        }
+        if (teacherSendTelegramLink) {
+            teacherSendTelegramLink.href = `https://t.me/+${ADMIN_CONTACT_INTL}?text=${encodedMsg}`;
+        }
+        if (teacherVerifyModal) {
+            teacherVerifyModal.style.display = 'flex';
+        }
+    }
+
+    function copyTextQuietly(text, toastMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                if (toastMsg) showAppToast(toastMsg, 'success');
+            }).catch(() => {});
+        }
+    }
+
+    if (copyAdminPhoneBtn) {
+        copyAdminPhoneBtn.addEventListener('click', () => {
+            copyTextQuietly(ADMIN_CONTACT_LOCAL, msg5({
+                ku_ba: `ژمارا (${ADMIN_CONTACT_LOCAL}) هاتە کۆپیکرن!`,
+                ku_so: `ژمارەی (${ADMIN_CONTACT_LOCAL}) کۆپی کرا!`,
+                ar: `تم نسخ الرقم (${ADMIN_CONTACT_LOCAL})!`,
+                en: `Number (${ADMIN_CONTACT_LOCAL}) copied!`,
+                syr: `ܡܢܝܢܐ (${ADMIN_CONTACT_LOCAL}) ܐܬܢܣܟ!`
+            }));
+        });
+    }
+
+    if (copyTeacherVerifyMsgBtn) {
+        copyTeacherVerifyMsgBtn.addEventListener('click', () => {
+            const msg = teacherVerifyMsgPreview ? teacherVerifyMsgPreview.textContent : '';
+            if (msg) copyTextQuietly(msg, msg5({
+                ku_ba: 'دەقێ نامەیێ هاتە کۆپیکرن!',
+                ku_so: 'دەقی نامەکە کۆپی کرا!',
+                ar: 'تم نسخ نص الرسالة!',
+                en: 'Message text copied!',
+                syr: 'ܟܬܝܒܬܐ ܕܐܓܪܬܐ ܐܬܢܣܟܬ!'
+            }));
+        });
+    }
+
+    if (teacherSendTelegramLink) {
+        teacherSendTelegramLink.addEventListener('click', () => {
+            const msg = teacherVerifyMsgPreview ? teacherVerifyMsgPreview.textContent : '';
+            if (msg) copyTextQuietly(msg, msg5({
+                ku_ba: 'دەقێ نامەیێ کۆپی بوو — د تلگرامێ دا Paste بکە و بنێرە.',
+                ku_so: 'دەقی نامەکە کۆپی بوو — لە تێلێگرام Paste بکە و بینێرە.',
+                ar: 'تم نسخ الرسالة — الصقها في تيليجرام وأرسلها.',
+                en: 'Message copied — paste and send in Telegram.',
+                syr: 'ܐܓܪܬܐ ܐܬܢܣܟܬ — ܕܒܘܩ ܒܛܠܝܓܪܐܡ ܘܫܕܪ.'
+            }));
+        });
+    }
+
+    if (teacherVerifyBrowseHomeBtn) {
+        teacherVerifyBrowseHomeBtn.addEventListener('click', () => {
+            if (teacherVerifyModal) teacherVerifyModal.style.display = 'none';
+            if (authGateScreen) authGateScreen.style.display = 'none';
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
+            if (mainAppContainer) mainAppContainer.style.display = 'block';
+            isShowingAllTemporarily = true;
+            updateRoleUI();
+            try { window.dispatchEvent(new CustomEvent('tpEnterMainHome')); } catch (e) {}
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    if (pendingTeacherVerifyBtn) {
+        pendingTeacherVerifyBtn.addEventListener('click', () => {
+            openTeacherVerifyModal();
+        });
+    }
+
+    function renderProfileSetupGallery(role) {
+        if (!profileAvatarGallery || !window.AvatarPresets) return;
+        window.AvatarPresets.renderAvatarPicker(profileAvatarGallery, {
+            role: role,
+            selectedUrl: currentSetupAvatar,
+            onSelect: (url) => {
+                hasCustomSetupUpload = false;
+                currentSetupAvatar = url;
+                if (profilePreviewAvatar) {
+                    profilePreviewAvatar.src = url;
+                }
+            }
+        });
+    }
+
+    function updateProfileAiStatusBadge() {
+        if (!profileGeminiStatus) return;
+        const hasKey = Boolean(typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : localStorage.getItem('user_gemini_api_key'));
+        profileGeminiStatus.textContent = hasKey
+            ? msg5({ ku_ba: 'کلیلێ تایبەت چالاکە ✓', ku_so: 'کلیلی تایبەت چالاکە ✓', ar: 'المفتاح الخاص مفعّل ✓', en: 'Custom Key Active ✓', syr: 'ܩܠܝܕܐ ܕܝܠܢܝܐ ܡܬܬܥܝܪ ✓' })
+            : msg5({ ku_ba: 'کلیلێ گشتیێ سێرڤەری', ku_so: 'کلیلی گشتی سێرڤەر', ar: 'مفتاح الخادم العام', en: 'Shared Server Key', syr: 'ܩܠܝܕܐ ܓܘܢܝܐ ܕܣܪܒܪ' });
+    }
+
+    if (profileGeminiKeyToggle && profileGeminiKeyInput) {
+        profileGeminiKeyToggle.addEventListener('click', () => {
+            const isHidden = profileGeminiKeyInput.type === 'password';
+            profileGeminiKeyInput.type = isHidden ? 'text' : 'password';
+            profileGeminiKeyToggle.innerHTML = isHidden ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+        });
+    }
+
+    if (btnSaveProfileAiOnly) {
+        btnSaveProfileAiOnly.addEventListener('click', () => {
+            const nextKey = profileGeminiKeyInput ? profileGeminiKeyInput.value.trim() : '';
+            const nextModel = profileGeminiModelSelect ? profileGeminiModelSelect.value : 'gemini-4-hydrogen';
+            if (typeof window.saveUserAiConfig === 'function') {
+                window.saveUserAiConfig({ apiKey: nextKey, model: nextModel });
+            } else {
+                if (nextKey) {
+                    localStorage.setItem('user_gemini_api_key', nextKey);
+                    localStorage.setItem('custom_gemini_api_key', nextKey);
+                } else {
+                    localStorage.removeItem('user_gemini_api_key');
+                    localStorage.removeItem('custom_gemini_api_key');
+                }
+                localStorage.setItem('custom_gemini_model', nextModel);
+            }
+            updateProfileAiStatusBadge();
+            showAppToast(tr('saved_success', 'ڕێکخستنێن ژیرییا دەستکرد پاشەکەوت بوون ✅'), 'success');
+        });
+    }
+
+    if (closeProfileSetupBtn) {
+        closeProfileSetupBtn.addEventListener('click', () => {
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
+        });
+    }
+
+    function openProfileSetupModal(prefillUser = null, focusAi = false) {
+        const storedProfile = getUserProfile();
+        const storedUser = prefillUser || getStoredUser();
+
+        currentSetupRole = (storedProfile && (storedProfile.role === 'teacher' || storedProfile.role === 'admin' ? 'teacher' : 'student')) || 'student';
+        const defaultRoleAvatar = (window.AvatarPresets && window.AvatarPresets.getDefaultAvatar(currentSetupRole)) || RANDOM_AVATARS[0];
+        currentSetupAvatar = (storedProfile && storedProfile.avatar) || (storedUser && storedUser.photoURL) || defaultRoleAvatar;
+        hasCustomSetupUpload = Boolean(currentSetupAvatar && window.AvatarPresets && !window.AvatarPresets.isPresetAvatar(currentSetupAvatar) && !currentSetupAvatar.includes('googleusercontent.com'));
+
+        if (profileFormError) {
+            profileFormError.style.display = 'none';
+            profileFormError.textContent = '';
+        }
+
+        // Show close button when user already has an active home workspace
+        if (closeProfileSetupBtn) {
+            const canDismiss = Boolean(storedProfile && storedProfile.isProfileComplete);
+            closeProfileSetupBtn.style.display = canDismiss ? 'inline-flex' : 'none';
+        }
+
+        // Select role visually & render matching avatar gallery
+        setProfileSetupRole(currentSetupRole);
+
+        // Preview avatar
+        if (profilePreviewAvatar) {
+            profilePreviewAvatar.src = currentSetupAvatar;
+        }
+
+        // Fill Name
+        if (profileInputName) {
+            const rawName = (storedProfile && !storedProfile.isGuest && storedProfile.name)
+                || (storedUser && !storedUser.isGuest && (storedUser.displayName || storedUser.fullName))
+                || '';
+            profileInputName.value = rawName;
+        }
+
+        // Fill Bio / Note
+        if (profileInputBio) {
+            profileInputBio.value = (storedProfile && !storedProfile.isGuest && storedProfile.bio) || '';
+        }
+
+        // Fill Teacher Extra Fields
+        if (profileTeacherSubject) {
+            profileTeacherSubject.value = (storedProfile && storedProfile.subject) || 'کیمیا (Chemistry)';
+        }
+        if (profileTeacherPhone) {
+            profileTeacherPhone.value = (storedProfile && storedProfile.phone) || '';
+        }
+        const existingTRec = (storedProfile && storedProfile.teacherId ? dataStore.getTeacherById(storedProfile.teacherId) : null) || dataStore.getCurrentTeacher();
+        if (profileTeacherLang) {
+            const presetLang = (existingTRec && (existingTRec.lang || existingTRec.dialect))
+                || (storedProfile && (storedProfile.lang || storedProfile.dialect))
+                || '';
+            profileTeacherLang.value = presetLang ? normLang(presetLang, '') : '';
+        }
+        populateProfileTeacherScopeOptions(existingTRec);
+
+        // Fill Custom Gemini API Key & Model
+        if (profileGeminiKeyInput) {
+            profileGeminiKeyInput.value = typeof window.getUserApiKey === 'function'
+                ? window.getUserApiKey()
+                : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
+        }
+        if (profileGeminiModelSelect) {
+            profileGeminiModelSelect.value = typeof window.getUserGeminiModel === 'function'
+                ? window.getUserGeminiModel()
+                : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+        }
+        updateProfileAiStatusBadge();
+
+        if (avatarUploadProgress) avatarUploadProgress.style.display = 'none';
+        if (profileSetupModal) profileSetupModal.style.display = 'flex';
+        if (focusAi && profileAiSettingsCard) {
+            setTimeout(() => {
+                profileAiSettingsCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (profileGeminiKeyInput) profileGeminiKeyInput.focus();
+            }, 120);
+        }
+    }
+
+    function setProfileSetupRole(role) {
+        currentSetupRole = role;
+        if (role === 'teacher') {
+            if (profileRoleTeacherCard) {
+                profileRoleTeacherCard.classList.add('active');
+                profileRoleTeacherCard.style.borderColor = '#8A2BE2';
+                profileRoleTeacherCard.style.background = 'rgba(138, 43, 226, 0.08)';
+            }
+            if (profileRoleStudentCard) {
+                profileRoleStudentCard.classList.remove('active');
+                profileRoleStudentCard.style.borderColor = 'var(--border-color)';
+                profileRoleStudentCard.style.background = 'var(--surface-color)';
+            }
+            if (profileTeacherFields) profileTeacherFields.style.display = 'block';
+        } else {
+            if (profileRoleStudentCard) {
+                profileRoleStudentCard.classList.add('active');
+                profileRoleStudentCard.style.borderColor = '#28a745';
+                profileRoleStudentCard.style.background = 'rgba(40, 167, 69, 0.08)';
+            }
+            if (profileRoleTeacherCard) {
+                profileRoleTeacherCard.classList.remove('active');
+                profileRoleTeacherCard.style.borderColor = 'var(--border-color)';
+                profileRoleTeacherCard.style.background = 'var(--surface-color)';
+            }
+            if (profileTeacherFields) profileTeacherFields.style.display = 'none';
+        }
+
+        if (window.AvatarPresets && !hasCustomSetupUpload) {
+            if (!currentSetupAvatar || !window.AvatarPresets.isRolePreset(currentSetupAvatar, role)) {
+                currentSetupAvatar = window.AvatarPresets.getDefaultAvatar(role);
+                if (profilePreviewAvatar) profilePreviewAvatar.src = currentSetupAvatar;
+            }
+        }
+        renderProfileSetupGallery(role);
+    }
+
+    if (profileRoleStudentCard) {
+        profileRoleStudentCard.addEventListener('click', () => setProfileSetupRole('student'));
+    }
+    if (profileRoleTeacherCard) {
+        profileRoleTeacherCard.addEventListener('click', () => setProfileSetupRole('teacher'));
+    }
+
+    // Random Avatar Button click: Picks a random stylized avatar from current role
+    if (btnRandomAvatar) {
+        btnRandomAvatar.addEventListener('click', () => {
+            hasCustomSetupUpload = false;
+            currentSetupAvatar = window.AvatarPresets
+                ? window.AvatarPresets.getRandomAvatar(currentSetupRole, currentSetupAvatar)
+                : getRandomAvatar(currentSetupRole);
+            if (profilePreviewAvatar) {
+                profilePreviewAvatar.src = currentSetupAvatar;
+                profilePreviewAvatar.style.transform = 'scale(1.08)';
+                profilePreviewAvatar.style.transition = 'transform 0.2s';
+                setTimeout(() => { profilePreviewAvatar.style.transform = 'scale(1)'; }, 200);
+            }
+            renderProfileSetupGallery(currentSetupRole);
+        });
+    }
+
+    // Profile Avatar File Upload with real-time percentage
+    if (profileAvatarUpload) {
+        profileAvatarUpload.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            if (avatarUploadProgress) avatarUploadProgress.style.display = 'block';
+            if (avatarUploadPercent) avatarUploadPercent.textContent = '0%';
+            if (avatarUploadBar) avatarUploadBar.style.width = '0%';
+
+            const reader = new FileReader();
+
+            reader.onprogress = function(ev) {
+                if (ev.lengthComputable && ev.total > 0) {
+                    const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+                    if (avatarUploadPercent) avatarUploadPercent.textContent = `${pct}%`;
+                    if (avatarUploadBar) avatarUploadBar.style.width = `${pct}%`;
+                }
+            };
+
+            reader.onload = function(event) {
+                if (avatarUploadPercent) avatarUploadPercent.textContent = '100%';
+                if (avatarUploadBar) avatarUploadBar.style.width = '100%';
+
+                hasCustomSetupUpload = true;
+                currentSetupAvatar = event.target.result;
+                if (profilePreviewAvatar) profilePreviewAvatar.src = currentSetupAvatar;
+                renderProfileSetupGallery(currentSetupRole);
+
+                showAppToast(msg5({
+                    ku_ba: 'وێنەکە بە سەرکەوتوویی بارکرا: ١٠٠٪ ✅',
+                    ku_so: 'وێنەکە بە سەرکەوتوویی بارکرا: ١٠٠٪ ✅',
+                    ar: 'تم تحميل الصورة بنجاح: 100% ✅',
+                    en: 'Image uploaded successfully: 100% ✅',
+                    syr: 'ܨܘܪܬܐ ܐܣܩܬ ܒܟܘܫܪܐ: 100% ✅'
+                }), 'success');
+                setTimeout(() => {
+                    if (avatarUploadProgress) avatarUploadProgress.style.display = 'none';
+                }, 1200);
+            };
+
+            reader.onerror = function() {
+                if (profileFormError) {
+                    profileFormError.textContent = tr('error_occurred', 'کێشەیەک لە خوێندنەوەی وێنەکە ڕوویدا.');
+                    profileFormError.style.display = 'block';
+                }
+                if (avatarUploadProgress) avatarUploadProgress.style.display = 'none';
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function enterMainHomePageImmediately() {
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (profileSetupModal) profileSetupModal.style.display = 'none';
+        if (studentGradesModal) studentGradesModal.style.display = 'none';
+        if (roleModal) roleModal.style.display = 'none';
+        if (teacherVerifyModal) teacherVerifyModal.style.display = 'none';
+        if (authGateScreen) authGateScreen.style.display = 'none';
+        if (mainAppContainer) mainAppContainer.style.display = 'block';
+
+        updateRoleUI();
+        try { window.dispatchEvent(new CustomEvent('tpEnterMainHome')); } catch (e) {}
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Save Profile button click (Zero blocking async for immediate transition)
+    if (btnSaveProfile) {
+        btnSaveProfile.addEventListener('click', () => {
+            const name = profileInputName ? profileInputName.value.trim() : '';
+            const bio = profileInputBio ? profileInputBio.value.trim() : '';
+
+            if (!name) {
+                if (profileFormError) {
+                    profileFormError.textContent = msg5({
+                        ku_ba: 'تکایە ناوی خۆت بنووسە بۆ تەواوکردنی پرۆفایل.',
+                        ku_so: 'تکایە ناوەکەت بنووسە بۆ تەواوکردنی پرۆفایل.',
+                        ar: 'يرجى كتابة اسمك لإكمال الملف الشخصي.',
+                        en: 'Please enter your name to complete your profile.',
+                        syr: 'ܒܒܥܘ ܟܬܘܒ ܫܡܟ ܠܫܘܡܠܝܐ ܕܦܪܘܦܝܠܐ.'
+                    });
+                    profileFormError.style.display = 'block';
+                }
+                if (profileInputName) profileInputName.focus();
+                return;
+            }
+            if (profileFormError) profileFormError.style.display = 'none';
+
+            const existingProfile = getUserProfile();
+            const existingUser = getStoredUser();
+            if (!existingProfile || !existingProfile.isProfileComplete || existingProfile.isGuest) {
+                try { localStorage.setItem('tp_pwa_post_auth_guide', '1'); } catch (e) {}
+            }
+            const cfUserNow = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+            const isAdminAccount = dataStore.isCurrentUserSuperAdmin() || (cfUserNow && cfUserNow.role === 'admin') || (existingProfile && existingProfile.role === 'admin');
+            const effectiveProfileRole = isAdminAccount ? 'admin' : currentSetupRole;
+
+            const currentUser = (existingUser && !existingUser.isGuest) ? existingUser : {
+                uid: 'user_' + Date.now(),
+                displayName: name,
+                email: (existingUser && existingUser.email) || 'student@chem.vip'
+            };
+
+            const subjectVal = profileTeacherSubject ? profileTeacherSubject.value.trim() : 'کیمیا (Chemistry)';
+            const phoneVal = profileTeacherPhone ? profileTeacherPhone.value.trim() : '';
+            const rawTeacherLang = profileTeacherLang ? profileTeacherLang.value.trim() : '';
+
+            if (currentSetupRole === 'teacher' && !rawTeacherLang) {
+                const msg = tr('lang_required_error', 'تکایە زمانێ بەلاڤکرنێ هەلبژێرە!');
+                if (profileFormError) {
+                    profileFormError.textContent = msg;
+                    profileFormError.style.display = 'block';
+                }
+                showAppToast(msg, 'error');
+                if (profileTeacherLang) profileTeacherLang.focus();
+                return;
+            }
+            const resolvedTeacherLang = rawTeacherLang ? normLang(rawTeacherLang, 'ku_ba') : normLang(dataStore.getActiveLanguage(), 'ku_ba');
+            const resolvedTeacherDialect = typeof window.langToDialect === 'function' ? window.langToDialect(resolvedTeacherLang) : resolvedTeacherLang;
+
+            const profileData = {
+                ownerUid: (cfUserNow && cfUserNow.id) || currentUser.uid || '',
+                name: name,
+                username: (cfUserNow && cfUserNow.username) || (existingProfile && existingProfile.username) || '',
+                role: effectiveProfileRole,
+                avatar: currentSetupAvatar || RANDOM_AVATARS[0],
+                bio: bio,
+                subject: subjectVal,
+                phone: phoneVal,
+                lang: resolvedTeacherLang,
+                dialect: resolvedTeacherDialect,
+                teacherId: (existingProfile && existingProfile.teacherId) || '',
+                teacherStatus: (existingProfile && existingProfile.teacherStatus) || '',
+                isProfileComplete: true,
+                isGuest: false,
+                updatedAt: Date.now()
+            };
+
+            // Save Custom Gemini API Key & Model
+            const nextGeminiKey = profileGeminiKeyInput ? profileGeminiKeyInput.value.trim() : '';
+            const nextGeminiModel = profileGeminiModelSelect ? profileGeminiModelSelect.value : 'gemini-4-hydrogen';
+            if (typeof window.saveUserAiConfig === 'function') {
+                window.saveUserAiConfig({ apiKey: nextGeminiKey, model: nextGeminiModel, syncServer: false });
+            }
+
+            // Update session & role immediately
+            currentUser.displayName = name;
+            currentUser.photoURL = profileData.avatar;
+            currentUser.isGuest = false;
+            saveUserSession(currentUser);
+            dataStore.setUserRole(isAdminAccount ? 'super_admin' : currentSetupRole);
+
+            // Sync name, avatar, and Gemini AI settings across Cloudflare mirrors + server
+            if (cfUserNow) {
+                cfUserNow.full_name = name;
+                cfUserNow.settings = Object.assign({}, cfUserNow.settings || {}, {
+                    geminiApiKey: nextGeminiKey,
+                    geminiModel: nextGeminiModel
+                });
+                if (profileData.avatar && profileData.avatar.length <= 180000) {
+                    cfUserNow.settings.avatar = profileData.avatar;
+                }
+                localStorage.setItem('parwarda_cf_user', JSON.stringify(cfUserNow));
+                localStorage.setItem('parwarda_user', JSON.stringify(cfUserNow));
+                if (isAdminAccount || effectiveProfileRole === 'teacher') {
+                    const existingTeacherMir = dataStore.getCurrentTeacher() || {};
+                    dataStore.setCurrentTeacher(Object.assign({}, existingTeacherMir, {
+                        id: existingTeacherMir.id || profileData.teacherId || String(cfUserNow.id),
+                        name: name,
+                        username: cfUserNow.username || existingTeacherMir.username || '',
+                        subject: subjectVal || existingTeacherMir.subject || 'کیمیا (Chemistry)',
+                        lang: resolvedTeacherLang,
+                        dialect: resolvedTeacherDialect,
+                        avatar: profileData.avatar
+                    }));
+                }
+
+                const profDraftMap = (highBranchDraftState['profile-teacher'] && typeof highBranchDraftState['profile-teacher'] === 'object')
+                    ? highBranchDraftState['profile-teacher']
+                    : {};
+                const cleanProfMap = {};
+                HIGH_TRACK_GRADES.forEach(g => {
+                    if (profDraftMap[g] === 'scientific' || profDraftMap[g] === 'literary') {
+                        cleanProfMap[g] = profDraftMap[g];
+                    }
+                });
+                const hasProfBranches = Object.keys(cleanProfMap).length > 0;
+                if (currentSetupRole === 'teacher' && hasProfBranches) {
+                    if (typeof dataStore.setStudentGradeBranchesMap === 'function') {
+                        dataStore.setStudentGradeBranchesMap(cleanProfMap, { merge: true, syncServer: false });
+                    }
+                }
+                const cfSettingsPayload = {
+                    geminiApiKey: nextGeminiKey,
+                    geminiModel: nextGeminiModel
+                };
+                if (hasProfBranches) {
+                    const finalBrMap = typeof dataStore.getStudentGradeBranches === 'function' ? dataStore.getStudentGradeBranches() : cleanProfMap;
+                    cfSettingsPayload.gradeBranches = finalBrMap;
+                    cfSettingsPayload.highSchoolBranch = finalBrMap['12'] || finalBrMap['11'] || finalBrMap['10'] || '';
+                }
+                if (profileData.avatar && profileData.avatar.length <= 180000) {
+                    cfSettingsPayload.avatar = profileData.avatar;
+                }
+                window.CloudflareLessons.saveUserSettingsToServer(cfSettingsPayload);
+            }
+
+            if (currentSetupRole === 'teacher') {
+                const isSuperAdmin = dataStore.isCurrentUserSuperAdmin();
+                const realEmail = (currentUser.email && currentUser.email !== 'user@chem.vip' && currentUser.email !== 'student@chem.vip') ? currentUser.email : '';
+                const existingTeacher = (profileData.teacherId ? dataStore.getTeacherById(profileData.teacherId) : null)
+                    || (realEmail ? dataStore.getAllTeachers().find(t => t.email && t.email.toLowerCase() === realEmail.toLowerCase()) : null);
+
+                const isAlreadyApproved = isAdminAccount || isSuperAdmin || (existingTeacher && existingTeacher.status !== 'pending' && existingTeacher.status !== 'rejected');
+
+                // Collect requested teacher scope
+                let chosenGrades = [];
+                let chosenDepts = [];
+                if (profileInstSchool && profileInstSchool.checked && profileSchoolGradesList) {
+                    chosenGrades = Array.from(profileSchoolGradesList.querySelectorAll('.prof-grade-cb:checked')).map(c => c.value);
+                }
+                if (profileInstUniv && profileInstUniv.checked && profUnivPicker) {
+                    chosenDepts.push(...profUnivPicker.getSelected());
+                }
+                if (profileInstInst && profileInstInst.checked && profInstPicker) {
+                    chosenDepts.push(...profInstPicker.getSelected());
+                }
+                chosenDepts = Array.from(new Set(chosenDepts));
+                if (chosenDepts.length > 0 && !chosenGrades.includes('univ')) chosenGrades.push('univ');
+                if (chosenGrades.length === 0 && chosenDepts.length === 0) {
+                    chosenGrades = (existingTeacher && Array.isArray(existingTeacher.grades) && existingTeacher.grades.length) ? existingTeacher.grades : ['10', '11', '12'];
+                }
+                const instTypes = [];
+                if (profileInstSchool && profileInstSchool.checked) instTypes.push('school');
+                if (profileInstUniv && profileInstUniv.checked) instTypes.push('university');
+                if (profileInstInst && profileInstInst.checked) instTypes.push('institute');
+                const chosenInstType = instTypes.length > 1 ? 'mixed' : (instTypes[0] || 'school');
+
+                if (isAlreadyApproved) {
+                    const savedTeacher = dataStore.saveTeacher({
+                        id: (existingTeacher && existingTeacher.id) || (isSuperAdmin ? 't_hussein' : ('t_' + Date.now())),
+                        name: name,
+                        subject: subjectVal || 'کیمیا (Chemistry)',
+                        email: realEmail,
+                        phone: phoneVal,
+                        bio: bio || 'مامۆستایێ شارەزا',
+                        avatar: profileData.avatar,
+                        institutionType: isSuperAdmin ? 'all' : ((existingTeacher && existingTeacher.institutionType) || chosenInstType),
+                        grades: isSuperAdmin ? ['kg', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', 'univ'] : ((existingTeacher && existingTeacher.grades) || chosenGrades),
+                        departments: isSuperAdmin ? (window.UNIVERSITY_DEPARTMENTS || []).map(d => d.id) : ((existingTeacher && existingTeacher.departments) || chosenDepts),
+                        canAddDeptSubjects: isSuperAdmin ? true : (existingTeacher && existingTeacher.canAddDeptSubjects !== undefined ? existingTeacher.canAddDeptSubjects : true),
+                        lang: resolvedTeacherLang,
+                        dialect: resolvedTeacherDialect,
+                        status: 'approved',
+                        viewsCount: (existingTeacher && existingTeacher.viewsCount) || 10
+                    });
+                    profileData.teacherId = savedTeacher.id;
+                    profileData.teacherStatus = 'approved';
+                    saveUserProfile(profileData);
+                    isShowingAllTemporarily = true;
+                    enterMainHomePageImmediately();
+                    showAppToast(msg5({
+                        ku_ba: `بەخێربێیت مامۆستا ${name}! پەناڵی مامۆستایان چالاکە.`,
+                        ku_so: `بەخێربێیت مامۆستا ${name}! پانێڵی مامۆستایان چالاکە.`,
+                        ar: `مرحباً أستاذ ${name}! لوحة المعلم مفعلة.`,
+                        en: `Welcome Teacher ${name}! Teacher Dashboard is active.`,
+                        syr: `ܒܫܝܢܐ ܡܠܦܢܐ ${name}! ܠܘܚܐ ܕܡܠܦܢܐ ܡܬܬܥܝܪ.`
+                    }), 'success');
+                } else {
+                    const pendingTeacherId = (existingTeacher && existingTeacher.id) || profileData.teacherId || ('t_' + Date.now());
+                    const pendingTeacher = dataStore.saveTeacher({
+                        id: pendingTeacherId,
+                        name: name,
+                        subject: subjectVal || 'کیمیا (Chemistry)',
+                        email: realEmail,
+                        phone: phoneVal,
+                        bio: bio || 'مامۆستایێ نوو',
+                        avatar: profileData.avatar,
+                        institutionType: chosenInstType,
+                        grades: chosenGrades,
+                        departments: chosenDepts,
+                        canAddDeptSubjects: true,
+                        lang: resolvedTeacherLang,
+                        dialect: resolvedTeacherDialect,
+                        status: 'pending',
+                        viewsCount: 10
+                    });
+                    profileData.teacherId = pendingTeacher.id;
+                    profileData.teacherStatus = 'pending';
+                    profileData.institutionType = chosenInstType;
+                    profileData.grades = chosenGrades;
+                    profileData.departments = chosenDepts;
+                    saveUserProfile(profileData);
+
+                    if (cfUserNow && window.CloudflareLessons) {
+                        window.CloudflareLessons.saveUserSettingsToServer({
+                            institutionType: chosenInstType,
+                            grades: chosenGrades,
+                            departments: chosenDepts,
+                            subject: subjectVal || 'کیمیا (Chemistry)',
+                            lang: resolvedTeacherLang
+                        }).catch(() => {});
+                    }
+
+                    if (profileSetupModal) profileSetupModal.style.display = 'none';
+                    openTeacherVerifyModal(pendingTeacher);
+                    showAppToast(msg5({
+                        ku_ba: 'داخوازییا تە هاتە تۆمارکرن! ئەدمین دێ پۆل و بەشێن تە پەسەند کەت.',
+                        ku_so: 'داواکارییەکەت تۆمارکرا! ئەدمین پۆل و بەشەکانت پەسەند دەکات.',
+                        ar: 'تم تسجيل طلبك! سيقوم المشرف بالموافقة على صفوفك وأقسامك.',
+                        en: 'Request submitted! The admin will approve your grades and departments.',
+                        syr: 'ܫܐܠܬܟ ܐܬܟܬܒܬ! ܡܕܒܪܢܐ ܢܩܒܠ ܣܕܪ̈ܝܟ ܘܦܠܓ̈ܝܟ.'
+                    }), 'info');
+                }
+                return;
+            }
+
+            // STUDENT FLOW: Save and open grade picker if student hasn't chosen grades yet!
+            saveUserProfile(profileData);
+            if (!dataStore.hasStudentChosenGrades()) {
+                if (profileSetupModal) profileSetupModal.style.display = 'none';
+                openStudentOnboardingModal();
+                showAppToast(msg5({
+                    ku_ba: `بەخێربێیت ${name}! نوکە پۆلێن خۆ هەلبژێرە.`,
+                    ku_so: `بەخێربێیت ${name}! ئێستا پۆلەکانت هەڵبژێرە.`,
+                    ar: `مرحباً ${name}! اختر صفوفك الآن.`,
+                    en: `Welcome ${name}! Now select your grades.`,
+                    syr: `ܒܫܝܢܐ ${name}! ܗܫܐ ܓܒܝ ܣܕܪ̈ܝܟ.`
+                }), 'success');
+                return;
+            }
+            isShowingAllTemporarily = false;
+            enterMainHomePageImmediately();
+            showAppToast(tr('saved_success', `بەخێربێیت ${name}!`), 'success');
+        });
+    }
+
+    // Edit Profile Trigger (From Header button or profile card click)
+    if (editMyProfileBtn) {
+        editMyProfileBtn.addEventListener('click', () => openProfileSetupModal());
+    }
+    if (personalizedUserCard) {
+        personalizedUserCard.addEventListener('click', () => openProfileSetupModal());
+    }
+
+    // ==========================================
+    // 10. AUTH GATE, GUEST ENTRY & ROUTING CONTROLLER
+    // ==========================================
+    const gateGoogleSigninBtn = document.getElementById('gate-google-signin-btn');
+    const gateCfLoginBtn = document.getElementById('gate-cf-login-btn');
+    const gateCfRegisterBtn = document.getElementById('gate-cf-register-btn');
+    const gateGuestLoginBtn = document.getElementById('gate-guest-login-btn');
+    const gateFastLoginBtn = document.getElementById('gate-fast-login-btn');
+    const gateFastName = document.getElementById('gate-fast-name');
+    const gateFastEmail = document.getElementById('gate-fast-email');
+
+    if (gateCfLoginBtn) {
+        gateCfLoginBtn.addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+    }
+
+    if (gateCfRegisterBtn) {
+        gateCfRegisterBtn.addEventListener('click', () => {
+            window.location.href = 'register.html';
+        });
+    }
+
+    const gateAdminLoginBtn = document.getElementById('gate-admin-login-btn');
+    const homeAdminLoginModal = document.getElementById('home-admin-login-modal');
+    const closeHomeAdminModalBtn = document.getElementById('close-home-admin-modal-btn');
+    const homeAdminLoginForm = document.getElementById('home-admin-login-form');
+    const homeAdminUsername = document.getElementById('home-admin-username');
+    const homeAdminPassword = document.getElementById('home-admin-password');
+    const homeAdminError = document.getElementById('home-admin-error');
+    const homeAdminSubmitBtn = document.getElementById('home-admin-submit-btn');
+
+    if (gateAdminLoginBtn) {
+        gateAdminLoginBtn.addEventListener('click', () => {
+            if (dataStore.isCurrentUserSuperAdmin()) {
+                window.location.href = 'admin-panel.html';
+                return;
+            }
+            if (homeAdminError) homeAdminError.style.display = 'none';
+            if (homeAdminUsername) homeAdminUsername.value = '';
+            if (homeAdminPassword) homeAdminPassword.value = '';
+            if (homeAdminLoginModal) homeAdminLoginModal.style.display = 'flex';
+        });
+    }
+
+    if (closeHomeAdminModalBtn && homeAdminLoginModal) {
+        closeHomeAdminModalBtn.addEventListener('click', () => {
+            homeAdminLoginModal.style.display = 'none';
+        });
+        homeAdminLoginModal.addEventListener('click', (e) => {
+            if (e.target === homeAdminLoginModal) homeAdminLoginModal.style.display = 'none';
+        });
+    }
+
+    if (homeAdminLoginForm) {
+        homeAdminLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = homeAdminUsername ? homeAdminUsername.value.trim() : '';
+            const password = homeAdminPassword ? homeAdminPassword.value : '';
+            if (homeAdminError) homeAdminError.style.display = 'none';
+            if (homeAdminSubmitBtn) {
+                homeAdminSubmitBtn.disabled = true;
+                homeAdminSubmitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${tr('loading', 'چاڤەڕێ بە...')}`;
+            }
+            try {
+                if (window.CloudflareLessons && typeof window.CloudflareLessons.loginAccount === 'function') {
+                    const user = await window.CloudflareLessons.loginAccount({ username, password });
+                    if (!user || user.role !== 'admin') {
+                        throw new Error(msg5({
+                            ku_ba: 'تەنێ ئەدمین دشێت بچیتە د ڤی بەشی دا.',
+                            ku_so: 'تەنها ئەدمین دەتوانێت بچێتە ناو ئەم بەشە.',
+                            ar: 'يمكن للمشرف فقط الدخول إلى هذا القسم.',
+                            en: 'Only administrators can access this section.',
+                            syr: 'ܒܠܚܘܕ ܡܕܒܪܢܐ ܡܨܐ ܢܥܘܠ ܠܗܢܐ ܡܢܬܐ.'
+                        }));
+                    }
+                } else {
+                    throw new Error(tr('login_error_message', 'یوزەرنەیم یان پاسوۆرد خەلەتە.'));
+                }
+                if (homeAdminLoginModal) homeAdminLoginModal.style.display = 'none';
+                window.location.href = 'admin-panel.html';
+            } catch (err) {
+                if (homeAdminError) {
+                    homeAdminError.textContent = err.message || tr('login_error_message', 'یوزەرنەیم یان پاسوۆرد خەلەتە.');
+                    homeAdminError.style.display = 'block';
+                }
+            } finally {
+                if (homeAdminSubmitBtn) {
+                    homeAdminSubmitBtn.disabled = false;
+                    homeAdminSubmitBtn.innerHTML = `<i class="fas fa-unlock"></i> ${tr('home_admin_submit', 'چوونا ژوور بۆ بەشێ ئەدمینی')}`;
+                }
+            }
+        });
+    }
+
+    function enterAsGuest() {
+        const guestUser = {
+            uid: 'guest_' + Date.now(),
+            displayName: 'قوتابی',
+            email: '',
+            photoURL: RANDOM_AVATARS[0],
+            isGuest: true
+        };
+        const guestProfile = {
+            name: 'قوتابی',
+            role: 'guest',
+            avatar: RANDOM_AVATARS[0],
+            bio: 'پۆلێن هەلبژارتی',
+            isProfileComplete: true,
+            isGuest: true,
+            updatedAt: Date.now()
+        };
+
+        localStorage.removeItem('is_admin_mode_active');
+        if (window.CloudflareLessons) {
+            localStorage.removeItem('parwarda_cf_user');
+        }
+        saveUserSession(guestUser);
+        saveUserProfile(guestProfile);
+        dataStore.setUserRole('guest');
+
+        if (!dataStore.hasStudentChosenGrades()) {
+            if (authGateScreen) authGateScreen.style.display = 'none';
+            openStudentOnboardingModal();
+            return;
+        }
+
+        isShowingAllTemporarily = false;
+        enterMainHomePageImmediately();
+    }
+
+    if (gateGuestLoginBtn) {
+        gateGuestLoginBtn.addEventListener('click', enterAsGuest);
+    }
+    if (profileGuestSkipBtn) {
+        profileGuestSkipBtn.addEventListener('click', enterAsGuest);
+    }
+
+    function checkAuthStateAndDisplay() {
+        const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const storedUser = getStoredUser();
+        const profile = getUserProfile();
+        const urlNeedsSetup = window.location.search.includes('setupProfile=true');
+
+        const urlOpenProfile = window.location.search.includes('openProfile=');
+        const urlOpenAiFocus = window.location.search.includes('openProfile=ai');
+
+        if (cfUser) {
+            if (authGateScreen) authGateScreen.style.display = 'none';
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
+            if (!dataStore.hasStudentChosenGrades() && cfUser.role !== 'teacher' && cfUser.role !== 'admin') {
+                if (mainAppContainer) mainAppContainer.style.display = 'block';
+                updateRoleUI();
+                openStudentOnboardingModal();
+                return;
+            }
+            if (mainAppContainer) mainAppContainer.style.display = 'block';
+            isShowingAllTemporarily = false;
+            updateRoleUI();
+            if (urlOpenProfile) {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+                openProfileSetupModal(null, urlOpenAiFocus);
+            }
+            return;
+        }
+
+        // Brand-new visitor or not logged in: immediately show the login gate wall
+        if (!cfUser && !storedUser) {
+            if (authGateScreen) authGateScreen.style.display = 'flex';
+            if (mainAppContainer) mainAppContainer.style.display = 'none';
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
+            return;
+        }
+
+        if (authGateScreen) authGateScreen.style.display = 'none';
+
+        if ((!profile || !profile.isProfileComplete || urlNeedsSetup) && !storedUser.isGuest) {
+            if (mainAppContainer) mainAppContainer.style.display = 'none';
+            openProfileSetupModal(storedUser, urlOpenAiFocus);
+        } else if (!dataStore.hasStudentChosenGrades()) {
+            if (mainAppContainer) mainAppContainer.style.display = 'block';
+            updateRoleUI();
+            openStudentOnboardingModal();
+        } else {
+            isShowingAllTemporarily = false;
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
+            if (mainAppContainer) mainAppContainer.style.display = 'block';
+            updateRoleUI();
+            if (urlOpenProfile && !storedUser.isGuest) {
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+                openProfileSetupModal(storedUser, urlOpenAiFocus);
+            }
+        }
+    }
+
+    // Cloudflare Auth redirect if any legacy login button exists
+    if (gateGoogleSigninBtn) {
+        gateGoogleSigninBtn.addEventListener('click', () => {
+            window.location.href = 'login.html';
+        });
+    }
+
+    // Fast Direct Sign-in Handler
+    if (gateFastLoginBtn) {
+        gateFastLoginBtn.addEventListener('click', () => {
+            const name = (gateFastName && gateFastName.value.trim()) || locSys('بەکارهێنەر');
+            const email = (gateFastEmail && gateFastEmail.value.trim()) || 'student@chem.vip';
+
+            const userObj = {
+                uid: 'user_' + Date.now(),
+                displayName: name,
+                email: email,
+                photoURL: RANDOM_AVATARS[0]
+            };
+
+            saveUserSession(userObj);
+            try { localStorage.setItem('tp_pwa_post_auth_guide', '1'); } catch (e) {}
+            if (authGateScreen) authGateScreen.style.display = 'none';
+            openProfileSetupModal(userObj);
+        });
+    }
+
+    // Sign Out Handler — always clears session and shows the Auth Gate (Guest / Create Account / Login)
+    async function handleSignOut() {
+        try {
+            if (window.GoogleDriveService && typeof window.GoogleDriveService.signOut === 'function') {
+                await window.GoogleDriveService.signOut();
+            }
+            if (window.CloudflareAuth && typeof window.CloudflareAuth.signOut === 'function') {
+                await window.CloudflareAuth.signOut();
+            }
+        } catch (err) {
+            console.error("Sign out error:", err);
+        }
+
+        if (window.CloudflareLessons && typeof window.CloudflareLessons.logoutUser === 'function') {
+            window.CloudflareLessons.logoutUser({ skipRedirect: true });
+        }
+        saveUserSession(null);
+        saveUserProfile(null);
+        localStorage.removeItem('parwarda_token');
+        localStorage.removeItem('token');
+        localStorage.removeItem('parwarda_user');
+        localStorage.removeItem('parwarda_cf_user');
+        localStorage.removeItem('app_learn_current_teacher');
+        localStorage.removeItem('app_learn_user_role');
+        localStorage.removeItem('parwarda_admin_unlocked');
+        localStorage.removeItem('is_admin_mode_active');
+        if (typeof dataStore.clearUserPreferences === 'function') {
+            dataStore.clearUserPreferences();
+        }
+        dataStore.setUserRole('student');
+
+        setHomeDrawerOpen(false);
+        if (authGateScreen) authGateScreen.style.display = 'flex';
+        if (mainAppContainer) mainAppContainer.style.display = 'none';
+        if (profileSetupModal) profileSetupModal.style.display = 'none';
+        if (teacherVerifyModal) teacherVerifyModal.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        showAppToast(tr('logout', 'بە سەرکەوتوویی دەرچوویت.'), 'info');
+    }
+
+    if (btnTopSignout) {
+        btnTopSignout.addEventListener('click', handleSignOut);
+    }
+
+    // Sync top bar theme icon & language changes to Cloudflare /settings
+    const topThemeBtn = document.getElementById('theme-toggle-btn');
+    if (topThemeBtn) {
+        topThemeBtn.addEventListener('click', () => {
+            setTimeout(() => {
+                const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                if (typeof dataStore.syncUserPreferencesToCloud === 'function') {
+                    dataStore.syncUserPreferencesToCloud({ theme: activeTheme });
+                } else if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser()) {
+                    window.CloudflareLessons.saveUserSettingsToServer({ theme: activeTheme });
+                }
+            }, 50);
+        });
+    }
+
+    // Initialize UI state from Cloudflare Auth
+    checkAuthStateAndDisplay();
+    if (window.CloudflareAuth && typeof window.CloudflareAuth.refreshMe === 'function') {
+        window.CloudflareAuth.refreshMe().then(() => {
+            checkAuthStateAndDisplay();
+        }).catch(() => {});
+    }
+
+    // Cloudflare Auth & Settings Sync Listeners
+    window.addEventListener('parwardaAuthChanged', () => {
+        checkAuthStateAndDisplay();
+        if (typeof renderHomeCloudflareLessons === 'function') {
+            renderHomeCloudflareLessons();
+        }
+    });
+
+    window.addEventListener('parwardaSettingsApplied', () => {
+        updateRoleUI();
+        if (typeof renderHomeCloudflareLessons === 'function') {
+            renderHomeCloudflareLessons();
+        }
+    });
+
+    window.addEventListener('studentUnivSelectionChanged', () => {
+        renderGrades();
+    });
+
+    window.addEventListener('highSchoolBranchChanged', () => {
+        renderGrades();
+    });
+
+    // Real-time teacher approval sync listener
+    window.addEventListener('teachersUpdated', () => {
+        const profile = getUserProfile();
+        if (profile && profile.role === 'teacher' && profile.teacherId) {
+            const updatedTeacher = dataStore.getTeacherById(profile.teacherId);
+            if (updatedTeacher && updatedTeacher.status && updatedTeacher.status !== profile.teacherStatus) {
+                const prevStatus = profile.teacherStatus;
+                profile.teacherStatus = updatedTeacher.status;
+                saveUserProfile(profile);
+                if (updatedTeacher.status === 'approved' && prevStatus !== 'approved') {
+                    if (teacherVerifyModal) teacherVerifyModal.style.display = 'none';
+                    showAppToast(msg5({
+                        ku_ba: 'پیرۆزە! ئەدمین داخوازییا تە وەک مامۆستا وەرگرت. پەناڵی مامۆستایان چالاک بوو! ✅',
+                        ku_so: 'پیرۆزە! ئەدمین داواکارییەکەت وەک مامۆستا پەسەند کرد. پانێڵی مامۆستایان چالاک بوو! ✅',
+                        ar: 'تهانينا! تمت الموافقة على طلبك كمعلم. لوحة المعلم فعّالة الآن! ✅',
+                        en: 'Congratulations! Your teacher request was approved. Teacher Dashboard is active! ✅',
+                        syr: 'ܒܪܝܟܐ! ܡܕܒܪܢܐ ܩܒܠ ܫܐܠܬܟ ܐܝܟ ܡܠܦܢܐ. ܠܘܚܐ ܕܡܠܦܢܐ ܐܬܬܥܝܪ! ✅'
+                    }), 'success');
+                }
+            }
+        }
+        updateRoleUI();
+    });
+
+    function refreshGradeDropdowns() {
+        if (cfHomeGradeFilter && gradesConfig) {
+            const cur = cfHomeGradeFilter.value || 'all';
+            cfHomeGradeFilter.innerHTML = `<option value="all">${tr('posts_filter_all', 'هەموو')}</option>` +
+                gradesConfig.map(g => `<option value="${g.id}">${localGradeName(g.id, g.name)}</option>`).join('');
+            cfHomeGradeFilter.value = cur;
+        }
+        if (cfPostGradeSelect && gradesConfig) {
+            const cur = cfPostGradeSelect.value || '12';
+            cfPostGradeSelect.innerHTML = `<option value="all">${tr('posts_filter_all', 'هەموو')}</option>` +
+                gradesConfig.map(g => `<option value="${g.id}">${localGradeName(g.id, g.name)}</option>`).join('');
+            cfPostGradeSelect.value = cur;
+        }
+        const regTeacherGrades = document.getElementById('reg-teacher-grades');
+        if (regTeacherGrades) {
+            Array.from(regTeacherGrades.options).forEach(opt => {
+                opt.textContent = localGradeName(opt.value, opt.textContent);
+            });
+        }
+    }
+
+    // Language Change Listener (also syncs to Cloudflare /settings & Firestore)
+    window.addEventListener('languageChanged', (ev) => {
+        refreshGradeDropdowns();
+        updateRoleUI();
+        updateProfileAiStatusBadge();
+        if (typeof renderHomeCloudflareLessons === 'function') {
+            renderHomeCloudflareLessons();
+        }
+        if (onboardGradesGrid && studentGradesModal && studentGradesModal.style.display === 'flex') {
+            createGradeCheckboxes(onboardGradesGrid, dataStore.getStudentGrades() || []);
+        }
+        if (settingsGradesGrid && settingsModal && settingsModal.style.display === 'flex') {
+            createGradeCheckboxes(settingsGradesGrid, dataStore.getStudentGrades() || ['10', '11', '12']);
+        }
+        if (profileSetupModal && profileSetupModal.style.display === 'flex') {
+            const storedProf = getUserProfile();
+            const exT = (storedProf && storedProf.teacherId ? dataStore.getTeacherById(storedProf.teacherId) : null) || dataStore.getCurrentTeacher();
+            populateProfileTeacherScopeOptions(exT);
+        }
+        if (ev && ev.detail && ev.detail.silent) return;
+        const lang = (ev && ev.detail && ev.detail.lang) || dataStore.getActiveLanguage();
+        if (lang && typeof dataStore.syncUserPreferencesToCloud === 'function') {
+            dataStore.syncUserPreferencesToCloud({ lang: lang });
+        } else if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser() && lang) {
+            window.CloudflareLessons.saveUserSettingsToServer({ lang: lang });
+        }
+    });
+
+    // ==========================================
+    // 11. CLOUDFLARE WORKER LESSONS, POSTS & QUESTIONS CONTROLLER
+    // ==========================================
+    let currentCfTypeFilter = 'all';
+
+    if (cfBannerLoginBtn) {
+        cfBannerLoginBtn.addEventListener('click', () => {
+            if (window.CloudflareLessons) window.CloudflareLessons.openAuthModal('login');
+        });
+    }
+    if (cfBannerRegisterBtn) {
+        cfBannerRegisterBtn.addEventListener('click', () => {
+            if (window.CloudflareLessons) window.CloudflareLessons.openAuthModal('register');
+        });
+    }
+
+    function updateCfQuickComposeUI() {
+        const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const canManage = window.CloudflareLessons ? window.CloudflareLessons.canManageOrDownload() : false;
+
+        if (canManage) {
+            if (cfComposeGuestBanner) cfComposeGuestBanner.style.display = 'none';
+            if (cfStudentPostsBanner) cfStudentPostsBanner.style.display = 'none';
+            if (cfQuickComposeBox) cfQuickComposeBox.style.display = 'block';
+            if (cfFilterMineBtn) cfFilterMineBtn.style.display = 'inline-flex';
+            if (cfComposeSummaryLabel) {
+                const authorTitle = cfUser ? locSys(cfUser.full_name) : tr('teacher_role', 'مامۆستا / ئەدمین');
+                cfComposeSummaryLabel.textContent = `${tr('quick_compose_title', 'بەلاڤکرنا بابەتەکێ نوو')} (${authorTitle})`;
+            }
+        } else if (cfUser || getStoredUser()) {
+            if (cfComposeGuestBanner) cfComposeGuestBanner.style.display = 'none';
+            if (cfQuickComposeBox) cfQuickComposeBox.style.display = 'none';
+            if (cfStudentPostsBanner) cfStudentPostsBanner.style.display = 'flex';
+            if (cfFilterMineBtn) cfFilterMineBtn.style.display = 'none';
+        } else {
+            if (cfComposeGuestBanner) cfComposeGuestBanner.style.display = 'flex';
+            if (cfQuickComposeBox) cfQuickComposeBox.style.display = 'none';
+            if (cfStudentPostsBanner) cfStudentPostsBanner.style.display = 'none';
+            if (cfFilterMineBtn) cfFilterMineBtn.style.display = 'none';
+        }
+    }
+
+    refreshGradeDropdowns();
+
+    if (cfPostFileInput && cfPostFileLabel) {
+        cfPostFileInput.addEventListener('change', () => {
+            const f = cfPostFileInput.files && cfPostFileInput.files[0];
+            cfPostFileLabel.textContent = f
+                ? `${f.name}`
+                : tr('compose_file_label', 'فایل (PDF / HTML / وێنە / ڤیدیۆ)');
+        });
+    }
+
+    if (cfQuickComposeForm) {
+        cfQuickComposeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!window.CloudflareLessons) return;
+
+            if (!window.CloudflareLessons.canManageOrDownload()) {
+                if (cfQuickPostError) {
+                    cfQuickPostError.textContent = tr('error_occurred', 'تەنێ مامۆستا و ئەدمین دشێن ل ڤێرە بەلاڤ بکەن.');
+                    cfQuickPostError.style.display = 'block';
+                }
+                return;
+            }
+
+            const cfUser = window.CloudflareLessons.getCurrentUser();
+            if (!cfUser) {
+                window.CloudflareLessons.openAuthModal('login');
+                return;
+            }
+
+            const title = cfPostTitleInput ? cfPostTitleInput.value.trim() : '';
+            const grade = cfPostGradeSelect ? cfPostGradeSelect.value : 'all';
+            const content = cfPostContentInput ? cfPostContentInput.value.trim() : '';
+            const file = (cfPostFileInput && cfPostFileInput.files && cfPostFileInput.files[0]) || null;
+
+            if (!title && !content && !file) {
+                if (cfQuickPostError) {
+                    cfQuickPostError.textContent = tr('compose_title_ph', 'تکایە ناڤونیشان و ناوەڕۆکی بنڤیسە.');
+                    cfQuickPostError.style.display = 'block';
+                }
+                return;
+            }
+
+            if (cfQuickPostError) cfQuickPostError.style.display = 'none';
+            const origHtml = cfPostSubmitBtn ? cfPostSubmitBtn.innerHTML : '';
+            if (cfPostSubmitBtn) {
+                cfPostSubmitBtn.disabled = true;
+                cfPostSubmitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${tr('quick_compose_btn', 'بەلاڤکرن...')}`;
+            }
+
+            try {
+                await window.CloudflareLessons.uploadLesson({
+                    file: file,
+                    meta: {
+                        user_id: cfUser.id,
+                        author_name: cfUser.full_name,
+                        role: cfUser.role,
+                        title: title,
+                        content: content,
+                        description: content,
+                        grade: grade,
+                        fileName: file ? file.name : '',
+                        createdAt: new Date().toISOString()
+                    }
+                });
+
+                cfQuickComposeForm.reset();
+                if (cfPostGradeSelect) cfPostGradeSelect.value = '12';
+                if (cfPostFileLabel) {
+                    cfPostFileLabel.textContent = tr('compose_file_label', 'فایل (PDF / HTML / وێنە / ڤیدیۆ)');
+                }
+                showAppToast(tr('saved_success', 'ب سەرکەفتی هاتە بەلاڤکرن ✅'), 'success');
+            } catch (err) {
+                if (cfQuickPostError) {
+                    cfQuickPostError.textContent = err.message || tr('error_occurred', 'هەڵەیەک چێبوو');
+                    cfQuickPostError.style.display = 'block';
+                }
+            } finally {
+                if (cfPostSubmitBtn) {
+                    cfPostSubmitBtn.disabled = false;
+                    cfPostSubmitBtn.innerHTML = origHtml;
+                }
+            }
+        });
+    }
+
+    cfTypeFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            cfTypeFilterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCfTypeFilter = btn.getAttribute('data-cf-type') || 'all';
+            renderHomeCloudflareLessons();
+        });
+    });
+
+    function renderHomeCloudflareLessons() {
+        if (!window.CloudflareLessons || !cfHomeGrid) return;
+        const allLessons = window.CloudflareLessons.getCachedLessons();
+        const activeLang = normLang(dataStore.getActiveLanguage(), 'ku_ba');
+        const langScopedLessons = allLessons.filter(item => normLang(item.lang || item.dialect, 'ku_ba') === activeLang);
+        const cfUser = window.CloudflareLessons.getCurrentUser();
+        const bookmarks = window.CloudflareLessons.getBookmarkedIds();
+        const pickedGrade = cfHomeGradeFilter ? cfHomeGradeFilter.value : 'all';
+        const q = cfHomeSearch ? cfHomeSearch.value.trim().toLowerCase() : '';
+
+        if (cfBookmarksCountEl) {
+            cfBookmarksCountEl.textContent = bookmarks.length;
+        }
+
+        const filtered = langScopedLessons.filter(item => {
+            if (currentCfTypeFilter === 'teacher' && item.role !== 'teacher') return false;
+            if (currentCfTypeFilter === 'student' && item.role !== 'student') return false;
+            if (currentCfTypeFilter === 'bookmarks' && !bookmarks.includes(String(item.id))) return false;
+            if (currentCfTypeFilter === 'mine' && (!cfUser || String(item.user_id) !== String(cfUser.id))) return false;
+
+            if (pickedGrade !== 'all' && String(item.grade) !== String(pickedGrade)) {
+                return false;
+            }
+            if (q) {
+                const hay = [item.title, item.content, item.description, item.subject, item.chapter, item.author_name, item.fileName]
+                    .filter(Boolean).join(' ').toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+
+        let emptyMsg = tr('no_lessons_in_lang', 'هێشتا چ وانە بۆ ڤی زمانی نەهاتینە بەلاڤکرن.');
+        if (currentCfTypeFilter === 'bookmarks') {
+            emptyMsg = tr('no_items_found', 'هێشتا تە چ وانە نیشان نەکرینە (Bookmarks).');
+        } else if (currentCfTypeFilter === 'mine') {
+            emptyMsg = tr('no_items_found', 'هێشتا تە چ وانە یان پسیار بەلاڤ نەکرینە.');
+        } else if (langScopedLessons.length > 0) {
+            emptyMsg = tr('no_items_found', 'چ وانە ب ڤی فلتەرێ لێگەریانێ نەهاتنە دیتن.');
+        }
+
+        window.CloudflareLessons.renderLessonsGrid(cfHomeGrid, filtered, {
+            emptyText: emptyMsg
+        });
+
+        if (cfHomeStatus) {
+            cfHomeStatus.textContent = langScopedLessons.length > 0
+                ? `${filtered.length} / ${langScopedLessons.length} (${langText(activeLang)})`
+                : tr('no_lessons_in_lang', 'هێشتا چ وانە بۆ ڤی زمانی نەهاتینە بەلاڤکرن.');
+        }
+    }
+
+    async function loadHomeCloudflareLessons() {
+        if (!window.CloudflareLessons || !cfHomeGrid) return;
+        if (cfHomeStatus) {
+            cfHomeStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> بارکرنا وانەیان ژ سێرڤەرێ Cloudflare...';
+        }
+        try {
+            await window.CloudflareLessons.fetchLessons();
+            renderHomeCloudflareLessons();
+        } catch (err) {
+            if (cfHomeStatus) {
+                cfHomeStatus.innerHTML = `<span style="color:#dc2626;"><i class="fas fa-exclamation-triangle"></i> ${err.message}</span>`;
+            }
+            window.CloudflareLessons.renderLessonsGrid(cfHomeGrid, [], {
+                emptyText: 'نەشیا پەیوەندیێ ب سێرڤەرێ وانەیان بکەت.'
+            });
+        }
+    }
+
+    if (cfHomeGradeFilter) cfHomeGradeFilter.addEventListener('change', renderHomeCloudflareLessons);
+    if (cfHomeSearch) cfHomeSearch.addEventListener('input', renderHomeCloudflareLessons);
+    if (cfHomeRefreshBtn) cfHomeRefreshBtn.addEventListener('click', loadHomeCloudflareLessons);
+    window.addEventListener('cloudflareLessonsUpdated', renderHomeCloudflareLessons);
+
+    // Run initial state check & fetch Cloudflare lessons immediately on page load
+    updateCfQuickComposeUI();
+    checkAuthStateAndDisplay();
+    loadHomeCloudflareLessons();
+});
+
+
+

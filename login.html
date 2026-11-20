@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چوونەژوور (Login) | پەروەردە و کیمیا</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script>(function(){window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__tpDeferredInstallPrompt=e;});})();</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+</head>
+<body>
+    <div class="container" style="max-width: 470px;">
+        <div id="login-modal" class="modal-overlay" style="display: flex; position: static; background: none;">
+            <div class="modal-content" style="border-top: 5px solid var(--blue-accent); border-radius: 20px; padding: 28px 24px; text-align: start;">
+                <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+                    <select id="login-lang-select" aria-label="Language" style="padding:6px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                        <option value="ku_ba">کوردی (بادینی)</option>
+                        <option value="ku_so">کوردی (سۆرانی)</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                    </select>
+                </div>
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="width:60px; height:60px; border-radius:16px; background:rgba(37,99,235,0.12); color:var(--blue-accent); display:inline-flex; align-items:center; justify-content:center; font-size:1.7rem; margin-bottom:10px;">
+                        <i class="fas fa-sign-in-alt"></i>
+                    </div>
+                    <h2 class="modal-header" id="login-title" style="margin:0 0 6px; border:none; padding:0;">چوونەژوور (Login)</h2>
+                    <p id="login-subtitle" style="margin:0; font-size:0.86rem; color:var(--secondary-text);">
+                        بچۆ ناڤ هەژمارا خۆ دا هەموو پۆست و زەبتێن تە لسەر هەر ئامێرەکێ بهێنەڤە
+                    </p>
+                </div>
+
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user" style="color:var(--blue-accent);"></i> <span id="login-lbl-username">یوزەرنەیم (Username)</span></label>
+                        <input type="text" id="username" placeholder="بۆ نموونە: ahmed_99" autocomplete="username" required style="direction:ltr; text-align:start;">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock" style="color:var(--blue-accent);"></i> <span id="login-lbl-password">پاسوۆرد (Password)</span></label>
+                        <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required>
+                    </div>
+
+                    <p id="login-error" class="error-text" style="display:none; background:rgba(220,38,38,0.1); padding:10px 12px; border-radius:10px; font-weight:700;"></p>
+
+                    <div class="form-actions" style="margin-top: 16px;">
+                        <button type="submit" id="login-submit-btn" class="btn-save" style="width:100%; padding:12px; font-size:1rem; justify-content:center; border-radius:12px;">
+                            <i class="fas fa-sign-in-alt"></i> <span id="login-submit-text">چوونەژوور (Login)</span>
+                        </button>
+                    </div>
+                </form>
+
+                <p style="text-align: center; margin-top: 20px; font-size: 0.92rem; color:var(--secondary-text);">
+                    <span id="login-no-account">هەژمارا تە نینە؟</span> <a href="register.html" id="login-register-link" style="color: var(--green-accent); font-weight:700; text-decoration:none;">دروستکرنا هەژمارەکا نوو</a>
+                </p>
+                <p style="text-align: center; margin-top: 10px; font-size: 0.85rem;">
+                    <a href="index.html" style="color: var(--secondary-text); text-decoration:none;">
+                        <i id="login-back-arrow" class="fas fa-arrow-right"></i> <span id="login-back-home">زڤرین بۆ لاپەڕێ سەرەکی</span>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="cloudflare-db.js"></script>
+    <script src="translations.js"></script>
+    <script src="avatar-presets.js"></script>
+    <script src="university-catalog.js"></script>
+    <script src="educational-data.js"></script>
+    <script src="cloudflare-lessons.js"></script>
+    <script src="login-script.js"></script>
+    <script src="pwa-offline-manager.js"></script>
+<script id="no-dl-guard">
+(function(){
+  function isAdmin(){
+    try{
+      var keys=['parwarda_user','parwarda_cf_user'];
+      for(var k=0;k<keys.length;k++){
+        var u=JSON.parse(localStorage.getItem(keys[k])||'null');
+        if(u&&u.role==='admin')return true;
+      }
+    }catch(e){}
+    return localStorage.getItem('parwarda_admin_unlocked')==='true'||localStorage.getItem('is_admin_mode_active')==='true';
+  }
+  if(isAdmin())return;
+  var st=document.createElement('style');
+  st.id='no-dl-guard-style';
+  st.textContent='a[download],#doc-modal-download-btn,#cf-modal-download{display:none!important}';
+  document.head.appendChild(st);
+  function hide(el){if(el){el.style.setProperty('display','none','important');}}
+  function clean(root){
+    if(isAdmin()){
+      var s=document.getElementById('no-dl-guard-style');
+      if(s)s.remove();
+      return;
+    }
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll('a[download]').forEach(function(a){a.removeAttribute('download');hide(a);});
+    root.querySelectorAll('i.fa-download,i.fa-file-download,i.fa-cloud-download-alt,i.fa-google-drive').forEach(function(i){hide(i.closest('a,button'));});
+  }
+  function start(){clean(document);new MutationObserver(function(ms){if(isAdmin())return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('a[download]'))hide(n);clean(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script id="me-sync">
+(function(){
+  try{
+    var tok=localStorage.getItem('parwarda_token')||localStorage.getItem('token');
+    if(!tok)return;
+    fetch('https://parwarda-api.hussein-zebary-chemistry96.workers.dev/api/me',{headers:{'Authorization':'Bearer '+tok}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d||!d.user)return;
+      var old={};try{old=JSON.parse(localStorage.getItem('parwarda_user')||localStorage.getItem('parwarda_cf_user')||'{}')||{};}catch(e){}
+      if(old.status!==d.user.status||old.role!==d.user.role){
+        var merged=Object.assign({},old,d.user);
+        localStorage.setItem('parwarda_user',JSON.stringify(merged));
+        if(localStorage.getItem('parwarda_cf_user')){
+          localStorage.setItem('parwarda_cf_user',JSON.stringify(merged));
+        }
+        if(d.user.role==='admin'){
+          var st=document.getElementById('no-dl-guard-style');
+          if(st)st.remove();
+        }
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

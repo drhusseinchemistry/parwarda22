@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پەنێلا ئەدمینی</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Syriac:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="translations.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#2563eb;--ok:#16a34a;--wa:#d97706;--er:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--tx:#e8eefc;--mu:#94a3b8;--bd:#24304a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Naskh Arabic','Noto Sans Syriac',Tahoma,system-ui,sans-serif;line-height:1.7}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:18px 16px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:900px;margin:auto;flex-wrap:wrap}
+h1{margin:0;font-size:1.3rem}
+.sub{opacity:.85;font-size:.85rem}
+.btn{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--pr);color:#fff}
+.btn.g{background:var(--ok)}.btn.w{background:transparent;border:1.5px solid var(--wa);color:var(--wa)}
+.btn.r{background:transparent;border:1.5px solid var(--er);color:var(--er)}.btn.l{background:rgba(255,255,255,.18)}
+.btn:disabled{opacity:.5}
+.lang-sel{padding:7px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+.lang-sel option{color:#0f172a}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:900px;margin:12px auto 0}
+.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:1.3rem}.stat span{font-size:.72rem;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;overflow-x:auto;padding:8px 10px}
+nav button{flex:1;min-width:92px;border:0;background:transparent;color:var(--mu);font:inherit;font-weight:700;padding:9px 6px;border-radius:10px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--pr);color:#fff}
+nav i{font-style:normal;background:var(--er);color:#fff;border-radius:99px;font-size:.7rem;padding:0 7px;margin-inline-start:4px}
+main{max-width:900px;margin:14px auto;padding:0 12px 60px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;text-align:start}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.name{font-weight:800;font-size:1.02rem}.un{color:var(--mu);font-size:.8rem;direction:ltr;display:inline-block}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(37,99,235,.12);color:var(--pr)}
+.tag.ok{background:rgba(22,163,74,.13);color:var(--ok)}.tag.wa{background:rgba(217,119,6,.14);color:var(--wa)}
+.lbl{font-size:.8rem;color:var(--mu);margin:8px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--bd);background:transparent;color:var(--tx);border-radius:99px;padding:4px 11px;font:inherit;font-size:.8rem;cursor:pointer}
+.chip.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+input[type=text],input[type=password]{width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;margin-bottom:10px}
+.empty{text-align:center;color:var(--mu);padding:30px}
+.login{max-width:380px;margin:40px auto;padding:0 14px}
+.tool{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--tx)}
+.tool b{display:block}.tool span{color:var(--mu);font-size:.82rem}
+.ic{font-size:1.6rem}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:9;max-width:90%}
+a.lk{color:var(--pr);font-weight:700;font-size:.85rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+(function(){
+var W='https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
+function normLang(raw,fb){
+ if(typeof window.normalizeLangCode==='function')return window.normalizeLangCode(raw,fb===undefined?'ku_ba':fb);
+ var v=String(raw||'').trim().toLowerCase();if(!v)return fb===undefined?'ku_ba':fb;
+ if(v==='syr'||v==='syriac'||v.indexOf('سریانی')>-1||v.indexOf('ܣܘܪܝܝܐ')>-1)return 'syr';
+ if(v==='ku_so'||v==='sorani'||v==='ckb')return 'ku_so';
+ if(v==='ar'||v==='arabic')return 'ar';
+ if(v==='en'||v==='english')return 'en';
+ return 'ku_ba';
+}
+function activeLang(){return normLang(localStorage.getItem('userLanguage')||localStorage.getItem('app_active_language')||'ku_ba','ku_ba');}
+function langBadge(code){
+ var al=activeLang();
+ if(typeof window.getLanguageLabelText==='function')return window.getLanguageLabelText(code,al);
+ return code;
+}
+var UI={
+ ku_ba:{title:'پەنێلا ئەدمینی',sub:'هەمی تشت د یەک جهی دا',rf:'نوی بکە ↻',lo:'دەرکەفتن',req:'داخوازی',pub:'بەلاڤکەر',con:'ناڤەرۆک',post:'پۆست',tool:'ئامراز',
+  loginH:'چوونە ژوور وەک ئەدمین',loginS:'هەژمارا ئەدمینی یا Cloudflare بنڤیسە.',userPh:'یوزەرنەیم',passPh:'پاسوۆرد',loginBtn:'چوونە ژوور',
+  teacher:'مامۆستا',student:'قوتابی',viewer:'تەنێ بینەر',publisher:'دشێت بەلاڤ بکەت',
+  pickGrades:'ئەو قوناغێن دشێت تێدا بەلاڤ بکەت هەلبژێرە:',curGrades:'قوناغێن بەلاڤکرنێ:',allGrades:'هەمی قوناغ',
+  approve:'پەسەندکرن ✅',save:'پاراستنا قوناغان',revoke:'ڕاگرتنا مافی',del:'ژێبرنا هەژماری',reject:'ڕەتکرن',open:'ڤەکرنا ناڤەرۆکێ ↗',by:'ژ لایێ:',
+  noReq:'چ داخوازی د ڤی زمانیدا نینن ✔',noPub:'هێشتا چ بەلاڤکەر د ڤی زمانیدا نینن.',noCon:'چ ناڤەرۆک ل چاڤەڕێیێ نینە ✔',noPost:'چ پۆست ل چاڤەڕێیێ نینن ✔',
+  searchPh:'گەڕان ب ناڤ یان یوزەرنەیم...',loading:'چاڤەڕێ بە...',confirmDel:'ئایا پشتڕاستی ژ ژێبرنێ؟',confirmRevoke:'مافێ بەلاڤکرنێ بێتە ڕاگرتن؟',pickFirst:'ب کێمی قوناغەک هەلبژێرە'},
+ ku_so:{title:'پەنێڵی ئەدمین',sub:'هەموو شتێک لە یەک شوێندا',rf:'نوێکردنەوە ↻',lo:'چوونەدەرەوە',req:'داواکاری',pub:'بڵاوکەرەوە',con:'ناوەڕۆک',post:'پۆست',tool:'ئامراز',
+  loginH:'چوونەژوورەوە وەک ئەدمین',loginS:'هەژماری ئەدمینی Cloudflare بنووسە.',userPh:'ناوی بەکارهێنەر',passPh:'وشەی نهێنی',loginBtn:'چوونەژوورەوە',
+  teacher:'مامۆستا',student:'خوێندکار',viewer:'تەنها بینەر',publisher:'دەتوانێت بڵاوبکاتەوە',
+  pickGrades:'ئەو قۆناغانە هەڵبژێرە کە دەتوانێت بڵاویان بکاتەوە:',curGrades:'قۆناغەکانی بڵاوکردنەوە:',allGrades:'هەموو قۆناغەکان',
+  approve:'پەسەندکردن ✅',save:'پاشەکەوتکردنی قۆناغەکان',revoke:'ڕاگرتنی ماف',del:'سڕینەوەی هەژمار',reject:'ڕەتکردنەوە',open:'کردنەوەی ناوەڕۆک ↗',by:'لەلایەن:',
+  noReq:'هیچ داواکارییەک لەم زمانەدا نییە ✔',noPub:'هێشتا هیچ بڵاوکەرەوەیەک لەم زمانەدا نییە.',noCon:'هیچ ناوەڕۆکێک لە چاوەڕوانیدا نییە ✔',noPost:'هیچ پۆستێک لە چاوەڕوانیدا نییە ✔',
+  searchPh:'گەڕان بە ناو یان یوزەرنەیم...',loading:'چاوەڕوان بە...',confirmDel:'ئایا دڵنیایت لە سڕینەوە؟',confirmRevoke:'مافی بڵاوکردنەوە ڕابگیرێت؟',pickFirst:'تکایە بە لایەنی کەمەوە قۆناغێک هەڵبژێرە'},
+ ar:{title:'لوحة المشرف',sub:'كل شيء في مكان واحد',rf:'تحديث ↻',lo:'خروج',req:'الطلبات',pub:'الناشرون',con:'المحتوى',post:'المنشورات',tool:'الأدوات',
+  loginH:'تسجيل دخول المشرف',loginS:'أدخل بيانات حساب المشرف على Cloudflare.',userPh:'اسم المستخدم',passPh:'كلمة المرور',loginBtn:'دخول',
+  teacher:'معلم',student:'طالب',viewer:'مشاهد فقط',publisher:'مسموح بالنشر',
+  pickGrades:'اختر المراحل المسموح لها بالنشر:',curGrades:'مراحل النشر:',allGrades:'جميع المراحل',
+  approve:'اعتماد ✅',save:'حفظ المراحل',revoke:'إيقاف الصلاحية',del:'حذف الحساب',reject:'رفض',open:'فتح المحتوى ↗',by:'بواسطة:',
+  noReq:'لا توجد طلبات في هذه اللغة ✔',noPub:'لا يوجد ناشرون معتمدون في هذه اللغة بعد.',noCon:'لا يوجد محتوى معلق ✔',noPost:'لا توجد منشورات معلقة ✔',
+  searchPh:'البحث بالاسم أو اسم المستخدم...',loading:'جارٍ التحميل...',confirmDel:'هل أنت متأكد من الحذف؟',confirmRevoke:'إيقاف صلاحية النشر؟',pickFirst:'يرجى اختيار مرحلة واحدة على الأقل'},
+ en:{title:'Admin Console',sub:'Everything in one place',rf:'Refresh ↻',lo:'Log Out',req:'Requests',pub:'Publishers',con:'Content',post:'Posts',tool:'Tools',
+  loginH:'Admin Sign In',loginS:'Enter your Cloudflare Super Admin credentials.',userPh:'Username',passPh:'Password',loginBtn:'Sign In',
+  teacher:'Teacher',student:'Student',viewer:'Viewer Only',publisher:'Can Publish',
+  pickGrades:'Select permitted grades:',curGrades:'Publishing grades:',allGrades:'All Grades',
+  approve:'Approve ✅',save:'Save Grades',revoke:'Revoke Access',del:'Delete Account',reject:'Reject',open:'Open Content ↗',by:'By:',
+  noReq:'No pending requests in this language ✔',noPub:'No approved publishers in this language yet.',noCon:'No pending content ✔',noPost:'No pending posts ✔',
+  searchPh:'Search by name or username...',loading:'Loading...',confirmDel:'Are you sure you want to delete this?',confirmRevoke:'Revoke publishing permissions?',pickFirst:'Select at least one grade'},
+ syr:{title:'ܠܘܚܐ ܕܡܕܒܪܢܐ',sub:'ܟܠܡܕܡ ܒܚܕܐ ܕܘܟܬܐ',rf:'ܚܕܬ ↻',lo:'ܢܦܩܬܐ',req:'ܒܥܘܬ̈ܐ',pub:'ܦܪ̈ܣܢܐ',con:'ܚܒܝܫܬܐ',post:'ܦܘܣܬ̈ܐ',tool:'ܡܐܢ̈ܐ',
+  loginH:'ܥܠܠܐ ܕܡܕܒܪܢܐ',loginS:'ܟܬܘܒ ܚܘܫܒܢܐ ܕܡܕܒܪܢܐ ܕ Cloudflare.',userPh:'ܫܡܐ ܕܡܦܠܚܢܐ',passPh:'ܡܠܬ ܥܠܠܐ',loginBtn:'ܥܘܠ',
+  teacher:'ܡܠܦܢܐ',student:'ܝܠܘܦܐ',viewer:'ܚܙܝܐ ܒܠܚܘܕ',publisher:'ܡܨܐ ܠܡܦܪܣ',
+  pickGrades:'ܓܒܝ ܣܕܪ̈ܐ ܕܦܪܣܬܐ:',curGrades:'ܣܕܪ̈ܐ ܕܦܪܣܬܐ:',allGrades:'ܟܠܗܘܢ ܣܕܪ̈ܐ',
+  approve:'ܩܒܠ ✅',save:'ܢܛܘܪ ܣܕܪ̈ܐ',revoke:'ܟܠܝ ܫܘܠܛܢܐ',del:'ܫܝܓ ܚܘܫܒܢܐ',reject:'ܣܪܒ',open:'ܦܬܚ ܚܒܝܫܬܐ ↗',by:'ܡܢ:',
+  noReq:'ܠܝܬ ܒܥܘܬ̈ܐ ܒܗܢܐ ܠܫܢܐ ✔',noPub:'ܠܝܬ ܦܪ̈ܣܢܐ ܒܗܢܐ ܠܫܢܐ ܗܫܐ.',noCon:'ܠܝܬ ܚܒܝܫܬܐ ܒܣܒܪܐ ✔',noPost:'ܠܝܬ ܦܘܣܬ̈ܐ ܒܣܒܪܐ ✔',
+  searchPh:'ܒܨܝ ܒܫܡܐ...',loading:'ܣܒܪ...',confirmDel:'ܫܪܝܪܐܝܬ ܒܥܝܬ ܠܡܫܝܓ؟',confirmRevoke:'ܟܠܝ ܫܘܠܛܢܐ ܕܦܪܣܬܐ؟',pickFirst:'ܓܒܝ ܚܕ ܣܕܪܐ'}
+};
+function ut(k){var al=activeLang();return (UI[al]&&UI[al][k])||UI.ku_ba[k]||k;}
+var GRADE_IDS=['kg','1','2','3','4','5','6','7','8','9','10','11','12','univ'];
+var GRADE_NAMES={
+ ku_ba:{kg:'باخچە',1:'پۆلا ١',2:'پۆلا ٢',3:'پۆلا ٣',4:'پۆلا ٤',5:'پۆلا ٥',6:'پۆلا ٦',7:'پۆلا ٧',8:'پۆلا ٨',9:'پۆلا ٩',10:'پۆلا ١٠',11:'پۆلا ١١',12:'پۆلا ١٢',univ:'زانکۆ'},
+ ku_so:{kg:'باخچە',1:'پۆلی ١',2:'پۆلی ٢',3:'پۆلی ٣',4:'پۆلی ٤',5:'پۆلی ٥',6:'پۆلی ٦',7:'پۆلی ٧',8:'پۆلی ٨',9:'پۆلی ٩',10:'پۆلی ١٠',11:'پۆلی ١١',12:'پۆلی ١٢',univ:'زانکۆ'},
+ ar:{kg:'الروضة',1:'الصف ١',2:'الصف ٢',3:'الصف ٣',4:'الصف ٤',5:'الصف ٥',6:'الصف ٦',7:'الصف ٧',8:'الصف ٨',9:'الصف ٩',10:'الصف ١٠',11:'الصف ١١',12:'الصف ١٢',univ:'الجامعة'},
+ en:{kg:'KG',1:'Grade 1',2:'Grade 2',3:'Grade 3',4:'Grade 4',5:'Grade 5',6:'Grade 6',7:'Grade 7',8:'Grade 8',9:'Grade 9',10:'Grade 10',11:'Grade 11',12:'Grade 12',univ:'University'},
+ syr:{kg:'ܓܢܬ ܝܠܕ̈ܐ',1:'ܣܕܪܐ ١',2:'ܣܕܪܐ ٢',3:'ܣܕܪܐ ٣',4:'ܣܕܪܐ ٤',5:'ܣܕܪܐ ٥',6:'ܣܕܪܐ ٦',7:'ܣܕܪܐ ٧',8:'ܣܕܪܐ ٨',9:'ܣܕܪܐ ٩',10:'ܣܕܪܐ ١٠',11:'ܣܕܪܐ ١١',12:'ܣܕܪܐ ١٢',univ:'ܒܝܬ ܨܘܒܐ'}
+};
+var TY={pendingVideos:['videos','Video'],pendingFlashcards:['flashcards','Flashcard'],pendingQuizzes:['quizzes','Quiz'],pendingAiExplanations:['ai_explanations','AI'],pendingMalzamat:['malzamat','PDF'],pendingExamQuestions:['exam_questions','Exam']};
+var S={tab:'req',users:[],items:[],posts:[],sel:{},q:''};
+var app=document.getElementById('app');
+function tok(){return localStorage.getItem('parwarda_token')||localStorage.getItem('token')||'';}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m){if(typeof window.showAppToast==='function'){window.showAppToast(m,'info');return;}var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none';},2600);}
+function confirmBox(msg,cb){if(typeof window.showAppConfirm==='function'){window.showAppConfirm(msg,cb);return;}cb();}
+function safeJson(r){return r.text().then(function(t){var d={};try{d=t?JSON.parse(t):{};}catch(e){}return d;});}
+function api(path,o){o=o||{};o.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tok()},o.headers||{});
+ return fetch(W+path,o).then(function(r){return safeJson(r).then(function(d){if(!r.ok)throw new Error((d&&d.error)||('HTTP '+r.status));return d;});});}
+function gname(id){var al=activeLang();return (GRADE_NAMES[al]&&GRADE_NAMES[al][String(id)])||String(id);}
+function gl(u){return String(u.grades||'').split(',').map(function(x){return x.trim();}).filter(Boolean);}
+function itemLang(obj){
+ var meta={};try{meta=typeof obj.meta==='string'?JSON.parse(obj.meta||'{}'):(obj.meta||{});}catch(e){}
+ var s={};try{s=typeof obj.settings==='string'?JSON.parse(obj.settings||'{}'):(obj.settings||{});}catch(e){}
+ return normLang(obj.lang||obj.dialect||(meta&&meta.lang)||(meta&&meta.dialect)||(s&&s.lang),'ku_ba');
+}
+function isAdmin(){try{var u=JSON.parse(localStorage.getItem('parwarda_user')||localStorage.getItem('parwarda_cf_user')||'null');return !!tok()&&u&&u.role==='admin';}catch(e){return false;}}
+function applyDir(){if(typeof window.applyGlobalTranslations==='function')window.applyGlobalTranslations(activeLang());else{var al=activeLang();document.documentElement.dir=(al==='en'?'ltr':'rtl');document.body.dir=document.documentElement.dir;}}
+
+function loginView(){
+ applyDir();
+ app.innerHTML='<div class="login"><div class="card"><h1 style="color:var(--tx)">'+esc(ut('loginH'))+'</h1><p class="sub" style="color:var(--mu)">'+esc(ut('loginS'))+'</p>'
+ +'<input type="text" id="lu" placeholder="'+esc(ut('userPh'))+'" autocomplete="username"><input type="password" id="lp" placeholder="'+esc(ut('passPh'))+'" autocomplete="current-password">'
+ +'<button class="btn" id="lb" style="width:100%">'+esc(ut('loginBtn'))+'</button></div></div>';
+ document.getElementById('lb').onclick=function(){
+  var b=this;b.disabled=true;
+  fetch(W+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('lu').value.trim(),password:document.getElementById('lp').value})})
+  .then(function(r){return safeJson(r).then(function(d){if(!r.ok)throw new Error((d&&d.error)||'Error');return d;});})
+  .then(function(d){if(!d.user||d.user.role!=='admin')throw new Error('Admin only');
+    localStorage.setItem('parwarda_token',d.token);localStorage.setItem('parwarda_user',JSON.stringify(d.user));localStorage.setItem('parwarda_cf_user',JSON.stringify(d.user));localStorage.setItem('parwarda_admin_unlocked','true');load();})
+  .catch(function(e){toast(e.message);b.disabled=false;});
+ };
+}
+
+function load(){
+ if(!isAdmin()){loginView();return;}
+ app.innerHTML='<div class="empty">'+esc(ut('loading'))+'</div>';
+ Promise.all([api('/api/admin/users'),api('/api/admin/pending'),api('/api/posts?isAdmin=true')]).then(function(r){
+  S.users=r[0].users||[];
+  var it=[];Object.keys(TY).forEach(function(k){(r[1][k]||[]).forEach(function(x){it.push({k:k,t:TY[k][0],lab:TY[k][1],r:x});});});
+  S.items=it;
+  var rawPosts=Array.isArray(r[2])?r[2]:((r[2]&&r[2].posts)||[]);
+  S.posts=rawPosts.filter(function(p){return p.status==='pending';});
+  render();
+ }).catch(function(e){
+  if(/401|Unauthorized|Forbidden/i.test(e.message)){localStorage.removeItem('parwarda_token');localStorage.removeItem('token');loginView();}
+  else app.innerHTML='<div class="card" style="margin:14px;color:var(--er)">'+esc(e.message)+'</div>';
+ });
+}
+
+function scopedUsers(){var al=activeLang();return S.users.filter(function(u){return itemLang(u)===al;});}
+function scopedItems(){var al=activeLang();return S.items.filter(function(x){return itemLang(x.r)===al;});}
+function scopedPosts(){var al=activeLang();return S.posts.filter(function(p){return itemLang(p)===al;});}
+function pend(){return scopedUsers().filter(function(u){return u.role!=='admin'&&u.status!=='approved';});}
+function pubs(){return scopedUsers().filter(function(u){return u.role!=='admin'&&u.status==='approved';});}
+
+function chips(id,cur){
+ var sel=S.sel[id]||(S.sel[id]=cur.slice());var all=sel.indexOf('all')>-1;
+ return '<div class="chips"><button class="chip'+(all?' on':'')+'" data-u="'+id+'" data-g="all">'+esc(ut('allGrades'))+'</button>'
+ +GRADE_IDS.map(function(gid){return '<button class="chip'+(!all&&sel.indexOf(gid)>-1?' on':'')+'" data-u="'+id+'" data-g="'+gid+'">'+esc(gname(gid))+'</button>';}).join('')+'</div>';
+}
+function userCard(u,mode){
+ var role=u.role==='teacher'?ut('teacher'):ut('student');
+ var ul=itemLang(u);
+ var h='<div class="card"><div class="row"><div><div class="name">'+esc(u.name)+' <span class="un">@'+esc(u.username)+'</span></div>'
+ +'<div class="tags"><span class="tag">'+esc(role)+'</span>'+(u.subject?'<span class="tag">'+esc(u.subject)+'</span>':'')+'<span class="tag">'+esc(langBadge(ul))+'</span>'
+ +(mode==='req'?'<span class="tag wa">'+esc(ut('viewer'))+'</span>':'<span class="tag ok">'+esc(ut('publisher'))+'</span>')+'</div></div></div>'
+ +'<div class="lbl">'+(mode==='req'?esc(ut('pickGrades')):esc(ut('curGrades')))+'</div>'+chips(u.id,mode==='req'?[]:gl(u))
+ +'<div class="acts">';
+ if(mode==='req')h+='<button class="btn g" data-a="approve" data-id="'+u.id+'">'+esc(ut('approve'))+'</button>';
+ else h+='<button class="btn" data-a="save" data-id="'+u.id+'">'+esc(ut('save'))+'</button><button class="btn w" data-a="revoke" data-id="'+u.id+'">'+esc(ut('revoke'))+'</button>';
+ return h+'<button class="btn r" data-a="del" data-id="'+u.id+'">'+esc(ut('del'))+'</button></div></div>';
+}
+function itemCard(x,i){
+ var r=x.r,f=r.file_url||r.html_code||r.youtube_url||'',lnk='';
+ if(f){var href=/^(https?:)/i.test(f)?f:(/^\/[\w\-./]+$/.test(f)?W+f:(/^[\w-]+\/.+\.\w+$/.test(f)?W+'/'+f:''));if(href)lnk='<a class="lk" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+esc(ut('open'))+'</a>';}
+ return '<div class="card"><div class="row"><div><div class="name">'+esc(r.title||'—')+'</div><div class="tags"><span class="tag">'+esc(x.lab)+'</span><span class="tag">'+esc(gname(r.grade))+'</span><span class="tag">'+esc(r.subject||'')+'</span><span class="tag">'+esc(langBadge(itemLang(r)))+'</span></div>'
+ +'<div class="sub" style="color:var(--mu)">'+esc(ut('by'))+' '+esc(r.teacher_name||'—')+'</div>'+lnk+'</div></div>'
+ +'<div class="acts"><button class="btn g" data-i="'+i+'" data-a="iok">'+esc(ut('approve'))+'</button><button class="btn r" data-i="'+i+'" data-a="ino">'+esc(ut('reject'))+'</button></div></div>';
+}
+function postCard(p){
+ var img=p.imageUrl?'<img src="'+esc(p.imageUrl)+'" alt="" style="max-width:100%;max-height:240px;border-radius:10px;margin-top:8px">':'';
+ return '<div class="card"><div class="row"><div class="name">'+esc(p.author_name||'User')+'</div><span class="tag">'+esc(langBadge(itemLang(p)))+'</span></div><p style="white-space:pre-line;margin:6px 0">'+esc(p.content||'')+'</p>'+img
+ +'<div class="acts"><button class="btn g" data-p="'+esc(p.id)+'" data-a="pok">'+esc(ut('approve'))+'</button><button class="btn r" data-p="'+esc(p.id)+'" data-a="pdel">'+esc(ut('del'))+'</button></div></div>';
+}
+
+function render(){
+ applyDir();
+ var al=activeLang();
+ var P=pend(),B=pubs(),I=scopedItems(),PO=scopedPosts(),n=function(a){return a.length?'<i>'+a.length+'</i>':'';};
+ var tabs=[['req',ut('req'),P],['pub',ut('pub'),[]],['con',ut('con'),I],['post',ut('post'),PO],['tool',ut('tool'),[]]];
+ var body='';
+ if(S.tab==='req'){var L=P.filter(match);body=L.length?L.map(function(u){return userCard(u,'req');}).join(''):'<div class="empty">'+esc(ut('noReq'))+'</div>';body=search()+body;}
+ else if(S.tab==='pub'){var L2=B.filter(match);body=search()+(L2.length?L2.map(function(u){return userCard(u,'pub');}).join(''):'<div class="empty">'+esc(ut('noPub'))+'</div>');}
+ else if(S.tab==='con'){body=I.length?I.map(itemCard).join(''):'<div class="empty">'+esc(ut('noCon'))+'</div>';}
+ else if(S.tab==='post'){body=PO.length?PO.map(postCard).join(''):'<div class="empty">'+esc(ut('noPost'))+'</div>';}
+ else{body=tool('admin-panel.html','🧰','Admin Panel','')+tool('teacher-dashboard.html','🎓','Teacher Dashboard','')+tool('posts.html','📰','Posts','')+tool('index.html','🏠','Home','');}
+ var opts=(typeof window.renderLanguageSelectOptions==='function')
+  ? window.renderLanguageSelectOptions(al,false)
+  : '<option value="ku_ba">کوردی بادینی</option><option value="ku_so">کوردی سۆرانی</option><option value="ar">العربية</option><option value="en">English</option><option value="syr">ܣܘܪܝܝܐ (سریانی)</option>';
+ app.innerHTML='<header><div class="top"><div><h1>'+esc(ut('title'))+'</h1><div class="sub">'+esc(ut('sub'))+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select id="adm-lang-sel" class="lang-sel">'+opts+'</select><button class="btn l" id="rf">'+esc(ut('rf'))+'</button> <button class="btn l" id="lo">'+esc(ut('lo'))+'</button></div></div>'
+ +'<div class="stats"><div class="stat"><b>'+P.length+'</b><span>'+esc(ut('req'))+'</span></div><div class="stat"><b>'+B.length+'</b><span>'+esc(ut('pub'))+'</span></div><div class="stat"><b>'+I.length+'</b><span>'+esc(ut('con'))+'</span></div><div class="stat"><b>'+PO.length+'</b><span>'+esc(ut('post'))+'</span></div></div></header>'
+ +'<nav>'+tabs.map(function(t){return '<button data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+esc(t[1])+(t[0]==='pub'?'':n(t[2]))+'</button>';}).join('')+'</nav><main>'+body+'</main>';
+ var lsel=document.getElementById('adm-lang-sel');if(lsel){lsel.value=al;lsel.onchange=function(){var nl=normLang(lsel.value,'ku_ba');if(typeof window.switchAppLanguage==='function')window.switchAppLanguage(nl);else{localStorage.setItem('userLanguage',nl);render();}};}
+ bind();
+}
+function tool(h,i,t,s){return '<a class="card tool" href="'+h+'"><span class="ic">'+i+'</span><div><b>'+t+'</b><span>'+s+'</span></div></a>';}
+function search(){return '<input type="text" id="sq" placeholder="'+esc(ut('searchPh'))+'" value="'+esc(S.q)+'">';}
+function match(u){return !S.q||((u.name||'')+' '+(u.username||'')).toLowerCase().indexOf(S.q.toLowerCase())>-1;}
+
+function setUser(id,status,grades,msg){
+ return api('/api/admin/set-user',{method:'POST',body:JSON.stringify({id:Number(id),status:status,grades:grades})}).then(function(){toast(msg);delete S.sel[id];load();}).catch(function(e){toast(e.message);});
+}
+function bind(){
+ document.getElementById('rf').onclick=load;
+ document.getElementById('lo').onclick=function(){['parwarda_token','token','parwarda_user','parwarda_cf_user','parwarda_admin_unlocked'].forEach(function(k){localStorage.removeItem(k);});loginView();};
+ app.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){S.tab=b.getAttribute('data-t');render();};});
+ var sq=document.getElementById('sq');if(sq)sq.oninput=function(){S.q=sq.value;var pos=sq.selectionStart;render();var n=document.getElementById('sq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}};
+ app.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){
+  var id=c.getAttribute('data-u'),g=c.getAttribute('data-g'),sel=S.sel[id]||[];
+  if(g==='all')sel=sel.indexOf('all')>-1?[]:['all'];
+  else{sel=sel.filter(function(x){return x!=='all';});var i=sel.indexOf(g);if(i>-1)sel.splice(i,1);else sel.push(g);}
+  S.sel[id]=sel;render();};});
+ app.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){
+  var a=b.getAttribute('data-a'),id=b.getAttribute('data-id'),i=b.getAttribute('data-i'),p=b.getAttribute('data-p');
+  if(a==='approve'){var s=S.sel[id]||[];if(!s.length){toast(ut('pickFirst'));return;}b.disabled=true;setUser(id,'approved',s,'✅');}
+  else if(a==='save'){var s2=S.sel[id]||[];if(!s2.length){toast(ut('pickFirst'));return;}setUser(id,'approved',s2,'✅');}
+  else if(a==='revoke'){confirmBox(ut('confirmRevoke'),function(){setUser(id,'pending',[],'OK');});}
+  else if(a==='del'){confirmBox(ut('confirmDel'),function(){api('/api/admin/approve',{method:'POST',body:JSON.stringify({table:'users',id:Number(id),action:'reject'})}).then(function(){toast('OK');load();}).catch(function(e){toast(e.message);});});}
+  else if(a==='iok'||a==='ino'){var x=scopedItems()[Number(i)];if(!x)return;
+   var runIt=function(){api('/api/admin/approve',{method:'POST',body:JSON.stringify({table:x.t,id:x.r.id,action:a==='iok'?'approve':'reject'})}).then(function(){toast('OK');load();}).catch(function(e){toast(e.message);});};
+   if(a==='ino'){confirmBox(ut('confirmDel'),runIt);return;}runIt();}
+  else if(a==='pok'){api('/api/community-posts/'+encodeURIComponent(p)+'/moderate',{method:'POST',body:JSON.stringify({status:'approved'})}).then(function(){toast('✅');load();}).catch(function(e){toast(e.message);});}
+  else if(a==='pdel'){confirmBox(ut('confirmDel'),function(){api('/api/community-posts/'+encodeURIComponent(p),{method:'DELETE'}).then(function(){toast('OK');load();}).catch(function(e){toast(e.message);});});}
+ };});
+}
+window.addEventListener('languageChanged',function(){if(isAdmin())render();else loginView();});
+load();
+})();
+</script>
+</body>
+</html>

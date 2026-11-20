@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" width="560" height="160" role="img" aria-label="T Parwarda Logo">
+  <defs>
+    <!-- Gradient بۆ پیتا T و هێڵا ژێر ناڤی -->
+    <linearGradient id="tpGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+
+    <!-- Gradient بۆ پاشبنەمایێ ئایکۆنێ -->
+    <linearGradient id="badgeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+
+    <!-- Gradient بۆ تێکستی ل سەر پاشبنەمایێ تۆخ -->
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2E8F0" />
+      <stop offset="55%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+
+  <!-- ئایکۆنێ لۆگۆیێ -->
+  <g transform="translate(20, 15)">
+    <!-- چوارگۆشەیێ خڕکری -->
+    <rect x="0" y="0" width="130" height="130" rx="30" fill="url(#badgeBg)" stroke="#334155" stroke-width="1.5" />
+
+    <!-- خولگەیا ئەلکترۆنی یا سڤیک -->
+    <ellipse cx="65" cy="65" rx="48" ry="20" transform="rotate(-28 65 65)"
+             fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="6 4" opacity="0.7" />
+
+    <!-- پیتا T یا سەرەکی -->
+    <path d="M 32 34 H 98 V 50 H 74 V 98 H 56 V 50 H 32 Z" fill="url(#tpGrad)" />
+
+    <!-- نیشانا پێشکەوتن و پەروەردێ -->
+    <circle cx="65" cy="24" r="5.5" fill="#10B981" />
+    <circle cx="96" cy="42" r="4" fill="#38BDF8" />
+    <circle cx="34" cy="88" r="4" fill="#34D399" />
+  </g>
+
+  <!-- ناڤێ بەرنامەیێ: T Parwarda -->
+  <g transform="translate(172, 0)">
+    <text x="0" y="88"
+          font-family="'Segoe UI', 'Poppins', 'Inter', Arial, sans-serif"
+          font-size="48"
+          font-weight="800"
+          letter-spacing="-0.5"
+          fill="url(#textGrad)">
+      T Parwarda
+    </text>
+
+    <!-- هێڵەکا ڕەنگاڵە ل ژێر ناڤی -->
+    <rect x="2" y="102" width="155" height="5" rx="2.5" fill="url(#tpGrad)" />
+
+    <!-- تێکستێ بچووک ل ژێر ناڤی -->
+    <text x="168" y="109"
+          font-family="'Segoe UI', 'Poppins', Arial, sans-serif"
+          font-size="13"
+          font-weight="700"
+          letter-spacing="1.5"
+          fill="#CBD5E1">
+      SMART LEARNING
+    </text>
+  </g>
+</svg>

@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "users": {
+      "title": "User",
+      "description": "User profile containing role, phone, and grade preferences",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "description": "User full name",
+          "maxLength": 100
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full legal name",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address",
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "teacher", "super_admin"],
+          "description": "User access role"
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Admin status"
+        },
+        "isSubscribed": {
+          "type": "boolean",
+          "description": "Subscription status"
+        },
+        "grades": {
+          "type": "array",
+          "description": "Student followed grade IDs"
+        },
+        "departments": {
+          "type": "array",
+          "description": "Student or teacher university department IDs"
+        },
+        "selectedUniversityId": {
+          "type": "string",
+          "description": "Selected university or polytechnic ID",
+          "maxLength": 100
+        },
+        "selectedDepartmentId": {
+          "type": "string",
+          "description": "Selected university department ID",
+          "maxLength": 100
+        },
+        "selectedStage": {
+          "type": "string",
+          "description": "Selected university stage number",
+          "maxLength": 16
+        },
+        "pinnedTeachers": {
+          "type": "array",
+          "description": "Ordered list of pinned teacher IDs"
+        },
+        "lang": {
+          "type": "string",
+          "description": "Preferred UI and curriculum dialect",
+          "maxLength": 16
+        },
+        "theme": {
+          "type": "string",
+          "description": "Preferred UI theme (light or dark)",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["email"]
+    },
+    "educational_content": {
+      "title": "EducationalContent",
+      "description": "Study materials, videos, quizzes, flashcards, and malzamas",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title of content",
+          "maxLength": 300
+        },
+        "type": {
+          "type": "string",
+          "enum": ["video", "quiz", "malzama", "flashcard"],
+          "description": "Type of educational item"
+        },
+        "grade": {
+          "type": "string",
+          "description": "Target grade ID",
+          "maxLength": 20
+        },
+        "subject": {
+          "type": "string",
+          "description": "Curriculum subject",
+          "maxLength": 100
+        },
+        "teacherId": {
+          "type": "string",
+          "description": "Author teacher ID",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Approval status"
+        },
+        "driveBackup": {
+          "type": "object",
+          "description": "Google Drive backup reference"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["title", "type", "grade", "teacherId"]
+    },
+    "teachers": {
+      "title": "Teacher",
+      "description": "Teacher profile in registry",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Teacher name",
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "description": "Main subject",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "viewsCount": {
+          "type": "number",
+          "description": "Total teacher profile views"
+        }
+      },
+      "required": ["name", "subject"]
+    },
+    "drive_backups": {
+      "title": "DriveBackup",
+      "description": "Index of Google Drive backups for restoration",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "description": "Educational content ID",
+          "maxLength": 128
+        },
+        "driveFileId": {
+          "type": "string",
+          "description": "File ID in Google Drive",
+          "maxLength": 150
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["video", "quiz", "malzama", "flashcard", "post", "file"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "backupAt": {
+          "type": "string"
+        }
+      },
+      "required": ["itemId", "driveFileId"]
+    },
+    "admins": {
+      "title": "Admin",
+      "description": "Super admin registry",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email",
+          "maxLength": 150
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin"],
+          "description": "Admin role"
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "chats": {
+      "title": "SupportChat",
+      "description": "Private 1-to-1 support chat thread between a student and platform admin",
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "description": "Bounded list of chat messages"
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "isReadByAdmin": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pageContent": {
+      "title": "PageContent",
+      "description": "Admin-editable public landing page content",
+      "type": "object",
+      "properties": {
+        "profileName": { "type": "string", "maxLength": 200 },
+        "profileTitle": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "siteConfig": {
+      "title": "SiteConfig",
+      "description": "Admin-managed video player and site UI configuration",
+      "type": "object",
+      "properties": {
+        "iconSize": { "type": "number" },
+        "fontFamily": { "type": "string", "maxLength": 120 }
+      }
+    },
+    "quizCard": {
+      "title": "QuizCard",
+      "description": "Grade quiz subject card",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 250 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "lang": { "type": "string", "maxLength": 16 },
+        "order": { "type": "number" }
+      }
+    },
+    "quizChapter": {
+      "title": "QuizChapter",
+      "description": "Chapter inside a grade quiz card",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 250 },
+        "order": { "type": "number" }
+      }
+    },
+    "quizQuestion": {
+      "title": "QuizQuestion",
+      "description": "Multiple-choice question inside a chapter",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "maxLength": 2000 },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" }
+      }
+    },
+    "videoLesson": {
+      "title": "VideoLesson",
+      "description": "Curated YouTube video lesson per grade and teacher",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string", "maxLength": 250 },
+        "info": { "type": "string", "maxLength": 1000 },
+        "link": { "type": "string", "maxLength": 500 },
+        "lang": { "type": "string", "maxLength": 16 },
+        "order": { "type": "number" }
+      }
+    },
+    "textbookPage": {
+      "title": "TextbookPage",
+      "description": "Textbook page image and searchable text per grade",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "nivisin": { "type": "string", "maxLength": 5000 },
+        "lang": { "type": "string", "maxLength": 16 }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "User profile collection"
+    },
+    "/educational_content/{contentId}": {
+      "schema": "educational_content",
+      "description": "Educational study materials, videos, quizzes, flashcards, and malzamas"
+    },
+    "/teachers/{teacherId}": {
+      "schema": "teachers",
+      "description": "Registered teachers"
+    },
+    "/drive_backups/{backupId}": {
+      "schema": "drive_backups",
+      "description": "Google Drive backups index for easy restoration"
+    },
+    "/admins/{adminId}": {
+      "schema": "admins",
+      "description": "Platform administrators"
+    },
+    "/chats/{userId}": {
+      "schema": "chats",
+      "description": "Private support chat threads"
+    },
+    "/pageContent/{docId}": {
+      "schema": "pageContent",
+      "description": "Public editable page content"
+    },
+    "/siteConfig/{docId}": {
+      "schema": "siteConfig",
+      "description": "Public video player and UI configuration"
+    },
+    "/pola10_cards/{cardId}": {
+      "schema": "quizCard",
+      "description": "Grade 10 quiz cards"
+    },
+    "/pola10_cards/{cardId}/chapters/{chapterId}": {
+      "schema": "quizChapter",
+      "description": "Grade 10 quiz chapters"
+    },
+    "/pola10_cards/{cardId}/chapters/{chapterId}/questions/{questionId}": {
+      "schema": "quizQuestion",
+      "description": "Grade 10 quiz questions"
+    },
+    "/pola11_cards/{cardId}": {
+      "schema": "quizCard",
+      "description": "Grade 11 quiz cards"
+    },
+    "/pola11_cards/{cardId}/chapters/{chapterId}": {
+      "schema": "quizChapter",
+      "description": "Grade 11 quiz chapters"
+    },
+    "/pola11_cards/{cardId}/chapters/{chapterId}/questions/{questionId}": {
+      "schema": "quizQuestion",
+      "description": "Grade 11 quiz questions"
+    },
+    "/pola12_cards/{cardId}": {
+      "schema": "quizCard",
+      "description": "Grade 12 quiz cards"
+    },
+    "/pola12_cards/{cardId}/chapters/{chapterId}": {
+      "schema": "quizChapter",
+      "description": "Grade 12 quiz chapters"
+    },
+    "/pola12_cards/{cardId}/chapters/{chapterId}/questions/{questionId}": {
+      "schema": "quizQuestion",
+      "description": "Grade 12 quiz questions"
+    },
+    "/pola10_videos_hussein/{videoId}": {
+      "schema": "videoLesson",
+      "description": "Grade 10 video lessons by teacher Hussein"
+    },
+    "/pola10_videos_sidad/{videoId}": {
+      "schema": "videoLesson",
+      "description": "Grade 10 video lessons by teacher Sidad"
+    },
+    "/pola11_videos_hussein/{videoId}": {
+      "schema": "videoLesson",
+      "description": "Grade 11 video lessons by teacher Hussein"
+    },
+    "/pola11_videos_sidad/{videoId}": {
+      "schema": "videoLesson",
+      "description": "Grade 11 video lessons by teacher Sidad"
+    },
+    "/pola12_videos_hussein/{videoId}": {
+      "schema": "videoLesson",
+      "description": "Grade 12 video lessons by teacher Hussein"
+    },
+    "/pola12_videos_sidad/{videoId}": {
+      "schema": "videoLesson",
+      "description": "Grade 12 video lessons by teacher Sidad"
+    },
+    "/pola10_imagesData/{pageId}": {
+      "schema": "textbookPage",
+      "description": "Grade 10 textbook pages"
+    },
+    "/pola11_imagesData/{pageId}": {
+      "schema": "textbookPage",
+      "description": "Grade 11 textbook pages"
+    },
+    "/pola12_imagesData/{pageId}": {
+      "schema": "textbookPage",
+      "description": "Grade 12 textbook pages"
+    }
+  }
+}

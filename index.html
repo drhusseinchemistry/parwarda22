@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate-key="home_meta_title">2 v قۆناغێن خواندنێ - کیمیا</title>
+    <script src="/user-key-bridge.js"></script>
+    <meta name="description" data-translate-content="home_meta_desc" content="ماڵپەرێ فەرمی یێ مامۆستایێن کیمیایێ م. سياد عبدالقادر و م. حسين اكرم بۆ پۆلێن ١٠، ١١، ١٢">
+    <meta property="og:title" data-translate-content="home_meta_title" content="2 v قۆناغێن خواندنێ - کیمیا">
+    <meta property="og:description" data-translate-content="home_meta_desc" content="ماڵپەرێ فەرمی یێ مامۆستایێن کیمیایێ م. سياد عبدالقادر و م. حسين اكرم بۆ پۆلێن ١٠، ١١، ١٢">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script>(function(){window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__tpDeferredInstallPrompt=e;});})();</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        .role-status-bar {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.25s ease;
+        }
+        .home-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+        }
+        .home-topbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .home-icon-btn {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--background-color);
+            color: var(--secondary-text);
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .home-icon-btn:hover {
+            color: var(--primary-text);
+            border-color: var(--blue-accent);
+        }
+        .role-status-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+        }
+        @media (min-width: 640px) {
+            .role-status-actions {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            .role-status-actions > button,
+            .role-status-actions > a {
+                flex: 0 1 auto;
+            }
+        }
+        .role-status-actions > button,
+        .role-status-actions > a {
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: 10px;
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.3;
+            box-sizing: border-box;
+            text-decoration: none;
+        }
+        .role-status-actions .drawer-full-row {
+            grid-column: 1 / -1;
+        }
+        .role-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--blue-accent);
+        }
+        .role-badge-pill.teacher {
+            background: rgba(114, 9, 183, 0.1);
+            color: #7209b7;
+        }
+        .role-badge-pill.admin {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        .grade-filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 6px 0 16px;
+            margin-bottom: 12px;
+            scrollbar-width: thin;
+        }
+        .g-filter-btn {
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            color: var(--secondary-text);
+            padding: 8px 18px;
+            border-radius: 24px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .g-filter-btn:hover {
+            border-color: var(--blue-accent);
+            color: var(--primary-text);
+            transform: translateY(-1px);
+        }
+        .g-filter-btn.active {
+            background: var(--blue-accent);
+            color: #ffffff;
+            border-color: var(--blue-accent);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+        .grades-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin: 16px 0 32px;
+        }
+        @media (min-width: 768px) {
+            .grades-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .grades-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 16px;
+            }
+        }
+        .grade-card-item {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 15px;
+            text-decoration: none;
+            color: inherit;
+            text-align: start;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px var(--shadow-color);
+            border-inline-start: 5px solid var(--blue-accent);
+            position: relative;
+        }
+        html[dir="ltr"] .grade-card-chevron,
+        html[dir="ltr"] .role-option-card .fa-chevron-left,
+        html[dir="ltr"] .sudp-uni-card .fa-chevron-left {
+            transform: scaleX(-1);
+        }
+        .grade-card-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .grade-card-body h3 {
+            word-break: break-word;
+            line-height: 1.35;
+        }
+        .grade-card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+            border-color: var(--blue-accent);
+        }
+        .grade-card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--blue-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            transition: transform 0.2s ease;
+        }
+        .grade-card-item:hover .grade-card-icon {
+            transform: scale(1.08);
+        }
+        @media (max-width: 767px) {
+            body {
+                padding: 10px;
+            }
+            #main-app-container.container {
+                padding: 16px 12px;
+                border-radius: 16px;
+            }
+            .role-status-bar {
+                padding: 12px;
+                gap: 10px;
+            }
+            .role-status-actions > button,
+            .role-status-actions > a {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+            .grade-card-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+                padding: 12px;
+                border-radius: 14px;
+            }
+            .grade-card-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.05rem;
+                border-radius: 10px;
+            }
+            .grade-card-body {
+                width: 100%;
+            }
+            .grade-card-body h3 {
+                font-size: 0.92rem !important;
+            }
+            .grade-card-chevron {
+                position: absolute;
+                top: 14px;
+                inset-inline-end: 12px;
+                margin: 0 !important;
+                font-size: 0.78rem !important;
+            }
+            .grade-sub-pill {
+                font-size: 0.67rem !important;
+                padding: 2px 6px !important;
+            }
+        }
+        .role-option-card {
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            text-align: start;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .role-option-card:hover {
+            border-color: var(--blue-accent);
+            background: rgba(0, 123, 255, 0.05);
+            transform: translateY(-2px);
+        }
+        .role-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(0, 123, 255, 0.1);
+            color: var(--blue-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        /* Followed Grades Banner */
+        .followed-banner {
+            background: rgba(37, 99, 235, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: start;
+        }
+        .followed-banner-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            width: 100%;
+        }
+        @media (min-width: 640px) {
+            .followed-banner {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .followed-banner-actions {
+                display: flex;
+                width: auto;
+                flex-shrink: 0;
+            }
+        }
+
+        /* Grade Checkboxes Grid */
+        .grade-checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin: 14px 0;
+            max-height: 330px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+        @media (min-width: 560px) {
+            .grade-checkbox-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .grade-check-item {
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--primary-text);
+            transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+            min-height: 44px;
+            box-sizing: border-box;
+        }
+        .grade-check-item:hover {
+            background: rgba(37, 99, 235, 0.06);
+            border-color: var(--blue-accent);
+        }
+        .grade-check-item:has(input:checked) {
+            border-color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--blue-accent);
+        }
+        .grade-check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--blue-accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .secondary-tools-accordion {
+            margin-top: 22px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: var(--surface-color);
+            padding: 12px 16px;
+        }
+        .secondary-tools-accordion > summary {
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: var(--primary-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            min-height: 44px;
+        }
+        .secondary-tools-accordion > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        /* Language Radio items */
+        .lang-radio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin: 12px 0;
+        }
+        .lang-radio-box {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .lang-radio-box:hover {
+            border-color: var(--blue-accent);
+        }
+        .lang-radio-box.active {
+            border-color: var(--blue-accent);
+            background: rgba(0,123,255,0.08);
+            font-weight: bold;
+        }
+        /* Immediate High School Branch Picker (Grades 10-12: Scientific vs Literary) */
+        @keyframes branchPopIn {
+            from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .high-branch-picker-block {
+            display: none;
+            margin-top: 12px;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(37, 99, 235, 0.42);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(16, 185, 129, 0.06));
+            animation: branchPopIn 0.22s ease-out;
+        }
+        .high-branch-picker-title {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--primary-text);
+            margin: 0 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .high-branch-options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .high-branch-option-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 12px 10px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            font-family: inherit;
+            text-align: center;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.15s, box-shadow 0.2s;
+            position: relative;
+        }
+        .high-branch-option-card:hover {
+            border-color: var(--blue-accent);
+            transform: translateY(-1px);
+        }
+        .high-branch-option-card.active {
+            border-color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.13);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.18);
+        }
+        .high-branch-option-card .hb-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+        .high-branch-option-card .hb-label {
+            font-weight: 800;
+            font-size: 0.92rem;
+            line-height: 1.3;
+        }
+        .high-branch-option-card .hb-sub {
+            font-size: 0.74rem;
+            color: var(--secondary-text);
+            font-weight: 600;
+        }
+        .high-branch-option-card .hb-check {
+            position: absolute;
+            top: 7px;
+            inset-inline-end: 8px;
+            font-size: 0.85rem;
+            color: var(--blue-accent);
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        .high-branch-option-card.active .hb-check {
+            opacity: 1;
+        }
+        .high-branch-picker-note {
+            margin: 8px 0 0;
+            font-size: 0.76rem;
+            color: var(--secondary-text);
+            line-height: 1.45;
+        }
+        .high-branch-quick-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .high-branch-quick-label {
+            font-size: 0.76rem;
+            color: var(--secondary-text);
+            font-weight: 600;
+        }
+        .high-branch-quick-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .high-branch-quick-btn {
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        .high-branch-quick-btn:hover {
+            border-color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.08);
+        }
+        .high-branch-grade-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .high-branch-grade-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+        }
+        .high-branch-grade-row.missing {
+            border-color: rgba(220, 38, 38, 0.65);
+            background: rgba(220, 38, 38, 0.05);
+        }
+        .high-branch-grade-name {
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: var(--primary-text);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .high-branch-row-btns {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            flex: 1 1 210px;
+            max-width: 280px;
+        }
+        .high-branch-row-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 9px;
+            border: 1.5px solid var(--border-color);
+            background: transparent;
+            color: var(--primary-text);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+        .high-branch-row-btn:hover {
+            border-color: var(--blue-accent);
+        }
+        .high-branch-row-btn.active.sci {
+            border-color: #2563eb;
+            background: rgba(37, 99, 235, 0.15);
+            color: #2563eb;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+        }
+        .high-branch-row-btn.active.lit {
+            border-color: #d97706;
+            background: rgba(217, 119, 6, 0.15);
+            color: #d97706;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.16);
+        }
+    </style>
+</head>
+<body>
+    <!-- AUTH GATE: دەمێ تازە ئێک وێبسایتی ڤەدکەتن خو تشتەک نەهێتە سەرێ ژبلی بێژیت لوگین بە یان ئەکاونتەک نی -->
+    <div id="auth-gate-screen" style="display:none; min-height:85vh; width:100%; max-width:520px; margin:0 auto; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+        <div style="width:100%; background:var(--surface-color); border:1px solid var(--border-color); border-radius:24px; padding:38px 26px; text-align:center; box-shadow:0 20px 60px var(--shadow-color);">
+            <div style="width:78px; height:78px; border-radius:50%; background:linear-gradient(135deg, rgba(0,123,255,0.15), rgba(40,167,69,0.15)); color:var(--blue-accent); display:flex; align-items:center; justify-content:center; font-size:2.4rem; margin:0 auto 16px; border:2px solid rgba(0,123,255,0.3); box-shadow:0 6px 20px rgba(0,123,255,0.18);">
+                <i class="fas fa-flask"></i>
+            </div>
+            <h1 data-translate-key="gate_hero_title" style="margin:0 0 6px; font-size:1.65rem; color:var(--primary-text); font-weight:800;">
+                2 v قۆناغێن خواندنێ - کیمیا
+            </h1>
+            <p data-translate-key="gate_hero_subtitle" style="margin:0 0 18px; color:var(--secondary-text); font-size:0.92rem;">
+                ماڵپەرێ فەرمی یێ فێربوون و وانەیێن کیمیایێ
+            </p>
+            <div data-translate-html="gate_welcome_html" style="background:rgba(0,123,255,0.06); border:1px solid rgba(0,123,255,0.22); border-radius:14px; padding:14px 16px; margin-bottom:24px; font-size:0.92rem; color:var(--primary-text); line-height:1.6; text-align:start;">
+                <i class="fas fa-user-lock" style="color:var(--blue-accent); margin-inline-end:6px; font-size:1.1rem;"></i>
+                <strong>بەخێربێیت!</strong> بۆ دیتنا وانە، پۆل، پەرتووک، و مەلزەمەکان، تکایە بچۆ ژوورەوە یان ئەکاونتێکی نوێ دروست بکە:
+            </div>
+
+            <!-- Actions: Cloudflare Login or Register Modal + Standalone Pages -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                <button type="button" id="gate-cf-login-btn" class="btn-save" style="background:linear-gradient(135deg, #2563eb, #1d4ed8); display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 12px; border-radius:12px; font-size:0.96rem; font-weight:700; box-shadow:0 4px 12px rgba(37,99,235,0.28); cursor:pointer;">
+                    <i class="fas fa-sign-in-alt"></i> <span data-translate-key="auth_login_btn">چوونەژوور (Login)</span>
+                </button>
+                <button type="button" id="gate-cf-register-btn" class="btn-save" style="background:linear-gradient(135deg, #16a34a, #15803d); display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 12px; border-radius:12px; font-size:0.96rem; font-weight:700; box-shadow:0 4px 12px rgba(22,163,74,0.28); cursor:pointer;">
+                    <i class="fas fa-user-plus"></i> <span data-translate-key="auth_register_btn">دروستکرنا هەژمارێ</span>
+                </button>
+            </div>
+
+            <!-- Guest Access Button -->
+            <button type="button" id="gate-guest-login-btn" class="btn-cancel" style="width:100%; padding:12px 16px; border-radius:12px; margin-bottom:10px; font-size:0.95rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(100,116,139,0.1); border:1.5px dashed rgba(100,116,139,0.45); color:var(--primary-text); cursor:pointer;">
+                <i class="fas fa-user-clock" style="color:var(--blue-accent);"></i> <span data-translate-key="gate_guest_btn">چوونا ژوور وەک مێڤان (دخول كضيف / بێ ئەکاونت)</span>
+            </button>
+
+            <!-- Dedicated Admin Entry Button -->
+            <button type="button" id="gate-admin-login-btn" class="btn-cancel" style="width:100%; padding:10px 16px; border-radius:12px; margin-bottom:12px; font-size:0.9rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(230,57,70,0.08); border:1px solid rgba(230,57,70,0.3); color:#e63946; cursor:pointer;">
+                <i class="fas fa-user-shield"></i> <span data-translate-key="nav_admin_panel">بەشێ ئەدمینی (چوونا ژوور یا ئەدمینی)</span>
+            </button>
+
+            <!-- Instant direct access fallback form -->
+            <div style="border-top:1px solid var(--border-color); padding-top:14px; text-align:start;">
+                <details style="cursor:pointer;">
+                    <summary style="font-size:0.83rem; color:var(--blue-accent); font-weight:600; outline:none;">
+                        <i class="fas fa-bolt"></i> <span data-translate-key="gate_fast_summary">چوونەژوورەوەی خێرا بەبێ تێپەڕەوشە (Direct Fast Sign-in)</span>
+                    </summary>
+                    <div style="background:rgba(0,0,0,0.02); border:1px solid var(--border-color); border-radius:10px; padding:12px; margin-top:8px;">
+                        <div class="form-group" style="text-align:start; margin-bottom:8px;">
+                            <label data-translate-key="gate_fast_name_lbl" style="font-size:0.82rem;">ناوی تەواو</label>
+                            <input type="text" id="gate-fast-name" data-translate-placeholder="gate_fast_name_ph" placeholder="ناوی خۆت بنووسە" style="font-size:0.88rem; padding:8px 10px;">
+                        </div>
+                        <div class="form-group" style="text-align:start; margin-bottom:10px;">
+                            <label data-translate-key="gate_fast_email_lbl" style="font-size:0.82rem;">ئیمەیل</label>
+                            <input type="email" id="gate-fast-email" data-translate-placeholder="gate_fast_email_ph" placeholder="example@gmail.com" style="font-size:0.88rem; padding:8px 10px;">
+                        </div>
+                        <button type="button" id="gate-fast-login-btn" class="btn-save" style="width:100%; padding:9px; font-size:0.88rem; background:linear-gradient(135deg, #007bff, #28a745); justify-content:center;">
+                            <i class="fas fa-arrow-left"></i> <span data-translate-key="gate_fast_btn">ڕاستەوخۆ دەستپێبکە</span>
+                        </button>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER (Personalized to user, admin hidden from normal users) -->
+    <div class="container" id="main-app-container" style="max-width: 1120px; display:none;">
+        <!-- Hidden compatibility hooks for main-script / index-script -->
+        <button id="settings-toggle-btn" type="button" style="display:none;" aria-hidden="true"></button>
+        <button id="auth-action-btn" type="button" style="display:none;" aria-hidden="true"></button>
+
+        <!-- Role & Auth Status Bar (Clean Single-Row Header + Collapsible Menu Drawer) -->
+        <div class="role-status-bar" id="role-status-bar">
+            <div class="home-header-row">
+                <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                    <!-- Personalized User Profile Card -->
+                    <div id="personalized-user-card" style="display:flex; align-items:center; gap:10px; cursor:pointer; min-width:0;" data-translate-title="edit_profile_title" title="کلیک بکە بۆ دەستکاریکردنی پرۆفایل">
+                        <img id="top-user-avatar" src="" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--blue-accent); display:block; background:#e9ecef; flex-shrink:0;">
+                        <div style="text-align:start; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong id="top-user-name" style="font-size:0.94rem; color:var(--primary-text);" data-translate-key="full_name">بەکارهێنەر</strong>
+                                <span class="role-badge-pill" id="home-role-badge">
+                                    <i class="fas fa-user-graduate"></i> <span id="home-role-text" data-translate-key="student_role">قوتابی</span>
+                                </span>
+                                <span id="home-lang-indicator" style="font-size:0.74rem; background:rgba(37,99,235,0.08); color:var(--blue-accent); padding:2px 8px; border-radius:10px; font-weight:600;">باهدینی</span>
+                            </div>
+                            <div id="top-user-bio" style="font-size:0.76rem; color:var(--secondary-text); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; unicode-bidi:plaintext; text-align:start;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clean In-Flow Topbar Controls -->
+                <div class="home-topbar-controls">
+                    <div class="language-selector-icon">
+                        <button type="button" id="lang-toggle-btn" class="home-icon-btn" data-translate-title="change_language_title" title="Guhertina Zimanî"><i class="fas fa-globe"></i></button>
+                        <div id="lang-menu" class="lang-menu">
+                            <button class="btn-lang-small" data-lang="ku_ba">بادینی</button>
+                            <button class="btn-lang-small" data-lang="ku_so">سۆرانی</button>
+                            <button class="btn-lang-small" data-lang="ar">العربية</button>
+                            <button class="btn-lang-small" data-lang="en">English</button>
+                            <button class="btn-lang-small" data-lang="syr">ܣܘܪܝܝܐ / سریانی</button>
+                        </div>
+                    </div>
+                    <button type="button" id="theme-toggle-btn" class="home-icon-btn" data-translate-title="change_theme_title" title="Guhertina Temayê">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button type="button" id="home-menu-toggle-btn" class="home-icon-btn" data-translate-title="menu_toggle_title" title="لیستا کاران و پۆلێن من" aria-expanded="false" aria-controls="home-actions-drawer">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Actions + Followed Grades Drawer (Hidden by default) -->
+            <div id="home-actions-drawer" style="display:none; width:100%; padding-top:12px; border-top:1px solid var(--border-color); flex-direction:column; gap:10px;">
+                <div class="role-status-actions">
+                    <button id="pending-teacher-verify-btn" class="btn-save drawer-full-row" style="display:none; background:#f59e0b; color:#fff; cursor:pointer;">
+                        <i class="fas fa-paper-plane"></i> <span data-translate-key="pending_verify_btn">نامە بۆ ئەدمینی (واتس ئاپ / تلگرام)</span>
+                    </button>
+                    <button id="edit-my-profile-btn" class="btn-cancel" data-translate-title="edit_profile_title" title="دەستکاریکردنی پرۆفایل">
+                        <i class="fas fa-user-edit"></i> <span data-translate-key="td_tab_profile">پرۆفایلی من</span>
+                    </button>
+                    <button id="open-settings-btn" class="btn-cancel">
+                        <i class="fas fa-sliders-h"></i> <span data-translate-key="nav_settings">ڕێکخستن</span>
+                    </button>
+                    <a href="teacher-dashboard.html" id="home-teacher-link" class="btn-save" style="display:none;">
+                        <i class="fas fa-chalkboard-teacher"></i> <span data-translate-key="nav_teacher_dashboard">پەناڵی مامۆستایان</span>
+                    </a>
+                    <a href="admin-panel.html" id="home-admin-link" class="btn-save" style="background:#ef4444; display:none;">
+                        <i class="fas fa-shield-alt"></i> <span data-translate-key="nav_admin_panel">بەشێ ئەدمینی</span>
+                    </a>
+                    <button id="btn-top-signout" class="btn-cancel drawer-full-row" style="background:rgba(239,68,68,0.08); color:#ef4444; border:1px solid rgba(239,68,68,0.22);" data-translate-title="logout" title="دەرچوون">
+                        <i class="fas fa-sign-out-alt"></i> <span data-translate-key="logout">دەرکەفتن</span>
+                    </button>
+                </div>
+
+                <!-- Followed Grades Indicator Banner (Inside Menu Drawer) -->
+                <div class="followed-banner" id="followed-grades-banner" style="display:none; margin:0;">
+                    <div>
+                        <strong style="color:var(--blue-accent); font-size:0.9rem;">
+                            <i class="fas fa-check-circle"></i> <span data-translate-key="followed_banner_title">پۆلێن من یێن هەلبژارتی:</span>
+                        </strong>
+                        <span id="followed-grades-names" style="margin-inline-start:6px; font-weight:700; font-size:0.9rem;"></span>
+                        <div data-translate-key="followed_banner_desc" style="font-size:0.78rem; color:var(--secondary-text); margin-top:3px; line-height:1.45;">
+                            تنێ ئەو پۆل دهێنە نیشاندان یێن تە هەلبژارتین. بۆ زێدەکرنا پۆلێن دی بچۆ ناڤ زەبتێ.
+                        </div>
+                    </div>
+                    <div class="followed-banner-actions">
+                        <button id="edit-followed-grades-btn" class="btn-save" style="padding:8px 12px; font-size:0.8rem; min-height:40px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                            <i class="fas fa-plus-circle"></i> <span data-translate-key="edit_followed_btn">زێدەکرن / گۆڕین</span>
+                        </button>
+                        <button id="show-all-grades-toggle" class="btn-cancel" data-translate-key="show_all_grades_btn" style="padding:8px 12px; font-size:0.8rem; min-height:40px; display:inline-flex; align-items:center; justify-content:center;">
+                            هەموو پۆلەکان
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Selection Section Title -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; text-align:start;">
+            <div>
+                <h2 id="grades-section-title" style="margin:0 0 4px; font-size:1.35rem;">
+                    <i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> <span data-translate-key="your_grade_title">پۆلێن من یێن خواندنێ</span>
+                </h2>
+                <p id="grades-section-subtitle" data-translate-key="hero_greeting" style="margin:0; color:var(--secondary-text); font-size:0.86rem;">
+                    پۆلا خۆ ڤەکە داکو بابەت و مامۆستا و وانەیێن وێ ببینی
+                </p>
+            </div>
+            <span style="font-size:0.85rem; color:var(--secondary-text);" id="total-visible-grades-count"></span>
+        </div>
+
+        <!-- Filter Pills for Grades (Visible when browsing all grades) -->
+        <div class="grade-filters" id="grade-level-filters" style="display:none;">
+            <button class="g-filter-btn active" data-filter="all" data-translate-key="posts_filter_all">هەمی پۆل</button>
+            <button class="g-filter-btn" data-filter="kindergarten" data-translate-key="stage_kg">باخچە</button>
+            <button class="g-filter-btn" data-filter="primary" data-translate-key="stage_primary">سەرەتایی (١ تا ٦)</button>
+            <button class="g-filter-btn" data-filter="middle" data-translate-key="stage_intermediate">ناوەندی (٧ تا ٩)</button>
+            <button class="g-filter-btn" data-filter="high" data-translate-key="stage_high">ئامادەیی (١٠ تا ١٢)</button>
+            <button class="g-filter-btn" data-filter="university" style="border-color: rgba(114, 9, 183, 0.4);"><i class="fas fa-university" style="color:#7209b7;"></i> <span data-translate-key="stage_university">زانکۆ و پەیمانگەکان</span></button>
+        </div>
+
+        <!-- ALL GRADES GRID (Filtered strictly by student followed preferences) -->
+        <div class="grades-grid" id="grades-grid-container">
+            <!-- Dynamically populated from GRADES_CONFIG -->
+        </div>
+
+        <!-- SECONDARY TOOLS ACCORDION (Tucked cleanly below so selected grades remain the focus) -->
+        <details id="secondary-tools-accordion" class="secondary-tools-accordion">
+            <summary>
+                <span><i class="fas fa-th-large" style="color:var(--blue-accent); margin-inline-end:8px;"></i> <span data-translate-key="secondary_tools_summary">بەش و ئامرازێن دی یێن فێربوونێ (ڕێبەری زانکۆ و وەرگرتن، پەرتووک، پۆست، حاسیبە...)</span></span>
+                <i class="fas fa-chevron-down" style="color:var(--secondary-text); font-size:0.85rem;"></i>
+            </summary>
+            <div style="padding-top:16px;">
+        <!-- ADDITIONAL APP FEATURES (Original features preserved) -->
+        <div style="text-align:start; margin: 4px 0 15px;">
+            <h3 style="margin:0 0 4px; font-size:1.2rem;">
+                <i class="fas fa-th-large" style="color:#8A2BE2;"></i> <span data-translate-key="secondary_tools_title">بەش و ئامرازێن دی یێن فێربوونێ</span>
+            </h3>
+            <p data-translate-key="secondary_tools_desc" style="margin:0; color:var(--secondary-text); font-size:0.85rem;">
+                ڕێبەری زانکۆ و وەرگرتن، پەرتووک، پۆستێن گشتی، حاسیبە، و سابورە
+            </p>
+        </div>
+
+        <main class="action-links" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+            <a href="university.html" class="action-card" style="border-inline-start-color: #7209b7; background: linear-gradient(135deg, var(--surface-color), rgba(114, 9, 183, 0.06));">
+                <i class="fas fa-university" style="color: #7209b7;"></i>
+                <h3 style="color:#7209b7;" data-translate-key="nav_university_guide">ڕێبەری زانکۆ و وەرگرتن</h3>
+                <p data-translate-key="univ_calc_title">کۆنمرە (معەدل) و سەرجەم بەشەکانی زانکۆ و پەیمانگەکان</p>
+            </a>
+            <a href="book.html?pola=12" class="action-card purple">
+                <i class="fas fa-book-open"></i>
+                <h3 data-translate-key="book_card_title">پەرتووکا کیمیایێ</h3>
+                <p data-translate-key="book_card_desc_short">پەرتووکێ ب شێوازێ ئەلیکترۆنی بخوینە</p>
+            </a>
+            <a href="posts.html" class="action-card" style="border-inline-start-color: #fd7e14;">
+                <i class="fas fa-newspaper" style="color: #fd7e14;"></i>
+                <h3 data-translate-key="public_posts_title">پوستێن گشتی</h3>
+                <p data-translate-key="public_posts_desc">بابەت و ئاگەهداريێن گشتی</p>
+            </a>
+            <a href="calculated.html" class="action-card" style="border-inline-start-color: #00b4d8;">
+                <i class="fas fa-calculator" style="color: #00b4d8;"></i>
+                <h3 data-translate-key="calc_card_title">حاسیبەی زانستی Casio</h3>
+                <p data-translate-key="calc_card_desc">حاسیبەی پێشکەفتی بۆ کیمیا و بیرکاری</p>
+            </a>
+            <a href="board.html" class="action-card" style="border-inline-start-color: #28a745;">
+                <i class="fas fa-chalkboard" style="color: #28a745;"></i>
+                <h3 data-translate-key="board_card_title">سابورە (Whiteboard)</h3>
+                <p data-translate-key="board_card_desc">تەختەی سپی بۆ شیکارکرن و وێنەکێشان</p>
+            </a>
+            <a href="chat.html" class="action-card" style="border-inline-start-color: #e63946;">
+                <i class="fas fa-headset" style="color: #e63946;"></i>
+                <h3 data-translate-key="support_card_title">پشتەڤانی</h3>
+                <p data-translate-key="support_card_desc">ل گەل ماموستایێ خۆ باخڤە</p>
+            </a>
+        </main>
+            </div>
+        </details>
+
+        <!-- Footer -->
+        <footer class="contact-footer">
+            <h3 id="footer-title" data-translate-key="contact_footer_title">بۆ پسیار و پێشنیاران</h3>
+            <p id="footer-description" data-translate-key="contact_footer_desc">دشێی ب ڕێکا ڤان لینکان پەیوەندیێ ب من بکەی:</p>
+            <div class="social-icons" id="social-icons"></div>
+            <p class="copyright" data-translate-key="copyright_text">© 2024 | هەمی ماف پاراستینە</p>
+        </footer>
+    </div>
+    
+    <!-- 1. ROLE SELECTION MODAL -->
+    <div id="role-selection-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 480px; text-align:start;">
+            <h2 data-translate-key="role_modal_title" style="margin: 0 0 6px; font-size: 1.4rem; text-align:center;">بەخێربێیت! تۆ چ بەکارهێنەری؟</h2>
+            <p data-translate-key="role_modal_desc" style="margin: 0 0 20px; color: var(--secondary-text); font-size: 0.9rem; text-align:center;">
+                تکایە ڕۆڵێ خۆ هەڵبژێرە بۆ بەردەوامبوون لە ماڵپەڕدا
+            </p>
+
+            <!-- Option 1: Student -->
+            <div class="role-option-card" id="choose-student-btn">
+                <div class="role-icon-box" style="background:rgba(40,167,69,0.15); color:#28a745;">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div style="flex:1;">
+                    <h3 data-translate-key="role_student_card_title" style="margin:0 0 4px; font-size:1.15rem; color:#28a745;">ئەز قوتابیمە (Student)</h3>
+                    <p data-translate-key="role_student_card_desc" style="margin:0; font-size:0.85rem; color:var(--secondary-text);">
+                        هەڵبژاردنی ئەو پۆلانەی تۆ دەیانخوێنیت، بینینی مامۆستایان، مەلزەمە، ڤیدیۆ و تاقیکردنەوە.
+                    </p>
+                </div>
+                <i class="fas fa-chevron-left" style="color:var(--secondary-text);"></i>
+            </div>
+
+            <!-- Option 2: Teacher -->
+            <div class="role-option-card" id="choose-teacher-btn">
+                <div class="role-icon-box" style="background:rgba(0,123,255,0.15); color:var(--blue-accent);">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div style="flex:1;">
+                    <h3 data-translate-key="role_teacher_card_title" style="margin:0 0 4px; font-size:1.15rem; color:var(--blue-accent);">ئەز مامۆستامە (Teacher)</h3>
+                    <p data-translate-key="role_teacher_card_desc" style="margin:0; font-size:0.85rem; color:var(--secondary-text);">
+                        تۆمارکردنی ناڤ لە لیستی مامۆستایان، ئەپلودکرنی مەلزەمە، پاوەرپوینت، یوتیوب، و پرسیار.
+                    </p>
+                </div>
+                <i class="fas fa-chevron-left" style="color:var(--secondary-text);"></i>
+            </div>
+
+            <div style="text-align:center; margin-top:15px;">
+                <button type="button" id="close-role-modal-btn" data-translate-key="close" class="btn-cancel" style="padding:6px 20px; font-size:0.85rem;">
+                    داخستن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. STUDENT GRADE SELECTION ONBOARDING MODAL -->
+    <div id="student-grades-modal" class="modal-overlay" style="z-index:999999;">
+        <div class="modal-content" style="max-width: 560px; text-align:start; border-radius: 22px;">
+            <div style="text-align:center; margin-bottom:14px;">
+                <div style="width:58px; height:58px; border-radius:16px; background:rgba(37,99,235,0.12); color:var(--blue-accent); display:inline-flex; align-items:center; justify-content:center; font-size:1.65rem; margin-bottom:10px;">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h2 data-translate-key="onboard_title" style="margin:0 0 6px; font-size:1.35rem; font-weight:800;">بەخێربێی! پۆلێن خۆ هەلبژێرە</h2>
+                <p data-translate-key="onboard_subtitle" style="margin:0; color:var(--secondary-text); font-size:0.88rem; line-height:1.5;">
+                    ئەو پۆلێن تە دڤێت ل لاپەڕێ سەرەکی بهێن هەلبژێرە — پاشان تنێ ئەو پۆل دێ ل سەرەکی دەرکەڤن و هەرگاڤ دشێی د زەبتێ دا پۆلێن دی زێدە بکەی.
+                </p>
+            </div>
+
+            <!-- Compact Student Avatar Picker for New Students / Guests -->
+            <div id="onboard-avatar-box" style="background:var(--background-color); border:1px solid var(--border-color); border-radius:14px; padding:10px 12px; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                    <img id="onboard-avatar-preview" src="" alt="" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid var(--blue-accent); background:var(--surface-color); flex-shrink:0;">
+                    <div>
+                        <div data-translate-key="onboard_avatar_title" style="font-weight:700; font-size:0.84rem; color:var(--primary-text);">وێنێ پرۆفایلێ خۆ هەلبژێرە</div>
+                        <div data-translate-key="onboard_avatar_sub" style="font-size:0.74rem; color:var(--secondary-text);">لوگۆ و ئاڤاتارێن تایبەت ب قوتابییان</div>
+                    </div>
+                </div>
+                <div id="onboard-student-avatar-gallery"></div>
+            </div>
+
+            <!-- Quick Presets -->
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" class="btn-lang-small preset-grades-btn" data-preset="high" data-translate-key="preset_high" style="width:auto; border:1px solid var(--border-color); font-size:0.8rem;">ئامادەیی (١٠، ١١، ١٢)</button>
+                <button type="button" class="btn-lang-small preset-grades-btn" data-preset="middle" data-translate-key="preset_middle" style="width:auto; border:1px solid var(--border-color); font-size:0.8rem;">ناوەندی (٧، ٨، ٩)</button>
+                <button type="button" class="btn-lang-small preset-grades-btn" data-preset="primary" data-translate-key="preset_primary" style="width:auto; border:1px solid var(--border-color); font-size:0.8rem;">سەرەتایی (١ تا ٦)</button>
+                <button type="button" class="btn-lang-small preset-grades-btn" data-preset="all" data-translate-key="preset_all" style="width:auto; border:1px solid var(--border-color); font-size:0.8rem;">هەموو پۆلەکان</button>
+            </div>
+
+            <!-- Checkbox list of all grades -->
+            <div class="grade-checkbox-grid" id="onboard-grades-grid">
+                <!-- Injected dynamically -->
+            </div>
+
+            <!-- Immediate High School Branch Picker (appears as soon as 10, 11, or 12 is checked) -->
+            <div id="onboard-branch-block" class="high-branch-picker-block"></div>
+
+            <div id="onboard-dept-block" style="display:none; margin-top:12px; padding:12px; border:1px solid rgba(114,9,183,0.35); background:rgba(114,9,183,0.06); border-radius:12px;">
+                <label style="font-weight:800; font-size:0.9rem; display:block; margin-bottom:8px; color:#7209b7;">
+                    <i class="fas fa-university"></i> <span data-translate-key="dept_pick_label">زانکۆ یان پەیمانگەها خۆ هەلبژێرە، پاش بەشێ خۆ دیار بکە (پێدڤییە)</span>
+                </label>
+                <div id="onboard-univ-dept-picker"></div>
+                <select id="onboard-dept-select" style="display:none;"></select>
+                <p data-translate-key="dept_pick_desc" style="margin:8px 0 0; font-size:0.78rem; color:var(--secondary-text);">تەنێ ئەڤ بەشە دێ ل لاپەڕێ زانکۆیێ بۆ تە دیار بیت؛ هەرگاڤ دشێی ل وێرە بەشەکێ دی زێدە بکەی.</p>
+            </div>
+
+            <div class="form-actions" style="margin-top:16px; flex-direction:column; gap:10px;">
+                <button type="button" id="save-student-grades-btn" class="btn-save" style="width:100%; padding:13px; font-size:1rem; font-weight:700; border-radius:12px;">
+                    <i class="fas fa-check-circle"></i> <span data-translate-key="onboard_save_btn">پاشکەوتکرن و نیشاندانا پۆلێن من</span>
+                </button>
+                <button type="button" id="onboard-open-auth-btn" class="btn-cancel" style="width:100%; padding:9px; font-size:0.84rem; border-radius:10px; background:transparent; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    <i class="fas fa-user-lock"></i> <span data-translate-key="onboard_auth_link">هەژمارت هەیە یان مامۆستا / ئەدمینی؟ چوونا ژوور</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 520px; text-align:start;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <h2 style="margin:0; font-size:1.3rem;">
+                    <i class="fas fa-cog" style="color:var(--blue-accent);"></i> <span data-translate-key="settings_modal_title">ڕێکخستنێن گشتی یێن بەرنامەی</span>
+                </h2>
+                <button type="button" class="close-doc-btn" id="close-settings-btn">&times;</button>
+            </div>
+
+            <!-- Section 1: Followed Grades -->
+            <div style="margin-bottom:20px;">
+                <label style="font-weight:bold; font-size:0.95rem; display:block; margin-bottom:6px;">
+                    <i class="fas fa-user-check" style="color:#28a745;"></i> <span data-translate-key="settings_grades_lbl">پۆلێن من یێن دڵخواز (پۆلەکانی سەرەکی):</span>
+                </label>
+                <p data-translate-key="settings_grades_desc" style="margin:0 0 10px; font-size:0.8rem; color:var(--secondary-text);">
+                    دەتوانیت هەرکاتێک بێت پۆلە دڵخوازەکانت کەم یان زیاد بکەیت:
+                </p>
+                <div class="grade-checkbox-grid" id="settings-grades-grid">
+                    <!-- Populated dynamically -->
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button type="button" id="settings-check-all-btn" data-translate-key="settings_check_all" class="btn-lang-small">هەڵبژاردنی هەموو پۆلەکان</button>
+                    <button type="button" id="settings-check-high-btn" data-translate-key="settings_check_high" class="btn-lang-small">تەنێ ئامادەیی</button>
+                </div>
+
+                <!-- Immediate High School Branch Picker (appears as soon as 10, 11, or 12 is checked) -->
+                <div id="settings-branch-block" class="high-branch-picker-block"></div>
+
+                <div id="settings-dept-block" style="display:none; margin-top:12px; padding:12px; border:1px solid rgba(114,9,183,0.35); background:rgba(114,9,183,0.06); border-radius:12px;">
+                    <label style="font-weight:800; font-size:0.9rem; display:block; margin-bottom:8px; color:#7209b7;">
+                        <i class="fas fa-university"></i> <span data-translate-key="dept_pick_label">زانکۆ یان پەیمانگەها خۆ هەلبژێرە، پاش بەشێ خۆ دیار بکە (پێدڤییە)</span>
+                    </label>
+                    <div id="settings-univ-dept-picker"></div>
+                    <select id="settings-dept-select" style="display:none;"></select>
+                    <p data-translate-key="dept_pick_desc" style="margin:8px 0 0; font-size:0.78rem; color:var(--secondary-text);">تەنێ ئەڤ بەشە دێ ل لاپەڕێ زانکۆیێ بۆ تە دیار بیت؛ هەرگاڤ دشێی ل وێرە بەشەکێ دی زێدە بکەی.</p>
+                </div>
+            </div>
+
+            <!-- Section 2: Language Filtering -->
+            <div style="margin-bottom:20px; border-top:1px solid var(--border-color); padding-top:15px;">
+                <label style="font-weight:bold; font-size:0.95rem; display:block; margin-bottom:6px;">
+                    <i class="fas fa-globe" style="color:var(--blue-accent);"></i> <span data-translate-key="choose_language">زمانێ بەرنامەی و مامۆستایان:</span>
+                </label>
+                <p style="margin:0 0 10px; font-size:0.8rem; color:var(--secondary-text);" data-translate-key="publish_lang_hint">
+                    هەر زمانێک هەڵبژێریت، تەنێ مامۆستا و بابەتەکانی ئەو زمانە دەردەکەون:
+                </p>
+                <div class="lang-radio-grid" id="settings-lang-grid">
+                    <div class="lang-radio-box" data-lang="ku_ba">
+                        <input type="radio" name="set_lang" value="ku_ba" id="lang_ba">
+                        <label for="lang_ba" style="cursor:pointer;">کوردی (بادینی)</label>
+                    </div>
+                    <div class="lang-radio-box" data-lang="ku_so">
+                        <input type="radio" name="set_lang" value="ku_so" id="lang_so">
+                        <label for="lang_so" style="cursor:pointer;">کوردی (سۆرانی)</label>
+                    </div>
+                    <div class="lang-radio-box" data-lang="ar">
+                        <input type="radio" name="set_lang" value="ar" id="lang_ar">
+                        <label for="lang_ar" style="cursor:pointer;">العربية</label>
+                    </div>
+                    <div class="lang-radio-box" data-lang="en">
+                        <input type="radio" name="set_lang" value="en" id="lang_en">
+                        <label for="lang_en" style="cursor:pointer;">English</label>
+                    </div>
+                    <div class="lang-radio-box" data-lang="syr">
+                        <input type="radio" name="set_lang" value="syr" id="lang_syr">
+                        <label for="lang_syr" style="cursor:pointer;">ܣܘܪܝܝܐ (سریانی)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Theme -->
+            <div style="margin-bottom:20px; border-top:1px solid var(--border-color); padding-top:15px;">
+                <label style="font-weight:bold; font-size:0.95rem; display:block; margin-bottom:6px;">
+                    <i class="fas fa-palette" style="color:#fd7e14;"></i> <span data-translate-key="settings_theme_lbl">شێوازی ڕووکار:</span>
+                </label>
+                <div style="display:flex; gap:10px;">
+                    <button type="button" class="btn-cancel" id="set-light-theme-btn" style="flex:1;">
+                        <i class="fas fa-sun"></i> <span data-translate-key="theme_light">ڕووناک (Light)</span>
+                    </button>
+                    <button type="button" class="btn-cancel" id="set-dark-theme-btn" style="flex:1;">
+                        <i class="fas fa-moon"></i> <span data-translate-key="theme_dark">تاریک (Dark)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-actions" style="margin-top:20px;">
+                <button type="button" id="save-all-settings-btn" class="btn-save" style="width:100%; padding:12px;">
+                    <i class="fas fa-save"></i> <span data-translate-key="settings_save_all">پاشکەفتنا ڕێکخستنان</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. TEACHER ONBOARDING MODAL -->
+    <div id="teacher-register-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 450px; text-align:start;">
+            <h2 class="modal-header" data-translate-key="teacher_reg_title">تۆمارکرنی ناڤی مامۆستا</h2>
+            <p data-translate-key="teacher_reg_desc" style="margin:0 0 15px; color:var(--secondary-text); font-size:0.85rem;">
+                ناڤێ تە دێ چیتە ناڤ لیستی فەرمی یێ مامۆستایان بۆ ئەو پۆلێن تۆ هەڵدەبژێریت.
+            </p>
+            <form id="teacher-register-form">
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="teacher_reg_name_lbl">ناڤێ سێ قۆڵی</label>
+                    <input type="text" id="reg-teacher-name" data-translate-placeholder="teacher_reg_name_ph" placeholder="بۆ نموونە: م. حسێن ئەکرەم زێباری" required>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="teacher_reg_subject_lbl">وانە (بابەت)</label>
+                    <input type="text" id="reg-teacher-subject" data-translate-placeholder="teacher_reg_subject_ph" placeholder="کیمیا، فیزیا، بیرکاری، ئینگلیزی..." required>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="select_publish_lang">زمانێ وانەگۆتنێ (پێدڤییە) *</label>
+                    <select id="reg-teacher-lang" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <option value="" data-translate-key="select_publish_lang">— زمانێ وانەگۆتنێ هەلبژێرە —</option>
+                        <option value="ku_ba">کوردی (بادینی)</option>
+                        <option value="ku_so">کوردی (سۆرانی)</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="teacher_reg_contact_lbl">ئیمەیل یان ژمارا مۆبایلێ</label>
+                    <input type="text" id="reg-teacher-contact" data-translate-placeholder="teacher_reg_contact_ph" placeholder="0750... یان example@gmail.com">
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="teacher_reg_grades_lbl">پۆلێن تۆ وانە تێدا دەڵێیتەوە</label>
+                    <select id="reg-teacher-grades" multiple style="width:100%; height:90px; padding:6px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <option value="12" selected>پۆلا ١٢</option>
+                        <option value="11" selected>پۆلا ١١</option>
+                        <option value="10" selected>پۆلا ١٠</option>
+                        <option value="9">پۆلا ٩</option>
+                        <option value="8">پۆلا ٨</option>
+                        <option value="7">پۆلا ٧</option>
+                        <option value="6">پۆلا ٦</option>
+                        <option value="5">پۆلا ٥</option>
+                        <option value="4">پۆلا ٤</option>
+                        <option value="3">پۆلا ٣</option>
+                        <option value="2">پۆلا ٢</option>
+                        <option value="1">پۆلا ١</option>
+                        <option value="kg">باخچەی ساوایان</option>
+                    </select>
+                    <small data-translate-key="teacher_reg_grades_hint" style="color:var(--secondary-text);">دشێی چەند پۆلەکا پێکڤە هەلبژێری.</small>
+                </div>
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" data-translate-key="teacher_reg_submit" class="btn-save">چوونە ناڤ پەناڵی مامۆستا</button>
+                    <button type="button" id="close-teacher-reg-btn" data-translate-key="close" class="btn-cancel">داخستن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. EDIT PAGE MODAL (Original) -->
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal-content">
+             <h2 data-translate-key="edit_modal_title">گوهۆرینا زانیاریێن لاپەڕی</h2>
+             <form id="edit-form">
+                <div class="form-group"><label data-translate-key="main_name">ناڤێ سەرەکی</label><input type="text" id="edit-profile-name"></div>
+                <div class="form-group"><label data-translate-key="secondary_title">ناڤونیشانێ دووێ</label><input type="text" id="edit-profile-title"></div>
+                <div class="form-group"><label data-translate-key="username">یوزەرنەیم</label><input type="text" id="edit-profile-username"></div><hr>
+                <div class="form-group"><label data-translate-key="footer_title">ناڤونیشانێ بەشێ بنی</label><input type="text" id="edit-footer-title"></div>
+                <div class="form-group"><label data-translate-key="footer_desc">کورتەیا بەشێ بنی</label><input type="text" id="edit-footer-desc"></div>
+                <div class="form-group">
+                    <label data-translate-key="social_links">لینکێن سوسیال میدیایێ</label>
+                    <input type="url" id="social-facebook" data-translate-placeholder="facebook_link_placeholder" placeholder="لینکێ فەیسبوکی">
+                    <input type="url" id="social-instagram" data-translate-placeholder="instagram_link_placeholder" placeholder="لینکێ ئینستاگرامی" style="margin-top: 5px;">
+                    <input type="url" id="social-telegram" data-translate-placeholder="telegram_link_placeholder" placeholder="لینکێ تێلێگرامی" style="margin-top: 5px;">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" data-translate-key="save">پاشکەفتن</button>
+                    <button type="button" id="modalCloseBtn" class="btn-cancel" data-translate-key="close">داخستن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. LOGIN MODAL -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+             <h2 class="modal-header" data-translate-key="admin_login_title">چوونا ژوور یا ئەدمینی</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="email" data-translate-key="email">ئیمەیل</label>
+                    <input type="email" id="email" value="Hussein.zebary.chemistry96@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password" data-translate-key="password">تێپەڕەوشە</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <p id="login-error" class="error-text"></p>
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" data-translate-key="login">چوونا ژوور</button>
+                    <button type="button" id="login-cancel-btn" class="btn-cancel" data-translate-key="close">داخستن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- PROFILE SETUP MODAL -->
+    <div id="profile-setup-modal" class="modal-overlay" style="display:none; z-index:999999;">
+        <div class="modal-content" style="max-width:520px; text-align:start; border-radius:24px; box-shadow:0 25px 70px rgba(0,0,0,0.6); padding:28px 24px; position:relative;">
+            <button type="button" id="close-profile-setup-btn" class="close-doc-btn" style="display:none; position:absolute; top:16px; inset-inline-end:16px; width:34px; height:34px; border-radius:50%; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:1.15rem; cursor:pointer; align-items:center; justify-content:center;" data-translate-title="close" title="داخستن">&times;</button>
+            <div style="text-align:center; margin-bottom:18px;">
+                <div style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, rgba(0,123,255,0.15), rgba(40,167,69,0.15)); color:var(--blue-accent); display:inline-flex; align-items:center; justify-content:center; font-size:1.8rem; margin-bottom:8px; border:2px solid rgba(0,123,255,0.3);">
+                    <i class="fas fa-id-badge"></i>
+                </div>
+                <h2 data-translate-key="profile_setup_title" style="margin:0 0 6px; font-size:1.45rem; color:var(--primary-text); font-weight:800;">
+                    تەواوکرنا پرۆفایلی
+                </h2>
+                <p data-translate-key="profile_setup_desc" style="margin:0; font-size:0.86rem; color:var(--secondary-text);">
+                    تکایە ڕۆڵ، وێنە، تێبینی و ڕێکخستنێن AI یێن خۆ ل ڤێرە بنڤیسە
+                </p>
+            </div>
+
+            <!-- 1. Are you Teacher or Student? -->
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:bold; font-size:0.92rem; display:block; margin-bottom:8px;">
+                    <i class="fas fa-user-tag" style="color:var(--blue-accent);"></i> <span data-translate-key="profile_role_q">ڕۆڵێ تە چیە؟</span>
+                </label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="profile-role-card active" id="profile-role-student-card" style="border:2px solid #28a745; background:rgba(40,167,69,0.08); border-radius:14px; padding:14px 10px; cursor:pointer; text-align:center; transition:all 0.2s;">
+                        <input type="radio" name="profile_role_radio" value="student" id="role-rad-student" checked style="display:none;">
+                        <i class="fas fa-user-graduate" style="font-size:2rem; color:#28a745; display:block; margin-bottom:6px;"></i>
+                        <strong data-translate-key="profile_student_card" style="color:var(--primary-text); font-size:0.95rem; display:block;">ئەز قوتابیمە</strong>
+                        <span data-translate-key="student_role" style="font-size:0.75rem; color:var(--secondary-text);">قوتابی</span>
+                    </div>
+                    <div class="profile-role-card" id="profile-role-teacher-card" style="border:2px solid var(--border-color); background:var(--surface-color); border-radius:14px; padding:14px 10px; cursor:pointer; text-align:center; transition:all 0.2s;">
+                        <input type="radio" name="profile_role_radio" value="teacher" id="role-rad-teacher" style="display:none;">
+                        <i class="fas fa-chalkboard-teacher" style="font-size:2rem; color:#8A2BE2; display:block; margin-bottom:6px;"></i>
+                        <strong data-translate-key="profile_teacher_card" style="color:var(--primary-text); font-size:0.95rem; display:block;">ئەز مامۆستامە</strong>
+                        <span data-translate-key="teacher_role" style="font-size:0.75rem; color:var(--secondary-text);">مامۆستا</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1b. Teacher Extra Fields (Shown only when Teacher role selected) -->
+            <div id="profile-teacher-fields" style="display:none; background:rgba(138,43,226,0.06); border:1.5px solid rgba(138,43,226,0.25); border-radius:14px; padding:14px; margin-bottom:16px;">
+                <div style="font-size:0.84rem; color:#7209b7; font-weight:700; margin-bottom:10px; line-height:1.5;">
+                    <i class="fas fa-shield-alt"></i> <span data-translate-key="profile_teacher_notice">بۆ وەرگرتن وەک مامۆستا، پشتی تۆمارکرنێ دێ نامەیەکێ ب ڕێکا واتس ئاپ یان تلگرام بۆ ئەدمینی (07501990353) هنێری.</span>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <label data-translate-key="profile_subject_lbl" style="font-weight:bold; font-size:0.84rem; display:block; margin-bottom:4px;">وانە / بابەت:</label>
+                        <input type="text" id="profile-teacher-subject" value="کیمیا (Chemistry)" data-translate-placeholder="profile_subject_ph" placeholder="کیمیا، فیزیا، دەرمانزانی..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label data-translate-key="profile_phone_lbl" style="font-weight:bold; font-size:0.84rem; display:block; margin-bottom:4px;">ژمارا مۆبایلێ (واتس ئاپ):</label>
+                        <input type="tel" id="profile-teacher-phone" placeholder="0750..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem; box-sizing:border-box; direction:ltr; text-align:start;">
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label for="profile-teacher-lang" style="font-weight:bold; font-size:0.84rem; display:block; margin-bottom:4px;" data-translate-key="td_teacher_lang_label">زمانێ وانەگۆتنا مامۆستای (پێدڤییە) *</label>
+                    <select id="profile-teacher-lang" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem; box-sizing:border-box;">
+                        <option value="" data-translate-key="select_publish_lang">— زمانێ وانەگۆتنێ هەلبژێرە —</option>
+                        <option value="ku_ba">کوردی (بادینی)</option>
+                        <option value="ku_so">کوردی (سۆرانی)</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                    </select>
+                </div>
+                <div style="border-top:1px dashed rgba(138,43,226,0.25); padding-top:10px;">
+                    <label style="font-weight:bold; font-size:0.84rem; display:block; margin-bottom:6px; color:#7209b7;">
+                        <i class="fas fa-university"></i> <span data-translate-key="profile_scope_lbl">قۆناغ و بەشێ خواندنێ هەلبژێرە (ئەدمین دێ پەسەند کەت):</span>
+                    </label>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                        <label style="display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.78rem; font-weight:700; cursor:pointer;">
+                            <input type="checkbox" id="profile-inst-school" checked> <span data-translate-key="scope_school">قوتابخانە</span>
+                        </label>
+                        <label style="display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.78rem; font-weight:700; cursor:pointer;">
+                            <input type="checkbox" id="profile-inst-university"> <span data-translate-key="scope_university">زانکۆ</span>
+                        </label>
+                        <label style="display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.78rem; font-weight:700; cursor:pointer;">
+                            <input type="checkbox" id="profile-inst-institute"> <span data-translate-key="scope_institute">پەیمانگا</span>
+                        </label>
+                    </div>
+                    <div id="profile-school-grades-list" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;"></div>
+                    <div id="profile-teacher-branch-block" class="high-branch-picker-block" style="margin-top:8px; margin-bottom:8px; padding:10px 12px;"></div>
+                    <div id="profile-univ-depts-wrap" style="display:none; max-height:125px; overflow-y:auto; padding:7px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); margin-bottom:6px;"></div>
+                    <div id="profile-inst-depts-wrap" style="display:none; max-height:110px; overflow-y:auto; padding:7px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);"></div>
+                </div>
+            </div>
+
+            <!-- 2. Profile Avatar: Random OR Upload -->
+            <div style="margin-bottom:18px; border-top:1px solid var(--border-color); padding-top:16px;">
+                <label style="font-weight:bold; font-size:0.92rem; display:block; margin-bottom:8px;">
+                    <i class="fas fa-camera" style="color:#fd7e14;"></i> <span data-translate-key="profile_avatar_lbl">وێنێ پرۆفایلی:</span>
+                </label>
+                <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+                    <div style="position:relative; width:82px; height:82px; flex-shrink:0;">
+                        <img id="profile-preview-avatar" src="" style="width:82px; height:82px; border-radius:50%; object-fit:cover; border:3px solid var(--blue-accent); box-shadow:0 4px 14px rgba(0,0,0,0.15); display:block; background:#e9ecef;">
+                    </div>
+                    <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="btn-random-avatar" class="btn-cancel" style="padding:8px 14px; font-size:0.83rem; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" data-translate-title="avatar_random_btn" title="وەرگرتنی وێنەیەکی عەشوایی">
+                                <i class="fas fa-dice" style="color:#8A2BE2;"></i> <span data-translate-key="avatar_random_btn">وێنێ عەشوایی</span>
+                            </button>
+                            <label for="profile-avatar-upload" class="btn-save" style="background:#007bff; padding:8px 14px; font-size:0.83rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin:0;">
+                                <i class="fas fa-cloud-upload-alt"></i> <span data-translate-key="avatar_upload_btn">ئەپلۆدکرنا وێنەی</span>
+                            </label>
+                            <input type="file" id="profile-avatar-upload" accept="image/*" style="display:none;">
+                        </div>
+
+                        <!-- Upload percentage bar for avatar -->
+                        <div id="avatar-upload-progress" style="display:none; margin-top:4px; background:rgba(0,123,255,0.06); border:1px solid rgba(0,123,255,0.2); border-radius:8px; padding:6px 10px;">
+                            <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:3px; color:var(--secondary-text);">
+                                <span data-translate-key="avatar_uploading">بارکرنا وێنەی...</span>
+                                <span id="avatar-upload-percent" style="font-weight:bold; color:var(--blue-accent); direction:ltr;">0%</span>
+                            </div>
+                            <div style="width:100%; height:7px; background:rgba(0,123,255,0.15); border-radius:4px; overflow:hidden;">
+                                <div id="avatar-upload-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #007bff, #28a745); transition:width 0.2s;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="profile-avatar-gallery" style="margin-top:12px;"></div>
+            </div>
+
+            <!-- 3. Name Input -->
+            <div style="margin-bottom:14px;">
+                <label style="font-weight:bold; font-size:0.92rem; display:block; margin-bottom:6px;">
+                    <i class="fas fa-user" style="color:var(--blue-accent);"></i> <span data-translate-key="profile_name_lbl">ناڤێ تەواو:</span>
+                </label>
+                <input type="text" id="profile-input-name" data-translate-placeholder="profile_name_ph" placeholder="ناوی خۆت بنووسە" required style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.92rem; box-sizing:border-box;">
+            </div>
+
+            <!-- 4. Note / Bio -->
+            <div style="margin-bottom:16px;">
+                <label style="font-weight:bold; font-size:0.92rem; display:block; margin-bottom:6px;">
+                    <i class="fas fa-pen-fancy" style="color:#28a745;"></i> <span data-translate-key="profile_bio_lbl">تێبینیەک یان کورتەیەک دەربارەی خۆ بنڤیسە:</span>
+                </label>
+                <textarea id="profile-input-bio" rows="2" data-translate-placeholder="profile_bio_ph" placeholder="بۆ نموونە: قوتابیێ پۆلا ١٢ یێ زانستی یان مامۆستایێ کیمیایێ..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem; box-sizing:border-box;"></textarea>
+            </div>
+
+            <!-- 5. Custom Gemini API Key & Model Settings -->
+            <div id="profile-ai-settings-card" style="background:rgba(0,180,216,0.05); border:1.5px solid rgba(0,180,216,0.32); border-radius:14px; padding:14px; margin-bottom:16px; text-align:start;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <span style="font-weight:800; color:var(--blue-accent); font-size:0.9rem; display:flex; align-items:center; gap:6px;">
+                        <i class="fas fa-cog"></i> <span data-translate-key="ai_cfg_title">ڕێکخستنێن تایبەت (کلیلێ API و هەلبژاردنا مۆدێلی Gemini)</span>
+                    </span>
+                    <div style="display:inline-flex; align-items:center; gap:6px;">
+                        <span id="profile-gemini-status" data-translate-key="ai_cfg_for_all" style="font-size:0.74rem; padding:2px 8px; border-radius:10px; background:rgba(0,180,216,0.12); color:#0284c7; font-weight:700;">بۆ هەموو بەشێن AI</span>
+                        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" data-translate-title="ai_cfg_get_key_title" title="وەرگرتنا کلیلێ Gemini API (Google AI Studio)" aria-label="Gemini API" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(2,132,199,0.14); color:#0284c7; border:1px solid rgba(2,132,199,0.3); text-decoration:none; font-size:0.76rem; flex-shrink:0;">
+                            <i class="fas fa-external-link-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label for="profile-gemini-key-input" data-translate-key="ai_cfg_key_lbl" style="font-size:0.83rem; font-weight:700; display:block; margin-bottom:5px;">
+                        کلیلێ تایبەتێ API (Custom Gemini API Key):
+                    </label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="password" id="profile-gemini-key-input" data-translate-placeholder="ai_cfg_key_ph" placeholder="AIzaSy... (Optional)" autocomplete="off" style="flex:1; padding:9px 11px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.85rem; direction:ltr; text-align:left; box-sizing:border-box;">
+                        <button type="button" id="profile-gemini-key-toggle" class="btn-cancel" style="padding:8px 11px; font-size:0.85rem; min-width:40px;" data-translate-title="ai_cfg_toggle_title" title="نیشاندان / ڤەشارتن">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label for="profile-gemini-model-select" data-translate-key="ai_cfg_model_lbl" style="font-size:0.83rem; font-weight:700; display:block; margin-bottom:5px;">
+                        مۆدێلی ژیریی دەستکرد (Gemini Model):
+                    </label>
+                    <select id="profile-gemini-model-select" style="width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.85rem; box-sizing:border-box;">
+                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Recommended)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast & Smart)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Advanced Reasoning)</option>
+                        <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (Ultra Fast)</option>
+                        <option value="gemini-4-argon">Gemini 4 Argon (Deep Analysis)</option>
+                    </select>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span data-translate-key="ai_cfg_hint" style="font-size:0.75rem; color:var(--secondary-text);">بۆ پرسیارکرن ژ AI، فلاش کارت و هەلبژارتنێن AI دهێتە بکارئینان</span>
+                    <button type="button" id="btn-save-profile-ai-only" class="btn-save" style="padding:6px 14px; font-size:0.82rem; background:#16a34a; border-color:#16a34a;">
+                        <i class="fas fa-save"></i> <span data-translate-key="ai_cfg_save_btn">پاشەکەوتکردنی ڕێکخستنان</span>
+                    </button>
+                </div>
+            </div>
+
+            <p id="profile-form-error" style="display:none; color:#dc3545; font-size:0.86rem; font-weight:700; margin:0 0 12px; text-align:start;"></p>
+
+            <div class="form-actions" style="display:flex; flex-direction:column; gap:10px;">
+                <button type="button" id="btn-save-profile" class="btn-save" style="width:100%; padding:12px; font-size:1rem; font-weight:bold; background:linear-gradient(135deg, #007bff, #28a745); justify-content:center; box-shadow:0 4px 16px rgba(0,123,255,0.3); border-radius:12px;">
+                    <i class="fas fa-check-circle"></i> <span data-translate-key="profile_save_btn">پاشەکەوتکرنا پرۆفایلی و دەستپێکرن</span>
+                </button>
+                <button type="button" id="profile-guest-skip-btn" class="btn-cancel" style="width:100%; padding:9px; font-size:0.88rem; border-radius:10px; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <i class="fas fa-user-clock"></i> <span data-translate-key="profile_guest_skip">چوونا ژوور وەک مێڤان (Guest)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEACHER VERIFICATION VIA WHATSAPP / TELEGRAM MODAL -->
+    <div id="teacher-whatsapp-verify-modal" class="modal-overlay" style="display:none; z-index:999999;">
+        <div class="modal-content" style="max-width:500px; text-align:start; border-radius:24px; box-shadow:0 25px 70px rgba(0,0,0,0.6); padding:28px 24px;">
+            <div style="text-align:center; margin-bottom:16px;">
+                <div style="width:68px; height:68px; border-radius:50%; background:rgba(245,158,11,0.14); color:#f59e0b; display:inline-flex; align-items:center; justify-content:center; font-size:2rem; margin-bottom:10px; border:2px solid rgba(245,158,11,0.35);">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h2 data-translate-key="verify_modal_title" style="margin:0 0 6px; font-size:1.35rem; color:var(--primary-text); font-weight:800;">
+                    داخوازییا بوونە مامۆستا هاتە تۆمارکرن ⏳
+                </h2>
+                <p data-translate-key="verify_modal_desc" style="margin:0; font-size:0.88rem; color:var(--secondary-text); line-height:1.6;">
+                    داکو پەناڵی مامۆستایان بۆ تە بهێتە ڤەکرن و ئەدمین وەک مامۆستا تە وەربگریت، تکایە نامەیەکێ ب ڕێکا واتس ئاپ یان تلگرام بۆ ئەدمینی بنێرە:
+                </p>
+            </div>
+
+            <!-- Admin Phone Badge -->
+            <div style="background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.22); border-radius:12px; padding:10px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div>
+                    <div data-translate-key="verify_phone_lbl" style="font-size:0.78rem; color:var(--secondary-text);">ژمارا ئەدمینێ گشتی:</div>
+                    <strong style="font-size:1.15rem; color:var(--blue-accent); direction:ltr; display:inline-block;">07501990353</strong>
+                </div>
+                <button type="button" id="copy-admin-phone-btn" class="btn-cancel" style="padding:6px 12px; font-size:0.82rem; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <i class="fas fa-copy"></i> <span data-translate-key="copy_btn">کۆپیکرن</span>
+                </button>
+            </div>
+
+            <!-- Pre-filled Message Preview -->
+            <div style="margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <label data-translate-key="verify_msg_lbl" style="font-size:0.84rem; font-weight:700; color:var(--primary-text);">دەقێ نامەیێ (دێ ئۆتۆماتیکی چیتە ناڤ نامێ):</label>
+                    <button type="button" id="copy-teacher-verify-msg-btn" class="btn-cancel" style="padding:3px 10px; font-size:0.76rem; cursor:pointer;">
+                        <i class="fas fa-copy"></i> <span data-translate-key="copy_msg_btn">کۆپیکرنا نامێ</span>
+                    </button>
+                </div>
+                <pre id="teacher-verify-msg-preview" style="margin:0; white-space:pre-wrap; font-family:inherit; font-size:0.84rem; line-height:1.6; background:rgba(0,0,0,0.03); border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; color:var(--primary-text); max-height:140px; overflow-y:auto;"></pre>
+            </div>
+
+            <!-- WhatsApp & Telegram Action Links -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                <a id="teacher-send-whatsapp-link" href="https://wa.me/9647501990353" target="_blank" rel="noopener noreferrer" class="btn-save" style="background:#25D366; color:#fff; text-decoration:none; padding:12px 10px; border-radius:12px; font-size:0.9rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 14px rgba(37,211,102,0.3);">
+                    <i class="fab fa-whatsapp" style="font-size:1.25rem;"></i> <span data-translate-key="verify_wa_btn">واتس ئاپ (WhatsApp)</span>
+                </a>
+                <a id="teacher-send-telegram-link" href="https://t.me/+9647501990353" target="_blank" rel="noopener noreferrer" class="btn-save" style="background:#0088cc; color:#fff; text-decoration:none; padding:12px 10px; border-radius:12px; font-size:0.9rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 14px rgba(0,136,204,0.3);">
+                    <i class="fab fa-telegram-plane" style="font-size:1.2rem;"></i> <span data-translate-key="verify_tg_btn">تلگرام (Telegram)</span>
+                </a>
+            </div>
+
+            <button type="button" id="teacher-verify-browse-home-btn" class="btn-cancel" style="width:100%; padding:11px; font-size:0.92rem; font-weight:600; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;">
+                <i class="fas fa-home"></i> <span data-translate-key="verify_later_btn">چوونە ناڤ لاپەڕێ سەرەکی هەتا وەرگرتنێ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- DEDICATED ADMIN LOGIN MODAL -->
+    <div id="home-admin-login-modal" class="modal-overlay" style="display:none; z-index:999999;">
+        <div class="modal-content" style="max-width:410px; text-align:start; border-radius:20px; padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border-color); padding-bottom:10px;">
+                <h3 style="margin:0; font-size:1.15rem;"><i class="fas fa-user-shield" style="color:#e63946;"></i> <span data-translate-key="home_admin_title">چوونا ژوور بۆ بەشێ ئەدمینی</span></h3>
+                <button type="button" id="close-home-admin-modal-btn" class="close-doc-btn">&times;</button>
+            </div>
+            <form id="home-admin-login-form">
+                <p data-translate-key="home_admin_desc" style="margin:0 0 12px; font-size:0.86rem; color:var(--secondary-text);">بۆ وەرگرتنا مامۆستایان و پێداچوونا پۆستان، یوزەرنەیم و پاسوۆردێ ئەدمینی بنڤیسە:</p>
+                <div class="form-group" style="margin-bottom:10px;">
+                    <label for="home-admin-username" data-translate-key="username" style="font-size:0.84rem;">یوزەرنەیم (Username)</label>
+                    <input type="text" id="home-admin-username" data-translate-placeholder="home_admin_user_ph" autocomplete="username" placeholder="یوزەرنەیم..." required style="direction:ltr; text-align:start;">
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="home-admin-password" data-translate-key="home_admin_pass_lbl" style="font-size:0.84rem;">پاسوۆرد (Password)</label>
+                    <input type="password" id="home-admin-password" autocomplete="current-password" placeholder="••••••••" required>
+                </div>
+                <p id="home-admin-error" class="error-text" style="display:none; background:rgba(220,38,38,0.1); padding:8px 10px; border-radius:8px; font-weight:700; margin-bottom:10px;"></p>
+                <button type="submit" id="home-admin-submit-btn" class="btn-save" style="width:100%; background:#e63946; border-color:#e63946; justify-content:center; padding:11px; border-radius:10px;">
+                    <i class="fas fa-unlock"></i> <span data-translate-key="home_admin_submit">چوونا ژوور بۆ بەشێ ئەدمینی</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Toast Container for Notifications -->
+    <div id="app-toast-container" class="app-toast-container"></div>
+    
+    <!-- Scripts -->
+    <script src="cloudflare-db.js"></script>
+    <script src="translations.js"></script>
+    <script src="university-catalog.js"></script>
+    <script src="educational-data.js"></script>
+    <script src="avatar-presets.js"></script>
+    <script src="auth-guard.js"></script>
+    <script src="google-drive-integration.js"></script>
+    <script src="main-script.js"></script>
+    <script src="cloudflare-lessons.js"></script>
+    <script src="index-script.js"></script>
+    <script src="broadcast-receiver.js"></script>
+    <script src="pwa-offline-manager.js"></script>
+<script id="no-dl-guard">
+(function(){
+  function isAdmin(){
+    try{
+      var keys=['parwarda_user','parwarda_cf_user'];
+      for(var k=0;k<keys.length;k++){
+        var u=JSON.parse(localStorage.getItem(keys[k])||'null');
+        if(u&&u.role==='admin')return true;
+      }
+    }catch(e){}
+    return localStorage.getItem('parwarda_admin_unlocked')==='true'||localStorage.getItem('is_admin_mode_active')==='true';
+  }
+  if(isAdmin())return;
+  var st=document.createElement('style');
+  st.id='no-dl-guard-style';
+  st.textContent='a[download]:not([data-allow-broadcast]),#doc-modal-download-btn,#cf-modal-download{display:none!important}';
+  document.head.appendChild(st);
+  function hide(el){if(el&&(!el.closest||!el.closest('#admin-broadcast-modal'))){el.style.setProperty('display','none','important');}}
+  function clean(root){
+    if(isAdmin()){
+      var s=document.getElementById('no-dl-guard-style');
+      if(s)s.remove();
+      return;
+    }
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll('a[download]').forEach(function(a){if(a.closest&&a.closest('#admin-broadcast-modal'))return;a.removeAttribute('download');hide(a);});
+    root.querySelectorAll('i.fa-download,i.fa-file-download,i.fa-cloud-download-alt,i.fa-google-drive').forEach(function(i){if(i.closest&&i.closest('#admin-broadcast-modal'))return;hide(i.closest('a,button'));});
+  }
+  function start(){clean(document);new MutationObserver(function(ms){if(isAdmin())return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('a[download]'))hide(n);clean(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script id="me-sync">
+(function(){
+  try{
+    if(window.CloudflareLessons&&typeof window.CloudflareLessons.refreshCurrentUserSettings==='function'){
+      window.CloudflareLessons.refreshCurrentUserSettings().then(function(user){
+        if(user&&user.role==='admin'){
+          var st=document.getElementById('no-dl-guard-style');
+          if(st)st.remove();
+        }
+      }).catch(function(){});
+      return;
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

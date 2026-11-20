@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate-key="td_meta_title">پەناڵی مامۆستایان | کۆنترۆڵ و بەلاڤکرن</title>
+    <script src="/user-key-bridge.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        .dashboard-container {
+            width: 100%;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 14px 12px 30px;
+            box-sizing: border-box;
+        }
+        .dashboard-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .dashboard-topbar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .topbar-btn {
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            color: var(--primary-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            box-shadow: var(--card-shadow);
+        }
+        .topbar-btn:hover {
+            border-color: var(--blue-accent);
+        }
+        .topbar-icon-btn {
+            width: 38px;
+            padding: 0;
+            font-size: 1rem;
+            color: var(--secondary-text);
+        }
+        .topbar-admin-btn {
+            background-color: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+        }
+        .topbar-admin-btn:hover {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+        .teacher-badge {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+        }
+        .teacher-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: start;
+            min-width: 0;
+            flex: 1 1 260px;
+        }
+        .teacher-avatar-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 2.5px solid var(--blue-accent);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .teacher-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        @media (min-width: 720px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+        .stat-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .stat-card:hover {
+            border-color: var(--blue-accent);
+            transform: translateY(-2px);
+        }
+        .stat-card .number {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--blue-accent);
+            margin: 4px 0 2px;
+            line-height: 1.2;
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+            font-weight: 600;
+        }
+        .dashboard-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+            scrollbar-width: thin;
+        }
+        .d-tab {
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .d-tab:hover {
+            border-color: var(--blue-accent);
+        }
+        .d-tab.active {
+            background-color: var(--blue-accent);
+            color: #ffffff;
+            border-color: var(--blue-accent);
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+        }
+        .d-tab.active i {
+            color: #ffffff !important;
+        }
+        .tab-pane {
+            display: none;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 24px;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .notice-banner {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.24);
+            border-inline-start: 4px solid #f59e0b;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            color: var(--primary-text);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            text-align: start;
+        }
+        @media (max-width: 600px) {
+            .teacher-badge-action {
+                width: 100%;
+            }
+            .teacher-badge-action button {
+                width: 100%;
+                justify-content: center;
+            }
+            .tab-pane {
+                padding: 16px 14px;
+            }
+        }
+        .submission-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            text-align: start;
+            transition: transform 0.2s;
+        }
+        .submission-card:hover {
+            transform: translateY(-2px);
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ff9800;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+        .status-approved {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        .status-rejected {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        /* Format selector cards in malzama upload */
+        .format-select-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .format-card-btn {
+            background: var(--surface-color);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: var(--primary-text);
+        }
+        .format-card-btn:hover {
+            border-color: var(--blue-accent);
+        }
+        .format-card-btn.active {
+            border-color: var(--blue-accent);
+            background: rgba(0,123,255,0.08);
+            font-weight: bold;
+        }
+        .format-card-btn i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .upload-dropzone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(0,0,0,0.01);
+            margin-bottom: 15px;
+        }
+        .upload-dropzone:hover {
+            border-color: var(--blue-accent);
+            background: rgba(0,123,255,0.03);
+        }
+        .format-badge {
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .format-badge.pptx {
+            background: rgba(216, 59, 1, 0.12);
+            color: #d83b01;
+            border: 1px solid rgba(216, 59, 1, 0.25);
+        }
+        .format-badge.html {
+            background: rgba(0, 180, 216, 0.12);
+            color: #0077b6;
+            border: 1px solid rgba(0, 180, 216, 0.25);
+        }
+        .format-badge.image {
+            background: rgba(157, 78, 221, 0.12);
+            color: #7b2cbf;
+            border: 1px solid rgba(157, 78, 221, 0.25);
+        }
+        .format-badge.pdf {
+            background: rgba(40, 167, 69, 0.12);
+            color: #28a745;
+            border: 1px solid rgba(40, 167, 69, 0.25);
+        }
+        .doc-viewer-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 15px;
+        }
+        .doc-viewer-modal.open {
+            display: flex;
+        }
+        .doc-content-box {
+            background: var(--surface-color);
+            border-radius: 16px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .close-doc-btn {
+            background: rgba(0,0,0,0.4);
+            color: #ffffff;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+        .close-doc-btn:hover {
+            background: #e63946;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation -->
+        <div class="dashboard-topbar">
+            <div class="dashboard-topbar-group">
+                <a href="index.html" id="td-home-btn" class="topbar-btn" title="زڤرین بۆ سەرەکی" data-translate-title="td_home_title">
+                    <i class="fas fa-home" style="color:var(--blue-accent);"></i> <span data-translate-key="home">سەرەکی</span>
+                </a>
+                <a href="admin-panel.html" id="admin-hub-link" class="topbar-btn topbar-admin-btn" title="پەناڵی ئەدمین" data-translate-title="nav_admin_panel" style="display:none;">
+                    <i class="fas fa-shield-alt"></i> <span data-translate-key="nav_admin_panel">پەناڵی ئەدمین</span>
+                </a>
+            </div>
+            <div class="dashboard-topbar-group">
+                <select id="td-lang-select" class="topbar-btn" aria-label="Language" title="زمان / Language" data-translate-title="change_language_title" style="font-family:inherit;">
+                    <option value="ku_ba">کوردی (بادینی)</option>
+                    <option value="ku_so">کوردی (سۆرانی)</option>
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                    <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                </select>
+                <button id="theme-toggle-btn" class="topbar-btn topbar-icon-btn" title="گوهۆڕینا ڕووناک / تاریک" data-translate-title="change_theme_title">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Teacher Profile Card -->
+        <div class="teacher-badge">
+            <div class="teacher-info">
+                <img id="t-avatar-img" class="teacher-avatar-circle" src="" alt="Avatar">
+                <div style="min-width:0;">
+                    <div class="teacher-meta-row">
+                        <h2 id="t-display-name" style="margin: 0; font-size: 1.2rem;"></h2>
+                        <span id="super-admin-tag" style="background:#ef4444; color:#fff; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:10px; display:none;">Super Admin</span>
+                        <span id="t-lang-tag" style="background:rgba(37,99,235,0.1); color:var(--blue-accent); font-size:0.72rem; font-weight:600; padding:2px 8px; border-radius:10px;"></span>
+                    </div>
+                    <p id="t-display-subject" style="margin: 3px 0 0; color: var(--blue-accent); font-size: 0.88rem; font-weight: 600;"></p>
+                    <p id="t-display-grades" style="margin: 2px 0 0; color: var(--secondary-text); font-size: 0.8rem;"></p>
+                </div>
+            </div>
+            <div class="teacher-badge-action">
+                <button id="edit-teacher-profile-btn" class="btn-save" style="padding: 9px 16px; font-size: 0.86rem; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-user-edit"></i> <span data-translate-key="edit_profile_title">گوهۆرینا پڕۆفایل</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-my-items')" data-translate-title="td_stat_views_title" title="بینینی هەموو بابەتەکان">
+                <i class="fas fa-eye" style="color: #2563eb; font-size: 1.15rem;"></i>
+                <div class="number" id="stat-views">0</div>
+                <div class="label">تێکڕایا بینینێن قوتابیان</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-video')" data-translate-title="td_stat_videos_title" title="زیادکردنی ڤیدیۆی نوێ">
+                <i class="fas fa-video" style="color: #10b981; font-size: 1.15rem;"></i>
+                <div class="number" id="stat-videos">0</div>
+                <div class="label">ڤیدیۆیێن یوتیوبێ</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-quiz')" data-translate-title="td_stat_quizzes_title" title="چێکرنا پرسیارێن هەڵبژارتن">
+                <i class="fas fa-check-circle" style="color: #7c3aed; font-size: 1.15rem;"></i>
+                <div class="number" id="stat-quizzes">0</div>
+                <div class="label">پرسیارێن هەڵبژارتن</div>
+            </div>
+            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-malzama')" data-translate-title="td_stat_malzamas_title" title="زیادکردنی مەلزەمە و پاوەرپوینت و HTML">
+                <i class="fas fa-book" style="color: #f97316; font-size: 1.15rem;"></i>
+                <div class="number" id="stat-malzamas">0</div>
+                <div class="label">مەلزەمە و کورتە</div>
+            </div>
+        </div>
+
+        <!-- Notice Banner -->
+        <div class="notice-banner">
+            <i class="fas fa-info-circle" style="font-size: 1.1rem; color: #f59e0b; margin-top: 2px; flex-shrink: 0;"></i>
+            <div>
+                <strong>سیستەمێ پەسەندکرنا ئەدمینی:</strong>
+                هەر ڤیدیۆ، پرسیار، یان مەلزەمەیەک کو تۆ ئەپلود دکەی، ڕاستەوخۆ دچیتە ل هیڤیا پەسەندکرنا ئەدمینی گشتی (م. حسێن). تەنێ پشتی پەسەندکرنێ دێ چیتە بەشێ گشتی یێ قوتابیان.
+            </div>
+        </div>
+
+        <!-- Dashboard Action Tabs -->
+        <div class="dashboard-tabs">
+            <button class="d-tab active" data-tab="tab-ai-generator">
+                <i class="fas fa-magic" style="color:#0284c7;"></i> هاریکارێ زیرەکێ Gemini
+            </button>
+            <button class="d-tab" data-tab="tab-add-malzama">
+                <i class="fas fa-file-upload" style="color:#16a34a;"></i> مەلزەمە / PPTX / HTML
+            </button>
+            <button class="d-tab" data-tab="tab-add-video">
+                <i class="fab fa-youtube" style="color:#ef4444;"></i> ڤیدیۆیا یوتیوبێ
+            </button>
+            <button class="d-tab" data-tab="tab-add-quiz">
+                <i class="fas fa-question-circle" style="color:#2563eb;"></i> پرسیارێن هەڵبژارتن
+            </button>
+            <button class="d-tab" data-tab="tab-flashcards">
+                <i class="fas fa-clone" style="color:#0ea5e9;"></i> فلاش کارت
+            </button>
+            <button class="d-tab" data-tab="tab-my-items">
+                <i class="fas fa-folder-open" style="color:#f97316;"></i> بابەتێن من (<span id="total-my-items">0</span>)
+            </button>
+            <button class="d-tab" data-tab="tab-gdrive">
+                <i class="fab fa-google-drive" style="color:#4285F4;"></i> گووگڵ درایڤ
+            </button>
+        </div>
+
+        <!-- TAB 0: GEMINI AI STUDIO (POWERPOINT SLIDES & MODERN QUIZZES GENERATOR) -->
+        <div id="tab-ai-generator" class="tab-pane active">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div>
+                    <h3 style="margin:0 0 5px; font-size:1.35rem; display:flex; align-items:center; gap:8px;">
+                        <i class="fas fa-magic" style="color:#00b4d8;"></i> <span data-translate-key="td_ai_heading">هاریکارێ زیرەکێ Gemini بو مامۆستایان (AI Studio)</span>
+                    </h3>
+                    <p style="margin:0; font-size:0.88rem; color:var(--secondary-text);" data-translate-key="td_ai_desc">
+                        وێنەیەک، فایلی وۆرد یان PDF ئەپلود بکە، Gemini ڕاستەوخۆ پەڕەی HTML بە شێوازی پاوەرپۆینتی ئەنیمەیشنکراو و پرسیاری مۆدێرنی هەڵبژاردنت بۆ دروست دەکات.
+                    </p>
+                </div>
+                <button type="button" id="ai-active-model-badge" class="js-open-ai-settings-badge" data-translate-title="td_ai_badge_title" title="بۆ گوهۆڕینا کلیلێ API یان مۆدێلی بچۆ پڕۆفایلێ" style="background:rgba(0,180,216,0.15); color:#00b4d8; font-size:0.8rem; font-weight:bold; padding:5px 12px; border-radius:20px; border:1px solid rgba(0,180,216,0.3); cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-bolt"></i> <span id="ai-active-model-text" class="js-ai-model-badge-text">Gemini 4 Hydrogen</span> <i class="fas fa-cog" style="font-size:0.75rem; opacity:0.85;"></i>
+                </button>
+            </div>
+
+            <form id="ai-generator-form">
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_grade_lbl">قۆناغ و پۆل</label>
+                        <select id="ai-grade" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="ai-branch-wrap" style="text-align:start; display:none;">
+                        <label style="color:#2563eb; font-weight:700;" data-translate-key="td_branch_lbl">بەش (علمی / وێژەیی) <span style="color:#ef4444;">*</span></label>
+                        <select id="ai-branch" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid rgba(37,99,235,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="ai-uni-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_uni_lbl">زانکۆ / پەیمانگە</label>
+                        <select id="ai-uni" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="ai-dept-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_dept_lbl">بەشێ زانکۆ / پەیمانگەهێ</label>
+                        <select id="ai-dept" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="ai-stage-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_stage_lbl">مەرحەلە</label>
+                        <select id="ai-stage" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_subject_lbl">بابەت</label>
+                        <select id="ai-subject" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="ai-custom-subject-wrap" style="text-align:start; display:none;">
+                        <label style="color:#0ea5e9; font-weight:700;" data-translate-key="td_custom_sub_lbl">ناڤێ بابەتێ تایبەت</label>
+                        <input type="text" id="ai-custom-subject" data-translate-placeholder="td_custom_sub_ph" placeholder="Organic Chemistry" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(14,165,233,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_lang_lbl">زمانێ وانێ</label>
+                        <select id="ai-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="">--</option>
+                            <option value="ku_ba">کوردی (بادینی)</option>
+                            <option value="ku_so">کوردی (سۆرانی)</option>
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_chapter_lbl">بەش یان بەند</label>
+                        <input type="text" id="ai-chapter" data-translate-placeholder="td_ai_chapter_ph" placeholder="..." required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_title_lbl">ناڤونیشانێ وانەیێ</label>
+                        <input type="text" id="ai-title" data-translate-placeholder="td_ai_title_ph" placeholder="..." required>
+                    </div>
+                </div>
+
+                <!-- File Upload / Dropzone for Image, Word, or PDF -->
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_ai_file_lbl">ئەپلودکردنی وێنەی وانە، پەڕاوی Word، PDF یان نوسینی دەق:</label>
+                    <label for="ai-file-input" class="upload-dropzone" id="ai-dropzone" style="display:block; border-color:#00b4d8; background:rgba(0,180,216,0.03); cursor:pointer;">
+                        <i class="fas fa-file-medical" style="font-size:2.4rem; color:#00b4d8; margin-bottom:8px;"></i>
+                        <h4 style="margin:0 0 5px;" id="ai-dropzone-text" data-translate-key="td_ai_dropzone_title">وێنەیەک ئەپلود بکە، یان فایلی ورد / PDF هەڵبژێرە</h4>
+                        <p style="margin:0; font-size:0.82rem; color:var(--secondary-text);" data-translate-key="td_ai_dropzone_sub">دەتوانیت وێنەی دەفتەر، تێبینییەکانی مامۆستا، یان فایل ڕابکێشیتە ئێرە</p>
+                    </label>
+                    <input type="file" id="ai-file-input" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx,.txt" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                    <div style="display:flex; justify-content:flex-end; margin-top:8px; margin-bottom:12px;">
+                        <button type="button" id="btn-import-from-gdrive" class="btn-action-secondary" style="border:1px dashed #4285F4; color:#4285F4; padding:6px 14px; font-size:0.85rem; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fab fa-google-drive"></i> <span data-translate-key="td_ai_gdrive_import">یان هاوردەکردنی فایل لە Google Drive</span>
+                        </button>
+                    </div>
+                    <!-- Progress Percentage Bar for AI File Upload -->
+                    <div id="ai-upload-progress-box" style="display:none; margin:10px 0; background:var(--surface-color); border:1px solid rgba(0,180,216,0.3); border-radius:10px; padding:12px 14px; text-align:start; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-weight:bold; color:var(--primary-text); font-size:0.88rem; display:flex; align-items:center; gap:6px;">
+                                <i class="fas fa-spinner fa-spin" id="ai-progress-icon" style="color:#00b4d8;"></i>
+                                <span id="ai-upload-progress-label" data-translate-key="td_upload_progress_lbl">بارکرنا فایلێ...</span>
+                            </span>
+                            <span id="ai-upload-percentage" style="font-weight:bold; color:#00b4d8; font-size:1.15rem; direction:ltr;">0%</span>
+                        </div>
+                        <div style="width:100%; height:9px; background:rgba(0,180,216,0.15); border-radius:5px; overflow:hidden;">
+                            <div id="ai-upload-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #00b4d8, #7209b7); transition:width 0.2s ease;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; font-size:0.8rem; color:var(--secondary-text);">
+                            <span id="ai-upload-detail">0 MB / 0 MB</span>
+                            <span id="ai-upload-status-text" data-translate-key="td_please_wait">تکایە چاڤەڕێ بە...</span>
+                        </div>
+                    </div>
+
+                    <div id="ai-file-chosen-info" style="display:none; padding:10px 14px; background:rgba(0,180,216,0.12); border:1px solid rgba(0,180,216,0.3); border-radius:8px; color:var(--primary-text); margin-bottom:12px; font-size:0.9rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span><i class="fas fa-check-circle" style="color:#00b4d8;"></i> <strong id="ai-file-name"></strong> (<span id="ai-file-size"></span>)</span>
+                            <button type="button" id="btn-remove-ai-file" style="background:none; border:none; color:#dc3545; cursor:pointer; font-size:0.9rem;"><i class="fas fa-times"></i> <span data-translate-key="td_remove_file">لابردن</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Textarea for Study Notes / Text directly -->
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_ai_notes_lbl">یان لێرە پوختە یان دەقی وانەکە بنووسە / کۆپی بکە (ئارەزوومەندانە):</label>
+                    <textarea id="ai-notes-text" rows="3" data-translate-placeholder="td_ai_notes_ph" placeholder="..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem;"></textarea>
+                </div>
+
+                <!-- User specific requirement: How many questions & Teacher ideas -->
+                <div class="form-row" style="background:rgba(0,180,216,0.05); border:1px solid rgba(0,180,216,0.2); border-radius:12px; padding:16px; margin-bottom:20px;">
+                    <div class="form-group" style="text-align:start;">
+                        <label style="font-weight:bold; color:var(--primary-text); display:flex; align-items:center; gap:6px;">
+                            <i class="fas fa-question-circle" style="color:#00b4d8;"></i> <span data-translate-key="td_ai_qcount_lbl">چەند پرسیارێن هەڵبژارتن بۆتە چێکەم؟</span>
+                        </label>
+                        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:6px;">
+                            <input type="number" id="ai-questions-count" min="1" max="1000" value="10" required style="width:105px; text-align:center; font-size:1.15rem; font-weight:bold; padding:8px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text);" data-translate-title="td_ai_qcount_title" title="50, 100, 1000">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn-action-secondary btn-quick-qcount" data-count="5" style="padding:5px 11px; font-size:0.82rem;">5</button>
+                                <button type="button" class="btn-action-secondary btn-quick-qcount active" data-count="10" style="padding:5px 11px; font-size:0.82rem; background:var(--blue-accent); color:#fff;">10</button>
+                                <button type="button" class="btn-action-secondary btn-quick-qcount" data-count="25" style="padding:5px 11px; font-size:0.82rem;">25</button>
+                                <button type="button" class="btn-action-secondary btn-quick-qcount" data-count="50" style="padding:5px 11px; font-size:0.82rem;">50</button>
+                                <button type="button" class="btn-action-secondary btn-quick-qcount" data-count="100" style="padding:5px 11px; font-size:0.82rem;">100</button>
+                                <button type="button" class="btn-action-secondary btn-quick-qcount" data-count="500" style="padding:5px 11px; font-size:0.82rem;">500</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="text-align:start;">
+                        <label style="font-weight:bold; color:var(--primary-text); display:flex; align-items:center; gap:6px;">
+                            <i class="fas fa-lightbulb" style="color:#ffc107;"></i> <span data-translate-key="td_ai_ideas_lbl">تە چ هزرهەنە یان ئەز چێکەم؟</span>
+                        </label>
+                        <input type="text" id="ai-teacher-ideas" data-translate-placeholder="td_ai_ideas_ph" placeholder="..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem; margin-top:6px;">
+                        <div style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:0.8rem; color:var(--secondary-text);">
+                            <input type="checkbox" id="ai-auto-ideas-check" checked style="cursor:pointer;">
+                            <label for="ai-auto-ideas-check" style="cursor:pointer;" data-translate-key="td_ai_auto_lbl">بە ڕای ژیریی دەستکرد (Gemini Auto) خۆی گرنگترین خاڵ و پرسیارەکان دەردەهێنێت</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="btn-submit-ai" class="btn-save" style="width:100%; padding:14px; background:linear-gradient(135deg, #00b4d8, #7209b7); font-size:1.08rem; font-weight:bold; box-shadow:0 6px 20px rgba(0,180,216,0.35);">
+                        <i class="fas fa-magic"></i> <span data-translate-key="td_ai_submit">دروستکردنی پاوەرپۆینت و پرسیارەکان بە ژیریی دەستکرد (Gemini AI)</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Loading Spinner & Live Status Box -->
+            <div id="ai-loading-box" style="display:none; text-align:center; padding:35px 20px; background:rgba(0,180,216,0.06); border:1px dashed #00b4d8; border-radius:14px; margin-top:25px;">
+                <div style="display:inline-block; position:relative; width:60px; height:60px; margin-bottom:15px;">
+                    <i class="fas fa-atom fa-spin" style="font-size:3.5rem; color:#00b4d8;"></i>
+                </div>
+                <h3 style="margin:0 0 8px; font-size:1.2rem; color:var(--primary-text);" id="ai-loading-status-text" data-translate-key="td_ai_loading_status">
+                    شیکارکردنی فایل و دەقی وانەکە لەلایەن Gemini...
+                </h3>
+                <p style="margin:0; font-size:0.88rem; color:var(--secondary-text);" data-translate-key="td_ai_loading_desc">
+                    تکایە چاوەڕوان بە، پاوەرپۆینتێکی ئینتەرئەکتیڤی HTML بە دیزاینی سەرەکی ئەدمین و پرسیارەکان دروست دەکرێن...
+                </p>
+            </div>
+
+            <!-- Generated Output Container -->
+            <div id="ai-result-box" style="display:none; margin-top:25px; border-top:2px solid var(--border-color); padding-top:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+                    <div>
+                        <span style="background:rgba(40,167,69,0.15); color:#28a745; font-size:0.8rem; font-weight:bold; padding:4px 10px; border-radius:8px;">
+                            <i class="fas fa-check-circle"></i> <span data-translate-key="td_ai_done_badge">بە سەرکەوتوویی دروستکرا</span>
+                        </span>
+                        <h3 id="ai-result-title" style="margin:8px 0 3px; font-size:1.25rem;"></h3>
+                        <p id="ai-result-meta" style="margin:0; font-size:0.85rem; color:var(--secondary-text);"></p>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button id="btn-save-ai-both" class="btn-save" style="background:#28a745; padding:8px 16px; font-size:0.9rem;">
+                            <i class="fas fa-cloud-upload-alt"></i> <span data-translate-key="td_save_ai_both">بڵاوکردنەوەی هەردووکیان پێکەوە</span>
+                        </button>
+                        <button id="btn-save-ai-presentation-only" class="btn-action-primary" style="padding:8px 14px; font-size:0.85rem;">
+                            <i class="fas fa-file-powerpoint"></i> <span data-translate-key="td_save_ai_ppt_only">پاشەکەوت تەنها وەک مەلزەمە</span>
+                        </button>
+                        <button id="btn-save-ai-quizzes-only" class="btn-action-secondary" style="padding:8px 14px; font-size:0.85rem;">
+                            <i class="fas fa-question-circle"></i> <span data-translate-key="td_save_ai_quiz_only">پاشەکەوت تەنها وەک پرسیار</span>
+                        </button>
+                        <button id="btn-save-ai-gdrive" class="btn-action-secondary" style="padding:8px 14px; font-size:0.85rem; border-color:#4285F4; color:#4285F4;">
+                            <i class="fab fa-google-drive"></i> <span data-translate-key="td_save_ai_gdrive">پاشەکەوت لە Google Drive</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-tabs for Previewing PowerPoint vs Quizzes -->
+                <div style="display:flex; gap:10px; margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
+                    <button class="btn-action-primary ai-view-tab active" data-view="view-ppt" style="padding:6px 14px; font-size:0.88rem;">
+                        <i class="fas fa-file-powerpoint"></i> <span data-translate-key="td_preview_ppt_tab">پێشبینینی پاوەرپۆینتی HTML</span>
+                    </button>
+                    <button class="btn-action-secondary ai-view-tab" data-view="view-quizzes" style="padding:6px 14px; font-size:0.88rem;">
+                        <i class="fas fa-tasks"></i> <span data-translate-key="td_preview_quiz_tab">پرسیارە مۆدێرنەکان</span> (<span id="ai-quizzes-count-badge">0</span>)
+                    </button>
+                </div>
+
+                <!-- View 1: HTML PowerPoint Viewer -->
+                <div id="ai-view-ppt" style="display:block;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <span style="font-size:0.85rem; color:var(--secondary-text);">
+                            <i class="fas fa-info-circle" style="color:var(--blue-accent);"></i> <span data-translate-key="td_ppt_edit_hint">دشێی ڕاستەوخۆ دەستکاری سلایدەکان بکەی</span>
+                        </span>
+                        <div style="display:flex; gap:8px;">
+                            <button id="btn-save-ppt-gdrive-direct" class="btn-action-secondary" style="padding:5px 12px; font-size:0.82rem; border-color:#4285F4; color:#4285F4;">
+                                <i class="fab fa-google-drive"></i> <span data-translate-key="td_send_drive">ناردن بۆ Drive</span>
+                            </button>
+                            <button id="btn-download-ppt-html" class="btn-action-secondary" style="padding:5px 12px; font-size:0.82rem;">
+                                <i class="fas fa-download"></i> <span data-translate-key="td_download_html">داگرتنی فایلی HTML</span>
+                            </button>
+                            <button id="btn-fullscreen-ppt" class="btn-action-secondary" style="padding:5px 12px; font-size:0.82rem;">
+                                <i class="fas fa-expand"></i> <span data-translate-key="td_fullscreen">ڤەکرنا شاشەیا تەواو</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="border-radius:14px; overflow:hidden; border:1px solid var(--border-color); height:540px; background:#0a0f1d; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+                        <iframe id="ai-presentation-iframe" style="width:100%; height:100%; border:none; background:#0a0f1d;"></iframe>
+                    </div>
+                </div>
+
+                <!-- View 2: Generated Quizzes Cards -->
+                <div id="ai-view-quizzes" style="display:none;">
+                    <div id="ai-quizzes-cards-container" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:15px;">
+                        <!-- Quizzes rendered here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: ADD MALZAMA (PPTX, HTML, IMAGE, PDF) -->
+        <div id="tab-add-malzama" class="tab-pane">
+            <h3 style="margin-top:0; margin-bottom: 15px; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-file-alt" style="color:#28a745;"></i> <span data-translate-key="td_malzama_heading">زیادکرنا مەلزەمە، پاوەرپوینت، پەڕەی HTML یان وێنە</span>
+            </h3>
+            <p style="margin:0 0 20px; font-size:0.88rem; color:var(--secondary-text); text-align:start;" data-translate-key="td_malzama_desc">
+                دەتوانیت فایلی پاوەرپوینت (.pptx)، پەڕەی ئینتەرئەکتیڤ (.html)، وێنەی هێڵکاری، یان پەڕاوی PDF ڕاستەوخۆ ئەپلود بکەیت تا قوتابیان بە ڕێکی بیبینن.
+            </p>
+
+            <form id="add-malzama-form">
+                <!-- Format Selector Buttons -->
+                <label style="font-weight:bold; display:block; margin-bottom:8px; text-align:start;" data-translate-key="td_fmt_label">جۆری فایلەکە هەڵبژێرە:</label>
+                <div class="format-select-grid">
+                    <button type="button" class="format-card-btn active" data-format="pdf">
+                        <i class="fas fa-file-pdf" style="color:#28a745;"></i>
+                        <span data-translate-key="td_fmt_pdf">پەڕاوی PDF</span>
+                    </button>
+                    <button type="button" class="format-card-btn" data-format="pptx">
+                        <i class="fas fa-file-powerpoint" style="color:#d83b01;"></i>
+                        <span data-translate-key="td_fmt_pptx">پاوەرپوینت PPTX</span>
+                    </button>
+                    <button type="button" class="format-card-btn" data-format="html">
+                        <i class="fas fa-file-code" style="color:#0077b6;"></i>
+                        <span data-translate-key="td_fmt_html">پەڕەی HTML</span>
+                    </button>
+                    <button type="button" class="format-card-btn" data-format="image">
+                        <i class="fas fa-file-image" style="color:#7b2cbf;"></i>
+                        <span data-translate-key="td_fmt_image">وێنە / دیاگرام</span>
+                    </button>
+                </div>
+                <input type="hidden" id="selected-malzama-format" value="pdf">
+
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_grade_lbl">قۆناغ و پۆل</label>
+                        <select id="malzama-grade" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="malzama-branch-wrap" style="text-align:start; display:none;">
+                        <label style="color:#2563eb; font-weight:700;" data-translate-key="td_branch_lbl">بەش (علمی / وێژەیی) <span style="color:#ef4444;">*</span></label>
+                        <select id="malzama-branch" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid rgba(37,99,235,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="malzama-uni-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_uni_lbl">زانکۆ / پەیمانگە</label>
+                        <select id="malzama-uni" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="malzama-dept-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_dept_lbl">بەشێ زانکۆ / پەیمانگەهێ</label>
+                        <select id="malzama-dept" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="malzama-stage-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_stage_lbl">مەرحەلە</label>
+                        <select id="malzama-stage" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_subject_lbl">بابەت</label>
+                        <select id="malzama-subject" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="malzama-custom-subject-wrap" style="text-align:start; display:none;">
+                        <label style="color:#0ea5e9; font-weight:700;" data-translate-key="td_custom_sub_lbl">ناڤێ بابەتێ تایبەت</label>
+                        <input type="text" id="malzama-custom-subject" data-translate-placeholder="td_custom_sub_ph" placeholder="Organic Chemistry" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(14,165,233,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_lang_lbl">زمانێ بابەتێ</label>
+                        <select id="malzama-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="">--</option>
+                            <option value="ku_ba">کوردی (بادینی)</option>
+                            <option value="ku_so">کوردی (سۆرانی)</option>
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_chapter_lbl">بەش یان بەند</label>
+                        <input type="text" id="malzama-chapter" data-translate-placeholder="td_mlz_chapter_ph" placeholder="..." required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_mlz_title_lbl">ناڤونیشانێ مەلزەمەیێ</label>
+                        <input type="text" id="malzama-title" data-translate-placeholder="td_mlz_title_ph" placeholder="..." required>
+                    </div>
+                </div>
+
+                <!-- File Upload / Link Area -->
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_mlz_upload_lbl">ئەپلودکردنی فایل لە ئامێرەکەت (یان بەستەری فایل)</label>
+                    <label for="malzama-file-input" class="upload-dropzone" id="file-dropzone" style="display:block; cursor:pointer;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem; color:var(--blue-accent); margin-bottom:10px;"></i>
+                        <h4 style="margin:0 0 5px;" id="dropzone-text" data-translate-key="td_dropzone_title">کلیک بکە بۆ هەڵبژاردنی فایل (PDF, PPTX, HTML, وێنە)</h4>
+                        <p style="margin:0 0 10px; font-size:0.8rem; color:var(--secondary-text);" id="dropzone-sub" data-translate-key="td_dropzone_sub">قەبارەی پەسەندکراو: تا ٢٠ مێگابایت</p>
+                        <span class="btn-action-primary" style="display:inline-flex; align-items:center; gap:6px; padding:6px 16px; font-size:0.85rem;">
+                            <i class="fas fa-folder-open"></i> <span data-translate-key="td_dropzone_btn">هەڵبژاردنی فایل لە ئامێرەکەت</span>
+                        </span>
+                    </label>
+                    <input type="file" id="malzama-file-input" accept=".pdf,.ppt,.pptx,.html,.htm,.png,.jpg,.jpeg,.webp" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                    <!-- Progress Percentage Bar for Malzama Upload -->
+                    <div id="malzama-upload-progress-box" style="display:none; margin:10px 0; background:var(--surface-color); border:1px solid rgba(0,123,255,0.3); border-radius:10px; padding:12px 14px; text-align:start; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-weight:bold; color:var(--primary-text); font-size:0.88rem; display:flex; align-items:center; gap:6px;">
+                                <i class="fas fa-spinner fa-spin" id="malzama-progress-icon" style="color:var(--blue-accent);"></i>
+                                <span id="malzama-upload-progress-label" data-translate-key="td_upload_progress_lbl">بارکرنا فایلێ...</span>
+                            </span>
+                            <span id="malzama-upload-percentage" style="font-weight:bold; color:var(--blue-accent); font-size:1.15rem; direction:ltr;">0%</span>
+                        </div>
+                        <div style="width:100%; height:9px; background:rgba(0,123,255,0.15); border-radius:5px; overflow:hidden;">
+                            <div id="malzama-upload-progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #007bff, #28a745); transition:width 0.2s ease;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; font-size:0.8rem; color:var(--secondary-text);">
+                            <span id="malzama-upload-detail">0 MB / 0 MB</span>
+                            <span id="malzama-upload-status-text" data-translate-key="td_please_wait">تکایە چاڤەڕێ بە...</span>
+                        </div>
+                    </div>
+
+                    <div id="file-chosen-info" style="display:none; padding:10px 14px; background:rgba(40,167,69,0.1); border-radius:8px; color:#28a745; margin-bottom:12px; font-size:0.9rem;">
+                        <i class="fas fa-check-circle"></i> <strong id="chosen-file-name"></strong> (<span id="chosen-file-size"></span>)
+                    </div>
+                </div>
+
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_mlz_url_lbl">یان لینکا ڕاستەوخۆ (Google Drive, Dropbox, OneDrive)</label>
+                    <input type="url" id="malzama-url" placeholder="https://drive.google.com/file/d/...">
+                    <small style="color:var(--secondary-text);" data-translate-key="td_mlz_url_hint">ئەگەر فایلەکەت لە گووگڵ درایڤە یان لینکی هەیە دەتوانیت لێرە بیلکێنیت.</small>
+                </div>
+
+                <!-- Optional HTML Code Textarea (Appears when HTML format selected) -->
+                <div class="form-group" id="html-code-group" style="text-align:start; display:none;">
+                    <label data-translate-key="td_mlz_html_lbl">یان نوسینی کۆدی ڕاستەوخۆی HTML (کۆد و ستایل)</label>
+                    <textarea id="malzama-html-code" rows="5" data-translate-placeholder="td_mlz_html_ph" placeholder="<h2>...</h2>" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:monospace; direction:ltr; text-align:left;"></textarea>
+                </div>
+
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_mlz_desc_lbl">کورتەیەک دەربارەی مەلزەمەیێ</label>
+                    <textarea id="malzama-desc" rows="2" data-translate-placeholder="td_mlz_desc_ph" placeholder="..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                </div>
+
+                <!-- Inline Upload Error / 401 Warning Banner -->
+                <div id="cf-upload-error-banner" style="display:none; margin-top:12px; padding:12px 16px; border-radius:10px; background:rgba(220,38,38,0.12); border:1.5px solid #dc2626; color:#b91c1c; font-weight:700; font-size:0.92rem; text-align:start; align-items:center; gap:10px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size:1.25rem; flex-shrink:0;"></i>
+                    <span id="cf-upload-error-text"></span>
+                </div>
+
+                <!-- Admin Notice -->
+                <div style="background:rgba(40,167,69,0.06); border:1px dashed #28a745; border-radius:10px; padding:12px 14px; margin-top:15px; font-size:0.88rem; display:flex; align-items:center; gap:10px; text-align:start;">
+                    <i class="fas fa-paper-plane" style="color:#28a745; font-size:1.3rem;"></i>
+                    <div data-translate-html="td_mlz_cf_notice_html">
+                        <strong>ئاگاداری:</strong> فایلێ هەلبژارتی دێ لسەر سێرڤەرێ Cloudflare هێتە بارکرن و ڕاستەوخۆ بۆ قوتابییان دێ هێتە نیشاندان.
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" id="malzama-submit-btn" class="btn-save" style="width:100%; padding:14px; font-size:1rem; font-weight:bold; background:linear-gradient(135deg, #28a745, #218838); box-shadow:0 4px 15px rgba(40,167,69,0.25);">
+                        <i class="fas fa-cloud-upload-alt"></i> <span data-translate-key="td_mlz_submit">بارکرنا وانێ و فایلێ (Upload)</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Live Cloudflare Uploaded Lessons List -->
+            <div style="margin-top:32px; border-top:2px solid var(--border-color); padding-top:22px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <h4 style="margin:0 0 3px; font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-server" style="color:var(--blue-accent);"></i> <span data-translate-key="td_cf_server_list">وانە و فایلێن بارکری لسەر سێرڤەرێ Cloudflare</span>
+                        </h4>
+                        <span id="cf-teacher-lessons-status" style="font-size:0.82rem; color:var(--secondary-text);" data-translate-key="td_cf_loading_list">بارکرنا لیستێ ژ سێرڤەری...</span>
+                    </div>
+                    <button type="button" id="cf-teacher-refresh-btn" class="btn-action-secondary" style="padding:7px 14px; font-size:0.84rem;">
+                        <i class="fas fa-sync-alt"></i> <span data-translate-key="td_refresh_list">نوێکرنا لیستێ</span>
+                    </button>
+                </div>
+                <div id="cf-teacher-lessons-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px;"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: ADD YOUTUBE VIDEO -->
+        <div id="tab-add-video" class="tab-pane">
+            <h3 style="margin-top:0; margin-bottom: 20px; display:flex; align-items:center; gap:8px;">
+                <i class="fab fa-youtube" style="color:#ff0000;"></i> <span data-translate-key="td_video_heading">زیادکرنا وانەکا نوو یا یوتیوبێ</span>
+            </h3>
+            <form id="add-video-form">
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_grade_lbl">قۆناغ و پۆل</label>
+                        <select id="video-grade" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="video-branch-wrap" style="text-align:start; display:none;">
+                        <label style="color:#2563eb; font-weight:700;" data-translate-key="td_branch_lbl">بەش (علمی / وێژەیی) <span style="color:#ef4444;">*</span></label>
+                        <select id="video-branch" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid rgba(37,99,235,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="video-uni-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_uni_lbl">زانکۆ / پەیمانگە</label>
+                        <select id="video-uni" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="video-dept-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_dept_lbl">بەشێ زانکۆ / پەیمانگەهێ</label>
+                        <select id="video-dept" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="video-stage-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_stage_lbl">مەرحەلە</label>
+                        <select id="video-stage" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_subject_lbl">بابەت</label>
+                        <select id="video-subject" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="video-custom-subject-wrap" style="text-align:start; display:none;">
+                        <label style="color:#0ea5e9; font-weight:700;" data-translate-key="td_custom_sub_lbl">ناڤێ بابەتێ تایبەت</label>
+                        <input type="text" id="video-custom-subject" data-translate-placeholder="td_custom_sub_ph" placeholder="Organic Chemistry" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(14,165,233,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_lang_lbl">زمانێ وانێ</label>
+                        <select id="video-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="">--</option>
+                            <option value="ku_ba">کوردی (بادینی)</option>
+                            <option value="ku_so">کوردی (سۆرانی)</option>
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_chapter_lbl">بەش یان بەند</label>
+                        <input type="text" id="video-chapter" data-translate-placeholder="td_vid_chapter_ph" placeholder="..." required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_title_lbl">ناڤونیشانێ وانێ</label>
+                        <input type="text" id="video-title" data-translate-placeholder="td_vid_title_ph" placeholder="..." required>
+                    </div>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_vid_url_lbl">لینکا یوتیوبێ (YouTube Video URL)</label>
+                    <input type="url" id="video-url" data-translate-placeholder="td_vid_url_ph" placeholder="https://www.youtube.com/watch?v=..." required>
+                    <small style="color:var(--secondary-text);" data-translate-key="td_vid_url_hint">دشێی لینکا ئاسایی، لینکا کۆرت یا youtu.be یان لینکا مۆبایل بنڤیسی.</small>
+
+                    <!-- Live YouTube Preview -->
+                    <div id="video-preview-box" style="display:none; margin-top:12px; border:1px solid var(--border-color); border-radius:12px; overflow:hidden; background:var(--surface-color); padding:12px; box-shadow:0 3px 10px rgba(0,0,0,0.06);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span style="font-weight:bold; font-size:0.88rem; color:#28a745; display:flex; align-items:center; gap:6px;">
+                                <i class="fas fa-check-circle"></i> <span data-translate-key="td_vid_preview_ok">لینکا یوتیوبێ دروستە و ڤیدیۆ هاتە دۆزینەوە</span>
+                            </span>
+                            <span id="preview-video-id" style="font-size:0.8rem; color:var(--secondary-text); font-family:monospace; direction:ltr;"></span>
+                        </div>
+                        <div style="position:relative; width:100%; height:210px; border-radius:8px; overflow:hidden; background:#000;">
+                            <iframe id="video-preview-iframe" style="width:100%; height:100%; border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Approval Guarantee Notice -->
+                <div style="background:rgba(0,123,255,0.06); border:1px dashed var(--blue-accent); border-radius:10px; padding:12px 14px; margin-top:15px; font-size:0.88rem; display:flex; align-items:center; gap:10px; text-align:start;">
+                    <i class="fas fa-paper-plane" style="color:var(--blue-accent); font-size:1.3rem;"></i>
+                    <div data-translate-html="td_vid_notice_html">
+                        <strong>ئاگاداری:</strong> دەستبەجێ ئەم وانەیە بۆ ئەدمینی گشتی دەنێردرێت بۆ پێداچوونەوە، پاش پەسەندکردن یەکسەر دەچێتە بەشی گشتی بۆ هەموو قوتابیان.
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" class="btn-save" style="width:100%; padding:14px; font-size:1rem; font-weight:bold; background:linear-gradient(135deg, #ff0000, #cc0000); box-shadow:0 4px 15px rgba(255,0,0,0.25);">
+                        <i class="fas fa-paper-plane"></i> <span data-translate-key="td_vid_submit">ناردن بۆ ئەدمین دا پەسەند بکەتن و بگەهیتە قوتابیان</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 3: ADD QUIZ QUESTION -->
+        <div id="tab-add-quiz" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-question-circle" style="color:#007bff;"></i> <span data-translate-key="td_quiz_heading">چێکرنا پرسیارێن هەڵبژارتن</span>
+                </h3>
+                <button type="button" class="js-open-ai-settings-badge" data-translate-title="td_ai_badge_title" title="API / Model" style="background:rgba(0,180,216,0.14); color:#0284c7; font-size:0.78rem; font-weight:700; padding:5px 12px; border-radius:20px; border:1px solid rgba(0,180,216,0.32); cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-bolt"></i> <span class="js-ai-model-badge-text">Gemini 4 Hydrogen</span> <i class="fas fa-cog" style="font-size:0.74rem; opacity:0.85;"></i>
+                </button>
+            </div>
+
+            <!-- Smart AI & Code Converter for Quizzes -->
+            <details open style="margin-bottom:20px; border:1px solid rgba(124,58,237,0.35); border-radius:14px; padding:14px; background:rgba(124,58,237,0.05);">
+                <summary style="cursor:pointer; font-weight:800; color:#8b5cf6; font-size:0.96rem; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-magic"></i> <span data-translate-key="td_quiz_studio_summary">چێکرنا کۆمەکا پرسیاران ب AI یان ئەپلودا فایلێ کۆدێ</span>
+                </summary>
+                <div style="margin-top:14px; display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                    <div style="border:1px solid var(--border-color); border-radius:12px; padding:12px; background:var(--surface-color); display:flex; flex-direction:column; gap:8px;">
+                        <strong style="font-size:0.88rem; color:#0ea5e9;"><i class="fas fa-robot"></i> <span data-translate-key="td_via_ai">ب ڕێکا AI</span></strong>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <label style="font-size:0.8rem;" data-translate-key="td_count_lbl">ژمارە:</label>
+                            <select id="td-quiz-ai-count" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit;">
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="15">15</option>
+                                <option value="20">20</option>
+                            </select>
+                        </div>
+                        <textarea id="td-quiz-ai-notes" rows="3" data-translate-placeholder="td_quiz_ai_notes_ph" placeholder="..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;"></textarea>
+                        <button type="button" id="td-quiz-ai-gen-btn" class="btn-save" style="padding:8px 14px; background:#0ea5e9; border-color:#0ea5e9;">
+                            <i class="fas fa-sparkles"></i> <span data-translate-key="td_gen_with_ai">چێکرن ب AI</span>
+                        </button>
+                    </div>
+                    <div style="border:1px solid var(--border-color); border-radius:12px; padding:12px; background:var(--surface-color); display:flex; flex-direction:column; gap:8px;">
+                        <strong style="font-size:0.88rem; color:#8b5cf6;"><i class="fas fa-file-code"></i> <span data-translate-key="td_upload_code_file">ئەپلودا فایلێ کۆدێ</span></strong>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <label for="td-quiz-code-file" class="btn-action-secondary" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid rgba(124,58,237,0.4); color:#8b5cf6; cursor:pointer; font-size:0.82rem; font-weight:700; margin:0;">
+                                <i class="fas fa-cloud-upload-alt"></i> <span data-translate-key="td_choose_file">هەڵبژاردنی فایل</span>
+                            </label>
+                            <span id="td-quiz-code-filename" style="font-size:0.78rem; color:var(--secondary-text);">HTML, JS, JSON, CSV, TXT</span>
+                        </div>
+                        <input type="file" id="td-quiz-code-file" accept=".html,.htm,.js,.json,.txt,.csv" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                        <textarea id="td-quiz-code-input" rows="3" dir="ltr" placeholder="Paste JSON / JS quiz array / HTML quiz code / Q&A text..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:monospace; font-size:0.8rem; box-sizing:border-box;"></textarea>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" id="td-quiz-code-parse-btn" class="btn-save" style="flex:1; padding:7px 10px; font-size:0.82rem; background:#7c3aed; border-color:#7c3aed;">
+                                <i class="fas fa-bolt"></i> <span data-translate-key="td_parse_direct">گۆڕینا ڕاستەوخۆ</span>
+                            </button>
+                            <button type="button" id="td-quiz-code-ai-btn" class="btn-cancel" style="flex:1; padding:7px 10px; font-size:0.82rem; border-color:#7c3aed; color:#8b5cf6;">
+                                <i class="fas fa-robot"></i> <span data-translate-key="td_convert_ai">گۆڕین ب AI</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="td-quiz-studio-status" style="display:none; margin-top:10px; padding:9px 12px; border-radius:8px; font-size:0.86rem; font-weight:700;"></div>
+                <div id="td-quiz-studio-preview-wrap" style="display:none; margin-top:12px; border-top:1px solid var(--border-color); padding-top:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <strong id="td-quiz-studio-count" style="font-size:0.9rem;">0</strong>
+                        <button type="button" id="td-quiz-studio-submit-btn" class="btn-save" style="padding:7px 16px; background:#10b981; border-color:#10b981;">
+                            <i class="fas fa-check-double"></i> <span data-translate-key="td_submit_all_batch">هنارتن و بەلاڤکرنا هەمییان</span>
+                        </button>
+                    </div>
+                    <div id="td-quiz-studio-preview" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+                </div>
+            </details>
+
+            <form id="add-quiz-form">
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_grade_lbl">قۆناغ و پۆل</label>
+                        <select id="quiz-grade" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="quiz-branch-wrap" style="text-align:start; display:none;">
+                        <label style="color:#2563eb; font-weight:700;" data-translate-key="td_branch_lbl">بەش (علمی / وێژەیی) <span style="color:#ef4444;">*</span></label>
+                        <select id="quiz-branch" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid rgba(37,99,235,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="quiz-uni-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_uni_lbl">زانکۆ / پەیمانگە</label>
+                        <select id="quiz-uni" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="quiz-dept-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_dept_lbl">بەشێ زانکۆ / پەیمانگەهێ</label>
+                        <select id="quiz-dept" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="quiz-stage-wrap" style="text-align:start; display:none;">
+                        <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_stage_lbl">مەرحەلە</label>
+                        <select id="quiz-stage" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_subject_lbl">بابەت</label>
+                        <select id="quiz-subject" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                    <div class="form-group" id="quiz-custom-subject-wrap" style="text-align:start; display:none;">
+                        <label style="color:#0ea5e9; font-weight:700;" data-translate-key="td_custom_sub_lbl">ناڤێ بابەتێ تایبەت</label>
+                        <input type="text" id="quiz-custom-subject" data-translate-placeholder="td_custom_sub_ph" placeholder="Organic Chemistry" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(14,165,233,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_lang_lbl">زمانێ پرسیارێ</label>
+                        <select id="quiz-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="">--</option>
+                            <option value="ku_ba">کوردی (بادینی)</option>
+                            <option value="ku_so">کوردی (سۆرانی)</option>
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_chapter_lbl">بەند یان بابەت</label>
+                    <input type="text" id="quiz-chapter" data-translate-placeholder="td_quiz_chapter_ph" placeholder="..." required>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_quiz_q_lbl">دەقێ پرسیارێ</label>
+                    <textarea id="quiz-question" rows="3" data-translate-placeholder="td_quiz_q_ph" placeholder="..." required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_quiz_opt_a">هەڵبژاردەی (A)</label>
+                        <input type="text" id="quiz-opt-0" data-translate-placeholder="td_quiz_ans_a" placeholder="A" required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_quiz_opt_b">هەڵبژاردەی (B)</label>
+                        <input type="text" id="quiz-opt-1" data-translate-placeholder="td_quiz_ans_b" placeholder="B" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_quiz_opt_c">هەڵبژاردەی (C)</label>
+                        <input type="text" id="quiz-opt-2" data-translate-placeholder="td_quiz_ans_c" placeholder="C" required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_quiz_opt_d">هەڵبژاردەی (D)</label>
+                        <input type="text" id="quiz-opt-3" data-translate-placeholder="td_quiz_ans_d" placeholder="D" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label style="color:var(--green-accent); font-weight:bold;" data-translate-key="td_quiz_correct_lbl">هەڵبژاردەی دروست</label>
+                        <select id="quiz-correct-index" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="0" data-translate-key="td_quiz_correct_0">هەڵبژاردەی (A) ڕاستە</option>
+                            <option value="1" data-translate-key="td_quiz_correct_1">هەڵبژاردەی (B) ڕاستە</option>
+                            <option value="2" data-translate-key="td_quiz_correct_2">هەڵبژاردەی (C) ڕاستە</option>
+                            <option value="3" data-translate-key="td_quiz_correct_3">هەڵبژاردەی (D) ڕاستە</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_quiz_exp_lbl">تێبینی / ڕوونکردنەوەی وەڵام (ئارەزوومەندانە)</label>
+                        <input type="text" id="quiz-explanation" data-translate-placeholder="td_quiz_exp_ph" placeholder="...">
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" class="btn-save" style="width:100%; padding:12px;">
+                        <i class="fas fa-check"></i> <span data-translate-key="td_quiz_submit">تۆمارکرن و ناردن بۆ پەسەندکرنێ</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- TAB 3B: FLASHCARDS CREATOR (AI + CODE CONVERTER + MANUAL) -->
+        <div id="tab-flashcards" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-clone" style="color:#0ea5e9;"></i> <span data-translate-key="td_fc_heading">چێکرنا فلاش کارتان</span>
+                </h3>
+                <button type="button" class="js-open-ai-settings-badge" data-translate-title="td_ai_badge_title" title="API / Model" style="background:rgba(0,180,216,0.14); color:#0284c7; font-size:0.78rem; font-weight:700; padding:5px 12px; border-radius:20px; border:1px solid rgba(0,180,216,0.32); cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-bolt"></i> <span class="js-ai-model-badge-text">Gemini 4 Hydrogen</span> <i class="fas fa-cog" style="font-size:0.74rem; opacity:0.85;"></i>
+                </button>
+            </div>
+
+            <div class="form-row" style="margin-bottom:14px;">
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_grade_lbl">قۆناغ و پۆل</label>
+                    <select id="fc-grade" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                </div>
+                <div class="form-group" id="fc-branch-wrap" style="text-align:start; display:none;">
+                    <label style="color:#2563eb; font-weight:700;" data-translate-key="td_branch_lbl">بەش (علمی / وێژەیی) <span style="color:#ef4444;">*</span></label>
+                    <select id="fc-branch" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid rgba(37,99,235,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                </div>
+                <div class="form-group" id="fc-uni-wrap" style="text-align:start; display:none;">
+                    <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_uni_lbl">زانکۆ / پەیمانگە</label>
+                    <select id="fc-uni" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                </div>
+                <div class="form-group" id="fc-dept-wrap" style="text-align:start; display:none;">
+                    <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_dept_lbl">بەشێ زانکۆ / پەیمانگەهێ</label>
+                    <select id="fc-dept" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                </div>
+                <div class="form-group" id="fc-stage-wrap" style="text-align:start; display:none;">
+                    <label style="color:#7c3aed; font-weight:700;" data-translate-key="td_stage_lbl">مەرحەلە</label>
+                    <select id="fc-stage" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(124,58,237,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_subject_lbl">بابەت</label>
+                    <select id="fc-subject" required style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                </div>
+                <div class="form-group" id="fc-custom-subject-wrap" style="text-align:start; display:none;">
+                    <label style="color:#0ea5e9; font-weight:700;" data-translate-key="td_custom_sub_lbl">ناڤێ بابەتێ تایبەت</label>
+                    <input type="text" id="fc-custom-subject" data-translate-placeholder="td_custom_sub_ph" placeholder="Organic Chemistry" style="width:100%; padding:10px; border-radius:8px; border:1px solid rgba(14,165,233,0.45); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_fc_lang_lbl">زمان</label>
+                    <select id="fc-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <option value="">--</option>
+                        <option value="ku_ba">کوردی (بادینی)</option>
+                        <option value="ku_so">کوردی (سۆرانی)</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_chapter_lbl">بەند / بەش</label>
+                    <input type="text" id="fc-chapter" data-translate-placeholder="td_fc_chapter_ph" placeholder="...">
+                </div>
+            </div>
+
+            <!-- AI & Code Upload Boxes -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:16px;">
+                <div style="border:1px solid rgba(14,165,233,0.35); border-radius:12px; padding:12px; background:rgba(14,165,233,0.05); display:flex; flex-direction:column; gap:8px;">
+                    <strong style="font-size:0.9rem; color:#0ea5e9;"><i class="fas fa-magic"></i> <span data-translate-key="td_fc_ai_title">١. چێکرنا فلاش کارتان ب AI</span></strong>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <label style="font-size:0.8rem;" data-translate-key="td_count_lbl">ژمارە:</label>
+                        <select id="fc-ai-count" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                        </select>
+                    </div>
+                    <textarea id="fc-ai-notes" rows="3" data-translate-placeholder="td_fc_ai_notes_ph" placeholder="..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;"></textarea>
+                    <button type="button" id="fc-ai-generate-btn" class="btn-save" style="background:#0ea5e9; border-color:#0ea5e9; padding:8px 14px;">
+                        <i class="fas fa-sparkles"></i> <span data-translate-key="td_fc_ai_btn">چێکرنا فلاش کارتان ب AI</span>
+                    </button>
+                </div>
+
+                <div style="border:1px solid rgba(124,58,237,0.35); border-radius:12px; padding:12px; background:rgba(124,58,237,0.05); display:flex; flex-direction:column; gap:8px;">
+                    <strong style="font-size:0.9rem; color:#8b5cf6;"><i class="fas fa-file-code"></i> <span data-translate-key="td_fc_code_title">٢. ئەپلودا فایلێ کۆدێ -> فلاش کارت</span></strong>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <label for="fc-code-file" class="btn-action-secondary" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:8px; border:1px solid rgba(124,58,237,0.4); color:#8b5cf6; cursor:pointer; font-size:0.82rem; font-weight:700; margin:0;">
+                            <i class="fas fa-cloud-upload-alt"></i> <span data-translate-key="td_choose_file">هەڵبژاردنی فایل</span>
+                        </label>
+                        <span id="fc-code-filename" style="font-size:0.78rem; color:var(--secondary-text);">HTML, JS, JSON, CSV, TXT</span>
+                    </div>
+                    <input type="file" id="fc-code-file" accept=".html,.htm,.js,.json,.txt,.csv" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;">
+                    <textarea id="fc-code-input" rows="3" dir="ltr" placeholder="Paste JSON / JS / HTML / CSV / Q&A text..." style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:monospace; font-size:0.8rem; box-sizing:border-box;"></textarea>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" id="fc-code-parse-btn" class="btn-save" style="flex:1; padding:7px 10px; font-size:0.82rem; background:#7c3aed; border-color:#7c3aed;">
+                            <i class="fas fa-bolt"></i> <span data-translate-key="td_parse_direct">گۆڕینا ڕاستەوخۆ</span>
+                        </button>
+                        <button type="button" id="fc-code-ai-btn" class="btn-cancel" style="flex:1; padding:7px 10px; font-size:0.82rem; border-color:#7c3aed; color:#8b5cf6;">
+                            <i class="fas fa-robot"></i> <span data-translate-key="td_convert_ai">گۆڕین ب AI</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fc-studio-status" style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:9px; font-size:0.86rem; font-weight:700;"></div>
+
+            <div id="fc-studio-preview-wrap" style="display:none; margin-bottom:18px; border:1px solid var(--border-color); border-radius:12px; padding:12px; background:var(--surface-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <strong id="fc-studio-count" style="font-size:0.92rem;">0</strong>
+                    <button type="button" id="fc-studio-submit-btn" class="btn-save" style="padding:7px 16px; background:#10b981; border-color:#10b981;">
+                        <i class="fas fa-check-double"></i> <span data-translate-key="td_submit_all_batch">هنارتن و بەلاڤکرنا هەمییان</span>
+                    </button>
+                </div>
+                <div id="fc-studio-preview" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- Manual Single Flashcard Form -->
+            <form id="add-flashcard-form" style="border-top:1px solid var(--border-color); padding-top:14px;">
+                <h4 style="margin:0 0 10px; font-size:0.95rem;"><i class="fas fa-pen"></i> <span data-translate-key="td_fc_manual_title">یان فلاش کارتەکێ ب دەستی زێدە بکە:</span></h4>
+                <div class="form-row">
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_fc_front_lbl">ڕووێ پێشێ (پرسیار / زاراوە)</label>
+                        <textarea id="fc-front" rows="2" data-translate-placeholder="td_fc_front_ph" placeholder="..." required style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;"></textarea>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_fc_back_lbl">ڕووێ پشتێ (بەرسڤ / شیکار)</label>
+                        <textarea id="fc-back" rows="2" data-translate-placeholder="td_fc_back_ph" placeholder="..." required style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;"></textarea>
+                    </div>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_fc_hint_lbl">تێبینی / Hint (ئیختیاری)</label>
+                    <input type="text" id="fc-hint" data-translate-placeholder="td_fc_hint_ph" placeholder="...">
+                </div>
+                <button type="submit" class="btn-save" style="width:100%; padding:11px; margin-top:8px;">
+                    <i class="fas fa-plus-circle"></i> <span data-translate-key="td_fc_submit">زێدەکرنا فلاش کارتا تاک</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- TAB 4: MY ITEMS LIST -->
+        <div id="tab-my-items" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+                <h3 style="margin:0;"><i class="fas fa-folder-open"></i> <span data-translate-key="td_my_items_heading">بابەتێن من یێن تۆمارکری</span></h3>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-lang-small filter-status-btn active" data-filter="all">All</button>
+                    <button class="btn-lang-small filter-status-btn" data-filter="pending">Pending</button>
+                    <button class="btn-lang-small filter-status-btn" data-filter="approved">Approved</button>
+                </div>
+            </div>
+            <div id="my-submissions-list">
+                <!-- Dynamically loaded -->
+            </div>
+        </div>
+
+        <!-- TAB 5: GOOGLE DRIVE INTEGRATION -->
+        <div id="tab-gdrive" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; border-bottom:1px solid var(--border-color); padding-bottom:14px;">
+                <div style="text-align:start;">
+                    <h3 style="margin:0 0 6px; font-size:1.3rem; display:flex; align-items:center; gap:8px;">
+                        <i class="fab fa-google-drive" style="color:#4285F4;"></i> <span data-translate-key="td_gd_heading">گووگڵ درایڤ (Google Drive)</span>
+                    </h3>
+                    <p style="margin:0; font-size:0.88rem; color:var(--secondary-text);" data-translate-key="td_gd_desc">
+                        کەرەستە و فایلەکانی وانەکانت ڕاستەوخۆ لە Google Drive هاوردە بکە یان مەلزەمەکان بنێرە بۆ Drive.
+                    </p>
+                </div>
+                <div id="gdrive-user-badge" style="display:none; align-items:center; gap:10px; background:rgba(66,133,244,0.1); border:1px solid rgba(66,133,244,0.3); padding:6px 14px; border-radius:30px;">
+                    <span id="gdrive-user-email" style="font-size:0.85rem; font-weight:600; color:var(--primary-text);"></span>
+                    <button id="gdrive-signout-btn" class="btn-action-secondary" style="padding:4px 10px; font-size:0.75rem; border-radius:15px; cursor:pointer;" data-translate-key="td_gd_signout">دەرچوون</button>
+                </div>
+            </div>
+
+            <!-- Auth State: NOT Signed In -->
+            <div id="gdrive-login-prompt" style="text-align:center; padding:45px 20px; background:var(--surface-color); border:1px solid var(--border-color); border-radius:16px;">
+                <div style="width:70px; height:70px; border-radius:50%; background:rgba(66,133,244,0.1); color:#4285F4; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 16px;">
+                    <i class="fab fa-google-drive"></i>
+                </div>
+                <h3 style="margin:0 0 10px; font-size:1.25rem;" data-translate-key="td_gd_connect_title">پەیوەستکردنی هەژماری Google Drive</h3>
+                <p style="margin:0 0 24px; color:var(--secondary-text); font-size:0.92rem; max-width:480px; margin-left:auto; margin-right:auto; line-height:1.6;" data-translate-key="td_gd_connect_desc">
+                    دەستگەیشتن بە فایلەکانی گووگڵ درایڤ بە مۆڵەتی بەکارهێنەر بۆ هێنان و بڵاوکردنەوەی فایلەکان.
+                </p>
+
+                <!-- Official Sign in with Google Button -->
+                <button id="gdrive-login-btn" class="gsi-material-button">
+                    <div class="gsi-material-button-state"></div>
+                    <div class="gsi-material-button-content-wrapper">
+                        <div class="gsi-material-button-icon">
+                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                                <path fill="none" d="M0 0h48v48H0z"></path>
+                            </svg>
+                        </div>
+                        <span class="gsi-material-button-contents" data-translate-key="td_gd_signin_btn">Sign in with Google</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Auth State: SIGNED IN VIEW -->
+            <div id="gdrive-files-manager" style="display:none;">
+                <!-- Toolbar: Search, Filters, Quick Upload -->
+                <div style="background:var(--surface-color); border:1px solid var(--border-color); border-radius:12px; padding:14px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:240px;">
+                        <i class="fas fa-search" style="color:var(--secondary-text);"></i>
+                        <input type="text" id="gdrive-search-input" data-translate-placeholder="td_gd_search_ph" placeholder="..." style="flex:1; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:transparent; color:var(--primary-text); font-family:inherit; font-size:0.88rem;">
+                    </div>
+                    
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn-lang-small gdrive-filter-btn active" data-filter="all" data-translate-key="td_gd_filter_all">گشت فایلەکان</button>
+                        <button class="btn-lang-small gdrive-filter-btn" data-filter="pdf"><i class="fas fa-file-pdf" style="color:#ef4444;"></i> PDF</button>
+                        <button class="btn-lang-small gdrive-filter-btn" data-filter="slide"><i class="fas fa-file-powerpoint" style="color:#f59e0b;"></i> <span data-translate-key="td_gd_filter_slide">سلاید / PPT</span></button>
+                        <button class="btn-lang-small gdrive-filter-btn" data-filter="doc"><i class="fas fa-file-word" style="color:#3b82f6;"></i> <span data-translate-key="td_gd_filter_doc">دۆکیومێنت</span></button>
+                        <button class="btn-lang-small gdrive-filter-btn" data-filter="image"><i class="fas fa-file-image" style="color:#10b981;"></i> <span data-translate-key="td_gd_filter_img">وێنە</span></button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button id="gdrive-backup-all-btn" class="btn-action-primary" style="padding:7px 13px; font-size:0.85rem; background:#007bff; border:none; display:inline-flex; align-items:center; gap:6px;" data-translate-title="td_gd_backup_all_title" title="Backup All">
+                            <i class="fas fa-cloud-upload-alt"></i> <span data-translate-key="td_gd_backup_all">پاشەکەوتکردنی هەموو بۆ Drive</span>
+                        </button>
+                        <button id="gdrive-restore-all-btn" class="btn-action-primary" style="padding:7px 13px; font-size:0.85rem; background:#28a745; border:none; display:inline-flex; align-items:center; gap:6px;" data-translate-title="td_gd_restore_all_title" title="Restore All">
+                            <i class="fas fa-history"></i> <span data-translate-key="td_gd_restore_all">زڤڕاندنەڤەی گشت فایلان لە Drive</span>
+                        </button>
+                        <button id="gdrive-refresh-btn" class="btn-action-secondary" style="padding:7px 12px; font-size:0.85rem;" data-translate-title="td_gd_refresh" title="Refresh">
+                            <i class="fas fa-sync-alt"></i> <span data-translate-key="td_gd_refresh">نوێکردنەوە</span>
+                        </button>
+                        <label class="btn-action-primary" style="padding:7px 14px; font-size:0.85rem; cursor:pointer; background:#4285F4; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fas fa-plus"></i> <span data-translate-key="td_gd_upload">ئەپلۆد بۆ Drive</span>
+                            <input type="file" id="gdrive-quick-upload-input" style="display:none;">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Status alert bar -->
+                <div id="gdrive-status-alert" style="display:none; padding:10px 16px; border-radius:8px; margin-bottom:14px; font-size:0.88rem;"></div>
+
+                <!-- Files list loading indicator -->
+                <div id="gdrive-files-loading" style="display:none; text-align:center; padding:35px; color:var(--secondary-text);">
+                    <i class="fas fa-spinner fa-spin fa-2x" style="color:#4285F4; margin-bottom:12px;"></i>
+                    <p style="margin:0; font-size:0.95rem;" data-translate-key="td_gd_loading">بارکردنی فایلەکان لە Google Drive...</p>
+                </div>
+
+                <!-- Files list empty state -->
+                <div id="gdrive-files-empty" style="display:none; text-align:center; padding:40px 20px; background:var(--surface-color); border:1px dashed var(--border-color); border-radius:12px; color:var(--secondary-text);">
+                    <i class="fas fa-folder-open fa-2x" style="color:var(--secondary-text); margin-bottom:10px;"></i>
+                    <p style="margin:0;" data-translate-key="td_gd_empty">هیچ فایلێک نەدۆزرایەوە لە Google Drive بەپێی ئەم گەڕانە.</p>
+                </div>
+
+                <!-- Files list container -->
+                <div id="gdrive-files-list" style="display:grid; grid-template-columns:1fr; gap:10px;">
+                    <!-- Dynamically populated files -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Profile Edit Modal -->
+    <div id="teacher-profile-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width:480px;">
+            <h2 class="modal-header" data-translate-key="td_prof_title">گوهۆرینا پڕۆفایلێ مامۆستایی</h2>
+            <form id="teacher-profile-form">
+                <div class="form-group" style="text-align:start; background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img id="prof-avatar-preview" src="" alt="Avatar" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--blue-accent); background:var(--surface-color);">
+                            <span style="font-weight:700; font-size:0.86rem; color:var(--primary-text);" data-translate-key="td_prof_avatar_lbl">وێنە و لوگۆیێ مامۆستایی</span>
+                        </div>
+                        <label for="prof-avatar-upload" class="btn-cancel" style="padding:5px 10px; font-size:0.76rem; margin:0; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                            <i class="fas fa-upload" style="color:var(--blue-accent);"></i> <span data-translate-key="td_prof_upload">ئەپلۆد</span>
+                        </label>
+                        <input type="file" id="prof-avatar-upload" accept="image/*" style="display:none;">
+                    </div>
+                    <div id="prof-avatar-gallery"></div>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_prof_name_lbl">ناڤێ سێ قۆڵی یێ مامۆستایی</label>
+                    <input type="text" id="prof-name" required>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_prof_subject_lbl">بابەت (وانە)</label>
+                    <input type="text" id="prof-subject" data-translate-placeholder="td_prof_subject_ph" placeholder="..." required>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_prof_lang_lbl">زمانێ وانەگۆتنێ</label>
+                    <select id="prof-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <option value="">--</option>
+                        <option value="ku_ba">کوردی (بادینی)</option>
+                        <option value="ku_so">کوردی (سۆرانی)</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_prof_phone_lbl">ژمارا مۆبایلێ</label>
+                    <input type="tel" id="prof-phone">
+                </div>
+                <div class="form-group" style="text-align:start;">
+                    <label data-translate-key="td_prof_bio_lbl">کورتەیەک دەربارەی خۆ (بایۆ)</label>
+                    <textarea id="prof-bio" rows="2" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                </div>
+
+                <!-- Custom Gemini API Key & Model Settings inside Teacher Profile -->
+                <div id="prof-ai-settings-card" style="background:rgba(0,180,216,0.05); border:1px solid rgba(0,180,216,0.32); border-radius:12px; padding:12px; margin-bottom:14px; text-align:start;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                        <span style="font-weight:700; color:var(--blue-accent); font-size:0.86rem; display:flex; align-items:center; gap:6px;">
+                            <i class="fas fa-cog"></i> <span data-translate-key="ai_cfg_title">ڕێکخستنێن تایبەت (API / Gemini)</span>
+                        </span>
+                        <div style="display:inline-flex; align-items:center; gap:6px;">
+                            <span id="prof-gemini-status" style="font-size:0.74rem; color:var(--secondary-text);" data-translate-key="ai_cfg_for_all">بۆ هەموو بەشێن AI</span>
+                            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" data-translate-title="ai_cfg_get_key_title" title="Get Gemini API Key" aria-label="Get Gemini API Key" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(2,132,199,0.14); color:#0284c7; border:1px solid rgba(2,132,199,0.3); text-decoration:none; font-size:0.76rem; flex-shrink:0;">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="form-group" style="text-align:start; margin-bottom:10px;">
+                        <label style="font-size:0.82rem; font-weight:700;" data-translate-key="ai_cfg_key_lbl">کلیلێ تایبەتێ API:</label>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <input type="password" id="prof-gemini-key-input" data-translate-placeholder="ai_cfg_key_ph" placeholder="AIzaSy..." autocomplete="off" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem; direction:ltr; text-align:left;">
+                            <button type="button" id="prof-gemini-key-toggle" class="btn-cancel" style="padding:8px 10px; font-size:0.82rem; min-width:38px;" data-translate-title="ai_cfg_toggle_title" title="Show/Hide">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="text-align:start; margin-bottom:0;">
+                        <label style="font-size:0.82rem; font-weight:700;" data-translate-key="ai_cfg_model_lbl">مۆدێلی ژیریی دەستکرد:</label>
+                        <select id="prof-gemini-model-select" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Recommended)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Fast & Smart)</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Advanced Reasoning)</option>
+                            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (Ultra Fast)</option>
+                            <option value="gemini-4-argon">Gemini 4 Argon (Deep Analysis)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" class="btn-save" data-translate-key="save">پاشکەفتن</button>
+                    <button type="button" id="close-profile-modal" class="btn-cancel" data-translate-key="close">داخستن</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DOCUMENT VIEWER MODAL IN DASHBOARD -->
+    <div id="doc-viewer-modal" class="doc-viewer-modal">
+        <div class="doc-content-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid var(--border-color); background:var(--surface-color); text-align:start;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span id="doc-modal-format-badge" class="format-badge pdf"><i class="fas fa-file-pdf"></i> PDF</span>
+                    <h4 id="doc-modal-title" style="margin:0; font-size:1.1rem;" data-translate-key="td_doc_preview_title">پێشبینینی مەلزەمە</h4>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button id="doc-modal-fullscreen-btn" class="btn-action-secondary" style="padding:6px 12px; font-size:0.82rem;" data-translate-title="td_doc_fullscreen" title="Fullscreen">
+                        <i class="fas fa-expand"></i> <span data-translate-key="td_doc_fullscreen">شاشەیا تەواو</span>
+                    </button>
+                    <a id="doc-modal-download-btn" href="#" class="btn-action-primary" style="padding:6px 14px; font-size:0.82rem; text-decoration:none;" download>
+                        <i class="fas fa-download"></i> <span data-translate-key="td_doc_download">داگرتن</span>
+                    </a>
+                    <button class="close-doc-btn" id="close-doc-btn">&times;</button>
+                </div>
+            </div>
+            <div id="doc-viewer-viewport" style="flex:1; width:100%; height:75vh; overflow:auto; display:flex; align-items:center; justify-content:center; background:#1e1e1e; padding:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="cloudflare-db.js"></script>
+    <script src="translations.js"></script>
+    <script src="university-catalog.js"></script>
+    <script src="educational-data.js"></script>
+    <script src="avatar-presets.js"></script>
+    <script src="auth-guard.js"></script>
+    <script src="google-drive-integration.js"></script>
+    <script src="slide-template-engine.js"></script>
+    <script src="cloudflare-lessons.js"></script>
+    <script src="teacher-dashboard.js"></script>
+<script id="me-sync">
+(function(){
+  try{
+    var tok=localStorage.getItem('parwarda_token')||localStorage.getItem('token');
+    if(!tok)return;
+    fetch('https://parwarda-api.hussein-zebary-chemistry96.workers.dev/api/me',{headers:{'Authorization':'Bearer '+tok}}).then(function(r){
+      if(r.status===401){
+        if(window.CloudflareLessons&&typeof window.CloudflareLessons.logoutUser==='function'){
+          window.CloudflareLessons.logoutUser({skipRedirect:false});
+        }
+        return null;
+      }
+      return r.ok?r.json():null;
+    }).then(function(d){
+      if(!d||!d.user)return;
+      var old={};try{old=JSON.parse(localStorage.getItem('parwarda_cf_user')||localStorage.getItem('parwarda_user')||'{}')||{};}catch(e){}
+      var changed=String(old.id||'')!==String(d.user.id||'')||old.username!==d.user.username||old.full_name!==d.user.full_name||old.status!==d.user.status||old.role!==d.user.role;
+      if(changed){
+        var merged=Object.assign({},old,d.user);
+        if(window.CloudflareLessons&&typeof window.CloudflareLessons.setCurrentUser==='function'){
+          window.CloudflareLessons.setCurrentUser(merged);
+        }else{
+          localStorage.setItem('parwarda_user',JSON.stringify(merged));
+          localStorage.setItem('parwarda_cf_user',JSON.stringify(merged));
+        }
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+    <script src="broadcast-receiver.js"></script>
+</body>
+</html>

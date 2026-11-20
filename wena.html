@@ -1,0 +1,102 @@
+<!-- START OF FILE: wena.html (WERGERANDÎ BO BADÎNÎ) -->
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="wena-page-title">سیستەمێ بەلاڤکرنێ</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#121212">
+    <meta name="color-scheme" content="dark">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="wenastyle.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-page">
+    <main id="app-content">
+        <header>
+            <h1 id="wena-header-title">سیستەمێ بەلاڤکرنێ</h1>
+            <div id="auth-status">گرێدان...</div>
+        </header>
+        
+        <div class="view-book-link">
+             <p id="wena-view-hint">بۆ دیتنا پەرتووکان، ژ لاپەڕێ سەرەکی پولا خۆ هەلبژێرە.</p>
+             <a href="index.html" id="wena-back-home-link">زڤڕین بۆ لاپەڕێ سەرەکی</a>
+        </div>
+
+        <div class="form-container" id="grade-selector-container">
+            <h2 id="wena-grade-heading">پۆل و زمانێ بەلاڤکرنێ هەلبژێرە</h2>
+            <p id="wena-grade-desc" style="color: var(--secondary-text); font-size: 0.9em; margin-top: -20px; margin-bottom: 20px;">
+                تکایە وێ پولێ و زمانی هەلبژێرە یێ تە دڤێت کاری تێدا بکەی. هەمی کارێن ل خوارێ دێ ل سەر ڤێ پۆل و زمانێ هەلبژارتی هێنە کرن.
+            </p>
+            <label for="gradeSelector" id="wena-grade-label">پۆل:</label>
+            <select id="gradeSelector">
+                <option value="10" id="wena-opt-g10">پولا ١٠</option>
+                <option value="11" id="wena-opt-g11">پولا ١١</option>
+                <option value="12" id="wena-opt-g12">پولا ١٢</option>
+            </select>
+            <label for="bookLangSelector" id="wena-lang-label">زمانێ پەرتووکێ (پێدڤیە):</label>
+            <select id="bookLangSelector" required>
+                <option value="" id="wena-lang-ph" selected disabled>-- زمانێ بەلاڤکرنێ هەلبژێرە --</option>
+                <option value="ku_ba">کوردی (بادینی)</option>
+                <option value="ku_so">کوردی (سۆرانی)</option>
+                <option value="ar">العربية</option>
+                <option value="en">English</option>
+                <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+            </select>
+        </div>
+        <hr>
+
+        <div class="form-container">
+            <h2 id="wena-single-title">پۆستەکا نوو زێدەبکە / نویکە</h2>
+            <form id="singlePostForm">
+                <label for="postId" id="wena-postid-label">ژمارا پۆستی (ID):</label>
+                <input type="number" id="postId" placeholder="بۆ نموونە: 101" required>
+                
+                <label for="primaryImageFile" id="wena-img-label">وێنەیێ سەرەکی (ئەگەر نەبیت، دڤێت بھێتە زێدەکرن):</label>
+                <input type="file" id="primaryImageFile" accept="image/*">
+
+                <label for="postText" id="wena-text-label">نڤیسین:</label>
+                <textarea id="postText" rows="4" placeholder="نڤیسینا خۆ ل ڤێرە بنڤیسە..."></textarea>
+                
+                <button type="submit" id="wena-publish-btn">بەلاڤ بکە / نویکە</button>
+            </form>
+        </div>
+        <hr>
+
+        <div class="form-container">
+            <h2 id="wena-excel-title">بلندکرنا گشتی ب ڕێیا ئێکسێلی (Excel)</h2>
+             <p id="wena-excel-guide"><b>رێنمایی:</b><br>1. وێنەیان لدیڤ پولا خۆ د ستۆرەیجی دا باربکە (بۆ نموونە: pola10_images).<br>2. فایلا ئێکسێلی ب ستوونێن (id) و (nivisin) دروست بکە.<br>3. فایلێ ل خوارێ بلند بکە.</p>
+            <form id="excelUploadForm">
+                <label for="excelFile" id="wena-excel-label">فایلا ئێکسێلی (.xlsx) هەلبژێرە:</label>
+                <input type="file" id="excelFile" accept=".xlsx, .xls" required>
+                <button type="submit" id="wena-excel-btn">داتایان بلند بکە</button>
+            </form>
+            <div id="uploadStatus"></div>
+        </div>
+        <hr>
+
+        <div class="form-container" id="postManagement">
+            <h2 id="wena-manage-title">ڕێڤەبرنا پۆستان (دیتن، گوهۆرین، ژێبرن)</h2>
+            <div id="findPostContainer">
+                <label for="findPostId" id="wena-find-label">ژمارا پۆستی (ID) بنڤیسە:</label>
+                <input type="number" id="findPostId" placeholder="ID-یا پۆستی...">
+                <button id="fetchPostBtn">دیتنا پۆستی</button>
+            </div>
+            <div id="postDetailsContainer" style="display: none;">
+            </div>
+             <div id="managementStatus"></div>
+        </div>
+
+    </main>
+    <script src="cloudflare-db.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="translations.js"></script>
+    <script src="auth-guard.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js'); }); }
+    </script>
+    <script src="broadcast-receiver.js"></script>
+</body>
+</html>

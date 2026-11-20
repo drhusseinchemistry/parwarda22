@@ -1,0 +1,264 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email in ["hussein.zebary.chemistry96@gmail.com", "drlo96chemistry@gmail.com", "dr.chemistry.vip@gmail.com"] && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity validation helpers
+    function isValidUser(data) {
+      return (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+             (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 120)) &&
+             (!('role' in data) || (data.role is string && data.role in ['student', 'teacher', 'super_admin'])) &&
+             (!('isAdmin' in data) || data.isAdmin is bool) &&
+             (!('isSubscribed' in data) || data.isSubscribed is bool) &&
+             (!('pinnedTeachers' in data) || (data.pinnedTeachers is list && data.pinnedTeachers.size() <= 200)) &&
+             (!('departments' in data) || (data.departments is list && data.departments.size() <= 200)) &&
+             (!('grades' in data) || (data.grades is list && data.grades.size() <= 30)) &&
+             (!('selectedUniversityId' in data) || (data.selectedUniversityId is string && data.selectedUniversityId.size() <= 100)) &&
+             (!('selectedDepartmentId' in data) || (data.selectedDepartmentId is string && data.selectedDepartmentId.size() <= 100)) &&
+             (!('selectedStage' in data) || (data.selectedStage is string && data.selectedStage.size() <= 16)) &&
+             (!('lang' in data) || (data.lang is string && data.lang.size() <= 16)) &&
+             (!('theme' in data) || (data.theme is string && data.theme.size() <= 16));
+    }
+
+    function hasNoSelfPrivilegeEscalationCreate(data) {
+      return (!('isAdmin' in data) || data.isAdmin == false) &&
+             (!('isSubscribed' in data) || data.isSubscribed == false) &&
+             (!('role' in data) || data.role in ['student', 'teacher']);
+    }
+
+    function hasNoSelfPrivilegeEscalationUpdate() {
+      return !incoming().diff(existing()).affectedKeys().hasAny(['isAdmin', 'isSubscribed']) &&
+             (!('role' in incoming()) || incoming().role in ['student', 'teacher'] || incoming().role == existing().role);
+    }
+
+    function isValidContent(data) {
+      return data.keys().hasAll(['title', 'type', 'grade', 'teacherId']) &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 300 &&
+             data.type in ['video', 'quiz', 'malzama', 'flashcard'] &&
+             data.grade is string && data.grade.size() <= 20 &&
+             data.teacherId is string && data.teacherId.size() <= 128 &&
+             (!('status' in data) || data.status in ['pending', 'approved', 'rejected']);
+    }
+
+    function isValidTeacher(data) {
+      return (!('name' in data) || (data.name is string && data.name.size() > 0 && data.name.size() <= 120)) &&
+             (!('subject' in data) || (data.subject is string && data.subject.size() <= 100)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+             (!('status' in data) || data.status in ['pending', 'approved', 'rejected']) &&
+             (!('viewsCount' in data) || data.viewsCount is number);
+    }
+
+    function isValidChat(data) {
+      return (!('messages' in data) || (data.messages is list && data.messages.size() <= 500)) &&
+             (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 150)) &&
+             (!('userName' in data) || (data.userName is string && data.userName.size() <= 120)) &&
+             (!('isReadByAdmin' in data) || data.isReadByAdmin is bool);
+    }
+
+    function isValidDriveBackup(data) {
+      return data.keys().hasAll(['itemId', 'driveFileId']) &&
+             data.itemId is string && data.itemId.size() > 0 && data.itemId.size() <= 128 &&
+             data.driveFileId is string && data.driveFileId.size() > 0 && data.driveFileId.size() <= 150 &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 300));
+    }
+
+    // 1. Users collection (strict PII isolation + anti-privilege-escalation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isValidUser(incoming()) && (
+        isAdmin() || (isOwner(userId) && hasNoSelfPrivilegeEscalationCreate(incoming()))
+      );
+      allow update: if isValidId(userId) && isValidUser(incoming()) && (
+        isAdmin() || (isOwner(userId) && hasNoSelfPrivilegeEscalationUpdate())
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 2. Educational Content (Videos, Quizzes, Flashcards, Malzamas)
+    match /educational_content/{contentId} {
+      allow get, list: if true;
+      allow create: if isValidId(contentId) && isSignedIn() && isValidContent(incoming()) && (
+        isAdmin() || (!('status' in incoming()) || incoming().status == 'pending')
+      );
+      allow update: if isValidId(contentId) && isSignedIn() && isValidContent(incoming()) && (
+        isAdmin() || (
+          (existing().teacherId == request.auth.uid || ('ownerUid' in existing() && existing().ownerUid == request.auth.uid)) &&
+          incoming().teacherId == existing().teacherId &&
+          (!('status' in incoming()) || incoming().status == existing().status || incoming().status == 'pending')
+        )
+      );
+      allow delete: if isValidId(contentId) && isSignedIn() && (
+        isAdmin() || existing().teacherId == request.auth.uid || ('ownerUid' in existing() && existing().ownerUid == request.auth.uid)
+      );
+    }
+
+    // 3. Teachers collection
+    match /teachers/{teacherId} {
+      allow get, list: if true;
+      allow create: if isValidId(teacherId) && isSignedIn() && isValidTeacher(incoming()) && (
+        isAdmin() || (!('status' in incoming()) || incoming().status == 'pending')
+      );
+      allow update: if isValidId(teacherId) && isValidTeacher(incoming()) && (
+        isAdmin() ||
+        // Tier 2 action: increment view counter
+        (incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount']) && incoming().viewsCount is number) ||
+        // Owner profile update without changing approval status
+        (isSignedIn() && ('uid' in existing() && existing().uid == request.auth.uid) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['status']))
+      );
+      allow delete: if isValidId(teacherId) && isAdmin();
+    }
+
+    // 4. Drive backups index
+    match /drive_backups/{backupId} {
+      allow get: if isValidId(backupId) && isSignedIn() && (
+        isAdmin() || !('ownerId' in existing()) || existing().ownerId == request.auth.uid
+      );
+      allow list: if isAdmin() || (isSignedIn() && (!('ownerId' in existing()) || existing().ownerId == request.auth.uid));
+      allow create, update: if isValidId(backupId) && isSignedIn() && isValidDriveBackup(incoming());
+      allow delete: if isValidId(backupId) && isSignedIn() && (
+        isAdmin() || ('ownerId' in existing() && existing().ownerId == request.auth.uid)
+      );
+    }
+
+    // 5. Admins collection
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isValidId(adminId) && isAdmin();
+    }
+
+    // 6. Private Support Chats (owner + admin only)
+    match /chats/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(userId) && (isOwner(userId) || isAdmin()) && isValidChat(incoming());
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 7. Public Page Content & Site Config (public read, admin write)
+    match /pageContent/{docId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /siteConfig/{docId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(docId) && isAdmin();
+    }
+
+    // 8. Grade 10, 11, 12 Quiz Cards, Chapters & Questions (public read, admin write)
+    match /pola10_cards/{cardId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(cardId) && isAdmin();
+      match /chapters/{chapterId} {
+        allow get, list: if true;
+        allow create, update, delete: if isValidId(cardId) && isValidId(chapterId) && isAdmin();
+        match /questions/{questionId} {
+          allow get, list: if true;
+          allow create, update, delete: if isValidId(cardId) && isValidId(chapterId) && isValidId(questionId) && isAdmin();
+        }
+      }
+    }
+
+    match /pola11_cards/{cardId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(cardId) && isAdmin();
+      match /chapters/{chapterId} {
+        allow get, list: if true;
+        allow create, update, delete: if isValidId(cardId) && isValidId(chapterId) && isAdmin();
+        match /questions/{questionId} {
+          allow get, list: if true;
+          allow create, update, delete: if isValidId(cardId) && isValidId(chapterId) && isValidId(questionId) && isAdmin();
+        }
+      }
+    }
+
+    match /pola12_cards/{cardId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(cardId) && isAdmin();
+      match /chapters/{chapterId} {
+        allow get, list: if true;
+        allow create, update, delete: if isValidId(cardId) && isValidId(chapterId) && isAdmin();
+        match /questions/{questionId} {
+          allow get, list: if true;
+          allow create, update, delete: if isValidId(cardId) && isValidId(chapterId) && isValidId(questionId) && isAdmin();
+        }
+      }
+    }
+
+    // 9. Grade 10, 11, 12 Video Lessons per Teacher (public read, admin write)
+    match /pola10_videos_hussein/{videoId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(videoId) && isAdmin();
+    }
+    match /pola10_videos_sidad/{videoId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(videoId) && isAdmin();
+    }
+    match /pola11_videos_hussein/{videoId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(videoId) && isAdmin();
+    }
+    match /pola11_videos_sidad/{videoId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(videoId) && isAdmin();
+    }
+    match /pola12_videos_hussein/{videoId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(videoId) && isAdmin();
+    }
+    match /pola12_videos_sidad/{videoId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(videoId) && isAdmin();
+    }
+
+    // 10. Grade 10, 11, 12 Textbook Pages (public read, admin write)
+    match /pola10_imagesData/{pageId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(pageId) && isAdmin();
+    }
+    match /pola11_imagesData/{pageId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(pageId) && isAdmin();
+    }
+    match /pola12_imagesData/{pageId} {
+      allow get, list: if true;
+      allow create, update, delete: if isValidId(pageId) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دروستکرنا هەژمارێ (Register) | پەروەردە و کیمیا</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script>(function(){window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__tpDeferredInstallPrompt=e;});})();</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        .role-choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .role-choice-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 10px;
+            border-radius: 14px;
+            border: 2px solid var(--border-color);
+            background: var(--surface-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .role-choice-card:hover {
+            border-color: var(--blue-accent);
+        }
+        .role-choice-card.active-student {
+            border-color: #16a34a;
+            background: rgba(22, 163, 74, 0.08);
+        }
+        .role-choice-card.active-teacher {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.08);
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="max-width: 490px;">
+        <div id="register-modal" class="modal-overlay" style="display: flex; position: static; background: none;">
+            <div class="modal-content" style="border-top: 5px solid var(--green-accent); border-radius: 20px; padding: 28px 24px; text-align: start;">
+                <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+                    <select id="reg-lang-select" aria-label="Language" style="padding:6px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                        <option value="ku_ba">کوردی (بادینی)</option>
+                        <option value="ku_so">کوردی (سۆرانی)</option>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                    </select>
+                </div>
+                <div style="text-align:center; margin-bottom:20px;">
+                    <div style="width:60px; height:60px; border-radius:16px; background:rgba(22,163,74,0.12); color:#16a34a; display:inline-flex; align-items:center; justify-content:center; font-size:1.7rem; margin-bottom:10px;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h2 class="modal-header" id="reg-title" style="margin:0 0 6px; border:none; padding:0;">دروستکرنا هەژمارێ (Register)</h2>
+                    <p id="reg-subtitle" style="margin:0; font-size:0.86rem; color:var(--secondary-text);">
+                        وەک قوتابی یان مامۆستا خۆ تۆمار بکە دا هەموو تایبەتمەندییان بکاربینی
+                    </p>
+                </div>
+
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="full_name"><i class="fas fa-id-card" style="color:#16a34a;"></i> <span id="reg-lbl-fullname">ناڤێ تەمام (Full Name)</span></label>
+                        <input type="text" id="full_name" placeholder="بۆ نموونە: ئەحمەد حسێن عەلی" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user" style="color:var(--blue-accent);"></i> <span id="reg-lbl-username">یوزەرنەیم (Username)</span></label>
+                        <input type="text" id="username" placeholder="بۆ نموونە: ahmed_99" autocomplete="username" required style="direction:ltr; text-align:start;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock" style="color:var(--blue-accent);"></i> <span id="reg-lbl-password">پاسوۆرد (Password)</span></label>
+                        <input type="password" id="password" placeholder="••••••••" autocomplete="new-password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tag" style="color:#7c3aed;"></i> <span id="reg-lbl-role">جۆرێ هەژمارێ هەلبژێرە:</span></label>
+                        <div class="role-choice-grid">
+                            <label class="role-choice-card active-student" id="reg-card-student">
+                                <input type="radio" name="role" value="student" checked style="display:none;">
+                                <i class="fas fa-user-graduate" style="font-size:1.65rem; color:#16a34a;"></i>
+                                <strong id="reg-role-student-title" style="font-size:0.95rem;">قوتابی (Student)</strong>
+                                <span id="reg-role-student-desc" style="font-size:0.74rem; color:var(--secondary-text);">وانە، پسیار و نیشانکرن</span>
+                            </label>
+                            <label class="role-choice-card" id="reg-card-teacher">
+                                <input type="radio" name="role" value="teacher" style="display:none;">
+                                <i class="fas fa-chalkboard-teacher" style="font-size:1.65rem; color:#7c3aed;"></i>
+                                <strong id="reg-role-teacher-title" style="font-size:0.95rem;">مامۆستا (Teacher)</strong>
+                                <span id="reg-role-teacher-desc" style="font-size:0.74rem; color:var(--secondary-text);">بەلاڤکرنا وانە و فایلان</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Conditional Teacher Subject, Institution Scope & Language -->
+                    <div id="teacher-meta-group" style="display:block; background:rgba(124,58,237,0.06); border:1.5px solid rgba(124,58,237,0.25); border-radius:12px; padding:14px; margin-bottom:14px;">
+                        <div class="form-group" id="subject-field-wrap" style="display:none; margin-bottom:12px;">
+                            <label for="teacher_subject" style="font-weight:700;"><i class="fas fa-book" style="color:#7c3aed;"></i> <span id="reg-lbl-specialty">پسپۆریا تە (Specialty)</span></label>
+                            <input type="text" id="teacher_subject" placeholder="بۆ نموونە: کیمیا، فیزیا، دەرمانزانی..." autocomplete="off" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                        </div>
+
+                        <div id="teacher-scope-wrap" style="display:none; margin-bottom:12px; padding-top:10px; border-top:1px dashed rgba(124,58,237,0.25);">
+                            <label style="font-weight:700; display:block; margin-bottom:6px; font-size:0.88rem;">
+                                <i class="fas fa-university" style="color:#7c3aed;"></i> <span id="reg-lbl-scope">ل کیژ قۆناغ یان بەشێ دەرسی دبێژی؟ (ئەدمین دێ پەسەند کەت)</span>
+                            </label>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                                <label style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:9px; border:1.5px solid var(--border-color); background:var(--surface-color); font-size:0.82rem; font-weight:700; cursor:pointer;">
+                                    <input type="checkbox" id="reg-inst-school" checked> <span id="reg-lbl-school">قوتابخانە</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:9px; border:1.5px solid var(--border-color); background:var(--surface-color); font-size:0.82rem; font-weight:700; cursor:pointer;">
+                                    <input type="checkbox" id="reg-inst-university"> <span id="reg-lbl-university">زانکۆ</span>
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:9px; border:1.5px solid var(--border-color); background:var(--surface-color); font-size:0.82rem; font-weight:700; cursor:pointer;">
+                                    <input type="checkbox" id="reg-inst-institute"> <span id="reg-lbl-institute">پەیمانگا</span>
+                                </label>
+                            </div>
+
+                            <div id="reg-school-grades-wrap" style="margin-bottom:10px;">
+                                <div id="reg-lbl-grades" style="font-size:0.78rem; font-weight:700; color:var(--secondary-text); margin-bottom:5px;">پۆلێن قوتابخانێ هەلبژێرە:</div>
+                                <div id="reg-school-grades-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                            </div>
+
+                            <div id="reg-university-depts-wrap" style="display:none; margin-bottom:10px;">
+                                <div id="reg-lbl-univ-depts" style="font-size:0.78rem; font-weight:700; color:#7c3aed; margin-bottom:5px;">بەشێ زانکۆیێ هەلبژێرە (ئێکەم جار زانکۆ پاش بەش):</div>
+                                <div id="reg-university-depts-list" style="padding:8px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color);"></div>
+                            </div>
+
+                            <div id="reg-institute-depts-wrap" style="display:none; margin-bottom:10px;">
+                                <div id="reg-lbl-inst-depts" style="font-size:0.78rem; font-weight:700; color:#0284c7; margin-bottom:5px;">بەشێ پەیمانگایێ هەلبژێرە (ئێکەم جار پەیمانگا پاش بەش):</div>
+                                <div id="reg-institute-depts-list" style="padding:8px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color);"></div>
+                            </div>
+
+                            <div id="reg-stages-wrap" style="display:none; margin-bottom:4px;">
+                                <div id="reg-lbl-stages" style="font-size:0.78rem; font-weight:700; color:var(--secondary-text); margin-bottom:5px;">مەرحەلە (قۆناغێن زانکۆ/پەیمانگا):</div>
+                                <div id="reg-stages-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="teacher_dialect" style="font-weight:700;"><i class="fas fa-globe" style="color:#7c3aed;"></i> <span id="reg-lbl-lang">زمانێ خواندنێ / وانەگۆتنێ (پێدڤیە)</span></label>
+                            <select id="teacher_dialect" required data-lang-select="true" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                                <option value="" selected disabled id="reg-lang-ph">-- زمانێ خۆ هەلبژێرە --</option>
+                                <option value="ku_ba">کوردی (بادینی)</option>
+                                <option value="ku_so">کوردی (سۆرانی)</option>
+                                <option value="ar">العربية</option>
+                                <option value="en">English</option>
+                                <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Avatar / Logo Selector (Role-Aware: Student or Teacher Cartoon/Logo) -->
+                    <div class="form-group" style="background:var(--background-color); border:1px solid var(--border-color); border-radius:14px; padding:12px; margin-bottom:14px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img id="reg-avatar-preview" src="" alt="ئاڤاتار" style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:2.5px solid var(--blue-accent); background:var(--surface-color); flex-shrink:0;">
+                                <div>
+                                    <div id="reg-lbl-avatar-title" style="font-weight:700; font-size:0.88rem; color:var(--primary-text);">وێنێ پرۆفایلێ هەلبژێرە</div>
+                                    <div id="reg-lbl-avatar-sub" style="font-size:0.75rem; color:var(--secondary-text);">ئاڤاتار و لوگۆیێن تایبەت ب ڕۆڵێ تە</div>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" id="reg-avatar-random-btn" class="btn-cancel" style="padding:6px 10px; font-size:0.76rem; display:inline-flex; align-items:center; gap:4px;">
+                                    <i class="fas fa-dice" style="color:#7c3aed;"></i> <span id="reg-avatar-random-label">عەشوایی</span>
+                                </button>
+                                <label for="reg-avatar-upload" class="btn-cancel" style="padding:6px 10px; font-size:0.76rem; display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
+                                    <i class="fas fa-upload" style="color:var(--blue-accent);"></i> <span id="reg-avatar-upload-label">ئەپلۆد</span>
+                                </label>
+                                <input type="file" id="reg-avatar-upload" accept="image/*" style="display:none;">
+                            </div>
+                        </div>
+                        <div id="reg-avatar-gallery"></div>
+                    </div>
+
+                    <p id="register-error" class="error-text" style="display:none; background:rgba(220,38,38,0.1); padding:10px 12px; border-radius:10px; font-weight:700;"></p>
+                    <p id="register-success" style="display:none; background:rgba(22,163,74,0.12); color:#15803d; padding:10px 12px; border-radius:10px; font-weight:700; margin:10px 0;"></p>
+
+                    <div class="form-actions" style="margin-top: 16px;">
+                        <button type="submit" id="reg-submit-btn" class="btn-save" style="width:100%; padding:12px; font-size:1rem; background:linear-gradient(135deg, #16a34a, #15803d); justify-content:center; border-radius:12px;">
+                            <i class="fas fa-user-plus"></i> <span id="reg-submit-text">دروستکرنا هەژمارێ (Register)</span>
+                        </button>
+                    </div>
+                </form>
+
+                <p style="text-align: center; margin-top: 20px; font-size: 0.92rem; color:var(--secondary-text);">
+                    <span id="reg-have-account">هەژمارا تە یا هەی؟</span> <a href="login.html" id="reg-login-link" style="color: var(--blue-accent); font-weight:700; text-decoration:none;">ل ڤێرە بچۆ ژوور (Login)</a>
+                </p>
+                <p style="text-align: center; margin-top: 10px; font-size: 0.85rem;">
+                    <a href="index.html" style="color: var(--secondary-text); text-decoration:none;">
+                        <i id="reg-back-arrow" class="fas fa-arrow-right"></i> <span id="reg-back-home">زڤرین بۆ لاپەڕێ سەرەکی</span>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="cloudflare-db.js"></script>
+    <script src="translations.js"></script>
+    <script src="university-catalog.js"></script>
+    <script src="educational-data.js"></script>
+    <script src="avatar-presets.js"></script>
+    <script src="cloudflare-lessons.js"></script>
+    <script src="register-script.js"></script>
+    <script src="pwa-offline-manager.js"></script>
+<script id="no-dl-guard">
+(function(){
+  function isAdmin(){
+    try{
+      var keys=['parwarda_user','parwarda_cf_user'];
+      for(var k=0;k<keys.length;k++){
+        var u=JSON.parse(localStorage.getItem(keys[k])||'null');
+        if(u&&u.role==='admin')return true;
+      }
+    }catch(e){}
+    return localStorage.getItem('parwarda_admin_unlocked')==='true'||localStorage.getItem('is_admin_mode_active')==='true';
+  }
+  if(isAdmin())return;
+  var st=document.createElement('style');
+  st.id='no-dl-guard-style';
+  st.textContent='a[download],#doc-modal-download-btn,#cf-modal-download{display:none!important}';
+  document.head.appendChild(st);
+  function hide(el){if(el){el.style.setProperty('display','none','important');}}
+  function clean(root){
+    if(isAdmin()){
+      var s=document.getElementById('no-dl-guard-style');
+      if(s)s.remove();
+      return;
+    }
+    if(!root||!root.querySelectorAll)return;
+    root.querySelectorAll('a[download]').forEach(function(a){a.removeAttribute('download');hide(a);});
+    root.querySelectorAll('i.fa-download,i.fa-file-download,i.fa-cloud-download-alt,i.fa-google-drive').forEach(function(i){hide(i.closest('a,button'));});
+  }
+  function start(){clean(document);new MutationObserver(function(ms){if(isAdmin())return;ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('a[download]'))hide(n);clean(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<script id="me-sync">
+(function(){
+  try{
+    var tok=localStorage.getItem('parwarda_token')||localStorage.getItem('token');
+    if(!tok)return;
+    fetch('https://parwarda-api.hussein-zebary-chemistry96.workers.dev/api/me',{headers:{'Authorization':'Bearer '+tok}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d||!d.user)return;
+      var old={};try{old=JSON.parse(localStorage.getItem('parwarda_user')||localStorage.getItem('parwarda_cf_user')||'{}')||{};}catch(e){}
+      if(old.status!==d.user.status||old.role!==d.user.role){
+        var merged=Object.assign({},old,d.user);
+        localStorage.setItem('parwarda_user',JSON.stringify(merged));
+        if(localStorage.getItem('parwarda_cf_user')){
+          localStorage.setItem('parwarda_cf_user',JSON.stringify(merged));
+        }
+        if(d.user.role==='admin'){
+          var st=document.getElementById('no-dl-guard-style');
+          if(st)st.remove();
+        }
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="grade-page-title">پۆلا خواندنێ | بابەت، مامۆستا، مەلزەمە و AI</title>
+    <script src="/user-key-bridge.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script>(function(){window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__tpDeferredInstallPrompt=e;});})();</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --blue-accent: #2563eb;
+            --purple-accent: #7209b7;
+        }
+        [data-theme="dark"] {
+            --background-color: #0b0f19;
+            --primary-bg: #0b0f19;
+            --surface-color: #131b2e;
+            --surface-alt: #1a243d;
+            --primary-text: #f1f5f9;
+            --secondary-text: #94a3b8;
+            --border-color: #243047;
+            --shadow-color: rgba(0, 0, 0, 0.45);
+        }
+        [data-theme="light"] {
+            --background-color: #f6f8fb;
+            --primary-bg: #f6f8fb;
+            --surface-color: #ffffff;
+            --surface-alt: #f1f5f9;
+            --primary-text: #0f172a;
+            --secondary-text: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-color: rgba(15, 23, 42, 0.06);
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            display: block;
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            font-family: 'Noto Kufi Arabic', 'Noto Sans Syriac', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 14px;
+        }
+        html[dir="ltr"] .fa-arrow-right,
+        html[dir="ltr"] .fa-arrow-left,
+        html[dir="ltr"] .fa-chevron-left,
+        html[dir="ltr"] .fa-chevron-right {
+            transform: scaleX(-1);
+        }
+        .grade-wrapper {
+            max-width: 1080px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Top Bar */
+        .grade-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+        .grade-topbar-start,
+        .grade-topbar-end {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+            white-space: nowrap;
+        }
+        .nav-chip-btn:hover {
+            border-color: var(--blue-accent);
+        }
+
+        /* Compact Grade Header */
+        .grade-hero-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px var(--shadow-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .grade-hero-main {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .grade-icon-bubble {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: rgba(37, 99, 235, 0.12);
+            color: var(--blue-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .lang-pills-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .lang-pill {
+            min-height: 38px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .lang-pill:hover {
+            border-color: var(--blue-accent);
+        }
+        .lang-pill.active {
+            background: var(--blue-accent);
+            color: #ffffff;
+            border-color: var(--blue-accent);
+        }
+
+        /* Subjects View */
+        .section-surface {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px var(--shadow-color);
+        }
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .subjects-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        @media (min-width: 640px) {
+            .subjects-cards-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 960px) {
+            .subjects-cards-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+        .subject-card-box {
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+            color: inherit;
+            width: 100%;
+        }
+        .subject-card-box:hover {
+            transform: translateY(-3px);
+            border-color: var(--blue-accent);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+        .subject-icon-circle {
+            width: 54px;
+            height: 54px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .subject-card-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--primary-text);
+        }
+        .subject-card-meta {
+            font-size: 0.78rem;
+            color: var(--secondary-text);
+        }
+
+        /* Subject Workspace View (ONLY 5 Requested Sections) */
+        .subject-workspace-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .subject-title-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .subject-tabs-5 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+        @media (min-width: 768px) {
+            .subject-tabs-5 {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+        @keyframes sectionPageIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-page-enter {
+            animation: sectionPageIn 0.22s ease-out;
+        }
+        /* Flashcards 3D Flip Workspace */
+        .flashcard-scene {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 680px;
+            margin: 0 auto 16px;
+        }
+        .flashcard-card-3d {
+            position: relative;
+            width: 100%;
+            min-height: 270px;
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.22, 0.85, 0.36, 1);
+            cursor: pointer;
+        }
+        .flashcard-card-3d.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 24px 22px;
+            border: 1.5px solid var(--border-color);
+            background: var(--surface-alt);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+        }
+        .flashcard-face-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(145deg, rgba(37, 99, 235, 0.14), rgba(16, 185, 129, 0.1));
+            border-color: rgba(37, 99, 235, 0.45);
+        }
+        .flashcard-progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.2);
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .flashcard-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #2563eb, #10b981);
+            transition: width 0.3s ease;
+        }
+        .subject-tab-btn {
+            min-height: 62px;
+            padding: 14px 14px;
+            border-radius: 15px;
+            border: 1.5px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            text-align: start;
+            width: 100%;
+        }
+        .subject-tab-btn-main {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .subject-tab-btn-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+        .subject-tab-btn:hover {
+            border-color: var(--blue-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px var(--shadow-color);
+        }
+        .subject-tab-btn.active {
+            background: var(--blue-accent);
+            border-color: var(--blue-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+        .subject-tab-btn.active .subject-tab-btn-icon {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+        }
+        .subject-tab-count {
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.2);
+            color: inherit;
+            flex-shrink: 0;
+        }
+        .subject-tab-btn.active .subject-tab-count {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* Teachers Grid & Pinning */
+        .teachers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 14px;
+        }
+        .teacher-card-interactive {
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .teacher-card-interactive:hover {
+            border-color: var(--blue-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+        .teacher-card-interactive.pinned-card {
+            border-color: #f59e0b;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--surface-color));
+        }
+        .t-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--blue-accent);
+            flex-shrink: 0;
+        }
+        .btn-pin-teacher {
+            min-height: 36px;
+            padding: 5px 11px;
+            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-pin-teacher:hover {
+            border-color: #f59e0b;
+            color: #d97706;
+        }
+        .btn-pin-teacher.pinned {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        /* Content Grids & Cards */
+        .portal-items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 14px;
+        }
+        .content-card-box {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .content-card-box:hover {
+            border-color: var(--blue-accent);
+            transform: translateY(-2px);
+        }
+        .format-tag {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .format-tag.pptx { background: rgba(216, 59, 1, 0.12); color: #d83b01; }
+        .format-tag.html { background: rgba(2, 132, 199, 0.14); color: #0284c7; }
+        .format-tag.image { background: rgba(124, 58, 237, 0.14); color: #7c3aed; }
+        .format-tag.pdf { background: rgba(16, 185, 129, 0.14); color: #059669; }
+
+        .btn-action-primary {
+            background: var(--blue-accent);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            min-height: 40px;
+            padding: 8px 15px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .btn-action-primary:hover {
+            opacity: 0.92;
+        }
+        .btn-action-secondary {
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            min-height: 40px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: border-color 0.2s;
+        }
+        .btn-action-secondary:hover {
+            border-color: var(--blue-accent);
+        }
+
+        /* Ask AI Chat */
+        .ai-chat-shell {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .ai-chat-messages {
+            min-height: 260px;
+            max-height: 440px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            background: var(--primary-bg);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ai-msg {
+            max-width: 88%;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .ai-msg.user {
+            align-self: flex-start;
+            background: var(--blue-accent);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+        .ai-msg.assistant {
+            align-self: flex-end;
+            background: var(--surface-color);
+            color: var(--primary-text);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+        .ai-msg.error {
+            align-self: stretch;
+            max-width: 100%;
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+        .ai-starter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .ai-chip-btn {
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .ai-chip-btn:hover {
+            border-color: var(--blue-accent);
+        }
+        .ai-input-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .ai-input-row textarea {
+            flex: 1;
+            min-height: 46px;
+            max-height: 130px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--primary-bg);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.92rem;
+            resize: vertical;
+        }
+        .ai-input-row textarea:focus {
+            outline: none;
+            border-color: var(--blue-accent);
+        }
+
+        /* University / Institute Department Selector & Stage Bar */
+        .univ-dept-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .univ-dept-search {
+            flex: 1;
+            min-width: 210px;
+            max-width: 360px;
+            min-height: 40px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            background: var(--primary-bg);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+        .univ-dept-search:focus {
+            outline: none;
+            border-color: var(--blue-accent);
+        }
+        .univ-dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 12px;
+        }
+        .univ-dept-card {
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px 14px;
+            text-align: start;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            font-family: inherit;
+            color: inherit;
+            width: 100%;
+        }
+        .univ-dept-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--blue-accent);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+        .univ-context-bar {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .univ-context-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .univ-stage-pills {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .univ-stage-pill {
+            min-height: 36px;
+            padding: 6px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .univ-stage-pill:hover {
+            border-color: var(--blue-accent);
+        }
+        .univ-stage-pill.active {
+            background: var(--blue-accent);
+            border-color: var(--blue-accent);
+            color: #ffffff;
+        }
+        .univ-stages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .univ-stage-card {
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: start;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-family: inherit;
+            color: inherit;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .univ-stage-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--blue-accent);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+        .admin-stage-count-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(37, 99, 235, 0.35);
+            background: rgba(37, 99, 235, 0.08);
+            margin-bottom: 14px;
+        }
+        .admin-stage-num-btn {
+            min-width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .admin-stage-num-btn.active {
+            background: var(--blue-accent);
+            border-color: var(--blue-accent);
+            color: #ffffff;
+        }
+        .stage-add-subject-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            margin-bottom: 14px;
+        }
+        .stage-add-subject-bar input {
+            flex: 1;
+            min-width: 190px;
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-color);
+            background: var(--primary-bg);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+        .subject-card-wrap {
+            position: relative;
+        }
+        .subject-card-box.pinned-subject-card {
+            border-color: #f59e0b;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), var(--surface-color));
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.14);
+        }
+        .subject-pin-mini-btn {
+            position: absolute;
+            top: 8px;
+            inset-inline-start: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--secondary-text);
+            font-size: 0.76rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+        .subject-pin-mini-btn:hover {
+            border-color: #f59e0b;
+            color: #d97706;
+            transform: scale(1.06);
+        }
+        .subject-pin-mini-btn.pinned {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+        }
+        .subject-remove-mini-btn {
+            position: absolute;
+            top: 8px;
+            inset-inline-end: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: all 0.2s ease;
+        }
+        .subject-remove-mini-btn:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .grade-branch-switcher {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 6px;
+            border-radius: 14px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border-color);
+        }
+        .grade-branch-btn {
+            min-height: 46px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            background: transparent;
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .grade-branch-btn:hover {
+            border-color: var(--blue-accent);
+        }
+        .grade-branch-btn.active {
+            background: var(--blue-accent);
+            border-color: var(--blue-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+        }
+        .branch-count-badge {
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            color: inherit;
+        }
+        .grade-branch-btn.active .branch-count-badge {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* Modals */
+        .video-player-modal, .doc-viewer-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 14px;
+        }
+        .video-player-modal.open, .doc-viewer-modal.open {
+            display: flex;
+        }
+        .player-content, .doc-content-box {
+            background: var(--surface-color);
+            border-radius: 16px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 920px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .player-iframe-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+        .player-iframe-container iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .close-player-btn, .close-doc-btn {
+            background: rgba(148, 163, 184, 0.25);
+            color: var(--primary-text);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .close-player-btn:hover, .close-doc-btn:hover {
+            background: #e63946;
+            color: #ffffff;
+        }
+        /* First-time Grade 10-12 Scientific vs Literary Chooser Modal */
+        .branch-choice-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(5px);
+            z-index: 2500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .branch-choice-overlay.open {
+            display: flex;
+        }
+        .branch-choice-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--surface-color);
+            border: 1.5px solid var(--border-color);
+            border-radius: 22px;
+            padding: 24px 20px;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42);
+            text-align: center;
+        }
+        .branch-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 18px 0 14px;
+        }
+        .branch-choice-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px 12px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border-color);
+            background: var(--background-color);
+            color: var(--primary-text);
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .branch-choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--blue-accent);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.18);
+        }
+        .branch-choice-btn .bc-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+        }
+        .branch-choice-btn .bc-title {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+        .branch-choice-btn .bc-count {
+            font-size: 0.78rem;
+            color: var(--secondary-text);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="grade-wrapper">
+        <!-- Compact Top Bar -->
+        <header class="grade-topbar">
+            <div class="grade-topbar-start">
+                <a href="index.html" class="nav-chip-btn">
+                    <i class="fas fa-arrow-right"></i>
+                    <span data-translate-key="my_grades_btn">پۆلێن من</span>
+                </a>
+                <a href="teacher-dashboard.html" id="teacher-panel-link" class="nav-chip-btn" style="display:none;">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span data-translate-key="teacher_panel">پەناڵی مامۆستا</span>
+                </a>
+            </div>
+            <div class="grade-topbar-end">
+                <div class="lang-pills-group" id="grade-lang-pills">
+                    <button type="button" class="lang-pill active" data-lang="ku_ba" data-translate-key="lang_ku_ba_short">باهدینی</button>
+                    <button type="button" class="lang-pill" data-lang="ku_so" data-translate-key="lang_ku_so_short">سۆرانی</button>
+                    <button type="button" class="lang-pill" data-lang="ar" data-translate-key="lang_ar_short">عەرەبی</button>
+                    <button type="button" class="lang-pill" data-lang="en" data-translate-key="lang_en_short">ئینگلیزی</button>
+                    <button type="button" class="lang-pill" data-lang="syr" data-translate-key="lang_syr_short">ܣܘܪܝܝܐ (سریانی)</button>
+                </div>
+                <button type="button" id="theme-toggle-btn" class="nav-chip-btn" data-translate-title="toggle_theme" title="گۆڕینی ڕووکار">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Grade Header -->
+        <section class="grade-hero-card" id="grade-banner-box">
+            <div class="grade-hero-main">
+                <div class="grade-icon-bubble" id="grade-icon-bubble">
+                    <i class="fas fa-school" id="grade-icon"></i>
+                </div>
+                <div style="text-align:start;">
+                    <h1 id="grade-title" style="margin:0 0 4px; font-size:1.45rem; font-weight:800;">پۆلا ١٢ (دوازدێ)</h1>
+                    <p id="grade-subtitle" style="margin:0; color:var(--secondary-text); font-size:0.86rem;">
+                        بابەتێ خۆ هەلبژێرە داکو مامۆستا، مەلزەمە، شەرحکرنا AI، هەلبژارتن و پرسیارکرنا ژ AI ببینی
+                    </p>
+                </div>
+            </div>
+            <div style="font-size:0.82rem; color:var(--secondary-text);" id="grade-user-role-wrap">
+                <i class="fas fa-user-graduate" style="color:var(--blue-accent);"></i>
+                <span id="current-user-role-label">قوتابی</span>
+            </div>
+        </section>
+
+        <!-- VIEW 1: SUBJECTS GRID (or University Department Selector when pola=univ & no dept) -->
+        <section class="section-surface" id="subjects-view">
+            <div class="section-header-row">
+                <div>
+                    <h2 id="subjects-view-heading" style="margin:0 0 4px; font-size:1.25rem;">
+                        <i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> بابەتێن ڤێ پۆلێ
+                    </h2>
+                    <p id="subjects-view-subtitle" style="margin:0; color:var(--secondary-text); font-size:0.85rem;">
+                        ل سەر هەر بابەتەکی داگرە داکو ٦ بەشێن فێربوونێ بۆ تە ڤەبن
+                    </p>
+                </div>
+            </div>
+
+            <!-- University & Institute Department Context Bar (shown when a dept is active) -->
+            <div id="univ-dept-context-bar" class="univ-context-bar" style="display:none;">
+                <div class="univ-context-top">
+                    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                        <div id="univ-active-dept-icon-box" class="subject-icon-circle" style="width:42px; height:42px; margin:0; font-size:1.1rem; background:var(--blue-accent); flex-shrink:0;">
+                            <i class="fas fa-university" id="univ-active-dept-icon"></i>
+                        </div>
+                        <div style="min-width:0;">
+                            <div id="univ-active-dept-title" style="font-size:1.05rem; font-weight:800; color:var(--primary-text);">بەشێ زانکۆیێ</div>
+                            <div id="univ-active-dept-meta" style="font-size:0.8rem; color:var(--secondary-text);">زانکۆ • ٤ مەرحەلە</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="btn-back-to-stages" class="btn-action-secondary" style="display:none; min-height:38px; font-size:0.82rem;">
+                            <i class="fas fa-arrow-right"></i> زڤڕین بۆ مەرحەلان
+                        </button>
+                        <button type="button" id="btn-change-univ-dept" class="btn-action-secondary" style="min-height:38px; font-size:0.82rem;">
+                            <i class="fas fa-exchange-alt"></i> زڤڕین بۆ بەشێن زانکۆیێ
+                        </button>
+                        <button type="button" id="btn-change-univ-root" class="btn-action-secondary" style="min-height:38px; font-size:0.82rem;">
+                            <i class="fas fa-university"></i> هەموو زانکۆ
+                        </button>
+                    </div>
+                </div>
+                <div class="univ-stage-pills" id="univ-stage-pills"></div>
+            </div>
+
+            <!-- Step 1: Universities & Polytechnics Grid (shown when pola=univ & no uni & no dept) -->
+            <div id="univ-inst-selector-wrap" style="display:none;">
+                <div class="univ-dept-toolbar">
+                    <div class="lang-pills-group" id="univ-inst-category-pills">
+                        <button type="button" class="lang-pill active" data-cat="all">هەموو (١٦)</button>
+                        <button type="button" class="lang-pill" data-cat="university">زانکۆ گشتییەکان</button>
+                        <button type="button" class="lang-pill" data-cat="polytechnic">پۆلیتەکنیک / پەیمانگا</button>
+                    </div>
+                    <input type="search" id="univ-inst-search" class="univ-dept-search" placeholder="ل ناڤێ زانکۆ یان بەشەکی بگەڕە (مێثال: دهۆک، پزیشکی، IT)...">
+                </div>
+                <div class="univ-dept-grid" id="univ-institutions-grid"></div>
+                <div id="univ-global-dept-matches-wrap" style="display:none; margin-top:20px;">
+                    <h3 style="margin:0 0 10px; font-size:1rem; color:var(--primary-text);">
+                        <i class="fas fa-search" style="color:var(--blue-accent);"></i> بەشێن گونجایی ل ناڤ هەموو زانکۆیان:
+                    </h3>
+                    <div class="univ-dept-grid" id="univ-global-dept-matches-grid"></div>
+                </div>
+            </div>
+
+            <!-- Step 2: Departments of Selected University (shown when uni is active & no dept) -->
+            <div id="univ-dept-selector-wrap" style="display:none;">
+                <div class="univ-dept-toolbar">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="btn-back-to-universities" class="btn-action-secondary" style="min-height:38px; font-size:0.82rem;">
+                            <i class="fas fa-arrow-right"></i> زڤڕین بۆ زانکۆیان
+                        </button>
+                        <span id="univ-dept-count-badge" style="font-size:0.82rem; color:var(--secondary-text); font-weight:700;"></span>
+                    </div>
+                    <input type="search" id="univ-dept-search" class="univ-dept-search" placeholder="ل ناڤێ بەش یان کۆلێژێ بگەڕە...">
+                </div>
+                <div class="univ-dept-grid" id="univ-departments-grid"></div>
+            </div>
+
+            <!-- Step 3: Department Stages 1..6 (with Super Admin 1-Click Stage Count Bar) -->
+            <div id="univ-stages-grid-wrap" style="display:none;">
+                <div id="admin-stage-count-bar" class="admin-stage-count-bar" style="display:none;">
+                    <div style="font-size:0.86rem; font-weight:700; color:var(--primary-text);">
+                        <i class="fas fa-sliders-h" style="color:var(--blue-accent);"></i>
+                        ڕێکخستنا ژمارەیا مەرحەلان (تنێ ب ئێک کلیک):
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="admin-stage-count-buttons"></div>
+                </div>
+                <div class="univ-stages-grid" id="univ-stages-grid"></div>
+            </div>
+
+            <!-- Grades 10, 11, 12 Scientific / Literary Branch Switcher -->
+            <div id="grade-branch-switcher" class="grade-branch-switcher" style="display:none;" role="tablist">
+                <button type="button" class="grade-branch-btn active" data-branch="scientific" role="tab" aria-selected="true">
+                    <i class="fas fa-atom"></i>
+                    <span id="branch-scientific-label">بەشێ علمی</span>
+                    <span class="branch-count-badge" id="branch-scientific-count">14</span>
+                </button>
+                <button type="button" class="grade-branch-btn" data-branch="literary" role="tab" aria-selected="false">
+                    <i class="fas fa-book-open"></i>
+                    <span id="branch-literary-label">بەشێ وێژەیی</span>
+                    <span class="branch-count-badge" id="branch-literary-count">15</span>
+                </button>
+            </div>
+
+            <!-- Step 4 Helper: Inline Add Subject (Admin for School Grades & Admin/Authorized Teachers for University Stages) -->
+            <form id="stage-add-subject-form" class="stage-add-subject-bar" style="display:none;">
+                <input type="text" id="stage-add-subject-input" placeholder="ناڤێ بابەتێ نوێ بنڤیسە..." required>
+                <button type="submit" class="btn-action-primary" style="min-height:40px;">
+                    <i class="fas fa-plus"></i> <span id="stage-add-subject-btn-label">زێدەکرنا بابەتی</span>
+                </button>
+                <button type="button" id="btn-restore-default-subjects" class="btn-action-secondary" style="display:none; min-height:40px;">
+                    <i class="fas fa-undo"></i> <span id="restore-default-subjects-label">ڤەگەڕاندنا بابەتێن سەرەکی</span>
+                </button>
+            </form>
+
+            <div class="subjects-cards-grid" id="grade-subjects-grid"></div>
+        </section>
+
+        <!-- VIEW 2: SUBJECT SECTIONS MENU (Shows ONLY the 6 section buttons) -->
+        <section class="section-surface" id="subject-workspace-view" style="display:none;">
+            <div class="subject-workspace-header">
+                <div class="subject-title-lockup">
+                    <div id="active-subject-icon-box" class="subject-icon-circle" style="width:48px; height:48px; margin:0; background:var(--blue-accent);">
+                        <i class="fas fa-flask" id="active-subject-icon"></i>
+                    </div>
+                    <div>
+                        <h2 id="active-subject-title" style="margin:0 0 2px; font-size:1.3rem;">کیمیا</h2>
+                        <span id="active-subject-sub" style="font-size:0.82rem; color:var(--secondary-text);">پۆلا ١٢ • باهدینی</span>
+                    </div>
+                </div>
+                <button type="button" id="btn-back-to-subjects" class="btn-action-secondary">
+                    <i class="fas fa-arrow-right"></i> <span data-translate-key="back_to_subjects">زڤرین بۆ بابەتان</span>
+                </button>
+            </div>
+
+            <p style="margin:0 0 14px; font-size:0.86rem; color:var(--secondary-text);" data-translate-key="choose_section_prompt">
+                بەشەکێ هەلبژێرە داکو لاپەڕێ تایبەت یێ وێ بۆ تە ڤەبیت:
+            </p>
+
+            <!-- SUBJECT WORKSPACE SECTION CARDS -->
+            <div class="subject-tabs-5" role="navigation" id="subject-tabs-bar">
+                <button type="button" class="subject-tab-btn" data-tab="teachers">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(37,99,235,0.14); color:#2563eb;">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </span>
+                        <span data-translate-key="tab_teachers">مامۆستایێن بابەتی</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-teachers">0</span>
+                </button>
+                <button type="button" class="subject-tab-btn" data-tab="malzama">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(5,150,105,0.14); color:#059669;">
+                            <i class="fas fa-file-alt"></i>
+                        </span>
+                        <span data-translate-key="tab_malzama">مەلزەمە</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-malzama">0</span>
+                </button>
+                <button type="button" class="subject-tab-btn" data-tab="ai-explain">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(2,132,199,0.14); color:#0284c7;">
+                            <i class="fas fa-code"></i>
+                        </span>
+                        <span data-translate-key="tab_ai_study">شەرحکرن ب AI</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-ai-explain">0</span>
+                </button>
+                <button type="button" class="subject-tab-btn" data-tab="flashcards">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(99,102,241,0.14); color:#6366f1;">
+                            <i class="fas fa-clone"></i>
+                        </span>
+                        <span data-translate-key="tab_flashcards">فلاش کارت</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-flashcards">0</span>
+                </button>
+                <button type="button" class="subject-tab-btn" data-tab="quizzes">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(124,58,237,0.14); color:#7c3aed;">
+                            <i class="fas fa-check-double"></i>
+                        </span>
+                        <span data-translate-key="tab_quizzes">بەشێ هەلبژارتن</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-quizzes">0</span>
+                </button>
+                <button type="button" class="subject-tab-btn" data-tab="ask-ai">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(225,29,72,0.14); color:#e11d48;">
+                            <i class="fas fa-robot"></i>
+                        </span>
+                        <span data-translate-key="tab_ask_ai">پرسیارکرن ژ AI</span>
+                    </span>
+                    <i class="fas fa-chevron-left" style="font-size:0.8rem; color:var(--secondary-text);"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: DEDICATED PAGE FOR THE SELECTED SECTION -->
+        <section class="section-surface section-page-enter" id="subject-section-page-view" style="display:none;">
+            <div class="subject-workspace-header">
+                <div class="subject-title-lockup">
+                    <div id="section-page-icon-box" class="subject-icon-circle" style="width:48px; height:48px; margin:0; background:var(--blue-accent);">
+                        <i class="fas fa-chalkboard-teacher" id="section-page-icon"></i>
+                    </div>
+                    <div>
+                        <h2 id="section-page-title" style="margin:0 0 2px; font-size:1.25rem;">مامۆستایێن بابەتی</h2>
+                        <span id="section-page-subtitle" style="font-size:0.82rem; color:var(--secondary-text);">کیمیا • پۆلا ١٢ • باهدینی</span>
+                    </div>
+                </div>
+                <button type="button" id="btn-back-to-section-menu" class="btn-action-secondary">
+                    <i class="fas fa-arrow-right"></i> <span data-translate-key="back_to_sections">زڤرین بۆ بەشێن بابەتی</span>
+                </button>
+            </div>
+
+            <!-- SECTION 1: TEACHERS OF THIS SUBJECT (With Pin-to-Top) -->
+            <div id="panel-teachers" class="subject-panel">
+                <!-- List view -->
+                <div id="teachers-list-view">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <p style="margin:0; font-size:0.86rem; color:var(--secondary-text);" data-translate-key="pin_teacher_hint">
+                            مامۆستایێن بدلێ خۆ پین بکە (📌) داکو هەموو گاڤ ل پێشیا هەمییان بهێن.
+                        </p>
+                        <button type="button" id="toggle-all-langs-teachers-btn" class="btn-action-secondary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem;">
+                            <i class="fas fa-globe"></i> نیشاندانا هەموو شێوەزاران
+                        </button>
+                    </div>
+                    <div class="teachers-grid" id="grade-teachers-list"></div>
+                </div>
+
+                <!-- Teacher Detail Drawer (Opens when clicking a teacher card) -->
+                <div id="teacher-detail-view" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:16px; border:1px solid var(--border-color); border-radius:14px; background:var(--surface-alt); margin-bottom:16px;">
+                        <div style="display:flex; align-items:center; gap:14px;">
+                            <img id="detail-teacher-avatar" src="" alt="" class="t-avatar" style="width:64px; height:64px;">
+                            <div>
+                                <h3 id="detail-teacher-name" style="margin:0 0 4px; font-size:1.15rem;">مامۆستا</h3>
+                                <p id="detail-teacher-bio" style="margin:0; font-size:0.83rem; color:var(--secondary-text);"></p>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="detail-teacher-pin-btn" class="btn-pin-teacher">
+                                <i class="fas fa-thumbtack"></i> <span data-translate-key="pin_btn">پین کرن</span>
+                            </button>
+                            <button type="button" id="close-teacher-detail-btn" class="btn-action-secondary">
+                                <i class="fas fa-arrow-right"></i> <span data-translate-key="back_to_teachers">زڤرین بۆ لیستا مامۆستایان</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="teacher-detail-sections" style="display:flex; flex-direction:column; gap:18px;"></div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: MALZAMA (Non-HTML Study Files) -->
+            <div id="panel-malzama" class="subject-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <span style="font-size:0.86rem; color:var(--secondary-text);" data-translate-key="malzama_sub_desc">پەڕاو، PDF، پاوەرپۆینت و وێنەیێن ڤی بابەتی</span>
+                    <select id="malzama-teacher-filter" style="padding:7px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-alt); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                        <option value="all" data-translate-key="all_teachers">هەموو مامۆستایان</option>
+                    </select>
+                </div>
+                <div class="portal-items-grid" id="malzama-container"></div>
+            </div>
+
+            <!-- SECTION 3: AI EXPLANATION (HTML Files & Live AI Explain) -->
+            <div id="panel-ai-explain" class="subject-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <span style="font-size:0.86rem; color:var(--secondary-text);" data-translate-key="ai_explain_sub_desc">فایلێن HTML یێن ئینتەرئەکتیڤ و شەرحکرن ب AI</span>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="ai-explain-gen-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#0284c7,#2563eb);">
+                            <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="tab_ai_study">شەرحکرن ب AI</span>
+                        </button>
+                        <details id="cf-html-upload-details" style="display:none;">
+                            <summary class="btn-action-secondary" style="cursor:pointer; list-style:none; min-height:36px; padding:5px 12px; font-size:0.8rem;">
+                                <i class="fas fa-upload"></i> <span data-translate-key="upload_html_btn">بارکرنا فایلێ HTML</span>
+                            </summary>
+                            <form id="cf-html-upload-form" style="margin-top:10px; padding:14px; border:1px solid var(--border-color); border-radius:12px; background:var(--surface-alt); display:flex; flex-direction:column; gap:10px; min-width:260px;">
+                                <input type="text" id="cf-html-title" data-translate-placeholder="html_lesson_title_ph" placeholder="ناڤونیشانێ وانەیا HTML..." required style="padding:8px 12px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                                <select id="cf-html-lang" required data-lang-select="true" style="padding:8px 12px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                                    <option value="" data-translate-key="select_language_placeholder">-- زمانێ بابەتی هەلبژێرە (پێدڤیە) --</option>
+                                    <option value="ku_ba">کوردی (باهدینی)</option>
+                                    <option value="ku_so">کوردی (سۆرانی)</option>
+                                    <option value="ar">العربیة (عەرەبی)</option>
+                                    <option value="en">English (ئینگلیزی)</option>
+                                    <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                                </select>
+                                <input type="file" id="cf-html-file" accept=".html,.htm" required style="font-size:0.82rem;">
+                                <button type="submit" id="cf-html-submit-btn" class="btn-action-primary" data-translate-key="publish_html_btn">بەلاڤکرنا فایلێ HTML</button>
+                            </form>
+                        </details>
+                    </div>
+                </div>
+
+                <div id="ai-explain-gen-box" style="display:none; margin-bottom:16px; padding:14px; border-radius:14px; border:1px solid rgba(2,132,199,0.35); background:var(--surface-alt);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <strong style="font-size:0.88rem; color:var(--primary-text);">
+                            <i class="fas fa-robot" style="color:#0284c7;"></i> <span data-translate-key="ai_explain_box_title">شەرحکرنا هەر بەشەکی ب AI</span>
+                        </strong>
+                        <a href="index.html?openProfile=ai" style="font-size:0.78rem; color:var(--blue-accent); font-weight:700; text-decoration:none;">
+                            <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
+                        </a>
+                    </div>
+                    <form id="ai-explain-gen-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="ai-explain-topic-input" data-translate-placeholder="ai_explain_topic_ph" placeholder="ناڤێ بەش یان بابەتی بنڤیسە..." required style="flex:1; min-width:200px; padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem;">
+                        <button type="submit" id="ai-explain-gen-btn" class="btn-action-primary" style="min-height:40px; padding:0 16px;">
+                            <i class="fas fa-magic"></i> <span data-translate-key="explain_now_btn">شەرح بکە</span>
+                        </button>
+                    </form>
+                    <div id="ai-explain-live-result" style="display:none; margin-top:12px; padding:14px; border-radius:12px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.9rem; line-height:1.75; white-space:pre-wrap; color:var(--primary-text);"></div>
+                </div>
+
+                <div class="portal-items-grid" id="ai-explain-container"></div>
+            </div>
+
+            <!-- SECTION 4: FLASHCARDS (بەشێ فلاش کارتان) -->
+            <div id="panel-flashcards" class="subject-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding:10px 14px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border-color);">
+                    <div id="flashcard-progress-text" style="font-size:0.86rem; font-weight:700;">
+                        ٠ فلاش کارت
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="fc-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 11px; font-size:0.8rem; background:linear-gradient(135deg,#4f46e5,#2563eb);">
+                            <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="generate_ai_btn">ب AI چێبکە</span>
+                        </button>
+                        <select id="flashcard-teacher-filter" style="padding:7px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem;">
+                            <option value="all" data-translate-key="all_teachers">هەموو مامۆستایان</option>
+                        </select>
+                        <button type="button" id="flashcard-shuffle-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 11px; font-size:0.8rem;">
+                            <i class="fas fa-random"></i> <span data-translate-key="shuffle_btn">تێکەلکرن</span>
+                        </button>
+                        <button type="button" id="flashcard-view-toggle-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 11px; font-size:0.8rem;">
+                            <i class="fas fa-th-large"></i> <span data-translate-key="all_cards_btn">هەموو کارت</span>
+                        </button>
+                        <button type="button" id="flashcard-reset-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 11px; font-size:0.8rem;">
+                            <i class="fas fa-redo"></i> <span data-translate-key="reset_btn">سفرکرن</span>
+                        </button>
+                        <a id="flashcard-studio-link" href="admin-panel.html" class="btn-action-primary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem; text-decoration:none;">
+                            <i class="fas fa-magic"></i> <span data-translate-key="create_flashcards_btn">چێکرنا فلاش کارتان</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div id="fc-student-ai-box" style="display:none; margin-bottom:14px; padding:12px 14px; border-radius:12px; border:1px solid rgba(99,102,241,0.35); background:var(--surface-alt);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:0.84rem; font-weight:700; color:var(--primary-text);">
+                            <i class="fas fa-clone" style="color:#6366f1;"></i> <span data-translate-key="ai_fc_box_title">دروستکرنا فلاش کارتان ب AI بۆ ڕاهێنانا خۆ</span>
+                        </span>
+                        <a href="index.html?openProfile=ai" style="font-size:0.78rem; color:var(--blue-accent); font-weight:700; text-decoration:none;">
+                            <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
+                        </a>
+                    </div>
+                    <form id="fc-student-ai-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="fc-student-ai-topic" data-translate-placeholder="ai_fc_topic_ph" placeholder="ناڤێ بەشی یان تێبینی بۆ فلاش کارتان..." required style="flex:1; min-width:180px; padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                        <select id="fc-student-ai-count" style="padding:8px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                        </select>
+                        <button type="submit" id="fc-student-ai-gen-btn" class="btn-action-primary" style="min-height:38px; padding:0 14px; font-size:0.84rem;">
+                            <i class="fas fa-bolt"></i> <span data-translate-key="generate_btn">چێبکە</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="flashcard-progress-track">
+                    <div id="flashcard-progress-fill" class="flashcard-progress-fill"></div>
+                </div>
+
+                <div id="flashcard-stage-wrap"></div>
+                <div id="flashcard-grid-view" class="portal-items-grid" style="display:none;"></div>
+            </div>
+
+            <!-- SECTION 5: QUIZZES (بەشێ هەلبژارتن) -->
+            <div id="panel-quizzes" class="subject-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding:10px 14px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border-color);">
+                    <div id="quiz-score-summary" style="font-size:0.88rem; font-weight:700;">
+                        پرسیاران هەلبژێرە داکو ئەنجامێ خۆ ببینی
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="quiz-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#7c3aed,#2563eb);">
+                            <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="quiz_ai_btn">پرسیار ب AI</span>
+                        </button>
+                        <button type="button" id="reset-quizzes-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem;">
+                            <i class="fas fa-redo"></i> <span data-translate-key="restart_quiz_btn">دووبارە دەستپێبکە</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-student-ai-box" style="display:none; margin-bottom:14px; padding:12px 14px; border-radius:12px; border:1px solid rgba(124,58,237,0.35); background:var(--surface-alt);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:0.84rem; font-weight:700; color:var(--primary-text);">
+                            <i class="fas fa-check-double" style="color:#7c3aed;"></i> <span data-translate-key="ai_quiz_box_title">دانانا پرسیارێن هەلبژارتن ب AI</span>
+                        </span>
+                        <a href="index.html?openProfile=ai" style="font-size:0.78rem; color:var(--blue-accent); font-weight:700; text-decoration:none;">
+                            <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
+                        </a>
+                    </div>
+                    <form id="quiz-student-ai-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="quiz-student-ai-topic" data-translate-placeholder="ai_quiz_topic_ph" placeholder="ناڤێ بەشی یان بابەتی بۆ تاقیکرنێ..." required style="flex:1; min-width:180px; padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                        <select id="quiz-student-ai-count" style="padding:8px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                        </select>
+                        <button type="submit" id="quiz-student-ai-gen-btn" class="btn-action-primary" style="min-height:38px; padding:0 14px; font-size:0.84rem;">
+                            <i class="fas fa-bolt"></i> <span data-translate-key="generate_btn">چێبکە</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="flashcard-progress-track">
+                    <div id="quiz-progress-fill" class="flashcard-progress-fill"></div>
+                </div>
+                <div id="quizzes-container" style="max-width:680px; margin:0 auto;"></div>
+            </div>
+
+            <!-- SECTION 6: ASK AI (بەشێ پرسیارکرن ژ AI) -->
+            <div id="panel-ask-ai" class="subject-panel" style="display:none;">
+                <div class="ai-chat-shell">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span id="ask-ai-context-label" style="font-size:0.86rem; color:var(--secondary-text);">
+                            هەر پرسیارەکا تە دەربارەی ڤی بابەتی هەبیت بێژە AI
+                        </span>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <a href="index.html?openProfile=ai" id="ask-ai-profile-link" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; text-decoration:none;">
+                                <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
+                            </a>
+                            <button type="button" id="ask-ai-clear-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem;">
+                                <i class="fas fa-trash-alt"></i> <span data-translate-key="clear_btn">پاقژکرن</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ai-starter-chips" id="ask-ai-starter-chips"></div>
+
+                    <div class="ai-chat-messages" id="ask-ai-messages"></div>
+
+                    <form id="ask-ai-form" class="ai-input-row">
+                        <textarea id="ask-ai-input" rows="2" data-translate-placeholder="ask_ai_ph" placeholder="پرسیارا خۆ ل ڤێرە بنڤیسە..." required></textarea>
+                        <button type="submit" id="ask-ai-send-btn" class="btn-action-primary" style="min-height:46px; padding:0 18px; white-space:nowrap;">
+                            <i class="fas fa-paper-plane"></i> <span data-translate-key="send_btn">هنارتن</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- UNIVERSAL DOCUMENT VIEWER MODAL (HTML, PDF, PPTX, Image) -->
+    <div id="doc-viewer-modal" class="doc-viewer-modal">
+        <div class="doc-content-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding: 14px 18px; border-bottom: 1px solid var(--border-color); background:var(--surface-color); flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap: 10px;">
+                    <span id="doc-modal-format-badge" class="format-tag pdf">PDF</span>
+                    <div>
+                        <h4 id="doc-modal-title" style="margin: 0; font-size: 1.05rem; color:var(--primary-text);">پەڕاو</h4>
+                        <div style="display:flex; gap: 10px; font-size:0.8rem; color:var(--secondary-text); margin-top:2px;">
+                            <span id="doc-modal-teacher-info"><i class="fas fa-chalkboard-teacher"></i> مامۆستا</span>
+                            <span id="doc-modal-size-info"></span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap: 8px; flex-wrap:wrap;">
+                    <button type="button" id="doc-modal-fullscreen-btn" class="btn-action-secondary" style="min-height:36px; padding: 6px 12px; font-size: 0.82rem;">
+                        <i class="fas fa-expand"></i> <span data-translate-key="fullscreen_btn">شاشەیا تەواو</span>
+                    </button>
+                    <button type="button" id="doc-modal-gdrive-save-btn" class="btn-action-secondary" style="min-height:36px; padding: 6px 12px; font-size: 0.82rem; border-color:#4285F4; color:#4285F4;">
+                        <i class="fab fa-google-drive"></i> Drive
+                    </button>
+                    <a id="doc-modal-download-btn" href="#" target="_blank" download class="btn-action-primary" style="min-height:36px; padding: 6px 12px; font-size: 0.82rem;">
+                        <i class="fas fa-download"></i> <span data-translate-key="download_btn">داگرتن</span>
+                    </a>
+                    <button type="button" id="close-doc-btn" class="close-doc-btn" data-translate-title="close_btn" title="داخستن">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="doc-viewer-viewport" style="flex:1; min-height: 480px; max-height: 80vh; overflow:auto; background: #1e293b; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+    </div>
+
+    <!-- YOUTUBE VIDEO PLAYER MODAL -->
+    <div id="video-modal" class="video-player-modal">
+        <div class="player-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding: 12px 18px; border-bottom: 1px solid var(--border-color); background:var(--surface-color);">
+                <div>
+                    <h4 id="modal-video-title" style="margin: 0; font-size: 1.05rem; color:var(--primary-text);">ناڤونیشانێ وانێ</h4>
+                    <span id="modal-video-chapter" style="font-size:0.8rem; color:var(--secondary-text);"></span>
+                </div>
+                <button type="button" id="close-player-btn" class="close-player-btn" title="داخستن">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="player-iframe-container">
+                <iframe id="youtube-iframe" src="" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIRST-TIME GRADE 10-12 SCIENTIFIC / LITERARY CHOOSER MODAL -->
+    <div id="branch-choice-modal" class="branch-choice-overlay" role="dialog" aria-modal="true" aria-labelledby="branch-choice-title">
+        <div class="branch-choice-card">
+            <div style="width:56px; height:56px; border-radius:16px; background:rgba(37,99,235,0.14); color:#2563eb; display:inline-flex; align-items:center; justify-content:center; font-size:1.55rem; margin-bottom:10px;">
+                <i class="fas fa-code-branch"></i>
+            </div>
+            <h3 id="branch-choice-title" style="margin:0 0 6px; font-size:1.18rem; font-weight:800; color:var(--primary-text);">
+                تە بەشێ زانستی دڤێت یان وێژەیی؟
+            </h3>
+            <p id="branch-choice-subtitle" style="margin:0; font-size:0.84rem; color:var(--secondary-text); line-height:1.5;">
+                بەشێ خۆ هەلبژێرە داکو لسەر هەژمارا تە بهێتە پاراستن؛ هەکە ژ مۆبایلەکا دی ژی بچیە ژوور هەر وەسا دێ هێت.
+            </p>
+            <div class="branch-choice-grid">
+                <button type="button" class="branch-choice-btn" data-modal-branch="scientific">
+                    <span class="bc-icon" style="background:rgba(37,99,235,0.14); color:#2563eb;"><i class="fas fa-atom"></i></span>
+                    <span class="bc-title" id="modal-branch-sci-title">بەشێ زانستی (علمی)</span>
+                    <span class="bc-count" id="modal-branch-sci-count">14 بابەت</span>
+                </button>
+                <button type="button" class="branch-choice-btn" data-modal-branch="literary">
+                    <span class="bc-icon" style="background:rgba(217,119,6,0.14); color:#d97706;"><i class="fas fa-book-open"></i></span>
+                    <span class="bc-title" id="modal-branch-lit-title">بەشێ وێژەیی</span>
+                    <span class="bc-count" id="modal-branch-lit-count">15 بابەت</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="cloudflare-db.js"></script>
+    <script src="google-drive-integration.js"></script>
+    <script src="translations.js"></script>
+    <script src="avatar-presets.js"></script>
+    <script src="university-catalog.js"></script>
+    <script src="educational-data.js"></script>
+    <script src="cloudflare-lessons.js"></script>
+    <script src="grade.js"></script>
+    <script src="broadcast-receiver.js"></script>
+    <script src="pwa-offline-manager.js"></script>
+</body>
+</html>
