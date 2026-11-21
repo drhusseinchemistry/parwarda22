@@ -2228,9 +2228,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnSaveProfileAiOnly) {
         btnSaveProfileAiOnly.addEventListener('click', () => {
             const nextKey = profileGeminiKeyInput ? profileGeminiKeyInput.value.trim() : '';
-            const nextModel = profileGeminiModelSelect ? profileGeminiModelSelect.value : 'gemini-4-hydrogen';
+            const nextModel = profileGeminiModelSelect ? profileGeminiModelSelect.value : 'gemini-2.5-flash';
             if (typeof window.saveUserAiConfig === 'function') {
-                window.saveUserAiConfig({ apiKey: nextKey, model: nextModel });
+                window.saveUserAiConfig({ apiKey: nextKey, model: nextModel, userExplicit: true });
             } else {
                 if (nextKey) {
                     localStorage.setItem('user_gemini_api_key', nextKey);
@@ -2322,7 +2322,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (profileGeminiModelSelect) {
             profileGeminiModelSelect.value = typeof window.getUserGeminiModel === 'function'
                 ? window.getUserGeminiModel()
-                : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+                : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
         }
         updateProfileAiStatusBadge();
 
@@ -2540,9 +2540,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Save Custom Gemini API Key & Model
             const nextGeminiKey = profileGeminiKeyInput ? profileGeminiKeyInput.value.trim() : '';
-            const nextGeminiModel = profileGeminiModelSelect ? profileGeminiModelSelect.value : 'gemini-4-hydrogen';
+            const nextGeminiModel = profileGeminiModelSelect ? profileGeminiModelSelect.value : 'gemini-2.5-flash';
             if (typeof window.saveUserAiConfig === 'function') {
-                window.saveUserAiConfig({ apiKey: nextGeminiKey, model: nextGeminiModel, syncServer: false });
+                window.saveUserAiConfig({
+                    apiKey: nextGeminiKey,
+                    model: nextGeminiModel,
+                    syncServer: false,
+                    userExplicit: nextGeminiModel !== 'gemini-2.5-flash'
+                });
             }
 
             // Update session & role immediately

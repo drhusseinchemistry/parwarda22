@@ -258,14 +258,17 @@ async function startServer() {
     if (req.query.probe === '1') {
       try {
         const client = getServerAiClient(req.headers);
-        const testRes = await client.models.generateContent({
-          model: 'gemini-4-hydrogen',
-          contents: 'Reply with OK'
-        });
+        const testRes = await generateContentWithFallback(
+          client,
+          'gemini-2.5-flash',
+          { contents: 'Reply with OK' },
+          true,
+          apiKey
+        );
         return res.json({
           success: Boolean(testRes?.text),
           ready: Boolean(testRes?.text),
-          model: 'gemini-4-hydrogen'
+          model: 'gemini-2.5-flash'
         });
       } catch (err: any) {
         console.error('Server Gemini status check failed:', err);
@@ -281,70 +284,144 @@ async function startServer() {
       success: true,
       ready: true,
       serverProxy: true,
-      model: 'gemini-4-hydrogen'
+      model: 'gemini-2.5-flash'
     });
   });
+
+  const SERVER_DEFAULT_MODEL = 'gemini-2.5-flash';
+  const serverUnavailableModelsByKey = new Map<string, Set<string>>();
+  const serverOverloadedModels = new Map<string, number>();
+
+  function getKeyBucket(apiKey?: string): string {
+    const k = String(apiKey || process.env.GEMINI_API_KEY || '').trim();
+    return k ? k.slice(-10) : 'default';
+  }
 
   function resolveServerModel(requestedModel: string): string {
     const clean = String(requestedModel || '').replace(/^models\//, '').trim();
     const legacyMap: Record<string, string> = {
-      'gemini-2.0-flash': 'gemini-4-hydrogen',
+      'gemini-2.0-flash': SERVER_DEFAULT_MODEL,
       'gemini-2.0-flash-lite': 'gemini-3.1-flash-lite',
-      'gemini-1.5-flash': 'gemini-4-hydrogen',
-      'gemini-1.5-pro': 'gemini-4-hydrogen',
-      'gemini-2.0-pro': 'gemini-4-hydrogen',
-      'gemini-pro': 'gemini-4-hydrogen'
+      'gemini-1.5-flash': SERVER_DEFAULT_MODEL,
+      'gemini-1.5-pro': 'gemini-2.5-pro',
+      'gemini-2.0-pro': 'gemini-2.5-pro',
+      'gemini-pro': 'gemini-2.5-pro'
     };
     const normalized = legacyMap[clean] || clean;
     const supported = new Set([
+      'gemini-2.5-flash',
       'gemini-4-hydrogen',
       'gemini-3.1-flash-lite',
       'gemini-4-argon',
       'gemini-4-carbon',
-      'gemini-2.5-flash',
       'gemini-2.5-pro'
     ]);
     if (supported.has(normalized)) return normalized;
-    return 'gemini-4-hydrogen';
+    return SERVER_DEFAULT_MODEL;
   }
 
-  function hasRequestCustomKey(headers?: Record<string, string | string[] | undefined>): boolean {
-    const rawHeader = headers ? headers['x-custom-key'] : undefined;
-    const headerVal = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
-    const customKey = typeof headerVal === 'string' ? headerVal.trim() : '';
-    return Boolean(customKey && customKey !== 'server-proxy');
+  function buildServerModelCandidates(requestedModel: string, allowFallback: boolean, apiKey?: string): string[] {
+    const primary = resolveServerModel(requestedModel);
+    if (!allowFallback) return [primary];
+    const bucket = getKeyBucket(apiKey);
+    const unavailable = serverUnavailableModelsByKey.get(bucket);
+    const now = Date.now();
+    const ordered = Array.from(
+      new Set([
+        primary,
+        'gemini-4-hydrogen',
+        'gemini-3.1-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-2.5-pro'
+      ])
+    );
+    const available = ordered.filter((m) => {
+      if (unavailable && unavailable.has(m)) return false;
+      const overloadUntil = serverOverloadedModels.get(`${bucket}:${m}`) || 0;
+      return overloadUntil <= now;
+    });
+    return available.length > 0 ? available : ordered;
+  }
+
+  function isRetriableModelFailure(err: any): { retriable: boolean; permanentForKey: boolean; overloaded: boolean } {
+    const msg = String(err?.message || '');
+    const status = Number(err?.status || err?.code || 0);
+    const permanentForKey =
+      status === 404 ||
+      /no longer available|unavailable for new users|not found|not supported|deprecated/i.test(msg);
+    const overloaded =
+      status === 429 ||
+      status === 503 ||
+      /high demand|spikes in demand|overload|temporarily unavailable|try again later|resource_exhausted|quota|rate limit/i.test(msg);
+    const retriable = permanentForKey || overloaded || status === 500;
+    return { retriable, permanentForKey, overloaded };
+  }
+
+  function recordModelFailure(model: string, info: { permanentForKey: boolean; overloaded: boolean }, apiKey?: string) {
+    const bucket = getKeyBucket(apiKey);
+    if (info.permanentForKey) {
+      let set = serverUnavailableModelsByKey.get(bucket);
+      if (!set) {
+        set = new Set<string>();
+        serverUnavailableModelsByKey.set(bucket, set);
+      }
+      set.add(model);
+    } else if (info.overloaded) {
+      serverOverloadedModels.set(`${bucket}:${model}`, Date.now() + 45000);
+    }
   }
 
   async function generateContentWithFallback(
     ai: GoogleGenAI,
     requestedModel: string,
     params: { contents: any; config?: any },
-    allowFallback: boolean
+    allowFallback = true,
+    apiKey?: string
   ) {
-    const primary = resolveServerModel(requestedModel);
-    const candidates = allowFallback
-      ? Array.from(
-          new Set([
-            primary,
-            'gemini-4-hydrogen',
-            'gemini-3.1-flash-lite'
-          ])
-        )
-      : [primary];
-
+    const candidates = buildServerModelCandidates(requestedModel, allowFallback, apiKey);
     let lastErr: any = null;
     for (let i = 0; i < candidates.length; i++) {
+      const candidate = candidates[i];
       try {
         return await ai.models.generateContent({
-          model: candidates[i],
+          model: candidate,
           contents: params.contents,
           config: params.config
         });
       } catch (err: any) {
         lastErr = err;
-        const msg = String(err?.message || '');
-        const isNotFound = err?.status === 404 || /not found|not supported/i.test(msg);
-        if (!isNotFound || i === candidates.length - 1) {
+        const info = isRetriableModelFailure(err);
+        recordModelFailure(candidate, info, apiKey);
+        if (!info.retriable || i === candidates.length - 1) {
+          throw err;
+        }
+      }
+    }
+    throw lastErr;
+  }
+
+  async function generateContentStreamWithFallback(
+    ai: GoogleGenAI,
+    requestedModel: string,
+    params: { contents: any; config?: any },
+    allowFallback = true,
+    apiKey?: string
+  ) {
+    const candidates = buildServerModelCandidates(requestedModel, allowFallback, apiKey);
+    let lastErr: any = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const candidate = candidates[i];
+      try {
+        return await ai.models.generateContentStream({
+          model: candidate,
+          contents: params.contents,
+          config: params.config
+        });
+      } catch (err: any) {
+        lastErr = err;
+        const info = isRetriableModelFailure(err);
+        recordModelFailure(candidate, info, apiKey);
+        if (!info.retriable || i === candidates.length - 1) {
           throw err;
         }
       }
@@ -372,6 +449,7 @@ async function startServer() {
 
   app.post('/api/gemini/v1beta/models/:modelAction', async (req, res) => {
     try {
+      const activeApiKey = resolveRequestGeminiApiKey(req.headers);
       const ai = getServerAiClient(req.headers);
       const rawParam = String(req.params.modelAction || '');
       const colonIdx = rawParam.indexOf(':');
@@ -405,15 +483,17 @@ async function startServer() {
       const isStream = action === 'streamGenerateContent' || req.query.alt === 'sse';
 
       if (isStream) {
+        const stream = await generateContentStreamWithFallback(
+          ai,
+          resolvedModel,
+          { contents, config },
+          true,
+          activeApiKey
+        );
+
         res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
-
-        const stream = await ai.models.generateContentStream({
-          model: resolvedModel,
-          contents,
-          config
-        });
 
         for await (const chunk of stream) {
           const chunkText = chunk.text || '';
@@ -436,7 +516,8 @@ async function startServer() {
         ai,
         resolvedModel,
         { contents, config },
-        hasRequestCustomKey(req.headers)
+        true,
+        activeApiKey
       );
 
       res.json({
@@ -554,8 +635,9 @@ Requirements:
 Return STRICT JSON complying with the requested schema. No markdown formatting outside of JSON.
 `;
 
-      const requestedModel = req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen';
+      const requestedModel = req.headers['x-gemini-model'] || req.body?.model || SERVER_DEFAULT_MODEL;
       const resolvedModel = resolveServerModel(String(requestedModel));
+      const activeApiKey = resolveRequestGeminiApiKey(req.headers);
 
       promptParts.push({ text: promptText });
 
@@ -618,7 +700,8 @@ Return STRICT JSON complying with the requested schema. No markdown formatting o
             }
           }
         },
-        hasRequestCustomKey(req.headers)
+        true,
+        activeApiKey
       );
 
       let parsedData: any = {};
@@ -838,8 +921,9 @@ Return STRICT JSON matching the schema. Do not include markdown fences.
               required: ['items']
             };
 
-      const studyModel = req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen';
+      const studyModel = req.headers['x-gemini-model'] || req.body?.model || SERVER_DEFAULT_MODEL;
       const resolvedStudyModel = resolveServerModel(String(studyModel));
+      const activeApiKey = resolveRequestGeminiApiKey(req.headers);
 
       const response = await generateContentWithFallback(
         ai,
@@ -855,7 +939,8 @@ Return STRICT JSON matching the schema. Do not include markdown fences.
             responseSchema
           }
         },
-        hasRequestCustomKey(req.headers)
+        true,
+        activeApiKey
       );
 
       let parsed: any = {};
@@ -965,9 +1050,9 @@ Return STRICT JSON matching the schema. Do not include markdown fences.
         syr: 'Syriac / Sureth (ܣܘܪܝܝܐ in Syriac script, clear educational terminology)'
       };
 
-      const translateModel = req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen';
+      const translateModel = req.headers['x-gemini-model'] || req.body?.model || SERVER_DEFAULT_MODEL;
       const resolvedModel = resolveServerModel(String(translateModel));
-      const useFallback = hasRequestCustomKey(req.headers);
+      const activeApiKey = resolveRequestGeminiApiKey(req.headers);
 
       const responseSchema =
         targetMode === 'flashcards'
@@ -1076,7 +1161,8 @@ Return STRICT JSON matching the schema.
                   responseSchema
                 }
               },
-              useFallback
+              true,
+              activeApiKey
             );
 
             const parsed = parseGeminiJson(response.text || '{}');

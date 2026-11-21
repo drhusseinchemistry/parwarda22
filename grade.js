@@ -707,7 +707,7 @@ document.addEventListener('DOMContentLoaded', function () {
             : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '').trim();
         const model = typeof window.getUserGeminiModel === 'function'
             ? window.getUserGeminiModel()
-            : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+            : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
         const modelLabel = typeof window.getGeminiModelDisplayName === 'function'
             ? window.getGeminiModelDisplayName(model)
             : model;
@@ -788,10 +788,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function formatAiError(msg) {
         const clean = String(msg || '');
-        if (/key|401|403|api_key|quota|exceeded/i.test(clean)) {
-            return 'کلیلێ Gemini API نەهاتیە دیتن یان دروست نینە. تکایە د بەشێ (پڕۆفایلی من ← ڕێکخستنێن Gemini) دا کلیلێ خۆ بنڤیسە.';
+        const lang = (window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : currentLanguage) || 'ku_ba';
+        const isBusy = /high demand|spikes in demand|overload|temporarily unavailable|try again later|503|429|rate limit|resource_exhausted/i.test(clean);
+        const isAuth = /api_key|api key|key not valid|GEMINI_API_KEY|401|403|unauthorized|permission/i.test(clean);
+
+        if (isBusy) {
+            const busyMsgs = {
+                ku_ba: 'ل ڤێ دەقیقێ لۆدەکا زۆر ل سەر سێرڤەرێ AI هەیە. دووبارە کلیک بکە یان د پڕۆفایلێ خۆ دا مۆدێلەکێ دی هەلبژێرە.',
+                ku_so: 'لەم کاتەدا لۆدێکی زۆر لەسەر سێرڤەری AI هەیە. دووبارە هەوڵ بدەرەوە یان لە پڕۆفایلەکەتدا مۆدێلێکی تر هەڵبژێرە.',
+                ar: 'يوجد ضغط مرتفع حالياً على خادم الذكاء الاصطناعي. حاول مجدداً بعد لحظات أو غيّر النموذج من ملفك الشخصي.',
+                en: 'AI servers are experiencing temporary high demand. Please retry in a moment or switch models in your profile settings.',
+                syr: 'ܐܝܬ ܚܠܨܐ ܥܠ ܣܪܒܪܐ ܕAI ܗܫܐ. ܢܣܝ ܙܒܢܬܐ ܐܚܪܬܐ ܐܘ ܫܚܠܦ ܡܘܕܝܠܐ ܒܦܪܘܦܝܠܟ.'
+            };
+            return busyMsgs[lang] || busyMsgs.ku_ba;
         }
-        return `کێشەیەک چێبوو د پەیوەندیکرنێ دا ل گەل AI: ${clean || 'دووبارە هەول بدە.'}`;
+        if (isAuth) {
+            const authMsgs = {
+                ku_ba: 'کلیلێ Gemini API نەهاتیە دیتن یان دروست نینە. تکایە د بەشێ (پڕۆفایلی من ← ڕێکخستنێن Gemini) دا کلیلێ خۆ بنڤیسە.',
+                ku_so: 'کلیلی Gemini API نەدۆزرایەوە یان دروست نییە. تکایە لە (پڕۆفایل ← ڕێکخستنەکانی Gemini) کلیلەکەت دابنێ.',
+                ar: 'مفتاح Gemini API غير موجود أو غير صالح. يرجى إدخال مفتاحك في (الملف الشخصي ← إعدادات Gemini).',
+                en: 'Gemini API key is missing or invalid. Please add your key under (My Profile -> Gemini Settings).',
+                syr: 'ܩܠܝܕܐ ܕGemini API ܠܐ ܐܫܬܟܚ ܐܘ ܠܐ ܬܪܝܨܐ ܝܠܗ.'
+            };
+            return authMsgs[lang] || authMsgs.ku_ba;
+        }
+        const errPrefix = {
+            ku_ba: 'کێشەیەک چێبوو د پەیوەندیکرنێ دا ل گەل AI:',
+            ku_so: 'کێشەیەک لە پەیوەندیکردن لەگەڵ AI ڕوویدا:',
+            ar: 'حدث خطأ أثناء الاتصال بالذكاء الاصطناعي:',
+            en: 'Could not reach AI service:',
+            syr: 'ܦܘܕܐ ܗܘܐ ܒܐܣܪܐ ܥܡ AI:'
+        };
+        return `${errPrefix[lang] || errPrefix.ku_ba} ${clean || 'Try again.'}`;
     }
 
     function isContentAdminMode() {
@@ -3526,6 +3554,10 @@ document.addEventListener('DOMContentLoaded', function () {
             cameraTitle: 'کامێرا (گرتنا چەند وێنەیان پێکڤە)',
             askPh: 'پرسیارا خۆ ل ڤێرە بنڤیسە یان چەند فایل/وێنەیان ئەپلۆد بکە...',
             defaultFilePrompt: 'ڤان فایل و وێنەیان هەمیان بخوینە و ب ڕێکوپێکی بۆ من شەرح بکە دگەل خالێن گرنگ.',
+            quickVariedQuestionsLabel: 'پرسیارێن جۆراوجۆر',
+            quickExplainTopicLabel: 'شەرحکرنا ڤی بابەتی',
+            quickVariedQuestionsPrompt: 'ژ ڤان فایل و وێنەیێن هاوپێچکری ٥ پرسیارێن جۆراوجۆر (فلاش کارت، هەلبژارتن، راست و خەلەت، بۆشایی) چێبکە و بەرسڤ دیار نەبن هەتا کلیک دکەم.',
+            quickExplainTopicPrompt: 'ڤی بابەتی د ناڤ ڤان فایل و وێنەیێن هاوپێچکری دا ب کورتی و ڕێکوپێکی و ڕوونی بۆ من شەرح بکە دگەل خالێن گرنگ و نموونان.',
             extractingFile: 'خوێندنا فایلان...',
             fileTooBig: 'قەبارێ فایلێ مەزنە (زۆرترین ١٨ MB رێپێدایە).',
             fileReady: 'ئامادەیە بۆ هنارتنێ',
@@ -3554,6 +3586,10 @@ document.addEventListener('DOMContentLoaded', function () {
             cameraTitle: 'کامێرا (گرتنی چەند وێنەیەک پێکەوە)',
             askPh: 'پرسیارەکەت لێرە بنووسە یان چەند فایل/وێنەیەک باربکە...',
             defaultFilePrompt: 'ئەم فایل و وێنانە بخوێنەرەوە و بە وردی بۆم شیکاربکە لەگەڵ خاڵە گرنگەکان.',
+            quickVariedQuestionsLabel: 'پرسیاری جۆراوجۆر',
+            quickExplainTopicLabel: 'شیکردنەوەی ئەم بابەتە',
+            quickVariedQuestionsPrompt: 'لەم فایل و وێنانەی هاوپێچکراون ٥ پرسیاری جۆراوجۆر (فلاش کارت، هەڵبژاردن، ڕاست و هەڵە، بۆشایی) دروست بکە و وەڵامەکان بشارەوە تا کلیک دەکەم.',
+            quickExplainTopicPrompt: 'ئەم بابەتەی ناو ئەم فایل و وێنانە بە وردی و ڕێکوپێکی بۆم شیکار بکەرەوە لەگەڵ خاڵە گرنگەکان و نموونەکان.',
             extractingFile: 'خوێندنەوەی فایلەکان...',
             fileTooBig: 'قەبارەی فایلەکە زۆر گەورەیە (زۆرترین ١٨ MB).',
             fileReady: 'ئامادەیە بۆ ناردن',
@@ -3582,6 +3618,10 @@ document.addEventListener('DOMContentLoaded', function () {
             cameraTitle: 'الكاميرا (التقاط عدة صور معاً)',
             askPh: 'اكتب سؤالك هنا أو ارفع عدة ملفات / صور...',
             defaultFilePrompt: 'اقرأ هذه الملفات / الصور واشرحها بوضوح مع أبرز النقاط.',
+            quickVariedQuestionsLabel: 'أسئلة متنوعة',
+            quickExplainTopicLabel: 'شرح هذا الموضوع',
+            quickVariedQuestionsPrompt: 'أنشئ من هذه الملفات / الصور المرفقة ٥ أسئلة متنوعة (بطاقة، اختيار من متعدد، صح وخطأ، أكمل الفراغ) واجعل الإجابات مخفية حتى أضغط عليها.',
+            quickExplainTopicPrompt: 'اشرح لي هذا الموضوع الموجود في الملفات / الصور المرفقة بأسلوب واضح ومنظم مع أبرز النقاط والأمثلة.',
             extractingFile: 'جاري قراءة الملفات...',
             fileTooBig: 'حجم الملف كبير جداً (الحد الأقصى 18 MB).',
             fileReady: 'جاهز للإرسال',
@@ -3610,6 +3650,10 @@ document.addEventListener('DOMContentLoaded', function () {
             cameraTitle: 'Camera (Capture multiple photos)',
             askPh: 'Type your question here or attach multiple files / photos...',
             defaultFilePrompt: 'Analyze all uploaded files / photos and explain their key points clearly.',
+            quickVariedQuestionsLabel: 'Varied Questions',
+            quickExplainTopicLabel: 'Explain This Topic',
+            quickVariedQuestionsPrompt: 'Create 5 varied interactive questions (flashcards, multiple-choice, true/false, fill-in-the-blank) from the attached files/photos with answers hidden until clicked.',
+            quickExplainTopicPrompt: 'Explain the topic in the attached files/photos clearly and step by step with key highlights and examples.',
             extractingFile: 'Reading files...',
             fileTooBig: 'File is too large (maximum 18 MB).',
             fileReady: 'Ready to send',
@@ -3638,6 +3682,10 @@ document.addEventListener('DOMContentLoaded', function () {
             cameraTitle: 'ܟܐܡܝܪܐ (ܫܩܠܬܐ ܕܣܓܝܐܐ ܨܘܪ̈ܬܐ)',
             askPh: 'ܟܬܘܒ ܫܘܐܠܟ ܗܪܟܐ ܐܘ ܐܣܩ ܣܓܝܐܐ ܦܝܠ̈ܐ / ܨܘܪ̈ܬܐ...',
             defaultFilePrompt: 'ܩܪܝ ܗܠܝܢ ܦܝܠ̈ܐ / ܨܘܪ̈ܬܐ ܘܦܫܩ ܐܢܘܢ ܒܢܗܝܪܘܬܐ.',
+            quickVariedQuestionsLabel: 'ܫܘܐܠ̈ܐ ܡܫܚܠܦ̈ܐ',
+            quickExplainTopicLabel: 'ܦܫܩܐ ܕܗܢܐ ܡܠܘܐܐ',
+            quickVariedQuestionsPrompt: 'ܥܒܕ ܡܢ ܗܠܝܢ ܦܝܠ̈ܐ / ܨܘܪ̈ܬܐ ٥ ܫܘܐܠ̈ܐ ܡܫܚܠܦ̈ܐ (ܦܬܩܐ، ܓܘܒܝܐ، ܬܪܝܨܐ/ܛܥܝܐ، ܣܦܝܩܘܬܐ) ܕܦܘܢܝ̈ܐ ܢܬܛܫܘܢ ܥܕܡܐ ܠܢܩܫܐ.',
+            quickExplainTopicPrompt: 'ܦܫܩ ܠܝ ܗܢܐ ܡܠܘܐܐ ܕܒܓܘ ܦܝܠ̈ܐ / ܨܘܪ̈ܬܐ ܒܢܗܝܪܘܬܐ ܘܢܘܩ̈ܙܐ ܪ̈ܝܫܝܐ.',
             extractingFile: 'ܩܪܝܬܐ ܕܦܝܠ̈ܐ...',
             fileTooBig: 'ܦܝܠܐ ܪܒܐ ܝܠܗ ܣܓܝ (ܡܬܚܐ 18 MB).',
             fileReady: 'ܡܛܝܒܐ ܠܫܕܪܐ',
@@ -3672,8 +3720,33 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderAskAiAttachmentBar() {
         if (!askAiAttachmentBar) return;
         if (window.AiMultiMediaHelper) {
+            const quickActions = askAiPendingAttachments.length > 0
+                ? [
+                    {
+                        id: 'varied-questions',
+                        label: askUi('quickVariedQuestionsLabel'),
+                        icon: 'fa-layer-group',
+                        variant: 'primary',
+                        onClick: () => {
+                            if (isAskAiSending) return;
+                            sendAskAiQuestion(askUi('quickVariedQuestionsPrompt'));
+                        }
+                    },
+                    {
+                        id: 'explain-topic',
+                        label: askUi('quickExplainTopicLabel'),
+                        icon: 'fa-chalkboard-teacher',
+                        variant: 'secondary',
+                        onClick: () => {
+                            if (isAskAiSending) return;
+                            sendAskAiQuestion(askUi('quickExplainTopicPrompt'));
+                        }
+                    }
+                ]
+                : [];
             window.AiMultiMediaHelper.renderAttachmentTray(askAiAttachmentBar, askAiPendingAttachments, {
                 lang: currentLanguage,
+                quickActions,
                 onRemove: (idx) => {
                     askAiPendingAttachments.splice(idx, 1);
                     renderAskAiAttachmentBar();
@@ -4162,14 +4235,171 @@ document.addEventListener('DOMContentLoaded', function () {
         return escaped;
     }
 
-    function renderInteractiveQuestionsPack(rawJson, msgIndex, packIdx) {
-        let items = null;
-        try {
-            const parsed = JSON.parse(String(rawJson || '').trim());
-            items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : null);
-        } catch (e) {
-            return '';
+    function formatMultilineRichText(raw) {
+        return String(raw || '')
+            .replace(/\r\n/g, '\n')
+            .split('\n')
+            .map(line => formatInlineRichText(line))
+            .join('<br>');
+    }
+
+    function restoreLatexControlChars(val) {
+        if (typeof val !== 'string') return val;
+        return val
+            .replace(/\u000c(?=rac\b)/g, '\\f')
+            .replace(/\t(?=imes\b|heta\b|ext\b|au\b|an\b|frac\b)/g, '\\t')
+            .replace(/\r(?=ightarrow\b|ho\b)/g, '\\r')
+            .replace(/\u0008(?=eta\b|ar\b|inom\b)/g, '\\b');
+    }
+
+    function sanitizeQuestionItemFields(q) {
+        if (!q || typeof q !== 'object') return q;
+        const copy = { ...q };
+        ['question', 'front', 'prompt', 'answer', 'back', 'explanation', 'type'].forEach((k) => {
+            if (typeof copy[k] === 'string') {
+                copy[k] = restoreLatexControlChars(copy[k]);
+            }
+        });
+        if (Array.isArray(copy.options)) {
+            copy.options = copy.options.map((o) => restoreLatexControlChars(String(o ?? '')));
         }
+        return copy;
+    }
+
+    function repairJsonStringForQuestions(rawStr) {
+        let s = String(rawStr || '')
+            .replace(/^\s*(?:```[a-zA-Z0-9_-]*\s*)?/i, '')
+            .replace(/```\s*$/, '')
+            .trim();
+        // Escape invalid backslash sequences and raw control chars inside JSON strings
+        let out = '';
+        let inStr = false;
+        let esc = false;
+        for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (!inStr) {
+                if (ch === '"') inStr = true;
+                out += ch;
+                continue;
+            }
+            if (esc) {
+                const nextTwo = s.slice(i, i + 6);
+                if (ch === 'f' && /^frac/i.test(s.slice(i - 0, i + 4))) {
+                    out += '\\f';
+                } else if (ch === 't' && /^(?:times|theta|text|tau|tan|tfrac)/i.test(nextTwo)) {
+                    out += '\\t';
+                } else if (ch === 'r' && /^(?:rightarrow|rho)/i.test(nextTwo)) {
+                    out += '\\r';
+                } else if (ch === 'b' && /^(?:beta|bar|binom)/i.test(nextTwo)) {
+                    out += '\\b';
+                } else if ('"\\/bfnrtu'.includes(ch)) {
+                    out += ch;
+                } else {
+                    out += '\\' + ch;
+                }
+                esc = false;
+                continue;
+            }
+            if (ch === '\\') {
+                out += ch;
+                esc = true;
+            } else if (ch === '"') {
+                inStr = false;
+                out += ch;
+            } else if (ch === '\n') {
+                out += '\\n';
+            } else if (ch === '\r') {
+                out += '\\r';
+            } else if (ch === '\t') {
+                out += '\\t';
+            } else {
+                out += ch;
+            }
+        }
+        // Remove trailing commas before } or ] outside strings
+        return out.replace(/,\s*([}\]])/g, '$1');
+    }
+
+    function extractJsonQuestionObjects(rawStr) {
+        const s = String(rawStr || '');
+        const items = [];
+        let depth = 0;
+        let start = -1;
+        let inStr = false;
+        let esc = false;
+        for (let i = 0; i < s.length; i++) {
+            const ch = s[i];
+            if (inStr) {
+                if (esc) {
+                    esc = false;
+                } else if (ch === '\\') {
+                    esc = true;
+                } else if (ch === '"') {
+                    inStr = false;
+                }
+                continue;
+            }
+            if (ch === '"') {
+                inStr = true;
+            } else if (ch === '{') {
+                if (depth === 0) start = i;
+                depth++;
+            } else if (ch === '}') {
+                if (depth > 0) {
+                    depth--;
+                    if (depth === 0 && start !== -1) {
+                        const objStr = s.slice(start, i + 1);
+                        start = -1;
+                        try {
+                            const obj = JSON.parse(objStr);
+                            if (obj && typeof obj === 'object' && (obj.question || obj.front || obj.prompt || Array.isArray(obj.options))) {
+                                items.push(obj);
+                            }
+                        } catch (e) {
+                            try {
+                                const obj = JSON.parse(repairJsonStringForQuestions(objStr));
+                                if (obj && typeof obj === 'object' && (obj.question || obj.front || obj.prompt || Array.isArray(obj.options))) {
+                                    items.push(obj);
+                                }
+                            } catch (e2) {}
+                        }
+                    }
+                }
+            }
+        }
+        return items;
+    }
+
+    function parseQuestionsJsonSafe(rawJson) {
+        const clean = String(rawJson || '').trim();
+        if (!clean) return null;
+        const candidates = [clean, repairJsonStringForQuestions(clean)];
+        const arrStart = clean.indexOf('[');
+        const arrEnd = clean.lastIndexOf(']');
+        if (arrStart !== -1 && arrEnd > arrStart) {
+            const sub = clean.slice(arrStart, arrEnd + 1);
+            candidates.push(sub, repairJsonStringForQuestions(sub));
+        }
+        for (const cand of candidates) {
+            try {
+                const parsed = JSON.parse(cand);
+                const list = Array.isArray(parsed)
+                    ? parsed
+                    : (Array.isArray(parsed?.questions) ? parsed.questions : (Array.isArray(parsed?.items) ? parsed.items : null));
+                if (Array.isArray(list) && list.length > 0) {
+                    return list.map(sanitizeQuestionItemFields);
+                }
+            } catch (e) {}
+        }
+        const extracted = extractJsonQuestionObjects(clean);
+        if (extracted.length > 0) {
+            return extracted.map(sanitizeQuestionItemFields);
+        }
+        return null;
+    }
+
+    function renderInteractiveQuestionsPack(rawJson, msgIndex, packIdx) {
+        const items = parseQuestionsJsonSafe(rawJson);
         if (!Array.isArray(items) || items.length === 0) return '';
 
         const msgObj = askAiHistory[msgIndex] || {};
@@ -4178,9 +4408,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const normalizeType = (t) => {
             const v = String(t || '').toLowerCase().trim();
             if (v === 'flashcard' || v === 'card') return 'flashcard';
-            if (v === 'true_false' || v === 'tf' || v === 'boolean') return 'true_false';
-            if (v === 'fill_blank' || v === 'fill' || v === 'blank') return 'fill_blank';
-            if (v === 'short' || v === 'open') return 'short';
+            if (v === 'true_false' || v === 'tf' || v === 'boolean' || v === 'truefalse') return 'true_false';
+            if (v === 'fill_blank' || v === 'fill' || v === 'blank' || v === 'fill_in_blank') return 'fill_blank';
+            if (v === 'short' || v === 'open' || v === 'essay') return 'short';
             return 'mcq';
         };
 
@@ -4204,12 +4434,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const meta = typeMeta[type] || typeMeta.mcq;
             const promptText = q.question || q.front || q.prompt || '';
             const explanationHtml = q.explanation
-                ? `<div style="margin-top:6px; font-size:0.83rem; color:var(--secondary-text);"><strong>💡 ${escapeHtml(askUi('explanationLabel'))}</strong> ${formatInlineRichText(q.explanation)}</div>`
+                ? `<div style="margin-top:6px; font-size:0.83rem; color:var(--secondary-text);"><strong>💡 ${escapeHtml(askUi('explanationLabel'))}</strong> ${formatMultilineRichText(q.explanation)}</div>`
                 : '';
 
             let bodyHtml = '';
             if (type === 'mcq' && Array.isArray(q.options) && q.options.length > 0) {
-                const corrIdx = typeof q.correctIndex === 'number' ? q.correctIndex : 0;
+                const corrIdx = typeof q.correctIndex === 'number' ? q.correctIndex : (Number.isInteger(Number(q.correctIndex)) ? Number(q.correctIndex) : 0);
                 const answered = st.selectedIdx !== undefined && st.selectedIdx !== null;
                 const optsHtml = q.options.map((opt, oIdx) => {
                     let cls = 'ai-q-opt';
@@ -4222,13 +4452,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 }).join('');
 
                 const answerBox = (answered || st.revealed)
-                    ? `<div class="ai-q-answer-box"><strong>${answered && st.selectedIdx === corrIdx ? escapeHtml(askUi('correctTag')) : escapeHtml(askUi('wrongTag'))}</strong> ${formatInlineRichText(q.options[corrIdx] || '')}${explanationHtml}</div>`
+                    ? `<div class="ai-q-answer-box"><strong>${answered && st.selectedIdx === corrIdx ? escapeHtml(askUi('correctTag')) : escapeHtml(askUi('wrongTag'))}</strong> ${formatInlineRichText(q.options[corrIdx] || q.answer || '')}${explanationHtml}</div>`
                     : `<button type="button" class="ai-q-reveal-btn" data-q-action="toggle" data-msg="${msgIndex}" data-pack="${packIdx}" data-q="${qIdx}"><i class="fas fa-eye"></i> ${escapeHtml(askUi('showAnswer'))}</button>`;
                 bodyHtml = `<div class="ai-q-opts">${optsHtml}</div>${answerBox}`;
             } else if (type === 'true_false') {
                 const corrBool = typeof q.correctBool === 'boolean'
                     ? q.correctBool
-                    : (/^(true|1|yes|راست|ڕاست|صح)$/i.test(String(q.answer || '').trim()));
+                    : (/^(true|1|yes|راست|ڕاست|راستە|ڕاستە|صح)$/i.test(String(q.answer || '').trim()));
                 const answered = typeof st.chosenBool === 'boolean';
                 const trueCls = `ai-q-tf-btn${(answered || st.revealed) ? (corrBool ? ' correct' : (st.chosenBool === true ? ' wrong' : '')) : ''}`;
                 const falseCls = `ai-q-tf-btn${(answered || st.revealed) ? (!corrBool ? ' correct' : (st.chosenBool === false ? ' wrong' : '')) : ''}`;
@@ -4247,7 +4477,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const ansText = q.answer || q.back || '';
                 const userGuess = st.fillText || '';
                 const answerBox = st.revealed
-                    ? `<div class="ai-q-answer-box"><strong>${escapeHtml(askUi('answerLabel'))}</strong> ${formatInlineRichText(ansText)}${explanationHtml}</div>`
+                    ? `<div class="ai-q-answer-box"><strong>${escapeHtml(askUi('answerLabel'))}</strong> ${formatMultilineRichText(ansText)}${explanationHtml}</div>`
                     : '';
                 bodyHtml = `
                     <div class="ai-q-fill-row">
@@ -4263,7 +4493,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const ansText = q.back || q.answer || '';
                 const btnLabel = type === 'flashcard' ? askUi('flipCard') : (st.revealed ? askUi('hideAnswer') : askUi('showAnswer'));
                 const answerBox = st.revealed
-                    ? `<div class="ai-q-answer-box"><strong>${escapeHtml(askUi('answerLabel'))}</strong> ${formatInlineRichText(ansText)}${explanationHtml}</div>`
+                    ? `<div class="ai-q-answer-box"><strong>${escapeHtml(askUi('answerLabel'))}</strong> ${formatMultilineRichText(ansText)}${explanationHtml}</div>`
                     : '';
                 bodyHtml = `
                     <button type="button" class="ai-q-reveal-btn" data-q-action="toggle" data-msg="${msgIndex}" data-pack="${packIdx}" data-q="${qIdx}">
@@ -4278,7 +4508,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="ai-q-card-top">
                         <span class="ai-q-badge" style="color:${meta.color};"><i class="fas ${meta.icon}"></i> ${escapeHtml(meta.label)} #${qIdx + 1}</span>
                     </div>
-                    <div class="ai-q-prompt" dir="auto">${formatInlineRichText(promptText)}</div>
+                    <div class="ai-q-prompt" dir="auto">${formatMultilineRichText(promptText)}</div>
                     ${bodyHtml}
                 </div>
             `;
@@ -4308,14 +4538,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let text = String(rawText || '').replace(/\r\n/g, '\n');
 
-        // 1. Extract ```questions ... ``` interactive cards
-        text = text.replace(/```questions\s*\n([\s\S]*?)```/gi, (_, jsonBody) => {
+        // 1. Extract ```questions ... ``` interactive cards (also handle unclosed trailing block)
+        text = text.replace(/```questions(?:\s*\n|\s+)([\s\S]*?)```/gi, (_, jsonBody) => {
             const rendered = renderInteractiveQuestionsPack(jsonBody, msgIndex, packCounter++);
             return rendered ? stashBlock(rendered) : stashBlock(`<pre class="ai-code-block">${escapeHtml(jsonBody)}</pre>`);
         });
+        text = text.replace(/```questions\s*\n([\s\S]+)$/i, (full, jsonBody) => {
+            const rendered = renderInteractiveQuestionsPack(jsonBody, msgIndex, packCounter++);
+            return rendered ? stashBlock(rendered) : full;
+        });
 
         // 2. Extract ```graph ... ``` declarative coordinate/vector plots
-        text = text.replace(/```graph\s*\n([\s\S]*?)```/gi, (_, jsonBody) => {
+        text = text.replace(/```graph(?:\s*\n|\s+)([\s\S]*?)```/gi, (_, jsonBody) => {
             const svgHtml = buildDeclarativeGraphSvg(jsonBody);
             return svgHtml ? stashBlock(svgHtml) : stashBlock(`<pre class="ai-code-block">${escapeHtml(jsonBody)}</pre>`);
         });
@@ -4335,12 +4569,12 @@ document.addEventListener('DOMContentLoaded', function () {
             return stashBlock(`<div class="ai-math-block">${formatLatexInnerToHtml(expr)}</div>`);
         });
 
-        // 5. Extract remaining generic fenced code blocks
-        text = text.replace(/```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g, (full, lang, codeBody) => {
-            if (lang.toLowerCase() === 'json') {
-                // Fallback in case model omitted "questions" or "graph" fence tag
-                const trimmed = codeBody.trim();
-                if (trimmed.startsWith('[') || trimmed.includes('"options"') || trimmed.includes('"correctIndex"')) {
+        // 5. Extract remaining generic fenced code blocks (converting any embedded question JSON regardless of fence tag)
+        text = text.replace(/```([a-zA-Z0-9_-]*)\s*\n?([\s\S]*?)```/g, (full, lang, codeBody) => {
+            const langLower = String(lang || '').toLowerCase();
+            const trimmed = String(codeBody || '').trim();
+            if (!langLower || langLower === 'json' || langLower === 'javascript' || langLower === 'js' || langLower === 'questions' || langLower === 'quiz') {
+                if (/"(?:question|front|options|correctIndex|type)"\s*:/.test(trimmed)) {
                     const renderedQ = renderInteractiveQuestionsPack(trimmed, msgIndex, packCounter++);
                     if (renderedQ) return stashBlock(renderedQ);
                 }
@@ -4350,6 +4584,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
             return stashBlock(`<pre class="ai-code-block">${escapeHtml(codeBody)}</pre>`);
+        });
+
+        // 5b. Fallback for unfenced raw JSON question arrays directly in text
+        text = text.replace(/(^|\n)\s*(\[\s*\{[\s\S]*?"(?:question|front|options|correctIndex|type)"\s*:[\s\S]*?\}\s*\])(?=\s*(?:\n|$))/g, (full, prefix, rawArr) => {
+            const renderedQ = renderInteractiveQuestionsPack(rawArr, msgIndex, packCounter++);
+            return renderedQ ? `${prefix}${stashBlock(renderedQ)}` : full;
         });
 
         // 6. Line-by-line Markdown block rendering (headings, dividers, tables, callouts, lists, paragraphs)
@@ -4706,7 +4946,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 `Use tasteful emojis/icons (like 📌, 📐, 💡, ✅, 🔬) and clean Markdown headings, bullet points, or tables so students understand easily.`,
                 `For math/physics/chemistry formulas, wrap inline math cleanly in $...$ and display equations in $$...$$ using standard LaTeX such as \\frac{a}{b}, \\sqrt{x}, \\vec{v}, x^{2}, x_{1}. Never leave unclosed $ signs.`,
                 `When a coordinate graph, function plot, or vector diagram helps explain the concept, include EITHER a \`\`\`graph JSON block like {"title":"y = x^2 - 4x + 3","xRange":[-1,5],"yRange":[-2,5],"functions":[{"expr":"x^2 - 4*x + 3","color":"#38bdf8"}],"points":[{"x":2,"y":-1,"label":"Vertex (2,-1)"}],"vectors":[{"from":[0,0],"to":[3,2],"label":"v"}]} OR a clean responsive \`\`\`svg diagram block (viewBox="0 0 460 280", dark #0f172a background, bright readable labels).`,
-                `Whenever the student asks for practice questions, flashcards, multiple-choice, true/false, fill-in-the-blank, or mixed questions (including from an uploaded file or image), NEVER reveal answers in plain text; ALWAYS put them inside a \`\`\`questions JSON array block using this exact schema:`,
+                `Whenever the student asks for practice questions, flashcards, multiple-choice, true/false, fill-in-the-blank, or mixed questions (including from an uploaded file or image), NEVER reveal answers in plain text; ALWAYS put them inside a valid \`\`\`questions JSON array block (escape any LaTeX backslashes as \\\\ inside JSON strings) using this exact schema:`,
                 `[{"type":"flashcard"|"mcq"|"true_false"|"fill_blank"|"short","question":"...","options":["A","B","C","D"],"correctIndex":0,"correctBool":true,"answer":"...","explanation":"..."}].`
             ].join(' ');
 

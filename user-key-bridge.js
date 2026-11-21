@@ -1,13 +1,13 @@
 (function (global) {
   const GEMINI_MODEL_OPTIONS = [
-    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Recommended)', shortLabel: 'Gemini 4 Hydrogen' },
-    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Fast & Smart)', shortLabel: 'Gemini 2.5 Flash' },
-    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Advanced Reasoning)', shortLabel: 'Gemini 2.5 Pro' },
+    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Fast & Default)', shortLabel: 'Gemini 2.5 Flash' },
+    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Smart Fallback)', shortLabel: 'Gemini 4 Hydrogen' },
     { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite (Ultra Fast)', shortLabel: 'Gemini 3.1 Flash Lite' },
+    { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Advanced Reasoning)', shortLabel: 'Gemini 2.5 Pro' },
     { id: 'gemini-4-argon', label: 'Gemini 4 Argon (Deep Analysis)', shortLabel: 'Gemini 4 Argon' }
   ];
 
-  const DEFAULT_MODEL = 'gemini-4-hydrogen';
+  const DEFAULT_MODEL = 'gemini-2.5-flash';
   const LEGACY_MODEL_MAP = {
     'gemini-2.0-flash': 'gemini-2.5-flash',
     'gemini-2.0-flash-lite': 'gemini-2.5-flash',
@@ -18,6 +18,21 @@
   };
 
   let serverProxyUnavailable = false;
+  const sessionUnavailableModels = new Set();
+
+  // Upgrade previously auto-persisted default ('gemini-4-hydrogen') to 'gemini-2.5-flash'
+  // unless the user explicitly chose a model themselves.
+  try {
+    if (localStorage.getItem('parwarda_default_v25_migrated') !== '1') {
+      const explicitPick = localStorage.getItem('parwarda_user_picked_model') === '1';
+      const curStored = (localStorage.getItem('custom_gemini_model') || localStorage.getItem('user_gemini_model') || '').trim();
+      if (!explicitPick && (!curStored || curStored === 'gemini-4-hydrogen')) {
+        localStorage.setItem('custom_gemini_model', DEFAULT_MODEL);
+        localStorage.setItem('user_gemini_model', DEFAULT_MODEL);
+      }
+      localStorage.setItem('parwarda_default_v25_migrated', '1');
+    }
+  } catch (e) {}
 
   function cleanKey(val) {
     const str = String(val || '').trim();
@@ -53,7 +68,7 @@
   function getGeminiModelDisplayName(modelId) {
     const id = normalizeGeminiModel(modelId || getUserGeminiModel());
     const found = GEMINI_MODEL_OPTIONS.find((m) => m.id === id);
-    return found ? found.shortLabel : (id || 'Gemini 4 Hydrogen');
+    return found ? found.shortLabel : (id || 'Gemini 2.5 Flash');
   }
 
   function syncKeyToStorage(key) {
@@ -81,9 +96,13 @@
   function saveUserAiConfig(opts = {}) {
     if (Object.prototype.hasOwnProperty.call(opts, 'apiKey')) {
       syncKeyToStorage(opts.apiKey);
+      sessionUnavailableModels.clear();
     }
     if (Object.prototype.hasOwnProperty.call(opts, 'model')) {
       syncModelToStorage(opts.model);
+      if (opts.userExplicit !== false) {
+        try { localStorage.setItem('parwarda_user_picked_model', '1'); } catch (e) {}
+      }
     }
 
     const activeKey = getUserApiKey();
@@ -191,11 +210,24 @@
     const m = normalizeGeminiModel(primaryModel);
     const list = [m];
     if (/pro|argon|carbon/i.test(m)) {
-      list.push('gemini-2.5-pro', 'gemini-2.5-flash');
+      list.push('gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro');
     } else {
-      list.push('gemini-2.5-flash', 'gemini-2.5-pro');
+      list.push('gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro');
     }
-    return Array.from(new Set(list));
+    const deduped = Array.from(new Set(list));
+    const filtered = deduped.filter((id) => !sessionUnavailableModels.has(id));
+    return filtered.length > 0 ? filtered : deduped;
+  }
+
+  function isRetriableModelError(status, msg) {
+    const text = String(msg || '');
+    if (status === 404 || status === 429 || status === 503 || status === 500) {
+      if (status === 404 || status === 503) return true;
+      if (/high demand|spikes in demand|overload|temporarily unavailable|try again later|no longer available|not found|not supported|deprecated|unavailable for new users|resource_exhausted|quota|rate limit/i.test(text)) {
+        return true;
+      }
+    }
+    return /no longer available|not found|not supported|deprecated|unavailable for new users|high demand|spikes in demand|overload|temporarily unavailable|try again later/i.test(text);
   }
 
   async function callGeminiRestDirect({ model, action = 'generateContent', queryString = '', payload, apiKey }) {
@@ -236,8 +268,11 @@
       }
 
       const msg = (lastErrorJson && lastErrorJson.error && lastErrorJson.error.message) || lastErrorText || '';
-      const isModelMissing = resp.status === 404 || /not found|is not supported for generateContent/i.test(msg);
-      if (!isModelMissing || i === candidates.length - 1) {
+      if (/no longer available|not found|not supported|deprecated|unavailable for new users/i.test(msg) || resp.status === 404) {
+        sessionUnavailableModels.add(candidateModel);
+      }
+      const canRetryNext = isRetriableModelError(resp.status, msg);
+      if (!canRetryNext || i === candidates.length - 1) {
         break;
       }
     }
@@ -862,12 +897,11 @@ Return STRICT JSON complying with the requested schema. No markdown formatting o
       try {
         const resp = await originalFetch(resource, serverConfig);
         const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+        const isJsonOrStream = contentType.includes('application/json') || contentType.includes('text/event-stream');
         const isBackendMissing =
-          resp.status === 404 ||
           resp.status === 405 ||
-          resp.status === 502 ||
-          resp.status === 503 ||
-          (!contentType.includes('application/json') && !contentType.includes('text/event-stream'));
+          !isJsonOrStream ||
+          (resp.status === 404 && !isJsonOrStream);
 
         if (isBackendMissing) {
           serverProxyUnavailable = true;

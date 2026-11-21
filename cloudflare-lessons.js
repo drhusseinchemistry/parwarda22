@@ -645,11 +645,14 @@
         }
         if (typeof settings.geminiModel === 'string' && settings.geminiModel.trim()) {
             const m = settings.geminiModel.trim();
-            if (typeof global.saveUserAiConfig === 'function') {
-                global.saveUserAiConfig({ model: m, syncServer: false });
-            } else {
-                localStorage.setItem('custom_gemini_model', m);
-                localStorage.setItem('user_gemini_model', m);
+            const explicitPick = localStorage.getItem('parwarda_user_picked_model') === '1';
+            if (explicitPick || m !== 'gemini-4-hydrogen') {
+                if (typeof global.saveUserAiConfig === 'function') {
+                    global.saveUserAiConfig({ model: m, syncServer: false, userExplicit: false });
+                } else {
+                    localStorage.setItem('custom_gemini_model', m);
+                    localStorage.setItem('user_gemini_model', m);
+                }
             }
         }
 
@@ -1876,7 +1879,7 @@
         const safeOrigin = JSON.stringify(String(originUrl || window.location.origin));
         const wsOrigin = JSON.stringify(String(originUrl || window.location.origin).replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:'));
         const userKeyVal = getStoredUserGeminiKey();
-        const userModelVal = (typeof global.getUserGeminiModel === 'function' ? global.getUserGeminiModel() : '') || localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen';
+        const userModelVal = (typeof global.getUserGeminiModel === 'function' ? global.getUserGeminiModel() : '') || localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash';
         const safeToken = JSON.stringify(userKeyVal || 'server-proxy');
         const safeModel = JSON.stringify(userModelVal);
         const useDirectUserKey = Boolean(userKeyVal && !serverProxyReady);

@@ -2810,7 +2810,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function getApStudioAiHeaders() {
             const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
-            const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+            const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
             const headers = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
             if (activeKey) headers['x-custom-key'] = activeKey;
             return { headers, model: activeModel };

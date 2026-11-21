@@ -3147,7 +3147,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateAiModelBadge() {
         const activeModel = typeof window.getUserGeminiModel === 'function'
             ? window.getUserGeminiModel()
-            : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+            : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
         const label = typeof window.getGeminiModelDisplayName === 'function'
             ? window.getGeminiModelDisplayName(activeModel)
             : activeModel;
@@ -3190,7 +3190,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (profGeminiModelSelect) {
             profGeminiModelSelect.value = typeof window.getUserGeminiModel === 'function'
                 ? window.getUserGeminiModel()
-                : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+                : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
         }
         updateAiModelBadge();
         selectedTeacherAvatar = currentTeacher.avatar || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('teacher') : '');
@@ -3269,7 +3269,7 @@ document.addEventListener('DOMContentLoaded', function () {
         currentTeacher = updated;
 
         const nextApiKey = profGeminiKeyInput ? profGeminiKeyInput.value.trim() : '';
-        const nextModel = profGeminiModelSelect ? profGeminiModelSelect.value : 'gemini-4-hydrogen';
+        const nextModel = profGeminiModelSelect ? profGeminiModelSelect.value : 'gemini-2.5-flash';
         if (typeof window.saveUserAiConfig === 'function') {
             window.saveUserAiConfig({ apiKey: nextApiKey, model: nextModel, syncServer: false });
         } else {
@@ -3530,7 +3530,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
                 const selectedModel = typeof window.getUserGeminiModel === 'function'
                     ? window.getUserGeminiModel()
-                    : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+                    : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
 
                 const payload = {
                     subject,
@@ -4377,7 +4377,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function getAiReqHeaders() {
             const activeKey = typeof window.getUserApiKey === 'function' ? window.getUserApiKey() : (localStorage.getItem('user_gemini_api_key') || localStorage.getItem('custom_gemini_api_key') || '');
-            const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-4-hydrogen');
+            const activeModel = typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
             const headers = { 'Content-Type': 'application/json', 'x-gemini-model': activeModel };
             if (activeKey) headers['x-custom-key'] = activeKey;
             return { headers, model: activeModel };

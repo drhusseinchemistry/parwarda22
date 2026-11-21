@@ -339,7 +339,7 @@
             try {
                 const { headers, model } = typeof cfg.getAiHeadersAndModel === 'function'
                     ? cfg.getAiHeadersAndModel()
-                    : { headers: { 'Content-Type': 'application/json' }, model: 'gemini-4-hydrogen' };
+                    : { headers: { 'Content-Type': 'application/json' }, model: 'gemini-2.5-flash' };
                 const scope = typeof cfg.getScopeMeta === 'function' ? cfg.getScopeMeta() : {};
                 const resp = await fetch('/api/gemini/translate-study-items', {
                     method: 'POST',

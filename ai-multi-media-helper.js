@@ -269,6 +269,26 @@
             `;
         }).join('');
 
+        const quickActions = Array.isArray(opts.quickActions) ? opts.quickActions.filter(Boolean) : [];
+        const quickActionsHtml = quickActions.length > 0
+            ? `
+                <div style="display:grid; grid-template-columns:repeat(${quickActions.length === 1 ? 1 : 2}, minmax(0, 1fr)); gap:8px; width:100%; margin-top:2px;">
+                    ${quickActions.map((act, aIdx) => {
+                        const isPrimary = act.variant === 'primary';
+                        const bg = isPrimary
+                            ? 'linear-gradient(135deg, #2563eb, #1d4ed8)'
+                            : 'linear-gradient(135deg, #0ea5e9, #0284c7)';
+                        return `
+                            <button type="button" data-att-quick-act="${aIdx}" style="width:100%; min-height:44px; padding:8px 10px; border-radius:11px; border:1px solid rgba(255,255,255,0.22); background:${bg}; color:#ffffff; font-family:inherit; font-size:0.82rem; font-weight:800; line-height:1.3; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; text-align:center; box-shadow:0 4px 12px rgba(2,132,199,0.22);">
+                                ${act.icon ? `<i class="fas ${esc(act.icon)}"></i>` : ''}
+                                <span>${esc(act.label || '')}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `
+            : '';
+
         containerEl.style.display = 'flex';
         containerEl.classList && containerEl.classList.add('visible');
         containerEl.style.flexDirection = 'column';
@@ -286,6 +306,7 @@
             <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
                 ${chipsHtml}
             </div>
+            ${quickActionsHtml}
         `;
 
         containerEl.querySelectorAll('[data-att-remove]').forEach(btn => {
@@ -298,6 +319,15 @@
         if (clearBtn && typeof opts.onClearAll === 'function') {
             clearBtn.addEventListener('click', opts.onClearAll);
         }
+        containerEl.querySelectorAll('[data-att-quick-act]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const aIdx = Number(btn.getAttribute('data-att-quick-act'));
+                const act = quickActions[aIdx];
+                if (act && typeof act.onClick === 'function') {
+                    act.onClick();
+                }
+            });
+        });
     }
 
     function openMultiCameraModal(opts = {}) {
