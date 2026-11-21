@@ -1176,22 +1176,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function isGuestSession() {
+        if (dataStore && typeof dataStore.isCurrentUserSuperAdmin === 'function' && dataStore.isCurrentUserSuperAdmin()) {
+            return false;
+        }
+        if (window.CloudflareLessons && typeof window.CloudflareLessons.isGuestUser === 'function') {
+            return Boolean(window.CloudflareLessons.isGuestUser());
+        }
+        const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        if (cfUser && cfUser.role && cfUser.role !== 'guest') return false;
+        const profile = getUserProfile();
+        const stored = getStoredUser();
+        const localRole = dataStore.getUserRole();
+        if (localRole === 'guest' || (profile && (profile.role === 'guest' || profile.isGuest === true)) || (stored && stored.isGuest === true)) {
+            return true;
+        }
+        return !cfUser;
+    }
+
+    function promptGuestAuthRequired() {
+        showAppToast(msg5({
+            ku_ba: 'تۆ وەک مێڤان هاتیە ژوور؛ بۆ ڕێکخستن، پرۆفایل و پەناڵی مامۆستایان پێدڤیە هەژمارەکێ دروست بکەی یان بچییە ژوور.',
+            ku_so: 'وەک میوان هاتوویتەتە ژوورەوە؛ بۆ ڕێکخستن، پرۆفایل و پانێڵی مامۆستا پێویستە هەژمارێک دروست بکەیت یان بچیتە ژوورەوە.',
+            ar: 'أنت تتصفح كضيف؛ لتعديل الإعدادات أو الملف الشخصي أو لوحة المعلم يرجى تسجيل الدخول أو إنشاء حساب.',
+            en: 'You are browsing as a Guest. Please sign in or create an account to edit settings, profile, or access Teacher Panel.',
+            syr: 'ܐܢܬ ܥܠܬ ܐܝܟ ܐܪܚܐ؛ ܠܛܘܟܣܐ ܐܘ ܦܪܘܦܝܠܐ ܐܘ ܠܘܚܐ ܕܡܠܦܢܐ ܐܠܨܐ ܕܬܥܘܠ ܒܚܘܫܒܢܐ.'
+        }), 'info');
+    }
+
     // ==========================================
     // 3. ROLE MANAGEMENT & INITIAL LAUNCH
     // ==========================================
     function updateRoleUI() {
         const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
         const profile = getUserProfile();
-        const role = (cfUser && cfUser.role) || (profile && profile.role) || dataStore.getUserRole() || 'student';
-        const isSuperAdmin = dataStore.isCurrentUserSuperAdmin();
+        const guestNow = isGuestSession();
+        const role = guestNow ? 'guest' : ((cfUser && cfUser.role) || (profile && profile.role) || dataStore.getUserRole() || 'student');
+        const isSuperAdmin = !guestNow && dataStore.isCurrentUserSuperAdmin();
         const currentLang = normLang(dataStore.getActiveLanguage(), 'ku_ba');
+        const guestDisplayWord = msg5({ ku_ba: 'مێڤان', ku_so: 'میوان', ar: 'ضيف', en: 'Guest', syr: 'ܐܪܚܐ' });
 
         if (homeLangIndicator) {
             homeLangIndicator.textContent = langText(currentLang);
         }
 
         // Personalized Profile Info
-        if (cfUser) {
+        if (guestNow) {
+            if (topUserName) topUserName.textContent = guestDisplayWord;
+            if (topUserAvatar) {
+                topUserAvatar.src = (profile && profile.avatar) || RANDOM_AVATARS[0];
+            }
+            if (topUserBio) topUserBio.style.display = 'none';
+        } else if (cfUser) {
             if (topUserName) topUserName.textContent = locSys(cfUser.full_name) || tr('student_role', 'بەکارهێنەر');
             if (topUserAvatar) {
                 topUserAvatar.src = (profile && profile.avatar) || (cfUser.role === 'teacher' ? RANDOM_AVATARS[2] : RANDOM_AVATARS[0]);
@@ -1222,9 +1258,23 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        // Guest vs Authenticated action visibility
+        if (editMyProfileBtn) editMyProfileBtn.style.display = guestNow ? 'none' : 'inline-flex';
+        if (openSettingsBtn) openSettingsBtn.style.display = guestNow ? 'none' : 'inline-flex';
+        if (settingsToggleBtn) settingsToggleBtn.style.display = guestNow ? 'none' : '';
+        if (editFollowedBtn) editFollowedBtn.style.display = guestNow ? 'none' : 'inline-flex';
+        if (personalizedUserCard) {
+            personalizedUserCard.style.cursor = guestNow ? 'default' : 'pointer';
+            if (guestNow) {
+                personalizedUserCard.removeAttribute('title');
+            } else {
+                personalizedUserCard.setAttribute('title', tr('edit_profile_title', 'کلیک بکە بۆ دەستکاریکردنی پرۆفایل'));
+            }
+        }
+
         // Default signout button appearance
         if (btnTopSignout) {
-            if (role === 'guest' && !cfUser) {
+            if (guestNow) {
                 btnTopSignout.innerHTML = `<i class="fas fa-sign-in-alt"></i> ${tr('login', 'چوونا ژوور')} / ${tr('register', 'تۆمارکرن')}`;
                 btnTopSignout.style.background = 'rgba(37, 99, 235, 0.12)';
                 btnTopSignout.style.color = 'var(--blue-accent)';
@@ -1240,6 +1290,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isSuperAdmin) {
             if (homeRoleBadge) {
                 homeRoleBadge.className = 'role-badge-pill admin';
+                homeRoleBadge.style.background = '';
+                homeRoleBadge.style.color = '';
                 homeRoleText.innerHTML = `<i class="fas fa-shield-alt"></i> ${tr('admin_role', 'ئەدمین')}`;
             }
             if (homeAdminLink) homeAdminLink.style.display = 'inline-flex';
@@ -1281,7 +1333,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 homeRoleBadge.className = 'role-badge-pill';
                 homeRoleBadge.style.background = 'rgba(100, 116, 139, 0.15)';
                 homeRoleBadge.style.color = 'var(--secondary-text)';
-                homeRoleText.innerHTML = `<i class="fas fa-user-clock"></i> ${locSys('مێڤان')}`;
+                homeRoleText.innerHTML = `<i class="fas fa-user-clock"></i> ${guestDisplayWord}`;
             }
             if (homeTeacherLink) homeTeacherLink.style.display = 'none';
             if (homeAdminLink) homeAdminLink.style.display = 'none';
@@ -1313,9 +1365,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Open Role Selector Modal
+    // Open Role Selector Modal (blocked for Guests)
     if (openRoleSelectorBtn) {
         openRoleSelectorBtn.addEventListener('click', () => {
+            if (isGuestSession()) {
+                promptGuestAuthRequired();
+                return;
+            }
             if (roleModal) roleModal.style.display = 'flex';
         });
     }
@@ -1329,6 +1385,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Option 1: Choose Student -> Trigger Onboarding if no grades chosen
     if (chooseStudentBtn) {
         chooseStudentBtn.addEventListener('click', () => {
+            if (isGuestSession()) {
+                if (roleModal) roleModal.style.display = 'none';
+                promptGuestAuthRequired();
+                return;
+            }
             dataStore.setUserRole('student');
             if (roleModal) roleModal.style.display = 'none';
 
@@ -1341,15 +1402,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Option 2: Choose Teacher -> Register or Dashboard
+    // Option 2: Choose Teacher -> Register or Dashboard (never allow Guest)
     if (chooseTeacherBtn) {
         chooseTeacherBtn.addEventListener('click', () => {
-            roleModal.style.display = 'none';
+            if (roleModal) roleModal.style.display = 'none';
+            if (isGuestSession()) {
+                promptGuestAuthRequired();
+                return;
+            }
+            const cfNow = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
             const currentTeacher = dataStore.getCurrentTeacher();
-            if (currentTeacher) {
+            if (dataStore.isCurrentUserSuperAdmin() || (cfNow && cfNow.role === 'teacher' && cfNow.status === 'approved') || (currentTeacher && currentTeacher.status === 'approved')) {
                 dataStore.setUserRole('teacher');
                 window.location.href = 'teacher-dashboard.html';
-            } else {
+            } else if (teacherRegModal) {
                 teacherRegModal.style.display = 'flex';
             }
         });
@@ -1552,6 +1618,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. SETTINGS MODAL (بەشێ ڕێکخستن)
     // ==========================================
     function openSettingsModal() {
+        if (isGuestSession()) {
+            promptGuestAuthRequired();
+            return;
+        }
         const currentFollowed = dataStore.getStudentGrades() || ['10', '11', '12'];
         createGradeCheckboxes(settingsGradesGrid, currentFollowed);
 
@@ -1627,6 +1697,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Save All Settings (also syncs to Cloudflare /settings)
     if (saveAllSettingsBtn) {
         saveAllSettingsBtn.addEventListener('click', async () => {
+            if (isGuestSession()) {
+                if (settingsModal) settingsModal.style.display = 'none';
+                promptGuestAuthRequired();
+                return;
+            }
             const checkedBoxes = settingsGradesGrid ? settingsGradesGrid.querySelectorAll('input[type="checkbox"]:checked') : [];
             const selected = Array.from(checkedBoxes).map(cb => cb.value);
 
@@ -1819,7 +1894,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 displayName: user.displayName || user.fullName || 'بەکارهێنەر',
                 email: user.email || '',
                 photoURL: user.photoURL || '',
-                uid: user.uid || 'user-' + Date.now()
+                uid: user.uid || 'user-' + Date.now(),
+                isGuest: Boolean(user.isGuest)
             };
             localStorage.setItem('app_logged_in_user', JSON.stringify(userData));
         }
@@ -2177,6 +2253,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function openProfileSetupModal(prefillUser = null, focusAi = false) {
+        if (isGuestSession()) {
+            promptGuestAuthRequired();
+            return;
+        }
         const storedProfile = getUserProfile();
         const storedUser = prefillUser || getStoredUser();
 
@@ -2657,12 +2737,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Edit Profile Trigger (From Header button or profile card click)
+    // Edit Profile Trigger (From Header button or profile card click - blocked for Guests)
     if (editMyProfileBtn) {
-        editMyProfileBtn.addEventListener('click', () => openProfileSetupModal());
+        editMyProfileBtn.addEventListener('click', () => {
+            if (isGuestSession()) {
+                promptGuestAuthRequired();
+                return;
+            }
+            openProfileSetupModal();
+        });
     }
     if (personalizedUserCard) {
-        personalizedUserCard.addEventListener('click', () => openProfileSetupModal());
+        personalizedUserCard.addEventListener('click', () => {
+            if (isGuestSession()) return;
+            openProfileSetupModal();
+        });
     }
 
     // ==========================================
@@ -2761,24 +2850,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function enterAsGuest() {
+        const guestName = msg5({ ku_ba: 'مێڤان', ku_so: 'میوان', ar: 'ضيف', en: 'Guest', syr: 'ܐܪܚܐ' });
         const guestUser = {
             uid: 'guest_' + Date.now(),
-            displayName: 'قوتابی',
+            displayName: guestName,
             email: '',
             photoURL: RANDOM_AVATARS[0],
             isGuest: true
         };
         const guestProfile = {
-            name: 'قوتابی',
+            name: guestName,
             role: 'guest',
             avatar: RANDOM_AVATARS[0],
-            bio: 'پۆلێن هەلبژارتی',
+            bio: '',
             isProfileComplete: true,
             isGuest: true,
             updatedAt: Date.now()
         };
 
         localStorage.removeItem('is_admin_mode_active');
+        localStorage.removeItem('parwarda_admin_unlocked');
         if (window.CloudflareLessons) {
             localStorage.removeItem('parwarda_cf_user');
         }
@@ -2786,13 +2877,8 @@ document.addEventListener('DOMContentLoaded', () => {
         saveUserProfile(guestProfile);
         dataStore.setUserRole('guest');
 
-        if (!dataStore.hasStudentChosenGrades()) {
-            if (authGateScreen) authGateScreen.style.display = 'none';
-            openStudentOnboardingModal();
-            return;
-        }
-
-        isShowingAllTemporarily = false;
+        // Guests enter read-only browse mode directly with zero settings/panel authority
+        isShowingAllTemporarily = true;
         enterMainHomePageImmediately();
     }
 
@@ -2851,6 +2937,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (authGateScreen) authGateScreen.style.display = 'none';
+
+        const isGuestLocal = Boolean(
+            (storedUser && storedUser.isGuest) ||
+            (profile && (profile.isGuest || profile.role === 'guest')) ||
+            dataStore.getUserRole() === 'guest'
+        );
+
+        if (isGuestLocal) {
+            isShowingAllTemporarily = true;
+            if (profileSetupModal) profileSetupModal.style.display = 'none';
+            if (studentGradesModal) studentGradesModal.style.display = 'none';
+            if (mainAppContainer) mainAppContainer.style.display = 'block';
+            updateRoleUI();
+            return;
+        }
 
         if ((!profile || !profile.isProfileComplete || urlNeedsSetup) && !storedUser.isGuest) {
             if (mainAppContainer) mainAppContainer.style.display = 'none';
@@ -3082,7 +3183,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateCfQuickComposeUI() {
         const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
-        const canManage = window.CloudflareLessons ? window.CloudflareLessons.canManageOrDownload() : false;
+        const guestNow = isGuestSession();
+        const canManage = !guestNow && window.CloudflareLessons ? window.CloudflareLessons.canManageOrDownload() : false;
 
         if (canManage) {
             if (cfComposeGuestBanner) cfComposeGuestBanner.style.display = 'none';
@@ -3093,7 +3195,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const authorTitle = cfUser ? locSys(cfUser.full_name) : tr('teacher_role', 'مامۆستا / ئەدمین');
                 cfComposeSummaryLabel.textContent = `${tr('quick_compose_title', 'بەلاڤکرنا بابەتەکێ نوو')} (${authorTitle})`;
             }
-        } else if (cfUser || getStoredUser()) {
+        } else if (!guestNow && (cfUser || getStoredUser())) {
             if (cfComposeGuestBanner) cfComposeGuestBanner.style.display = 'none';
             if (cfQuickComposeBox) cfQuickComposeBox.style.display = 'none';
             if (cfStudentPostsBanner) cfStudentPostsBanner.style.display = 'flex';

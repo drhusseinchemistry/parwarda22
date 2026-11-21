@@ -794,13 +794,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return `کێشەیەک چێبوو د پەیوەندیکرنێ دا ل گەل AI: ${clean || 'دووبارە هەول بدە.'}`;
     }
 
-    function canManageOrDownload() {
-        if (window.CloudflareLessons && typeof window.CloudflareLessons.canManageOrDownload === 'function') {
-            return Boolean(window.CloudflareLessons.canManageOrDownload());
-        }
-        return Boolean(dataStore && dataStore.isCurrentUserSuperAdmin());
-    }
-
     function isContentAdminMode() {
         if (localStorage.getItem('parwarda_admin_unlocked') === 'true') return true;
         if (dataStore && typeof dataStore.isCurrentUserSuperAdmin === 'function' && dataStore.isCurrentUserSuperAdmin()) return true;
@@ -808,9 +801,43 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
     }
 
-    function canEditContentItem(item) {
-        if (!item) return false;
+    function isGuestSession() {
+        if (isContentAdminMode()) return false;
+        if (window.CloudflareLessons && typeof window.CloudflareLessons.isGuestUser === 'function') {
+            return Boolean(window.CloudflareLessons.isGuestUser());
+        }
+        try {
+            const cfUser = window.CloudflareLessons && window.CloudflareLessons.getCurrentUser ? window.CloudflareLessons.getCurrentUser() : null;
+            if (cfUser && cfUser.role && cfUser.role !== 'guest') return false;
+            const prof = JSON.parse(localStorage.getItem('app_user_profile') || 'null');
+            const stored = JSON.parse(localStorage.getItem('app_logged_in_user') || 'null');
+            const localRole = dataStore && typeof dataStore.getUserRole === 'function' ? dataStore.getUserRole() : '';
+            if (localRole === 'guest' || (prof && (prof.role === 'guest' || prof.isGuest === true)) || (stored && stored.isGuest === true)) {
+                return true;
+            }
+            return !cfUser;
+        } catch (e) {
+            return true;
+        }
+    }
+
+    function isApprovedTeacherOrAdmin() {
+        if (isGuestSession()) return false;
         if (isContentAdminMode()) return true;
+        if (window.CloudflareLessons && typeof window.CloudflareLessons.isApprovedTeacherOrAdmin === 'function') {
+            return Boolean(window.CloudflareLessons.isApprovedTeacherOrAdmin());
+        }
+        return false;
+    }
+
+    function canManageOrDownload() {
+        return isApprovedTeacherOrAdmin();
+    }
+
+    function canEditContentItem(item) {
+        if (!item || isGuestSession()) return false;
+        if (isContentAdminMode()) return true;
+        if (!isApprovedTeacherOrAdmin()) return false;
         const ownerIds = new Set();
         const curTeacher = dataStore && typeof dataStore.getCurrentTeacher === 'function' ? dataStore.getCurrentTeacher() : null;
         if (curTeacher) {
@@ -1128,15 +1155,22 @@ document.addEventListener('DOMContentLoaded', function () {
             stored = JSON.parse(localStorage.getItem('app_logged_in_user') || 'null');
         } catch (e) {}
 
-        const userRole = (cfUser && cfUser.role) || (profile && profile.role) || dataStore.getUserRole();
-        const displayName = (cfUser && cfUser.full_name) || (profile && profile.name) || (stored && stored.displayName) || '';
-        const isAdm = dataStore.isCurrentUserSuperAdmin() || userRole === 'admin';
-        const roleText = isAdm ? gt('roleAdmin') : (userRole === 'teacher' ? gt('roleTeacher') : (userRole === 'guest' ? gt('roleGuest') : gt('roleStudent')));
+        const guestNow = isGuestSession();
+        const isAdm = isContentAdminMode() || (cfUser && cfUser.role === 'admin');
+        const userRole = guestNow ? 'guest' : ((cfUser && cfUser.role) || (profile && profile.role) || dataStore.getUserRole());
+        const displayName = guestNow ? '' : ((cfUser && cfUser.full_name) || (profile && !profile.isGuest && profile.name) || (stored && !stored.isGuest && stored.displayName) || '');
+        const canManage = isApprovedTeacherOrAdmin();
+        const roleText = isAdm
+            ? gt('roleAdmin')
+            : (guestNow
+                ? gt('roleGuest')
+                : (userRole === 'teacher'
+                    ? (canManage ? gt('roleTeacher') : `${gt('roleTeacher')} (⏳)`)
+                    : gt('roleStudent')));
 
         if (roleLabelEl) {
             roleLabelEl.textContent = displayName ? `${displayName} (${roleText})` : roleText;
         }
-        const canManage = canManageOrDownload();
         if (teacherPanelLink) teacherPanelLink.style.display = canManage ? 'inline-flex' : 'none';
         if (cfHtmlUploadDetails) cfHtmlUploadDetails.style.display = canManage ? 'block' : 'none';
     }
@@ -1742,7 +1776,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Step 4: School Grade OR University Dept + Active Stage -> Show Subjects Grid
         if (subjectsGrid) subjectsGrid.style.display = 'grid';
-        const isSuperAdm = dataStore.isCurrentUserSuperAdmin();
+        const guestNow = isGuestSession();
+        const isSuperAdm = !guestNow && isContentAdminMode();
         const activeBranch = getActiveBranchParam();
 
         if (isUnivMode() && deptObj) {
@@ -1755,7 +1790,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             renderUniversityContextBar();
             if (stageAddSubjectForm) {
-                stageAddSubjectForm.style.display = dataStore.canCurrentUserManageDeptSubjects(deptObj.id, st) ? 'flex' : 'none';
+                stageAddSubjectForm.style.display = (!guestNow && isApprovedTeacherOrAdmin() && dataStore.canCurrentUserManageDeptSubjects(deptObj.id, st)) ? 'flex' : 'none';
             }
         } else {
             if (subjectsViewHeading) {
@@ -1799,7 +1834,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const gradeSubjects = typeof dataStore.sortSubjectsWithPins === 'function'
             ? dataStore.sortSubjectsWithPins(rawSubjects, pinScope)
             : rawSubjects;
-        const canManageSubs = Boolean(isUnivMode() && activeDept && activeStage && dataStore.canCurrentUserManageDeptSubjects(activeDept, activeStage));
+        const canManageSubs = Boolean(!guestNow && isApprovedTeacherOrAdmin() && isUnivMode() && activeDept && activeStage && dataStore.canCurrentUserManageDeptSubjects(activeDept, activeStage));
 
         if (gradeSubjects.length === 0) {
             subjectsGrid.innerHTML = `
@@ -1814,15 +1849,15 @@ document.addEventListener('DOMContentLoaded', function () {
         subjectsGrid.innerHTML = gradeSubjects.map(sub => {
             const teacherCount = dataStore.getTeachersForGrade(pola, currentLanguage, sub.id, activeDept, activeStage).length;
             const localizedName = getLocalizedSubjectObjName(sub);
-            const isPinned = typeof dataStore.isSubjectPinned === 'function' && dataStore.isSubjectPinned(sub.id, pinScope);
+            const isPinned = !guestNow && typeof dataStore.isSubjectPinned === 'function' && dataStore.isSubjectPinned(sub.id, pinScope);
             const canRemoveThis = isUnivMode()
                 ? (canManageSubs && (isSuperAdm || sub.isStageSubject))
                 : isSuperAdm;
             return `
                 <div class="subject-card-wrap">
-                    <button type="button" class="subject-pin-mini-btn ${isPinned ? 'pinned' : ''}" data-pin-sub-id="${escapeHtml(sub.id)}" data-pin-sub-name="${escapeHtml(localizedName)}" title="${escapeHtml(isPinned ? gt('pinSubDone') : gt('pinSubDo'))}" aria-pressed="${isPinned ? 'true' : 'false'}">
+                    ${!guestNow ? `<button type="button" class="subject-pin-mini-btn ${isPinned ? 'pinned' : ''}" data-pin-sub-id="${escapeHtml(sub.id)}" data-pin-sub-name="${escapeHtml(localizedName)}" title="${escapeHtml(isPinned ? gt('pinSubDone') : gt('pinSubDo'))}" aria-pressed="${isPinned ? 'true' : 'false'}">
                         <i class="fas fa-thumbtack"></i>
-                    </button>
+                    </button>` : ''}
                     ${canRemoveThis ? `<button type="button" class="subject-remove-mini-btn" data-remove-sub-id="${escapeHtml(sub.id)}" data-remove-sub-name="${escapeHtml(localizedName)}" title="ژێبرنا بابەتی"><i class="fas fa-times"></i></button>` : ''}
                     <button type="button" class="subject-card-box ${isPinned ? 'pinned-subject-card' : ''}" style="width:100%;" data-subject-id="${escapeHtml(sub.id)}">
                         <div class="subject-icon-circle" style="background: ${sub.gradient || sub.color || '#2563eb'};">
@@ -1845,7 +1880,7 @@ document.addEventListener('DOMContentLoaded', function () {
         subjectsGrid.querySelectorAll('.subject-pin-mini-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (typeof dataStore.togglePinSubject !== 'function') return;
+                if (isGuestSession() || typeof dataStore.togglePinSubject !== 'function') return;
                 const sid = btn.getAttribute('data-pin-sub-id');
                 const nowPinned = dataStore.togglePinSubject(sid, pinScope);
                 notifyUser(nowPinned ? gt('pinSubOn') : gt('pinSubOff'), nowPinned ? 'success' : 'info');
@@ -2120,8 +2155,12 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        const guestNow = isGuestSession();
+        const pinHintEl = document.querySelector('[data-translate-key="pin_teacher_hint"]');
+        if (pinHintEl) pinHintEl.style.display = guestNow ? 'none' : '';
+
         teachersListContainer.innerHTML = teachers.map((teacher, idx) => {
-            const isPinned = dataStore.isTeacherPinned(teacher.id);
+            const isPinned = !guestNow && dataStore.isTeacherPinned(teacher.id);
             const tLangCode = window.normalizeLangCode ? window.normalizeLangCode(teacher.lang || teacher.dialect, 'ku_ba') : 'ku_ba';
             const tLangLabel = getLangLabelSafe(tLangCode);
             const vCount = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => v.teacherId === teacher.id && itemMatchesCurrentScope(v)).length;
@@ -2145,10 +2184,10 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" class="btn-pin-teacher ${isPinned ? 'pinned' : ''}" data-pin-teacher-id="${escapeHtml(teacher.id)}" title="${escapeHtml(isPinned ? gt('pinDone') : gt('pinDo'))}">
+                            ${!guestNow ? `<button type="button" class="btn-pin-teacher ${isPinned ? 'pinned' : ''}" data-pin-teacher-id="${escapeHtml(teacher.id)}" title="${escapeHtml(isPinned ? gt('pinDone') : gt('pinDo'))}">
                                 <i class="fas fa-thumbtack"></i>
                                 <span>${escapeHtml(isPinned ? gt('pinDone') : gt('pinDo'))}</span>
-                            </button>
+                            </button>` : ''}
                         </div>
                         <p style="margin:0; font-size:0.82rem; color:var(--secondary-text); line-height:1.5;">
                             ${escapeHtml(teacher.bio || gt('roleTeacher'))}
@@ -2165,6 +2204,7 @@ document.addEventListener('DOMContentLoaded', function () {
         teachersListContainer.querySelectorAll('.btn-pin-teacher').forEach(pinBtn => {
             pinBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (isGuestSession()) return;
                 const tid = pinBtn.getAttribute('data-pin-teacher-id');
                 const res = dataStore.togglePinTeacher(tid);
                 notifyUser(res.pinned ? gt('pinNotifyOn') : gt('pinNotifyOff'), 'success');
@@ -2190,11 +2230,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (teachersListView) teachersListView.style.display = 'none';
         if (teacherDetailView) teacherDetailView.style.display = 'block';
 
-        const isPinned = dataStore.isTeacherPinned(teacher.id);
+        const guestNow = isGuestSession();
+        const isPinned = !guestNow && dataStore.isTeacherPinned(teacher.id);
         if (detailTeacherAvatar) detailTeacherAvatar.src = teacher.avatar || getFallbackAvatar();
         if (detailTeacherName) detailTeacherName.textContent = teacher.name;
         if (detailTeacherBio) detailTeacherBio.textContent = `${getLocalizedSubjectObjName({ id: teacher.subject, name: teacher.subject })} • ${getLangLabelSafe(teacher.lang || teacher.dialect)} • ${(teacher.viewsCount || 0).toLocaleString()}`;
         if (detailTeacherPinBtn) {
+            detailTeacherPinBtn.style.display = guestNow ? 'none' : 'inline-flex';
             detailTeacherPinBtn.className = `btn-pin-teacher ${isPinned ? 'pinned' : ''}`;
             detailTeacherPinBtn.innerHTML = `<i class="fas fa-thumbtack"></i> <span>${escapeHtml(isPinned ? gt('pinDone') : gt('pinDo'))}</span>`;
         }
@@ -2351,7 +2393,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (detailTeacherPinBtn) {
         detailTeacherPinBtn.addEventListener('click', () => {
-            if (!selectedDetailTeacher) return;
+            if (isGuestSession() || !selectedDetailTeacher) return;
             const res = dataStore.togglePinTeacher(selectedDetailTeacher.id);
             notifyUser(res.pinned ? gt('pinNotifyOn') : gt('pinNotifyOff'), 'success');
             refreshAllSubjectPanels();
@@ -2683,14 +2725,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const allCards = getSubjectFlashcards();
         if (countFlashcardsEl) countFlashcardsEl.textContent = allCards.length;
 
-        // Show studio shortcut for Admin / Teacher
+        // Show studio shortcut ONLY for Admin or Admin-Approved Teacher
         if (flashcardStudioLink) {
-            const role = dataStore.getCurrentUserRole();
-            const isAdmin = dataStore.isCurrentUserSuperAdmin();
+            const isAdmin = !isGuestSession() && isContentAdminMode();
             if (isAdmin) {
                 flashcardStudioLink.style.display = 'inline-flex';
                 flashcardStudioLink.href = 'admin-panel.html';
-            } else if (role === 'teacher') {
+            } else if (isApprovedTeacherOrAdmin()) {
                 flashcardStudioLink.style.display = 'inline-flex';
                 flashcardStudioLink.href = 'teacher-dashboard.html';
             } else {
@@ -5157,6 +5198,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.addEventListener('parwardaSettingsApplied', () => {
+        syncGradeAuthUI();
         syncSyncedBranchFromAccount();
         if (isUnivMode() && !initialUniParam && !initialDeptParam && !isExplicitReset && !userInteractedUniv && !currentSelectedSubject) {
             if (typeof dataStore.getStudentUnivSelection === 'function') {
@@ -5179,6 +5221,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!currentSelectedSubject) renderSubjectsGrid();
     });
     window.addEventListener('teachersUpdated', () => {
+        syncGradeAuthUI();
         if (currentSelectedSubject) refreshAllSubjectPanels();
         else renderSubjectsGrid();
     });

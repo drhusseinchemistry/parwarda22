@@ -61,6 +61,16 @@ document.addEventListener('DOMContentLoaded', () => {
             errRequired: 'تکایە ناڤێ تەمام، یوزەرنەیم و پاسوۆردی بنڤیسە.',
             errLangReq: 'تکایە زمانێ خۆ یێ خواندنێ یان وانەگۆتنێ هەلبژێرە!',
             errScopeReq: 'تکایە ب لایێ کەم پۆلەکێ یان بەشەکێ زانکۆ/پەیمانگایێ هەلبژێرە.',
+            lblStudentGrades: 'پۆلێن خواندنێ هەلبژێرە (قۆناغا خۆ دیار بکە):',
+            studentGradesHint: 'دەمێ قۆناغا ١٠ تا ١٢ هەلبژێری، دیار بکە علمی یان وێژەیی.',
+            branchQuestion: 'تە بەشێ زانستی (علمی) دڤێت یان وێژەیی؟',
+            branchSci: 'علمی (زانستی)',
+            branchLit: 'وێژەیی',
+            branchAllSci: 'هەمی علمی',
+            branchAllLit: 'هەمی وێژەیی',
+            errBranchReq: 'تکایە بۆ پۆلا ١٠ تا ١٢ هەلبژێرە: علمی یان وێژەیی!',
+            errUsernameExists: 'ئەڤ یوزەرنەیمە بەری نوکە هاتیە بکارئینان! تکایە ناڤەکێ دی بنڤیسە یان ئێک ژ پێشنیاران هەلبژێرە.',
+            suggestUsernamePrefix: 'پێشنیار بۆ یوزەرنەیمی:',
             errServerDown: 'سیستەمێ سێرڤەری ئامادە نینە.',
             errRegisterFail: 'دروستکرنا هەژمارێ سەرنەگرت.',
             successTeacher: 'هەژمار هاتە دروستکرن! ئەدمین دێ داخوازییا تە و پۆل/بەشێن تە پەسەند کەت دا بشێی بابەتان بەلاڤ بکەی.',
@@ -105,6 +115,16 @@ document.addEventListener('DOMContentLoaded', () => {
             errRequired: 'تکایە ناوی تەواو، ناوی بەکارهێنەر و وشەی نهێنی بنووسە.',
             errLangReq: 'تکایە زمانی خوێندن یان وانەوتنەوە هەڵبژێرە!',
             errScopeReq: 'تکایە لانیکەم پۆلێک یان بەشێکی زانکۆ/پەیمانگا هەڵبژێرە.',
+            lblStudentGrades: 'پۆلەکانی خوێندن هەڵبژێرە (قۆناغەکەت دیاری بکە):',
+            studentGradesHint: 'کاتێک قۆناغی ١٠ تا ١٢ هەڵدەبژێریت، دیاری بکە زانستی یان وێژەیی.',
+            branchQuestion: 'بەشی زانستی (علمی) دەتەوێت یان وێژەیی؟',
+            branchSci: 'زانستی (علمی)',
+            branchLit: 'وێژەیی',
+            branchAllSci: 'هەمووی زانستی',
+            branchAllLit: 'هەمووی وێژەیی',
+            errBranchReq: 'تکایە بۆ پۆلی ١٠ تا ١٢ هەڵبژێرە: زانستی یان وێژەیی!',
+            errUsernameExists: 'ئەم ناوی بەکارهێنەرە پێشتر بەکارهاتووە! تکایە ناوێکی تر بنووسە یان پێشنیارێک هەڵبژێرە.',
+            suggestUsernamePrefix: 'پێشنیار بۆ ناوی بەکارهێنەر:',
             errServerDown: 'سیستەمی سێرڤەر ئامادە نییە.',
             errRegisterFail: 'دروستکردنی هەژمار سەرکەوتوو نەبوو.',
             successTeacher: 'هەژمار دروستکرا! ئەدمین داواکاری و پۆل/بەشەکانت پەسەند دەکات بۆ ئەوەی بتوانیت بابەت بڵاو بکەیتەوە.',
@@ -149,6 +169,16 @@ document.addEventListener('DOMContentLoaded', () => {
             errRequired: 'يرجى إدخال الاسم الكامل واسم المستخدم وكلمة المرور.',
             errLangReq: 'يرجى اختيار لغة الدراسة أو التدريس!',
             errScopeReq: 'يرجى اختيار صف دراسي واحد أو قسم جامعي على الأقل.',
+            lblStudentGrades: 'اختر الصفوف الدراسية (حدد مرحلتك):',
+            studentGradesHint: 'عند اختيار الصف 10 إلى 12، حدد العلمي أو الأدبي.',
+            branchQuestion: 'هل تريد الفرع العلمي أم الأدبي؟',
+            branchSci: 'علمي',
+            branchLit: 'أدبي',
+            branchAllSci: 'الكل علمي',
+            branchAllLit: 'الكل أدبي',
+            errBranchReq: 'يرجى اختيار العلمي أو الأدبي للصفوف من 10 إلى 12!',
+            errUsernameExists: 'اسم المستخدم هذا مستخدم بالفعل! يرجى اختيار اسم آخر أو أحد الاقتراحات.',
+            suggestUsernamePrefix: 'اقتراحات لاسم المستخدم:',
             errServerDown: 'نظام الخادم غير جاهز حالياً.',
             errRegisterFail: 'تعذّر إنشاء الحساب.',
             successTeacher: 'تم إنشاء الحساب! سيقوم المشرف بالموافقة على طلبك وصفوفك لتتمكن من النشر.',
@@ -193,6 +223,16 @@ document.addEventListener('DOMContentLoaded', () => {
             errRequired: 'Please enter full name, username, and password.',
             errLangReq: 'Please select your study or teaching language!',
             errScopeReq: 'Please select at least one grade or university/institute department.',
+            lblStudentGrades: 'Select your study grade(s):',
+            studentGradesHint: 'When selecting Grades 10–12, choose Scientific or Literary.',
+            branchQuestion: 'Do you want Scientific or Literary?',
+            branchSci: 'Scientific',
+            branchLit: 'Literary',
+            branchAllSci: 'All Scientific',
+            branchAllLit: 'All Literary',
+            errBranchReq: 'Please choose Scientific or Literary for Grades 10–12!',
+            errUsernameExists: 'This username is already taken! Please enter another or pick a suggestion below.',
+            suggestUsernamePrefix: 'Suggested usernames:',
             errServerDown: 'Server system is unavailable.',
             errRegisterFail: 'Account registration failed.',
             successTeacher: 'Account created! The admin will approve your teacher request and assigned grades/departments.',
@@ -237,6 +277,16 @@ document.addEventListener('DOMContentLoaded', () => {
             errRequired: 'ܒܒܥܘ ܟܬܘܒ ܫܡܐ ܡܫܠܡܢܐ، ܫܡܐ ܕܡܦܠܚܢܐ ܘܡܠܬܐ ܕܥܒܪܐ.',
             errLangReq: 'ܒܒܥܘ ܓܒܝ ܠܫܢܐ ܕܝܘܠܦܢܐ ܐܘ ܡܠܦܢܘܬܐ!',
             errScopeReq: 'ܒܒܥܘ ܓܒܝ ܚܕ ܣܕܪܐ ܐܘ ܦܣܘܩܐ ܒܨܝܪ.',
+            lblStudentGrades: 'ܓܒܝ ܣܕܪ̈ܐ ܕܝܘܠܦܢܟ:',
+            studentGradesHint: 'ܟܕ ܓܒܝܬ ܣܕܪܐ 10 ܥܕܡܐ 12، ܓܒܝ ܝܘܠܦܢܝܐ (علمي) ܐܘ ܣܦܪܝܐ (وێژەیی).',
+            branchQuestion: 'ܒܥܝܬ ܝܘܠܦܢܝܐ (علمي) ܐܘ ܣܦܪܝܐ (وێژەیی)؟',
+            branchSci: 'ܝܘܠܦܢܝܐ (علمي)',
+            branchLit: 'ܣܦܪܝܐ (وێژەیی)',
+            branchAllSci: 'ܟܠܗܘܢ علمي',
+            branchAllLit: 'ܟܠܗܘܢ وێژەیی',
+            errBranchReq: 'ܒܒܥܘ ܓܒܝ علمي ܐܘ وێژەیی ܠܣܕܪ̈ܐ 10–12!',
+            errUsernameExists: 'ܗܢܐ ܫܡܐ ܕܡܦܠܚܢܐ ܐܝܬ ܡܢ ܩܕܝܡ! ܒܒܥܘ ܓܒܝ ܫܡܐ ܐܚܪܢܐ.',
+            suggestUsernamePrefix: 'ܡܦܠܚܢ̈ܐ ܡܚܫܒ̈ܐ:',
             errServerDown: 'ܣܝܪܒܪ ܠܐ ܡܛܝܒܐ ܝܠܗ.',
             errRegisterFail: 'ܒܪܝܬܐ ܕܚܫܒܘܢܐ ܠܐ ܡܬܡܨܝܬܐ ܝܠܗ.',
             successTeacher: 'ܚܫܒܘܢܐ ܐܬܒܪܝ! ܡܕܒܪܢܐ ܒܕ ܡܩܒܠ ܒܥܘܬܟ ܘܣܕܪ̈ܝܟ.',
@@ -252,12 +302,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const registerForm = document.getElementById('register-form');
     const registerError = document.getElementById('register-error');
+    const regUsernameSuggest = document.getElementById('reg-username-suggest');
     const registerSuccess = document.getElementById('register-success');
     const cardStudent = document.getElementById('reg-card-student');
     const cardTeacher = document.getElementById('reg-card-teacher');
     const teacherMetaGroup = document.getElementById('teacher-meta-group');
     const subjectFieldWrap = document.getElementById('subject-field-wrap');
+    const studentScopeWrap = document.getElementById('student-scope-wrap');
+    const regStudentGradesList = document.getElementById('reg-student-grades-list');
     const teacherScopeWrap = document.getElementById('teacher-scope-wrap');
+    const regHighBranchWrap = document.getElementById('reg-high-branch-wrap');
     const regInstSchool = document.getElementById('reg-inst-school');
     const regInstUniversity = document.getElementById('reg-inst-university');
     const regInstInstitute = document.getElementById('reg-inst-institute');
@@ -271,6 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const regStagesList = document.getElementById('reg-stages-list');
     const teacherSubjectInput = document.getElementById('teacher_subject');
     const teacherDialectInput = document.getElementById('teacher_dialect');
+    const usernameInputEl = document.getElementById('username');
     const regAvatarPreview = document.getElementById('reg-avatar-preview');
     const regAvatarGallery = document.getElementById('reg-avatar-gallery');
     const regAvatarRandomBtn = document.getElementById('reg-avatar-random-btn');
@@ -279,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let selectedAvatarUrl = window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('student') : '';
     let hasCustomUploadedAvatar = false;
+    const regBranchSelections = {};
 
     let regUnivPicker = null;
     let regInstPicker = null;
@@ -318,6 +374,127 @@ document.addEventListener('DOMContentLoaded', () => {
         }).join('');
     }
 
+    function getActiveTrackGradesForForm() {
+        const roleRadio = document.querySelector('input[name="role"]:checked');
+        const role = roleRadio ? roleRadio.value : 'student';
+        let checkedIds = [];
+        if (role === 'student' && regStudentGradesList) {
+            checkedIds = Array.from(regStudentGradesList.querySelectorAll('.reg-student-grade-cb:checked')).map(cb => String(cb.value));
+        } else if (role === 'teacher' && regInstSchool && regInstSchool.checked && regSchoolGradesList) {
+            checkedIds = Array.from(regSchoolGradesList.querySelectorAll('.reg-school-grade-cb:checked')).map(cb => String(cb.value));
+        }
+        return ['10', '11', '12'].filter(g => checkedIds.includes(g));
+    }
+
+    function renderRegHighBranchPrompt() {
+        if (!regHighBranchWrap) return;
+        const trackGrades = getActiveTrackGradesForForm();
+        if (trackGrades.length === 0) {
+            regHighBranchWrap.style.display = 'none';
+            regHighBranchWrap.textContent = '';
+            return;
+        }
+        regHighBranchWrap.style.display = 'block';
+        regHighBranchWrap.textContent = '';
+
+        const header = document.createElement('div');
+        header.style.cssText = 'font-weight:800; font-size:0.86rem; color:var(--primary-text); margin-bottom:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-code-branch';
+        icon.style.color = '#2563eb';
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = rt('branchQuestion');
+        header.appendChild(icon);
+        header.appendChild(titleSpan);
+        regHighBranchWrap.appendChild(header);
+
+        if (trackGrades.length > 1) {
+            const quickBar = document.createElement('div');
+            quickBar.style.cssText = 'display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;';
+            ['scientific', 'literary'].forEach(br => {
+                const qBtn = document.createElement('button');
+                qBtn.type = 'button';
+                qBtn.textContent = br === 'scientific' ? rt('branchAllSci') : rt('branchAllLit');
+                qBtn.style.cssText = `padding:4px 10px; border-radius:8px; border:1px solid ${br === 'scientific' ? 'rgba(37,99,235,0.4)' : 'rgba(217,119,6,0.4)'}; background:var(--surface-color); color:${br === 'scientific' ? '#2563eb' : '#d97706'}; font-family:inherit; font-size:0.76rem; font-weight:700; cursor:pointer;`;
+                qBtn.addEventListener('click', () => {
+                    trackGrades.forEach(g => { regBranchSelections[g] = br; });
+                    renderRegHighBranchPrompt();
+                });
+                quickBar.appendChild(qBtn);
+            });
+            regHighBranchWrap.appendChild(quickBar);
+        }
+
+        const listEl = document.createElement('div');
+        listEl.style.cssText = 'display:flex; flex-direction:column; gap:7px;';
+        trackGrades.forEach(gId => {
+            const row = document.createElement('div');
+            row.setAttribute('data-reg-branch-row', gId);
+            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color);';
+
+            const label = document.createElement('span');
+            label.style.cssText = 'font-weight:700; font-size:0.84rem; color:var(--primary-text);';
+            label.textContent = getLocalizedGradeLabel({ id: gId, name: gId });
+
+            const btnsWrap = document.createElement('div');
+            btnsWrap.style.cssText = 'display:flex; gap:6px;';
+            const currentVal = regBranchSelections[gId] || '';
+
+            [
+                { val: 'scientific', text: rt('branchSci'), color: '#2563eb', bg: 'rgba(37,99,235,0.12)', ic: 'fa-atom' },
+                { val: 'literary', text: rt('branchLit'), color: '#d97706', bg: 'rgba(217,119,6,0.12)', ic: 'fa-book-open' }
+            ].forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isActive = currentVal === opt.val;
+                btn.style.cssText = `padding:5px 11px; border-radius:8px; border:1.5px solid ${isActive ? opt.color : 'var(--border-color)'}; background:${isActive ? opt.bg : 'var(--background-color)'}; color:${isActive ? opt.color : 'var(--primary-text)'}; font-family:inherit; font-size:0.78rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;`;
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                const bIcon = document.createElement('i');
+                bIcon.className = `fas ${opt.ic}`;
+                const bSpan = document.createElement('span');
+                bSpan.textContent = opt.text;
+                btn.appendChild(bIcon);
+                btn.appendChild(bSpan);
+                btn.addEventListener('click', () => {
+                    regBranchSelections[gId] = opt.val;
+                    renderRegHighBranchPrompt();
+                });
+                btnsWrap.appendChild(btn);
+            });
+
+            row.appendChild(label);
+            row.appendChild(btnsWrap);
+            listEl.appendChild(row);
+        });
+        regHighBranchWrap.appendChild(listEl);
+    }
+
+    function renderStudentGradeOptions() {
+        if (!regStudentGradesList) return;
+        const prevGrades = new Set(Array.from(regStudentGradesList.querySelectorAll('.reg-student-grade-cb:checked')).map(cb => String(cb.value)));
+        const gradesCfg = window.GRADES_CONFIG || [
+            { id: 'kg' }, { id: '1' }, { id: '2' }, { id: '3' }, { id: '4' },
+            { id: '5' }, { id: '6' }, { id: '7' }, { id: '8' }, { id: '9' },
+            { id: '10' }, { id: '11' }, { id: '12' }, { id: 'univ' }
+        ];
+        regStudentGradesList.textContent = '';
+        gradesCfg.forEach(g => {
+            const lbl = document.createElement('label');
+            lbl.style.cssText = 'display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.78rem; cursor:pointer;';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'reg-student-grade-cb';
+            cb.value = String(g.id);
+            cb.checked = prevGrades.has(String(g.id));
+            cb.addEventListener('change', renderRegHighBranchPrompt);
+            const sp = document.createElement('span');
+            sp.textContent = getLocalizedGradeLabel(g);
+            lbl.appendChild(cb);
+            lbl.appendChild(sp);
+            regStudentGradesList.appendChild(lbl);
+        });
+    }
+
     function renderTeacherScopeOptions() {
         const prevGrades = new Set(
             regSchoolGradesList
@@ -336,6 +513,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     </label>
                 `;
             }).join('');
+            regSchoolGradesList.querySelectorAll('.reg-school-grade-cb').forEach(cb => {
+                cb.addEventListener('change', renderRegHighBranchPrompt);
+            });
         }
         const ds = window.EducationalData;
         if (!regUnivPicker && regUniversityDeptsList && ds && typeof ds.mountDepartmentPicker === 'function') {
@@ -363,6 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (regUniversityDeptsWrap) regUniversityDeptsWrap.style.display = showUniv ? 'block' : 'none';
         if (regInstituteDeptsWrap) regInstituteDeptsWrap.style.display = showInst ? 'block' : 'none';
         if (regStagesWrap) regStagesWrap.style.display = (showUniv || showInst) ? 'block' : 'none';
+        renderRegHighBranchPrompt();
     }
 
     function applyRegisterTranslations() {
@@ -386,6 +567,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setText('reg-role-teacher-title', 'teacherTitle');
         setText('reg-role-teacher-desc', 'teacherDesc');
         setText('reg-lbl-specialty', 'lblSpecialty');
+        setText('reg-lbl-student-grades', 'lblStudentGrades');
+        setText('reg-student-grades-hint', 'studentGradesHint');
         setText('reg-lbl-scope', 'lblScope');
         setText('reg-lbl-school', 'lblSchool');
         setText('reg-lbl-university', 'lblUniversity');
@@ -407,14 +590,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const fullNameInput = document.getElementById('full_name');
         if (fullNameInput) fullNameInput.placeholder = rt('phFullname');
-        const usernameInput = document.getElementById('username');
-        if (usernameInput) usernameInput.placeholder = rt('phUsername');
+        if (usernameInputEl) usernameInputEl.placeholder = rt('phUsername');
         if (teacherSubjectInput) teacherSubjectInput.placeholder = rt('phSpecialty');
 
         const arrow = document.getElementById('reg-back-arrow');
         if (arrow) arrow.className = lang === 'en' ? 'fas fa-arrow-left' : 'fas fa-arrow-right';
 
+        renderStudentGradeOptions();
         renderTeacherScopeOptions();
+        renderRegHighBranchPrompt();
         const roleRadio = document.querySelector('input[name="role"]:checked');
         syncAvatarPickerForRole(roleRadio ? roleRadio.value : 'student');
     }
@@ -434,11 +618,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.addEventListener('languageChanged', applyRegisterTranslations);
 
+    renderStudentGradeOptions();
     renderTeacherScopeOptions();
     [regInstSchool, regInstUniversity, regInstInstitute].forEach(cb => {
         if (cb) cb.addEventListener('change', syncTeacherScopeVisibility);
     });
     syncTeacherScopeVisibility();
+
+    if (usernameInputEl) {
+        usernameInputEl.addEventListener('input', () => {
+            usernameInputEl.style.borderColor = '';
+            if (regUsernameSuggest) {
+                regUsernameSuggest.style.display = 'none';
+                regUsernameSuggest.textContent = '';
+            }
+            if (registerError && registerError.style.display === 'block') {
+                registerError.style.display = 'none';
+            }
+        });
+    }
 
     function syncAvatarPickerForRole(role) {
         if (!window.AvatarPresets) return;
@@ -471,8 +669,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cardTeacher) cardTeacher.classList.toggle('active-teacher', isTeacher);
         if (teacherMetaGroup) teacherMetaGroup.style.display = 'block';
         if (subjectFieldWrap) subjectFieldWrap.style.display = isTeacher ? 'block' : 'none';
+        if (studentScopeWrap) studentScopeWrap.style.display = isTeacher ? 'none' : 'block';
         if (teacherScopeWrap) teacherScopeWrap.style.display = isTeacher ? 'block' : 'none';
         if (!isTeacher && teacherSubjectInput) teacherSubjectInput.value = '';
+        renderRegHighBranchPrompt();
         syncAvatarPickerForRole(role);
     }
 
@@ -521,6 +721,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const langCode = normLang(teacherDialectInput ? teacherDialectInput.value : '', '');
 
             if (registerError) registerError.style.display = 'none';
+            if (regUsernameSuggest) {
+                regUsernameSuggest.style.display = 'none';
+                regUsernameSuggest.textContent = '';
+            }
+            if (usernameInputEl) usernameInputEl.style.borderColor = '';
             if (registerSuccess) registerSuccess.style.display = 'none';
 
             if (!full_name || !username || !password) {
@@ -580,7 +785,34 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     return;
                 }
+            } else if (regStudentGradesList) {
+                selectedGrades = Array.from(regStudentGradesList.querySelectorAll('.reg-student-grade-cb:checked')).map(cb => String(cb.value));
             }
+
+            const selectedTrackGrades = ['10', '11', '12'].filter(g => selectedGrades.includes(g));
+            const gradeBranches = {};
+            if (selectedTrackGrades.length > 0) {
+                const missingBranch = selectedTrackGrades.some(g => {
+                    const br = regBranchSelections[g];
+                    if (br === 'scientific' || br === 'literary') {
+                        gradeBranches[g] = br;
+                        return false;
+                    }
+                    return true;
+                });
+                if (missingBranch) {
+                    if (registerError) {
+                        registerError.textContent = rt('errBranchReq');
+                        registerError.style.display = 'block';
+                    }
+                    if (regHighBranchWrap) {
+                        regHighBranchWrap.style.borderColor = '#dc2626';
+                        try { regHighBranchWrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+                    }
+                    return;
+                }
+            }
+            const primaryHighBranch = gradeBranches['12'] || gradeBranches['11'] || gradeBranches['10'] || '';
 
             const submitButton = registerForm.querySelector('button[type="submit"]');
             if (submitButton) {
@@ -604,6 +836,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     dialect: langCode,
                     institutionType: institutionType,
                     grades: selectedGrades,
+                    highSchoolBranch: primaryHighBranch,
+                    gradeBranches: gradeBranches,
                     departments: selectedDepartments,
                     stages: selectedStages,
                     canAddDeptSubjects: true,
@@ -625,9 +859,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 1100);
             } catch (error) {
                 console.error('Register Error:', error);
+                const rawMsg = String((error && error.message) || '');
+                const isDupUsername = (error && error.code === 'USERNAME_EXISTS') ||
+                    /unique\s+constraint|d1_error|sqlite_constraint|users\.username|username.*exists|already\s+(?:exists|taken|registered)/i.test(rawMsg);
+                const isRawDb = /d1_error|sqlite_|sql\s*error|constraint\s+failed/i.test(rawMsg);
+
+                const displayErr = isDupUsername
+                    ? rt('errUsernameExists')
+                    : (isRawDb ? rt('errRegisterFail') : (rawMsg || rt('errRegisterFail')));
+
                 if (registerError) {
-                    registerError.textContent = error.message || rt('errRegisterFail');
+                    registerError.textContent = displayErr;
                     registerError.style.display = 'block';
+                }
+                if (isDupUsername) {
+                    if (usernameInputEl) {
+                        usernameInputEl.style.borderColor = '#dc2626';
+                        usernameInputEl.focus();
+                        try { usernameInputEl.select(); } catch (err) {}
+                    }
+                    if (regUsernameSuggest) {
+                        const cleanBase = (username.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_.-]/g, '') || 'user').slice(0, 18);
+                        const s1 = `${cleanBase}_${Math.floor(10 + Math.random() * 89)}`;
+                        const s2 = `${cleanBase}_${new Date().getFullYear().toString().slice(-2)}${Math.floor(1 + Math.random() * 9)}`;
+                        regUsernameSuggest.textContent = '';
+                        const prefixSpan = document.createElement('span');
+                        prefixSpan.style.fontWeight = '700';
+                        prefixSpan.textContent = rt('suggestUsernamePrefix');
+                        regUsernameSuggest.appendChild(prefixSpan);
+                        [s1, s2].forEach(sug => {
+                            const chip = document.createElement('button');
+                            chip.type = 'button';
+                            chip.textContent = sug;
+                            chip.style.cssText = 'padding:4px 10px; border-radius:8px; border:1px solid rgba(37,99,235,0.4); background:var(--surface-color); color:#2563eb; font-family:inherit; font-size:0.8rem; font-weight:700; cursor:pointer; direction:ltr;';
+                            chip.addEventListener('click', () => {
+                                if (usernameInputEl) {
+                                    usernameInputEl.value = sug;
+                                    usernameInputEl.style.borderColor = '';
+                                    usernameInputEl.focus();
+                                }
+                                if (registerError) registerError.style.display = 'none';
+                                regUsernameSuggest.style.display = 'none';
+                            });
+                            regUsernameSuggest.appendChild(chip);
+                        });
+                        regUsernameSuggest.style.display = 'flex';
+                    }
                 }
                 if (submitButton) {
                     submitButton.disabled = false;

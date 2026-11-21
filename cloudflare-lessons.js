@@ -465,18 +465,56 @@
         return false;
     }
 
-    function canManageOrDownload() {
+    function isGuestUser() {
+        if (isAdminUser()) return false;
+        const cfUser = getCurrentUser();
+        if (cfUser && cfUser.role && cfUser.role !== 'guest') return false;
+        try {
+            const prof = JSON.parse(localStorage.getItem('app_user_profile') || 'null');
+            const stored = JSON.parse(localStorage.getItem('app_logged_in_user') || 'null');
+            const localRole = (global.EducationalData && typeof global.EducationalData.getUserRole === 'function')
+                ? global.EducationalData.getUserRole()
+                : (localStorage.getItem('app_learn_user_role') || '');
+            if (localRole === 'guest') return true;
+            if (prof && (prof.role === 'guest' || prof.isGuest === true)) return true;
+            if (stored && stored.isGuest === true) return true;
+        } catch (e) {}
+        return !cfUser;
+    }
+
+    function isApprovedTeacherOrAdmin() {
         if (isAdminUser()) return true;
-        if (localStorage.getItem('parwarda_token')) return true;
+        if (isGuestUser()) return false;
         const cfUser = getCurrentUser();
         if (cfUser) {
-            return true;
+            if (cfUser.role === 'admin') return true;
+            if (cfUser.role !== 'teacher') return false;
+            const st = String(cfUser.status || '').trim().toLowerCase();
+            if (st === 'rejected') return false;
+            if (st === 'approved') return true;
+            const rec = findTeacherRecordForUser(cfUser);
+            if (rec && String(rec.status || '').trim().toLowerCase() === 'approved') return true;
+            try {
+                const prof = JSON.parse(localStorage.getItem('app_user_profile') || 'null');
+                if (prof && prof.role === 'teacher' && prof.teacherStatus === 'approved' && String(prof.ownerUid || '') === String(cfUser.id || '')) {
+                    return true;
+                }
+            } catch (e) {}
+            return false;
         }
         if (global.EducationalData && typeof global.EducationalData.getUserRole === 'function') {
             const localRole = global.EducationalData.getUserRole();
-            if (localRole === 'super_admin' || localRole === 'teacher') return true;
+            if (localRole === 'super_admin') return true;
+            if (localRole === 'teacher' && typeof global.EducationalData.getCurrentTeacher === 'function') {
+                const t = global.EducationalData.getCurrentTeacher();
+                return Boolean(t && String(t.status || '').trim().toLowerCase() === 'approved');
+            }
         }
         return false;
+    }
+
+    function canManageOrDownload() {
+        return isApprovedTeacherOrAdmin();
     }
 
     let _settingsSaveDepth = 0;
@@ -761,10 +799,65 @@
         return Object.assign({}, result, { bookmarked: !already });
     }
 
+    function getActiveUiLangSafe() {
+        try {
+            const raw = localStorage.getItem('userLanguage') || localStorage.getItem('app_active_language') || 'ku_ba';
+            if (typeof global.normalizeLangCode === 'function') return global.normalizeLangCode(raw, 'ku_ba');
+            if (['ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(raw)) return raw;
+        } catch (e) {}
+        return 'ku_ba';
+    }
+
+    function getAuthErrorCopy(kind) {
+        const l = getActiveUiLangSafe();
+        const map = {
+            usernameExists: {
+                ku_ba: 'ئەڤ یوزەرنەیمە بەری نوکە هاتیە تۆمارکرن! تکایە یوزەرنەیمەکێ دی بنڤیسە یان ب ڤی ناڤی بچۆ ژوور.',
+                ku_so: 'ئەم ناوی بەکارهێنەرە پێشتر تۆمارکراوە! تکایە ناوێکی تر بنووسە یان بەم ناوە بچۆ ژوورەوە.',
+                ar: 'اسم المستخدم هذا مستخدم بالفعل! يرجى اختيار اسم مستخدم آخر أو تسجيل الدخول.',
+                en: 'This username is already taken! Please choose another username or sign in.',
+                syr: 'ܗܢܐ ܫܡܐ ܕܡܦܠܚܢܐ ܡܬܦܠܚ ܡܢ ܩܕܝܡ! ܒܒܥܘ ܓܒܝ ܫܡܐ ܐܚܪܢܐ.'
+            },
+            missingFields: {
+                ku_ba: 'تکایە ناڤێ تەمام، یوزەرنەیم و پاسوۆردی بنڤیسە.',
+                ku_so: 'تکایە ناوی تەواو، ناوی بەکارهێنەر و وشەی نهێنی بنووسە.',
+                ar: 'يرجى إدخال الاسم الكامل واسم المستخدم وكلمة المرور.',
+                en: 'Please enter full name, username, and password.',
+                syr: 'ܒܒܥܘ ܟܬܘܒ ܫܡܐ ܡܫܠܡܢܐ، ܫܡܐ ܕܡܦܠܚܢܐ ܘܡܠܬܐ ܕܥܒܪܐ.'
+            },
+            dbGeneric: {
+                ku_ba: 'خەلەتییەک د تۆمارکرنێ دا چێبوو. تکایە زانیارییان پشکنین بکە و دووبارە هەول بدە.',
+                ku_so: 'هەڵەیەک لە تۆمارکردندا ڕوویدا. تکایە زانیارییەکان بپشکنە و دووبارە هەوڵ بدەوە.',
+                ar: 'حدث خطأ أثناء التسجيل. يرجى التحقق من البيانات والمحاولة مرة أخرى.',
+                en: 'Registration could not be completed. Please check your details and try again.',
+                syr: 'ܦܘܕܐ ܓܕܫ ܒܟܬܒܬܐ. ܒܒܥܘ ܢܣܝ ܡܢ ܕܪܝܫ.'
+            },
+            invalidLogin: {
+                ku_ba: 'یوزەرنەیم یان پاسوۆرد خەلەتە.',
+                ku_so: 'ناوی بەکارهێنەر یان وشەی نهێنی هەڵەیە.',
+                ar: 'اسم المستخدم أو كلمة المرور غير صحيحة.',
+                en: 'Invalid username or password.',
+                syr: 'ܫܡܐ ܕܡܦܠܚܢܐ ܐܘ ܡܠܬܐ ܕܥܒܪܐ ܠܐ ܬܪܝܨܐ.'
+            }
+        };
+        const bucket = map[kind] || map.dbGeneric;
+        return bucket[l] || bucket.ku_ba;
+    }
+
+    function isDuplicateUsernameErrorText(raw) {
+        const s = String(raw || '');
+        return /unique\s*constraint|users\.username|sqlite_constraint|username\s*(?:already\s*)?exists|already\s*(?:exists|taken|registered)|duplicate/i.test(s);
+    }
+
+    function isRawDbErrorText(raw) {
+        const s = String(raw || '');
+        return /d1_error|sqlite_|sql\s*error|constraint\s*failed|no\s*such\s*column/i.test(s);
+    }
+
     async function registerAccount(payload) {
         const opts = payload || {};
         const full_name = String(opts.full_name || opts.name || '').trim();
-        const username = String(opts.username || '').trim();
+        const username = String(opts.username || '').trim().replace(/\s+/g, '_');
         const password = String(opts.password || '');
         const role = opts.role === 'teacher' ? 'teacher' : 'student';
         const subject = String(opts.subject || 'کیمیا').trim();
@@ -776,7 +869,7 @@
         );
 
         if (!full_name || !username || !password) {
-            throw new Error('تکایە ناڤێ تەمام، یوزەرنەیم و پاسوۆردی بنڤیسە.');
+            throw new Error(getAuthErrorCopy('missingFields'));
         }
 
         const bodyObj = {
@@ -806,11 +899,19 @@
         }
 
         if (!res.ok) {
-            const rawErr = data && (data.error || data.message);
-            if (res.status === 409) {
-                throw new Error(rawErr || 'ئەڤ یوزەرنەیمە بەری نها هاتیە بکارئینان، یوزەرنەیمەکێ دی هەلبژێرە.');
+            const rawErr = String((data && (data.error || data.message)) || text || '');
+            if (res.status === 409 || isDuplicateUsernameErrorText(rawErr)) {
+                const dupErr = new Error(getAuthErrorCopy('usernameExists'));
+                dupErr.code = 'USERNAME_EXISTS';
+                dupErr.username = username;
+                throw dupErr;
             }
-            throw new Error(rawErr || `دروستکرنا هەژمارێ سەرنەگرت (HTTP ${res.status})`);
+            if (isRawDbErrorText(rawErr)) {
+                const dbErr = new Error(getAuthErrorCopy('dbGeneric'));
+                dbErr.code = 'DB_ERROR';
+                throw dbErr;
+            }
+            throw new Error(rawErr || getAuthErrorCopy('dbGeneric'));
         }
 
         if (data && data.token) {
@@ -839,22 +940,41 @@
 
         const scopePayload = {
             institutionType: opts.institutionType || 'school',
-            grades: Array.isArray(opts.grades) ? opts.grades.map(String) : [],
-            departments: Array.isArray(opts.departments) ? opts.departments.map(String) : [],
-            stages: Array.isArray(opts.stages) ? opts.stages.map(String) : [],
+            grades: Array.isArray(opts.grades) ? opts.grades.map(String).filter(Boolean) : [],
+            departments: Array.isArray(opts.departments) ? opts.departments.map(String).filter(Boolean) : [],
+            stages: Array.isArray(opts.stages) ? opts.stages.map(String).filter(Boolean) : [],
             subject: subject,
             dialect: dialect
         };
         if (role === 'teacher' && scopePayload.departments.length > 0 && !scopePayload.grades.includes('univ')) {
             scopePayload.grades.push('univ');
         }
+
+        const cleanGradeBranches = {};
+        if (opts.gradeBranches && typeof opts.gradeBranches === 'object') {
+            ['10', '11', '12'].forEach(g => {
+                const b = opts.gradeBranches[g];
+                if (b === 'scientific' || b === 'literary') cleanGradeBranches[g] = b;
+            });
+        }
+        const primaryBranch = (opts.highSchoolBranch === 'scientific' || opts.highSchoolBranch === 'literary')
+            ? opts.highSchoolBranch
+            : (cleanGradeBranches['12'] || cleanGradeBranches['11'] || cleanGradeBranches['10'] || '');
+
         const settingsPatch = {};
         if (chosenAvatar && chosenAvatar.length <= 180000) settingsPatch.avatar = chosenAvatar;
+        const resolvedRegLang = (typeof global.normalizeLangCode === 'function')
+            ? global.normalizeLangCode(opts.lang || dialect, '')
+            : '';
+        if (resolvedRegLang) settingsPatch.lang = resolvedRegLang;
+        if (scopePayload.grades.length > 0) settingsPatch.grades = scopePayload.grades;
+        if (scopePayload.departments.length > 0) settingsPatch.departments = scopePayload.departments;
+        if (Object.keys(cleanGradeBranches).length > 0) settingsPatch.gradeBranches = cleanGradeBranches;
+        if (primaryBranch) settingsPatch.highSchoolBranch = primaryBranch;
+
         const canAddDeptSubjects = opts.canAddDeptSubjects !== undefined ? Boolean(opts.canAddDeptSubjects) : true;
         if (role === 'teacher') {
             settingsPatch.institutionType = scopePayload.institutionType;
-            settingsPatch.grades = scopePayload.grades;
-            settingsPatch.departments = scopePayload.departments;
             settingsPatch.stages = scopePayload.stages;
             settingsPatch.canAddDeptSubjects = canAddDeptSubjects;
             settingsPatch.subject = subject;
@@ -904,7 +1024,7 @@
         const password = String(opts.password || '');
 
         if (!username || !password) {
-            throw new Error('تکایە یوزەرنەیم و پاسوۆردی بنڤیسە.');
+            throw new Error(getAuthErrorCopy('missingFields'));
         }
 
         const res = await fetch(`${CLOUDFLARE_WORKER_URL}/api/login`, {
@@ -928,14 +1048,14 @@
         }
 
         if (!res.ok) {
-            const rawErr = data && (data.error || data.message);
+            const rawErr = String((data && (data.error || data.message)) || '');
             if (res.status === 401 || res.status === 403 || res.status === 404) {
-                throw new Error(rawErr || 'یوزەرنەیم یان پاسوۆرد خەلەتە.');
+                throw new Error((!isRawDbErrorText(rawErr) && rawErr) || getAuthErrorCopy('invalidLogin'));
             }
-            if (rawErr && /no such column:\s*grades/i.test(String(rawErr))) {
-                throw new Error('هەلەیا سێرڤەری (D1: no such column: grades) — کۆدێ نوو یێ Cloudflare Worker ل Cloudflare دابەزێنە (Deploy) دا چوونا ژوور بێ ستوونێ grades کار بکەت.');
+            if (isRawDbErrorText(rawErr)) {
+                throw new Error(getAuthErrorCopy('dbGeneric'));
             }
-            throw new Error(rawErr || `چوونەژوور سەرنەگرت (HTTP ${res.status})`);
+            throw new Error(rawErr || getAuthErrorCopy('invalidLogin'));
         }
 
         if (data && data.token) {
@@ -2758,6 +2878,14 @@
                             </div>
                         </div>
 
+                        <div id="cf-reg-student-scope-wrap" style="background:rgba(22,163,74,0.06); border:1.5px solid rgba(22,163,74,0.28); border-radius:12px; padding:10px; margin-bottom:12px;">
+                            <div style="font-weight:700; font-size:0.84rem; color:#15803d; margin-bottom:6px;">
+                                <i class="fas fa-graduation-cap"></i> پۆلا خۆ یا خواندنێ هەلبژێرە (ئارەزوومەندانە):
+                            </div>
+                            <div id="cf-reg-student-grades" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;"></div>
+                            <div id="cf-reg-high-branch-wrap" style="display:none; margin-top:8px; padding:9px; border-radius:10px; background:rgba(37,99,235,0.07); border:1.5px solid rgba(37,99,235,0.3);"></div>
+                        </div>
+
                         <div id="cf-reg-teacher-code-wrap" style="display:none; background:rgba(124,58,237,0.08); border:1.5px solid rgba(124,58,237,0.3); border-radius:12px; padding:12px; margin-bottom:12px;">
                             <div style="margin-bottom:10px;">
                                 <label style="display:block; font-weight:700; font-size:0.84rem; color:#6d28d9; margin-bottom:4px;">
@@ -2794,6 +2922,7 @@
                                     </label>
                                 </div>
                                 <div id="cf-reg-school-grades" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;"></div>
+                                <div id="cf-reg-teacher-branch-wrap" style="display:none; margin-top:6px; margin-bottom:6px; padding:8px; border-radius:9px; background:rgba(37,99,235,0.07); border:1px solid rgba(37,99,235,0.3);"></div>
                                 <div id="cf-reg-univ-depts" style="display:none; background:var(--surface-color,#fff); border:1px solid var(--border-color,#d1d5db); border-radius:9px; padding:7px; margin-bottom:6px;"></div>
                                 <div id="cf-reg-inst-depts" style="display:none; background:var(--surface-color,#fff); border:1px solid var(--border-color,#d1d5db); border-radius:9px; padding:7px; margin-bottom:6px;"></div>
                                 <div id="cf-reg-stages-wrap" style="display:none; background:var(--surface-color,#fff); border:1px solid var(--border-color,#d1d5db); border-radius:9px; padding:7px; margin-bottom:6px;"></div>
@@ -2850,6 +2979,9 @@
 
             const roleCardStudent = modal.querySelector('#cf-role-card-student');
             const roleCardTeacher = modal.querySelector('#cf-role-card-teacher');
+            const studentScopeWrap = modal.querySelector('#cf-reg-student-scope-wrap');
+            const studentGradesBox = modal.querySelector('#cf-reg-student-grades');
+            const studentHighBranchWrap = modal.querySelector('#cf-reg-high-branch-wrap');
             const teacherCodeWrap = modal.querySelector('#cf-reg-teacher-code-wrap');
             const teacherCodeInput = modal.querySelector('#cf-reg-teacher-code');
             const teacherSubjectModalInput = modal.querySelector('#cf-reg-teacher-subject');
@@ -2857,6 +2989,7 @@
             const instUnivChk = modal.querySelector('#cf-reg-inst-university');
             const instInstChk = modal.querySelector('#cf-reg-inst-institute');
             const schoolGradesBox = modal.querySelector('#cf-reg-school-grades');
+            const teacherHighBranchWrap = modal.querySelector('#cf-reg-teacher-branch-wrap');
             const univDeptsBox = modal.querySelector('#cf-reg-univ-depts');
             const instDeptsBox = modal.querySelector('#cf-reg-inst-depts');
             const stagesBoxWrap = modal.querySelector('#cf-reg-stages-wrap');
@@ -2866,6 +2999,54 @@
             let cfRegAvatarUrl = (global.AvatarPresets && global.AvatarPresets.getDefaultAvatar('student')) || '';
             let cfRegUnivPicker = null;
             let cfRegInstPicker = null;
+            const cfModalBranchDraft = {};
+
+            function renderCfHighBranchPrompt(targetWrap, selectedTrackGrades) {
+                if (!targetWrap) return;
+                const list = ['10', '11', '12'].filter(g => selectedTrackGrades.includes(g));
+                if (list.length === 0) {
+                    targetWrap.style.display = 'none';
+                    targetWrap.innerHTML = '';
+                    return;
+                }
+                const l = getActiveUiLangSafe();
+                const qTxt = l === 'en' ? 'Scientific or Literary branch?' : (l === 'ar' ? 'هل تريد الفرع العلمي أم الأدبي؟' : (l === 'ku_so' ? 'بەشی زانستیت دەوێت یان وێژەیی؟' : 'تە بەشێ زانستی (علمی) دڤێت یان وێژەیی؟'));
+                const sciTxt = l === 'en' ? 'Scientific' : (l === 'ar' ? 'علمي' : (l === 'ku_so' ? 'زانستی' : 'علمی (زانستی)'));
+                const litTxt = l === 'en' ? 'Literary' : (l === 'ar' ? 'أدبي' : 'وێژەیی');
+                targetWrap.style.display = 'block';
+                targetWrap.innerHTML = `<div style="font-size:0.8rem; font-weight:800; color:#1d4ed8; margin-bottom:6px;"><i class="fas fa-code-branch"></i> ${escapeHtml(qTxt)}</div>` +
+                    list.map(gId => {
+                        const cur = cfModalBranchDraft[gId] || '';
+                        const gName = getGradeDisplayName(gId);
+                        return `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:4px 0;">
+                            <span style="font-size:0.78rem; font-weight:700;">${escapeHtml(gName)}</span>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="cf-modal-br-btn" data-g="${gId}" data-br="scientific" style="padding:4px 10px; border-radius:8px; border:1.5px solid ${cur === 'scientific' ? '#2563eb' : 'var(--border-color,#d1d5db)'}; background:${cur === 'scientific' ? '#2563eb' : 'var(--surface-color,#fff)'}; color:${cur === 'scientific' ? '#fff' : 'var(--primary-text,#111827)'}; font-family:inherit; font-size:0.76rem; font-weight:700; cursor:pointer;">${escapeHtml(sciTxt)}</button>
+                                <button type="button" class="cf-modal-br-btn" data-g="${gId}" data-br="literary" style="padding:4px 10px; border-radius:8px; border:1.5px solid ${cur === 'literary' ? '#d97706' : 'var(--border-color,#d1d5db)'}; background:${cur === 'literary' ? '#d97706' : 'var(--surface-color,#fff)'}; color:${cur === 'literary' ? '#fff' : 'var(--primary-text,#111827)'}; font-family:inherit; font-size:0.76rem; font-weight:700; cursor:pointer;">${escapeHtml(litTxt)}</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                targetWrap.querySelectorAll('.cf-modal-br-btn').forEach(b => {
+                    b.addEventListener('click', () => {
+                        cfModalBranchDraft[b.getAttribute('data-g')] = b.getAttribute('data-br');
+                        renderCfHighBranchPrompt(targetWrap, selectedTrackGrades);
+                    });
+                });
+            }
+
+            if (studentGradesBox) {
+                const allGrades = global.GRADES_CONFIG || [];
+                studentGradesBox.innerHTML = allGrades.map(g => `
+                    <label style="display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:7px; border:1px solid var(--border-color,#d1d5db); background:var(--surface-color,#fff); font-size:0.75rem; cursor:pointer;">
+                        <input type="checkbox" class="cf-reg-student-grade-cb" value="${escapeHtml(g.id)}">
+                        <span>${escapeHtml(g.shortName || g.name)}</span>
+                    </label>
+                `).join('');
+                studentGradesBox.addEventListener('change', () => {
+                    const checked = Array.from(studentGradesBox.querySelectorAll('.cf-reg-student-grade-cb:checked')).map(c => String(c.value));
+                    renderCfHighBranchPrompt(studentHighBranchWrap, checked);
+                });
+            }
 
             // Populate Teacher Institution / Grade / Department selectors inside CF Register Modal
             if (schoolGradesBox) {
@@ -2876,6 +3057,10 @@
                         <span>${escapeHtml(g.shortName || g.name)}</span>
                     </label>
                 `).join('');
+                schoolGradesBox.addEventListener('change', () => {
+                    const checked = Array.from(schoolGradesBox.querySelectorAll('.cf-reg-grade-cb:checked')).map(c => String(c.value));
+                    renderCfHighBranchPrompt(teacherHighBranchWrap, checked);
+                });
             }
             if (univDeptsBox && global.EducationalData && typeof global.EducationalData.mountDepartmentPicker === 'function') {
                 univDeptsBox.innerHTML = '<div style="font-size:0.76rem; font-weight:700; margin-bottom:5px; color:#6d28d9;">بەشێن زانکۆیێ (ئێکەم جار زانکۆ پاش بەش):</div><div class="cf-reg-univ-picker-host"></div>';
@@ -2905,6 +3090,14 @@
                 const showU = Boolean(instUnivChk && instUnivChk.checked);
                 const showI = Boolean(instInstChk && instInstChk.checked);
                 if (schoolGradesBox) schoolGradesBox.style.display = showS ? 'flex' : 'none';
+                if (teacherHighBranchWrap) {
+                    if (showS && schoolGradesBox) {
+                        const checked = Array.from(schoolGradesBox.querySelectorAll('.cf-reg-grade-cb:checked')).map(c => String(c.value));
+                        renderCfHighBranchPrompt(teacherHighBranchWrap, checked);
+                    } else {
+                        teacherHighBranchWrap.style.display = 'none';
+                    }
+                }
                 if (univDeptsBox) univDeptsBox.style.display = showU ? 'block' : 'none';
                 if (instDeptsBox) instDeptsBox.style.display = showI ? 'block' : 'none';
                 if (stagesBoxWrap) stagesBoxWrap.style.display = (showU || showI) ? 'block' : 'none';
@@ -2940,6 +3133,7 @@
                 roleCardStudent.style.background = !isTeacher ? 'rgba(22,163,74,0.1)' : 'transparent';
                 roleCardTeacher.style.borderColor = isTeacher ? '#7c3aed' : 'var(--border-color, #d1d5db)';
                 roleCardTeacher.style.background = isTeacher ? 'rgba(124,58,237,0.1)' : 'transparent';
+                if (studentScopeWrap) studentScopeWrap.style.display = isTeacher ? 'none' : 'block';
                 teacherCodeWrap.style.display = isTeacher ? 'block' : 'none';
                 teacherCodeInput.required = false;
                 refreshCfAvatarGallery(role);
@@ -2975,7 +3169,8 @@
             regForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const full_name = modal.querySelector('#cf-reg-fullname').value.trim();
-                const username = modal.querySelector('#cf-reg-username').value.trim();
+                const usernameEl = modal.querySelector('#cf-reg-username');
+                const username = usernameEl ? usernameEl.value.trim() : '';
                 const password = modal.querySelector('#cf-reg-password').value;
                 const roleChecked = regForm.querySelector('input[name="cf_reg_role"]:checked');
                 const role = roleChecked ? roleChecked.value : 'student';
@@ -3008,7 +3203,27 @@
                     if (instUnivChk && instUnivChk.checked) types.push('university');
                     if (instInstChk && instInstChk.checked) types.push('institute');
                     institutionType = types.length > 1 ? 'mixed' : (types[0] || 'school');
+                } else if (studentGradesBox) {
+                    selectedGrades = Array.from(studentGradesBox.querySelectorAll('.cf-reg-student-grade-cb:checked')).map(c => c.value);
                 }
+
+                const checkedTrackGrades = ['10', '11', '12'].filter(g => selectedGrades.includes(g));
+                const gradeBranchesToSave = {};
+                if (role === 'student' && checkedTrackGrades.length > 0) {
+                    const missingTrack = checkedTrackGrades.filter(g => cfModalBranchDraft[g] !== 'scientific' && cfModalBranchDraft[g] !== 'literary');
+                    if (missingTrack.length > 0) {
+                        errEl.textContent = 'تکایە بۆ پۆلا ١٠ تا ١٢ هەلبژێرە علمی یان وێژەیی!';
+                        errEl.style.display = 'block';
+                        if (studentHighBranchWrap) studentHighBranchWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        return;
+                    }
+                }
+                checkedTrackGrades.forEach(g => {
+                    if (cfModalBranchDraft[g] === 'scientific' || cfModalBranchDraft[g] === 'literary') {
+                        gradeBranchesToSave[g] = cfModalBranchDraft[g];
+                    }
+                });
+                const primaryHighBranch = gradeBranchesToSave['12'] || gradeBranchesToSave['11'] || gradeBranchesToSave['10'] || '';
 
                 let teacherLang = (typeof global.normalizeLangCode === 'function')
                     ? global.normalizeLangCode(localStorage.getItem('userLanguage'), 'ku_ba')
@@ -3039,6 +3254,8 @@
                         teacher_code,
                         institutionType,
                         grades: selectedGrades,
+                        highSchoolBranch: primaryHighBranch,
+                        gradeBranches: gradeBranchesToSave,
                         departments: selectedDepts,
                         stages: selectedStages,
                         canAddDeptSubjects: true,
@@ -3051,8 +3268,15 @@
                     showCfToast(msg, 'success');
                     fetchLessons().catch(() => {});
                 } catch (err) {
-                    errEl.textContent = err.message || 'دروستکرنا هەژمارێ سەرنەگرت.';
+                    const isDup = err && (err.code === 'USERNAME_EXISTS' || isDuplicateUsernameErrorText(err.message));
+                    errEl.textContent = isDup
+                        ? getAuthErrorCopy('usernameExists')
+                        : (isRawDbErrorText(err && err.message) ? getAuthErrorCopy('dbGeneric') : ((err && err.message) || getAuthErrorCopy('dbGeneric')));
                     errEl.style.display = 'block';
+                    if (isDup && usernameEl) {
+                        usernameEl.focus();
+                        usernameEl.select();
+                    }
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-user-plus"></i> دروستکرنا هەژمارێ (Register)';
@@ -3236,6 +3460,8 @@
         logoutUser: logoutUser,
         isAdminUser: isAdminUser,
         isAdminCredentials: isAdminCredentials,
+        isGuestUser: isGuestUser,
+        isApprovedTeacherOrAdmin: isApprovedTeacherOrAdmin,
         canManageOrDownload: canManageOrDownload,
         registerAccount: registerAccount,
         loginAccount: loginAccount,

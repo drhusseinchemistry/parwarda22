@@ -1156,6 +1156,18 @@ document.addEventListener('DOMContentLoaded', function () {
     let currentTeacher = dataStore.getCurrentTeacher();
     const isSuperAdmin = dataStore.isCurrentUserSuperAdmin();
 
+    const isGuestUserSession = !isSuperAdmin && (
+        dataStore.getUserRole() === 'guest' ||
+        (storedProfile && (storedProfile.role === 'guest' || storedProfile.isGuest === true)) ||
+        (storedAppUser && storedAppUser.isGuest === true) ||
+        (!cfAuthUser && dataStore.getUserRole() !== 'teacher' && dataStore.getUserRole() !== 'super_admin')
+    );
+    const isStudentCfSession = !isSuperAdmin && Boolean(cfAuthUser && cfAuthUser.role === 'student');
+    if (isGuestUserSession || isStudentCfSession) {
+        window.location.replace('index.html');
+        return;
+    }
+
     function findTeacherRecord(cfUser) {
         const all = dataStore.getAllTeachers ? dataStore.getAllTeachers() : [];
         if (!Array.isArray(all)) return null;

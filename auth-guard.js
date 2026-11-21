@@ -92,12 +92,27 @@
             checkAndReveal();
         }
     } else if (protectedTeacherPages.includes(currentPage)) {
-        const role = localStorage.getItem('app_learn_user_role');
-        const teacher = localStorage.getItem('app_learn_current_teacher');
         const isAdmin = isAdminSessionUnlocked() || localStorage.getItem('is_admin_mode_active') === 'true';
+        if (!isAdmin) {
+            const role = localStorage.getItem('app_learn_user_role') || '';
+            let cfUser = null;
+            let profile = null;
+            let stored = null;
+            try {
+                cfUser = JSON.parse(localStorage.getItem('parwarda_cf_user') || localStorage.getItem('parwarda_user') || 'null');
+                profile = JSON.parse(localStorage.getItem('app_user_profile') || 'null');
+                stored = JSON.parse(localStorage.getItem('app_logged_in_user') || 'null');
+            } catch (e) {}
 
-        if (!role && !teacher && !isAdmin) {
-            window.location.replace('index.html?needRole=teacher');
+            const isGuest = role === 'guest' ||
+                (profile && (profile.role === 'guest' || profile.isGuest === true)) ||
+                (stored && stored.isGuest === true);
+            const hasCfTeacherOrAdmin = Boolean(cfUser && (cfUser.role === 'admin' || (cfUser.role === 'teacher' && cfUser.status !== 'rejected')));
+            const hasLocalTeacher = !cfUser && role === 'teacher' && Boolean(localStorage.getItem('app_learn_current_teacher'));
+
+            if (isGuest || (!hasCfTeacherOrAdmin && !hasLocalTeacher)) {
+                window.location.replace('index.html?needRole=teacher');
+            }
         }
     }
 
