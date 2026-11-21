@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v4';
+const APP_SHELL_CACHE = 'tp-app-shell-v5';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
@@ -85,6 +85,9 @@ const APP_SHELL_URLS = [
   '/apple-touch-icon.png'
 ];
 
+// Populated automatically into dist/sw.js during Vite production build
+const BUILT_ASSETS = [];
+
 function isVideoUrl(urlStr) {
   const low = String(urlStr || '').toLowerCase();
   if (!low) return false;
@@ -106,13 +109,39 @@ function isVideoUrl(urlStr) {
 const CORE_ENTRY_URLS = [
   '/',
   '/index.html',
+  '/style.css',
+  '/user-key-bridge.js',
+  '/cloudflare-db.js',
+  '/translations.js',
+  '/university-catalog.js',
+  '/educational-data.js',
+  '/avatar-presets.js',
+  '/auth-guard.js',
+  '/google-drive-integration.js',
+  '/main-script.js',
+  '/cloudflare-lessons.js',
+  '/index-script.js',
+  '/broadcast-receiver.js',
+  '/pwa-offline-manager.js',
   '/grade.html',
   '/manifest.json',
+  '/icon.svg',
+  '/icon-logo.svg',
   '/icon-192.png',
-  '/icon-512.png'
+  '/icon-512.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png'
 ];
 
-function fetchWithTimeout(request, timeoutMs = 2800, fetchOpts = undefined) {
+const CORE_EXTERNAL_ASSETS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-solid-900.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-regular-400.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-brands-400.woff2',
+  'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Noto+Sans+Syriac:wght@400;700&display=swap'
+];
+
+function fetchWithTimeout(request, timeoutMs = 4500, fetchOpts = undefined) {
   const fetchPromise = (typeof request === 'string' && fetchOpts)
     ? fetch(request, fetchOpts)
     : fetch(request);
@@ -155,36 +184,177 @@ function isOfflineNavigator() {
   }
 }
 
+async function fetchFreshForShell(url, timeoutMs = 6000) {
+  try {
+    const res = await fetchWithTimeout(url, timeoutMs, { cache: 'reload' });
+    if (res && res.ok) return res;
+  } catch (e) {}
+  try {
+    const resFallback = await fetchWithTimeout(url, timeoutMs, { cache: 'no-cache' });
+    if (resFallback && resFallback.ok) return resFallback;
+  } catch (e2) {}
+  return null;
+}
+
+function extractUrlsFromHtml(htmlText) {
+  const found = new Set();
+  if (!htmlText) return [];
+  const attrRegex = /<(?:link|script)\b[^>]*\b(?:href|src)=["']([^"'#]+)["']/gi;
+  let m;
+  while ((m = attrRegex.exec(htmlText)) !== null) {
+    const raw = (m[1] || '').trim();
+    if (!raw || raw.startsWith('data:') || raw.startsWith('blob:') || raw.startsWith('javascript:')) continue;
+    try {
+      const parsed = new URL(raw, self.location.origin);
+      if (parsed.origin !== self.location.origin) continue;
+      if (parsed.pathname.startsWith('/assets/aistudio/')) continue;
+      if (isVideoUrl(parsed.href)) continue;
+      found.add(parsed.pathname + parsed.search);
+    } catch (e) {}
+  }
+  return Array.from(found);
+}
+
+function extractCssFontUrls(cssText, baseCssUrl) {
+  const found = new Set();
+  if (!cssText) return [];
+  const matches = cssText.match(/url\((['"]?)([^)'"]+)\1\)/g) || [];
+  matches.forEach((m) => {
+    const inner = m.replace(/^url\((['"]?)/, '').replace(/(['"]?)\)$/, '').trim();
+    if (!inner || inner.startsWith('data:') || inner.startsWith('blob:')) return;
+    try {
+      const absUrl = new URL(inner, baseCssUrl).href;
+      if (!isVideoUrl(absUrl)) found.add(absUrl);
+    } catch (e) {}
+  });
+  return Array.from(found);
+}
+
+async function warmCssAndFonts(cssUrl, mediaCache) {
+  try {
+    let res = await fetchWithTimeout(cssUrl, 5500, { mode: 'cors', credentials: 'omit' }).catch(() => null);
+    if (!res || (!res.ok && res.type !== 'opaque')) {
+      res = await fetchWithTimeout(cssUrl, 5500, { mode: 'no-cors', credentials: 'omit' }).catch(() => null);
+    }
+    if (!res || (!res.ok && res.type !== 'opaque')) return;
+
+    const fontUrls = res.ok ? extractCssFontUrls(await res.clone().text().catch(() => ''), cssUrl) : [];
+    await mediaCache.put(cssUrl, res);
+
+    for (let i = 0; i < fontUrls.length; i += 4) {
+      const batch = fontUrls.slice(i, i + 4);
+      await Promise.all(batch.map(async (fu) => {
+        try {
+          let fr = await fetchWithTimeout(fu, 5500, { mode: 'cors', credentials: 'omit' }).catch(() => null);
+          if (!fr || (!fr.ok && fr.type !== 'opaque')) {
+            fr = await fetchWithTimeout(fu, 5500, { mode: 'no-cors', credentials: 'omit' }).catch(() => null);
+          }
+          if (fr && (fr.ok || fr.type === 'opaque')) {
+            await mediaCache.put(fu, fr);
+          }
+        } catch (e) {}
+      }));
+    }
+  } catch (e) {}
+}
+
+async function warmHtmlLinkedAssets(htmlRes, shellCache, mediaCache) {
+  try {
+    if (!htmlRes) return;
+    const htmlText = await htmlRes.text();
+    const linkedPaths = extractUrlsFromHtml(htmlText);
+    const cache = shellCache || await caches.open(APP_SHELL_CACHE);
+
+    for (let i = 0; i < linkedPaths.length; i += 6) {
+      const slice = linkedPaths.slice(i, i + 6);
+      await Promise.all(slice.map(async (path) => {
+        try {
+          const existing = await cache.match(path, { ignoreVary: true });
+          if (existing && path.startsWith('/assets/')) return;
+          const rawRes = await fetchFreshForShell(path, 5500);
+          if (rawRes && rawRes.ok) {
+            const cleanRes = await makeCleanResponse(rawRes);
+            if (path.endsWith('.css') && mediaCache) {
+              const cssText = await cleanRes.clone().text().catch(() => '');
+              const externalUrls = extractCssFontUrls(cssText, self.location.origin + path)
+                .filter((u) => !u.startsWith(self.location.origin));
+              externalUrls.forEach((extCssUrl) => {
+                if (extCssUrl.includes('fonts.googleapis.com')) {
+                  warmCssAndFonts(extCssUrl, mediaCache).catch(() => {});
+                }
+              });
+            }
+            await cache.put(path, cleanRes);
+          }
+        } catch (e) {}
+      }));
+    }
+  } catch (e) {}
+}
+
+async function warmStartPageAndAppShell(warmAllPages = true) {
+  const cache = await caches.open(APP_SHELL_CACHE);
+  const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+
+  const coreSet = new Set([...CORE_ENTRY_URLS, ...BUILT_ASSETS]);
+  const coreList = Array.from(coreSet).filter((u) => !String(u).startsWith('/assets/aistudio/'));
+
+  // 1. Download all start-page & built Vite assets immediately
+  let startHtmlCopy = null;
+  for (let i = 0; i < coreList.length; i += 6) {
+    const slice = coreList.slice(i, i + 6);
+    await Promise.all(slice.map(async (url) => {
+      try {
+        const rawRes = await fetchFreshForShell(url, 6500);
+        if (rawRes && rawRes.ok) {
+          const cleanRes = await makeCleanResponse(rawRes);
+          if (url === '/' || url === '/index.html') {
+            startHtmlCopy = cleanRes.clone();
+            await cache.put('/', cleanRes.clone());
+            await cache.put('/index.html', cleanRes);
+          } else {
+            await cache.put(url, cleanRes);
+          }
+        }
+      } catch (e) {}
+    }));
+  }
+
+  // 2. Discover & cache any Vite-hashed CSS/manifest/icon assets linked from start page HTML
+  if (startHtmlCopy) {
+    await warmHtmlLinkedAssets(startHtmlCopy, cache, mediaCache);
+  }
+
+  // 3. Cache FontAwesome & Google Fonts CSS + .woff2 font binaries for crisp offline UI
+  await Promise.all(
+    CORE_EXTERNAL_ASSETS.map((extUrl) => warmCssAndFonts(extUrl, mediaCache))
+  );
+
+  if (!warmAllPages) return;
+
+  // 4. Download remaining app shell pages & scripts completely inside install/warm lifecycle
+  const remaining = APP_SHELL_URLS.filter((u) => !coreSet.has(u));
+  for (let i = 0; i < remaining.length; i += 6) {
+    const slice = remaining.slice(i, i + 6);
+    await Promise.all(slice.map(async (url) => {
+      try {
+        const rawRes = await fetchFreshForShell(url, 6000);
+        if (rawRes && rawRes.ok) {
+          const cleanRes = await makeCleanResponse(rawRes);
+          if (url.endsWith('.html')) {
+            await warmHtmlLinkedAssets(cleanRes.clone(), cache, mediaCache);
+          }
+          await cache.put(url, cleanRes);
+        }
+      } catch (e) {}
+    }));
+  }
+}
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(APP_SHELL_CACHE).then(async (cache) => {
-      await Promise.all(
-        CORE_ENTRY_URLS.map(async (url) => {
-          try {
-            const rawRes = await fetchWithTimeout(url, 4000, { cache: 'no-cache' });
-            if (rawRes && rawRes.ok) {
-              const cleanRes = await makeCleanResponse(rawRes);
-              await cache.put(url, cleanRes);
-            }
-          } catch (e) {}
-        })
-      );
-      // Warm remaining app shell assets asynchronously without delaying SW activation
-      Promise.all(
-        APP_SHELL_URLS.filter(u => !CORE_ENTRY_URLS.includes(u)).map(async (url) => {
-          try {
-            const existing = await cache.match(url);
-            if (existing) return;
-            const rawRes = await fetchWithTimeout(url, 5000);
-            if (rawRes && rawRes.ok) {
-              const cleanRes = await makeCleanResponse(rawRes);
-              await cache.put(url, cleanRes);
-            }
-          } catch (e) {}
-        })
-      ).catch(() => {});
-    }).catch(() => {})
+    warmStartPageAndAppShell(true).catch(() => {})
   );
 });
 
@@ -251,6 +421,10 @@ self.addEventListener('message', (event) => {
   if (msg.type === 'SHOW_BROADCAST_NOTIFICATION' && msg.payload) {
     const built = buildNotificationOptions(msg.payload);
     event.waitUntil(self.registration.showNotification(built.title, built.options));
+    return;
+  }
+  if (msg.type === 'WARM_START_PAGE') {
+    event.waitUntil(warmStartPageAndAppShell(true).catch(() => {}));
     return;
   }
   if (msg.type === 'SKIP_WAITING') {
@@ -383,6 +557,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Never cache local screenshot attachments folder
+  if (sameOrigin && urlObj.pathname.startsWith('/assets/aistudio/')) {
+    return;
+  }
+
   // Same-origin HTML Navigation (supports /grade.html?pola=12, /grade?pola=12, /index.html, etc. when offline; leaves cross-origin iframes to OFFLINE_MEDIA_CACHE!)
   if (sameOrigin && (request.mode === 'navigate' || urlObj.pathname.endsWith('.html'))) {
     event.respondWith((async () => {
@@ -391,14 +570,28 @@ self.addEventListener('fetch', (event) => {
         if (cachedOff) return cachedOff;
       }
       try {
-        const res = await fetchWithTimeout(request, 2500);
+        const res = await fetchWithTimeout(request, 4500);
         if (res && res.type === 'opaqueredirect') {
           return res;
         }
         if (res && res.ok) {
           const cleanRes = await makeCleanResponse(res);
           const copy = cleanRes.clone();
-          caches.open(APP_SHELL_CACHE).then((cache) => cache.put(urlObj.pathname || '/', copy)).catch(() => {});
+          const linkWarmCopy = cleanRes.clone();
+          const pathKey = urlObj.pathname || '/';
+          const cacheTask = caches.open(APP_SHELL_CACHE).then(async (cache) => {
+            if (pathKey === '/' || pathKey === '/index.html') {
+              await cache.put('/', copy.clone());
+              await cache.put('/index.html', copy);
+            } else {
+              await cache.put(pathKey, copy);
+            }
+            const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+            await warmHtmlLinkedAssets(linkWarmCopy, cache, mediaCache);
+          }).catch(() => {});
+          if (typeof event.waitUntil === 'function') {
+            event.waitUntil(cacheTask);
+          }
           return cleanRes;
         }
         const cachedBad = await matchFromAllCaches(request, urlObj, true);
@@ -407,9 +600,33 @@ self.addEventListener('fetch', (event) => {
       } catch (e) {
         const cached = await matchFromAllCaches(request, urlObj, true);
         if (cached) return cached;
-        const fallback = await caches.match('/index.html', { ignoreVary: true });
+        const fallback = await caches.match('/index.html', { ignoreVary: true }) || await caches.match('/', { ignoreVary: true });
         if (fallback) return makeCleanResponse(fallback);
         return new Response('Offline', { status: 503, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
+
+  // Same-origin Vite hashed assets (/assets/style-*.css, /assets/manifest-*.json, etc.): Cache-first for instant offline parity
+  if (sameOrigin && urlObj.pathname.startsWith('/assets/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(APP_SHELL_CACHE);
+      const cached = await cache.match(request, { ignoreVary: true }) || await cache.match(urlObj.pathname, { ignoreVary: true });
+      if (cached) return makeCleanResponse(cached);
+      if (isOfflineNavigator()) {
+        return new Response('Offline', { status: 503 });
+      }
+      try {
+        const res = await fetchWithTimeout(request, 5000);
+        if (res && res.ok) {
+          const cleanRes = await makeCleanResponse(res);
+          await cache.put(urlObj.pathname, cleanRes.clone());
+          return cleanRes;
+        }
+        return res;
+      } catch (e) {
+        return new Response('Offline', { status: 503 });
       }
     })());
     return;
@@ -458,17 +675,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (.js, .css, .svg, .png, .json): Fast Network-first with immediate cache fallback
+  // Same-origin static assets (.js, .css, .svg, .png, .json): Network-first with 4.5s timeout and immediate cache fallback
   event.respondWith((async () => {
     if (isOfflineNavigator()) {
       const cachedOff = await matchFromAllCaches(request, urlObj, true);
       if (cachedOff) return cachedOff;
     }
     try {
-      const res = await fetchWithTimeout(request, 2500);
+      const res = await fetchWithTimeout(request, 4500);
       if (res && res.ok) {
         const copy = res.clone();
-        caches.open(APP_SHELL_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+        caches.open(APP_SHELL_CACHE).then((cache) => cache.put(urlObj.pathname, copy)).catch(() => {});
         return res;
       }
       const cachedBad = await matchFromAllCaches(request, urlObj, true);

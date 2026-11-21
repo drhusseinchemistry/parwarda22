@@ -60,7 +60,34 @@ export default defineConfig(() => {
               }
             }
           });
-          console.log('✓ Successfully copied all root scripts and static assets to dist/');
+
+          // Inject Vite-hashed /assets/* filenames into dist/sw.js so SW install precaches them immediately
+          const distAssetsDir = path.resolve(distDir, 'assets');
+          const builtAssets: string[] = [];
+          if (fs.existsSync(distAssetsDir)) {
+            try {
+              fs.readdirSync(distAssetsDir, { withFileTypes: true }).forEach(entry => {
+                if (entry.isFile() && /\.(css|js|svg|png|json|ico|woff|woff2)$/i.test(entry.name)) {
+                  builtAssets.push('/assets/' + entry.name);
+                }
+              });
+            } catch (e) {}
+          }
+          const distSwPath = path.resolve(distDir, 'sw.js');
+          if (fs.existsSync(distSwPath)) {
+            try {
+              const swCode = fs.readFileSync(distSwPath, 'utf8');
+              const updatedSw = swCode.replace(
+                'const BUILT_ASSETS = [];',
+                `const BUILT_ASSETS = ${JSON.stringify(builtAssets)};`
+              );
+              fs.writeFileSync(distSwPath, updatedSw, 'utf8');
+            } catch (e) {
+              console.warn('Could not inject BUILT_ASSETS into dist/sw.js:', e);
+            }
+          }
+
+          console.log(`✓ Successfully copied all root scripts and static assets to dist/ (${builtAssets.length} Vite assets registered in sw.js)`);
         }
       }
     ],

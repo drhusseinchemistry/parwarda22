@@ -10,12 +10,12 @@
     const POST_AUTH_FLAG_KEY = 'tp_pwa_post_auth_guide';
     const PWA_INSTALLED_KEY = 'tp_pwa_installed';
     const OFFLINE_INDEX_KEY = 'tp_offline_stage_index_v1';
-    const OFFLINE_SHELL_KEY = 'tp_offline_app_shell_v4';
+    const OFFLINE_SHELL_KEY = 'tp_offline_app_shell_v5';
     const OFFLINE_DATA_PREFIX = 'tp_offline_stage_data_';
     const OFFLINE_CF_CACHE_KEY = 'tp_offline_cf_lessons_v1';
     const OFFLINE_FILES_CACHE = 'tp-offline-stage-files-v1';
     const OFFLINE_BLOBS_CACHE = 'tp-offline-blobs-v1';
-    const APP_SHELL_CACHE_NAME = 'tp-app-shell-v4';
+    const APP_SHELL_CACHE_NAME = 'tp-app-shell-v5';
 
     let deferredPrompt = global.__tpDeferredInstallPrompt || null;
     let swRegistration = null;
@@ -23,6 +23,7 @@
     let isDownloadingStage = false;
     let lastShownStageModalKey = null;
     let pendingSettingsOfflinePrompt = null;
+    let activeShellWarmPromise = null;
     let selectedInstallTab = (function () {
         const ua = (navigator.userAgent || '').toLowerCase();
         if (/iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
@@ -546,7 +547,18 @@
             if (typeof reg.update === 'function') {
                 reg.update().catch(() => {});
             }
+            if (reg.active) {
+                try { reg.active.postMessage({ type: 'WARM_START_PAGE' }); } catch (e) {}
+            }
         }).catch(() => {});
+
+        try {
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (typeof navigator !== 'undefined' && navigator.onLine !== false) {
+                    setTimeout(() => autoDownloadStartPageForOffline(true), 250);
+                }
+            });
+        } catch (e) {}
     }
 
     function updateOfflineIndicator() {
@@ -1322,154 +1334,265 @@
         return savedCount;
     }
 
-    async function ensureAppShellCached(onProgress) {
-        if (!('caches' in window)) return 0;
-        const shellUrls = [
-            '/', '/index.html', '/grade.html', '/login.html', '/register.html',
-            '/university.html', '/teacher-dashboard.html', '/admin-panel.html', '/admin.html',
-            '/posts.html', '/book.html', '/calculated.html',
-            '/board.html', '/chat.html', '/pol.html', '/quiz.html', '/quiz-chapters.html', '/pending.html',
-            '/pola-10.html', '/pola-11.html', '/pola-12.html',
-            '/pola-10-quiz.html', '/pola-11-quiz.html', '/pola-12-quiz.html',
-            '/wena.html', '/videos.html', '/videos-teachers.html',
-            '/style.css', '/board.css', '/chat.css', '/posts.css', '/quiz.css',
-            '/quiz-style.css', '/style_calculate.css', '/wenastyle.css', '/videos.css',
-            '/user-key-bridge.js', '/cloudflare-db.js', '/translations.js', '/university-catalog.js',
-            '/educational-data.js', '/avatar-presets.js', '/cloudflare-lessons.js',
-            '/google-drive-integration.js', '/auth-guard.js', '/main-script.js',
-            '/index-script.js', '/grade.js', '/university.js', '/teacher-dashboard.js',
-            '/admin-panel-script.js', '/multi-lang-study-studio.js', '/ai-multi-media-helper.js',
-            '/slide-template-engine.js', '/login-script.js', '/register-script.js',
-            '/posts-script.js', '/book.js', '/board.js', '/chat-script.js', '/pol-script.js',
-            '/quiz-script.js', '/quiz-chapters-script.js', '/pending-script.js',
-            '/script_calculated.js', '/script.js', '/app.js', '/videos-script.js',
-            '/broadcast-receiver.js', '/pwa-offline-manager.js',
-            '/manifest.json', '/ai-template.json',
-            '/icon.svg', '/icon-logo.svg', '/icon-192.png', '/icon-512.png',
-            '/icon-maskable-512.png', '/apple-touch-icon.png'
-        ];
-        const googleFontCssUrls = [
-            'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Noto+Sans+Syriac:wght@400;700&display=swap',
-            'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap',
-            'https://fonts.googleapis.com/css2?family=Noto+Sans+Syriac:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap',
-            'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap',
-            'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap'
-        ];
-        const cdnAssets = [
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-solid-900.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-regular-400.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-brands-400.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2',
-            'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/fabric.js/4.3.1/fabric.min.js',
-            'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js',
-            'https://cdn.jsdelivr.net/npm/@panzoom/panzoom/dist/panzoom.min.js'
-        ];
-
-        const totalPlanned = shellUrls.length + googleFontCssUrls.length + cdnAssets.length;
-        let doneCount = 0;
-        let savedAssets = 0;
-        const discoveredFontUrls = new Set();
-
-        const reportStep = () => {
-            doneCount++;
-            if (typeof onProgress === 'function') {
-                onProgress(doneCount, totalPlanned + discoveredFontUrls.size);
-            }
-        };
-
+    function collectPageAssetUrlsFromDoc() {
+        const urls = new Set();
         try {
-            const cache = await caches.open(APP_SHELL_CACHE_NAME);
-            const batchSize = 8;
-            for (let i = 0; i < shellUrls.length; i += batchSize) {
-                const slice = shellUrls.slice(i, i + batchSize);
-                await Promise.all(slice.map(async (u) => {
-                    try {
-                        const r = await fetch(u, { cache: 'no-cache' });
-                        if (r && r.ok) {
-                            let putRes = r;
-                            if (r.redirected) {
-                                const buf = await r.arrayBuffer();
-                                putRes = new Response(buf, {
-                                    status: r.status,
-                                    statusText: r.statusText,
-                                    headers: new Headers(r.headers)
-                                });
-                            }
-                            await cache.put(u, putRes);
-                            savedAssets++;
-                        }
-                    } catch (e) {}
-                    reportStep();
-                }));
-            }
+            const origin = window.location.origin;
+            document.querySelectorAll('link[rel="stylesheet"][href], link[rel="manifest"][href], link[rel="icon"][href], link[rel="apple-touch-icon"][href], script[src]').forEach((el) => {
+                const raw = el.getAttribute('href') || el.getAttribute('src') || '';
+                if (!raw || raw.startsWith('data:') || raw.startsWith('blob:') || raw.startsWith('javascript:')) return;
+                try {
+                    const parsed = new URL(raw, window.location.href);
+                    if (parsed.origin === origin) {
+                        if (parsed.pathname.startsWith('/assets/aistudio/')) return;
+                        urls.add(parsed.pathname + parsed.search);
+                    }
+                } catch (e) {}
+            });
+        } catch (e) {}
+        return Array.from(urls);
+    }
 
-            const mediaCache = await caches.open(OFFLINE_FILES_CACHE);
-            const allCdn = cdnAssets.concat(googleFontCssUrls);
-            for (let i = 0; i < allCdn.length; i += 6) {
-                const slice = allCdn.slice(i, i + 6);
-                await Promise.all(slice.map(async (u) => {
-                    try {
-                        let r = await fetch(u, { mode: 'cors', credentials: 'omit' });
-                        if (r && r.ok && (u.includes('fonts.googleapis.com') || u.endsWith('.css'))) {
+    function collectAssetUrlsFromHtmlText(htmlText) {
+        const urls = new Set();
+        if (!htmlText) return [];
+        const origin = window.location.origin;
+        const attrRegex = /<(?:link|script)\b[^>]*\b(?:href|src)=["']([^"'#]+)["']/gi;
+        let match;
+        while ((match = attrRegex.exec(htmlText)) !== null) {
+            const raw = (match[1] || '').trim();
+            if (!raw || raw.startsWith('data:') || raw.startsWith('blob:') || raw.startsWith('javascript:')) continue;
+            try {
+                const parsed = new URL(raw, origin + '/');
+                if (parsed.origin === origin && !parsed.pathname.startsWith('/assets/aistudio/') && !isVideoAssetOrUrl(parsed.href)) {
+                    urls.add(parsed.pathname + parsed.search);
+                }
+            } catch (e) {}
+        }
+        return Array.from(urls);
+    }
+
+    function ensureAppShellCached(onProgress) {
+        if (!('caches' in window)) return Promise.resolve(0);
+        if (activeShellWarmPromise) return activeShellWarmPromise;
+
+        activeShellWarmPromise = (async () => {
+            const startCriticalUrls = [
+                '/', '/index.html', '/style.css',
+                '/user-key-bridge.js', '/cloudflare-db.js', '/translations.js', '/university-catalog.js',
+                '/educational-data.js', '/avatar-presets.js', '/cloudflare-lessons.js',
+                '/google-drive-integration.js', '/auth-guard.js', '/main-script.js',
+                '/index-script.js', '/broadcast-receiver.js', '/pwa-offline-manager.js',
+                '/manifest.json', '/icon.svg', '/icon-logo.svg', '/icon-192.png',
+                '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'
+            ];
+            const otherShellUrls = [
+                '/grade.html', '/login.html', '/register.html',
+                '/university.html', '/teacher-dashboard.html', '/admin-panel.html', '/admin.html',
+                '/posts.html', '/book.html', '/calculated.html',
+                '/board.html', '/chat.html', '/pol.html', '/quiz.html', '/quiz-chapters.html', '/pending.html',
+                '/pola-10.html', '/pola-11.html', '/pola-12.html',
+                '/pola-10-quiz.html', '/pola-11-quiz.html', '/pola-12-quiz.html',
+                '/wena.html', '/videos.html', '/videos-teachers.html',
+                '/board.css', '/chat.css', '/posts.css', '/quiz.css',
+                '/quiz-style.css', '/style_calculate.css', '/wenastyle.css', '/videos.css',
+                '/grade.js', '/university.js', '/teacher-dashboard.js',
+                '/admin-panel-script.js', '/multi-lang-study-studio.js', '/ai-multi-media-helper.js',
+                '/slide-template-engine.js', '/login-script.js', '/register-script.js',
+                '/posts-script.js', '/book.js', '/board.js', '/chat-script.js', '/pol-script.js',
+                '/quiz-script.js', '/quiz-chapters-script.js', '/pending-script.js',
+                '/script_calculated.js', '/script.js', '/app.js', '/videos-script.js',
+                '/ai-template.json'
+            ];
+            const googleFontCssUrls = [
+                'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&family=Noto+Sans+Syriac:wght@400;700&display=swap',
+                'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;700&display=swap',
+                'https://fonts.googleapis.com/css2?family=Noto+Sans+Syriac:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap',
+                'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap',
+                'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap'
+            ];
+            const cdnAssets = [
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-solid-900.woff2',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-regular-400.woff2',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/webfonts/fa-brands-400.woff2',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-regular-400.woff2',
+                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-brands-400.woff2',
+                'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/fabric.js/4.3.1/fabric.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js',
+                'https://cdn.jsdelivr.net/npm/@panzoom/panzoom/dist/panzoom.min.js'
+            ];
+
+            const domUrls = collectPageAssetUrlsFromDoc();
+            const prioritySet = new Set(startCriticalUrls.concat(domUrls));
+            const dynamicDiscovered = new Set();
+            const fullUrlSet = new Set(Array.from(prioritySet).concat(otherShellUrls));
+
+            let doneCount = 0;
+            let savedAssets = 0;
+            const discoveredFontUrls = new Set();
+
+            const reportStep = () => {
+                doneCount++;
+                if (typeof onProgress === 'function') {
+                    const planned = fullUrlSet.size + dynamicDiscovered.size + googleFontCssUrls.length + cdnAssets.length + discoveredFontUrls.size;
+                    onProgress(Math.min(doneCount, planned), planned);
+                }
+            };
+
+            const cleanFetchAndPut = async (cache, u) => {
+                try {
+                    const r = await fetch(u, { cache: 'no-cache' });
+                    if (r && r.ok) {
+                        let putRes = r;
+                        if (r.redirected) {
+                            const buf = await r.arrayBuffer();
+                            putRes = new Response(buf, {
+                                status: r.status,
+                                statusText: r.statusText,
+                                headers: new Headers(r.headers)
+                            });
+                        }
+                        if (u.endsWith('.html') || u === '/') {
                             try {
-                                const cssText = await r.clone().text();
-                                const matches = cssText.match(/url\((['"]?)([^)'"]+)\1\)/g) || [];
-                                matches.forEach(m => {
-                                    const inner = m.replace(/^url\((['"]?)/, '').replace(/(['"]?)\)$/, '').trim();
-                                    if (!inner || inner.startsWith('data:')) return;
-                                    try {
-                                        const absUrl = new URL(inner, u).href;
-                                        discoveredFontUrls.add(absUrl);
-                                    } catch (urlErr) {}
+                                const htmlText = await putRes.clone().text();
+                                collectAssetUrlsFromHtmlText(htmlText).forEach((discoveredUrl) => {
+                                    if (!fullUrlSet.has(discoveredUrl)) {
+                                        dynamicDiscovered.add(discoveredUrl);
+                                    }
                                 });
-                            } catch (readErr) {}
+                            } catch (readHtmlErr) {}
                         }
-                        if (!r || (!r.ok && r.type !== 'opaque')) {
-                            r = await fetch(u, { mode: 'no-cors', credentials: 'omit' });
+                        if (u === '/' || u === '/index.html') {
+                            await cache.put('/', putRes.clone());
+                            await cache.put('/index.html', putRes);
+                        } else {
+                            await cache.put(u, putRes);
                         }
-                        if (r && (r.ok || r.type === 'opaque')) {
-                            await mediaCache.put(u, r);
-                            savedAssets++;
-                        }
-                    } catch (e) {}
-                    reportStep();
-                }));
-            }
-
-            // Cache all font binaries referenced inside Google Fonts & FontAwesome CSS
-            const fontArr = Array.from(discoveredFontUrls);
-            for (let i = 0; i < fontArr.length; i += 6) {
-                const slice = fontArr.slice(i, i + 6);
-                await Promise.all(slice.map(async (fu) => {
-                    try {
-                        let r = await fetch(fu, { mode: 'cors', credentials: 'omit' });
-                        if (!r || (!r.ok && r.type !== 'opaque')) {
-                            r = await fetch(fu, { mode: 'no-cors', credentials: 'omit' });
-                        }
-                        if (r && (r.ok || r.type === 'opaque')) {
-                            await mediaCache.put(fu, r);
-                            savedAssets++;
-                        }
-                    } catch (e) {}
-                    reportStep();
-                }));
-            }
+                        savedAssets++;
+                    }
+                } catch (e) {}
+                reportStep();
+            };
 
             try {
-                localStorage.setItem(OFFLINE_SHELL_KEY, JSON.stringify({
-                    version: 'v4',
-                    cachedAt: Date.now(),
-                    assetCount: savedAssets,
-                    fontCount: fontArr.length
-                }));
+                const cache = await caches.open(APP_SHELL_CACHE_NAME);
+                const priorityList = Array.from(prioritySet);
+                const batchSize = 8;
+
+                // 1. Download start-page HTML + active Vite /assets/* + core scripts immediately
+                for (let i = 0; i < priorityList.length; i += batchSize) {
+                    const slice = priorityList.slice(i, i + batchSize);
+                    await Promise.all(slice.map((u) => cleanFetchAndPut(cache, u)));
+                }
+
+                // 2. Download any Vite-hashed CSS/manifest/icons discovered from fetched HTML
+                const discoveredArr = Array.from(dynamicDiscovered);
+                for (let i = 0; i < discoveredArr.length; i += batchSize) {
+                    const slice = discoveredArr.slice(i, i + batchSize);
+                    await Promise.all(slice.map((u) => cleanFetchAndPut(cache, u)));
+                }
+
+                // 3. Download remaining app shell pages & scripts
+                const remainingList = otherShellUrls.filter((u) => !prioritySet.has(u) && !dynamicDiscovered.has(u));
+                for (let i = 0; i < remainingList.length; i += batchSize) {
+                    const slice = remainingList.slice(i, i + batchSize);
+                    await Promise.all(slice.map((u) => cleanFetchAndPut(cache, u)));
+                }
+
+                // Download any new assets discovered in step 3
+                const lateDiscovered = Array.from(dynamicDiscovered).filter((u) => !discoveredArr.includes(u) && !prioritySet.has(u));
+                for (let i = 0; i < lateDiscovered.length; i += batchSize) {
+                    const slice = lateDiscovered.slice(i, i + batchSize);
+                    await Promise.all(slice.map((u) => cleanFetchAndPut(cache, u)));
+                }
+
+                const mediaCache = await caches.open(OFFLINE_FILES_CACHE);
+                const allCdn = cdnAssets.concat(googleFontCssUrls);
+                for (let i = 0; i < allCdn.length; i += 6) {
+                    const slice = allCdn.slice(i, i + 6);
+                    await Promise.all(slice.map(async (u) => {
+                        try {
+                            let r = await fetch(u, { mode: 'cors', credentials: 'omit' });
+                            if (r && r.ok && (u.includes('fonts.googleapis.com') || u.endsWith('.css'))) {
+                                try {
+                                    const cssText = await r.clone().text();
+                                    const matches = cssText.match(/url\((['"]?)([^)'"]+)\1\)/g) || [];
+                                    matches.forEach(m => {
+                                        const inner = m.replace(/^url\((['"]?)/, '').replace(/(['"]?)\)$/, '').trim();
+                                        if (!inner || inner.startsWith('data:')) return;
+                                        try {
+                                            const absUrl = new URL(inner, u).href;
+                                            discoveredFontUrls.add(absUrl);
+                                        } catch (urlErr) {}
+                                    });
+                                } catch (readErr) {}
+                            }
+                            if (!r || (!r.ok && r.type !== 'opaque')) {
+                                r = await fetch(u, { mode: 'no-cors', credentials: 'omit' });
+                            }
+                            if (r && (r.ok || r.type === 'opaque')) {
+                                await mediaCache.put(u, r);
+                                savedAssets++;
+                            }
+                        } catch (e) {}
+                        reportStep();
+                    }));
+                }
+
+                // Cache all font binaries referenced inside Google Fonts & FontAwesome CSS
+                const fontArr = Array.from(discoveredFontUrls);
+                for (let i = 0; i < fontArr.length; i += 6) {
+                    const slice = fontArr.slice(i, i + 6);
+                    await Promise.all(slice.map(async (fu) => {
+                        try {
+                            let r = await fetch(fu, { mode: 'cors', credentials: 'omit' });
+                            if (!r || (!r.ok && r.type !== 'opaque')) {
+                                r = await fetch(fu, { mode: 'no-cors', credentials: 'omit' });
+                            }
+                            if (r && (r.ok || r.type === 'opaque')) {
+                                await mediaCache.put(fu, r);
+                                savedAssets++;
+                            }
+                        } catch (e) {}
+                        reportStep();
+                    }));
+                }
+
+                // Cache current user profile avatar URL if it is a remote image
+                try {
+                    const rawProfile = localStorage.getItem('parwarda_cf_user') || localStorage.getItem('app_user_profile');
+                    if (rawProfile) {
+                        const prof = JSON.parse(rawProfile);
+                        const avatarUrl = prof && (prof.avatar || prof.photoURL || prof.avatarUrl);
+                        if (avatarUrl && typeof avatarUrl === 'string' && /^https?:\/\//i.test(avatarUrl) && !isVideoAssetOrUrl(avatarUrl)) {
+                            const avRes = await fetch(avatarUrl, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(avatarUrl, { mode: 'no-cors', credentials: 'omit' })).catch(() => null);
+                            if (avRes && (avRes.ok || avRes.type === 'opaque')) {
+                                await mediaCache.put(avatarUrl, avRes);
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    localStorage.setItem(OFFLINE_SHELL_KEY, JSON.stringify({
+                        version: 'v5',
+                        cachedAt: Date.now(),
+                        assetCount: savedAssets,
+                        fontCount: fontArr.length,
+                        discoveredCount: dynamicDiscovered.size
+                    }));
+                } catch (e) {}
             } catch (e) {}
-        } catch (e) {}
-        return savedAssets;
+            return savedAssets;
+        })().finally(() => {
+            activeShellWarmPromise = null;
+        });
+
+        return activeShellWarmPromise;
     }
 
     function isAppShellFullyCached() {
@@ -1477,10 +1600,29 @@
             const raw = localStorage.getItem(OFFLINE_SHELL_KEY);
             if (!raw) return false;
             const parsed = JSON.parse(raw);
-            return !!(parsed && parsed.version === 'v4' && Number(parsed.assetCount) >= 20);
+            return !!(parsed && parsed.version === 'v5' && Number(parsed.assetCount) >= 20);
         } catch (e) {
             return false;
         }
+    }
+
+    async function autoDownloadStartPageForOffline(forceRefresh = false) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        if (!('caches' in window)) return;
+        try {
+            if (!forceRefresh && isAppShellFullyCached()) {
+                const shellCache = await caches.open(APP_SHELL_CACHE_NAME);
+                const pageAssets = collectPageAssetUrlsFromDoc();
+                const required = ['/', '/index.html', '/index-script.js'].concat(pageAssets);
+                const matches = await Promise.all(
+                    required.map((u) => shellCache.match(u, { ignoreVary: true }))
+                );
+                if (matches.every(Boolean)) {
+                    return;
+                }
+            }
+            await ensureAppShellCached();
+        } catch (e) {}
     }
 
     function buildStageContextForSpec(pola, optBranch, optDeptId, optStage) {
@@ -2385,6 +2527,7 @@
     window.addEventListener('online', () => {
         updateOfflineIndicator();
         evaluateGradeStagePrompt();
+        autoDownloadStartPageForOffline(false);
     });
     window.addEventListener('offline', () => {
         updateOfflineIndicator();
@@ -2447,6 +2590,7 @@
         registerServiceWorker();
         updateOfflineIndicator();
         updateFloatingInstallButton();
+        autoDownloadStartPageForOffline(false);
 
         const isGradePage = (window.location.pathname || '').toLowerCase().endsWith('grade.html');
         if (isGradePage) {
