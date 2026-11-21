@@ -1259,7 +1259,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 adminPendingQueue.innerHTML = pendingPosts.map(p => `
                     <div class="pending-review-item" data-id="${escapeHtml(p.id)}">
-                        <div style="flex:1; min-width:210px;">
+                        <div style="flex:1; min-width:0;">
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
                                 <strong>${escapeHtml(p.title)}</strong>
                                 <span style="font-size:0.72rem; background:rgba(139,92,246,0.14); color:#7c3aed; padding:2px 8px; border-radius:999px; font-weight:700;">${escapeHtml(getLangBadgeLabel(p.lang))}</span>

@@ -208,6 +208,13 @@
             text-align: start;
         }
         @media (max-width: 600px) {
+            .dashboard-container {
+                padding: 10px 8px 26px;
+            }
+            .form-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
             .teacher-badge-action {
                 width: 100%;
             }
@@ -216,7 +223,7 @@
                 justify-content: center;
             }
             .tab-pane {
-                padding: 16px 14px;
+                padding: 14px 11px;
             }
         }
         .submission-card {
@@ -1156,10 +1163,10 @@
                     </div>
                 </div>
                 <div class="form-actions" style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap;">
-                    <button type="button" id="td-quiz-manual-translate-btn" class="btn-save" style="flex:1; min-width:210px; padding:12px; background:linear-gradient(135deg,#0ea5e9,#7c3aed); border:none;">
+                    <button type="button" id="td-quiz-manual-translate-btn" class="btn-save" style="flex:1 1 200px; min-width:0; padding:12px; background:linear-gradient(135deg,#0ea5e9,#7c3aed); border:none;">
                         <i class="fas fa-language"></i> <span data-translate-key="td_translate_review_btn">وەرگێران بۆ زمانێن دی و پێداچوون</span>
                     </button>
-                    <button type="submit" class="btn-save" style="flex:1; min-width:210px; padding:12px;">
+                    <button type="submit" class="btn-save" style="flex:1 1 200px; min-width:0; padding:12px;">
                         <i class="fas fa-check"></i> <span data-translate-key="td_quiz_submit">تۆمارکرن و ناردن بۆ پەسەندکرنێ</span>
                     </button>
                 </div>
@@ -1304,10 +1311,10 @@
                     <input type="text" id="fc-hint" data-translate-placeholder="td_fc_hint_ph" placeholder="...">
                 </div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
-                    <button type="button" id="td-fc-manual-translate-btn" class="btn-save" style="flex:1; min-width:210px; padding:11px; background:linear-gradient(135deg,#0ea5e9,#7c3aed); border:none;">
+                    <button type="button" id="td-fc-manual-translate-btn" class="btn-save" style="flex:1 1 200px; min-width:0; padding:11px; background:linear-gradient(135deg,#0ea5e9,#7c3aed); border:none;">
                         <i class="fas fa-language"></i> <span data-translate-key="td_translate_review_btn">وەرگێران بۆ زمانێن دی و پێداچوون</span>
                     </button>
-                    <button type="submit" class="btn-save" style="flex:1; min-width:210px; padding:11px;">
+                    <button type="submit" class="btn-save" style="flex:1 1 200px; min-width:0; padding:11px;">
                         <i class="fas fa-plus-circle"></i> <span data-translate-key="td_fc_submit">زێدەکرنا فلاش کارتا تاک</span>
                     </button>
                 </div>
@@ -1378,9 +1385,9 @@
             <div id="gdrive-files-manager" style="display:none;">
                 <!-- Toolbar: Search, Filters, Quick Upload -->
                 <div style="background:var(--surface-color); border:1px solid var(--border-color); border-radius:12px; padding:14px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;">
-                    <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:240px;">
+                    <div style="display:flex; align-items:center; gap:8px; flex:1 1 200px; min-width:0;">
                         <i class="fas fa-search" style="color:var(--secondary-text);"></i>
-                        <input type="text" id="gdrive-search-input" data-translate-placeholder="td_gd_search_ph" placeholder="..." style="flex:1; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:transparent; color:var(--primary-text); font-family:inherit; font-size:0.88rem;">
+                        <input type="text" id="gdrive-search-input" data-translate-placeholder="td_gd_search_ph" placeholder="..." style="flex:1; min-width:0; width:100%; padding:8px 12px; border-radius:8px; border:1px solid var(--border-color); background:transparent; color:var(--primary-text); font-family:inherit; font-size:0.88rem;">
                     </div>
                     
                     <div style="display:flex; gap:6px; flex-wrap:wrap;">

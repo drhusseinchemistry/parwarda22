@@ -4441,6 +4441,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (type === 'mcq' && Array.isArray(q.options) && q.options.length > 0) {
                 const corrIdx = typeof q.correctIndex === 'number' ? q.correctIndex : (Number.isInteger(Number(q.correctIndex)) ? Number(q.correctIndex) : 0);
                 const answered = st.selectedIdx !== undefined && st.selectedIdx !== null;
+                const cleanOptDisplay = (txt) => String(txt || '').trim().replace(/\s+([.!?؟،])$/u, '$1');
                 const optsHtml = q.options.map((opt, oIdx) => {
                     let cls = 'ai-q-opt';
                     if (answered || st.revealed) {
@@ -4448,11 +4449,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         else if (answered && oIdx === st.selectedIdx) cls += ' wrong';
                     }
                     const letter = ['A', 'B', 'C', 'D', 'E'][oIdx] || String(oIdx + 1);
-                    return `<button type="button" class="${cls}" data-q-action="mcq" data-msg="${msgIndex}" data-pack="${packIdx}" data-q="${qIdx}" data-opt="${oIdx}"><span style="font-weight:800; opacity:0.8;">${letter}.</span> <span>${formatInlineRichText(opt)}</span></button>`;
+                    return `<button type="button" class="${cls}" data-q-action="mcq" data-msg="${msgIndex}" data-pack="${packIdx}" data-q="${qIdx}" data-opt="${oIdx}"><span class="ai-q-opt-letter" dir="ltr">${letter}.</span><span class="ai-q-opt-text" dir="auto">${formatInlineRichText(cleanOptDisplay(opt))}</span></button>`;
                 }).join('');
 
                 const answerBox = (answered || st.revealed)
-                    ? `<div class="ai-q-answer-box"><strong>${answered && st.selectedIdx === corrIdx ? escapeHtml(askUi('correctTag')) : escapeHtml(askUi('wrongTag'))}</strong> ${formatInlineRichText(q.options[corrIdx] || q.answer || '')}${explanationHtml}</div>`
+                    ? `<div class="ai-q-answer-box"><strong>${answered && st.selectedIdx === corrIdx ? escapeHtml(askUi('correctTag')) : escapeHtml(askUi('wrongTag'))}</strong> ${formatInlineRichText(cleanOptDisplay(q.options[corrIdx] || q.answer || ''))}${explanationHtml}</div>`
                     : `<button type="button" class="ai-q-reveal-btn" data-q-action="toggle" data-msg="${msgIndex}" data-pack="${packIdx}" data-q="${qIdx}"><i class="fas fa-eye"></i> ${escapeHtml(askUi('showAnswer'))}</button>`;
                 bodyHtml = `<div class="ai-q-opts">${optsHtml}</div>${answerBox}`;
             } else if (type === 'true_false') {

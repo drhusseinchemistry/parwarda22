@@ -43,7 +43,7 @@
             <div class="posts-hero-icon">
                 <i class="fas fa-newspaper"></i>
             </div>
-            <div style="flex:1; min-width:190px;">
+            <div style="flex:1; min-width:0;">
                 <h1 id="posts-hero-title">پۆستێن گشتی و گفتوگۆیا قوتابییان</h1>
                 <p id="posts-hero-subtitle">نڤیسینێن قوتابییان بێ وێنە دهێنە پێداچوون • کۆمێنت و شێرکرن بۆ هەمیا ڤەکرینە</p>
             </div>
@@ -102,7 +102,7 @@
                     <i class="fas fa-user-clock"></i> <span id="filter-mine-label">پۆستێن من</span> (<span id="count-my-posts">0</span>)
                 </button>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                 <button type="button" id="posts-open-composer-btn" class="posts-btn-primary" style="padding:8px 14px; font-size:0.84rem;" title="نڤیسینا پۆستەکێ نوو">
                     <i class="fas fa-plus"></i> <span id="posts-new-post-label">پۆستەکێ نوو</span>
                 </button>
@@ -282,7 +282,7 @@
         </div>
     </div>
 
-    <div id="app-toast-container" style="position:fixed; bottom:20px; left:20px; z-index:999999; display:flex; flex-direction:column; gap:8px;"></div>
+    <div id="app-toast-container" class="app-toast-container"></div>
 
     <script src="cloudflare-db.js"></script>
     <script src="translations.js"></script>

@@ -2009,7 +2009,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'teacher-action-toast';
-            toast.style.cssText = 'position:fixed; bottom:25px; left:50%; transform:translateX(-50%); z-index:99999; min-width:320px; max-width:90%; padding:16px 22px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:inherit; text-align:start; transition:all 0.3s ease; display:flex; align-items:center; gap:14px;';
+            toast.style.cssText = 'position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:99999; width:calc(100vw - 24px); max-width:440px; min-width:0; box-sizing:border-box; padding:14px 16px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:inherit; text-align:start; transition:all 0.3s ease; display:flex; align-items:center; gap:12px;';
             document.body.appendChild(toast);
         }
         toast.style.direction = document.documentElement.dir || 'rtl';
