@@ -779,6 +779,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const customSectionColorGrid = document.getElementById('custom-section-color-grid');
     const saveCustomSectionLabel = document.getElementById('save-custom-section-label');
 
+    const askAiToolsToggleBtn = document.getElementById('ask-ai-tools-toggle-btn');
+    const askAiToolsDrawer = document.getElementById('ask-ai-tools-drawer');
+    const askAiToolsChevron = document.getElementById('ask-ai-tools-chevron');
     const askAiContextLabel = document.getElementById('ask-ai-context-label');
     const askAiStarterChips = document.getElementById('ask-ai-starter-chips');
     const askAiMessagesEl = document.getElementById('ask-ai-messages');
@@ -2812,20 +2815,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="fas fa-code" style="font-size:2.2rem; opacity:0.45; margin-bottom:8px; color:#0284c7;"></i>
                     <p style="margin:0 0 12px;">${escapeHtml(gt('noHtmlSection'))}</p>
                     <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="ai-explain-empty-gen-btn" class="btn-action-primary">
-                            <i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(gt('explainAiAction'))}
-                        </button>
                         <button type="button" id="ai-explain-jump-ask-btn" class="btn-action-secondary">
                             <i class="fas fa-robot"></i> ${escapeHtml(gt('askAiAction'))}
                         </button>
                     </div>
                 </div>
             `;
-            const genOpenBtn = document.getElementById('ai-explain-empty-gen-btn');
-            if (genOpenBtn) genOpenBtn.addEventListener('click', () => {
-                if (aiExplainGenBox) aiExplainGenBox.style.display = 'block';
-                if (aiExplainTopicInput) aiExplainTopicInput.focus();
-            });
             const jumpBtn = document.getElementById('ai-explain-jump-ask-btn');
             if (jumpBtn) jumpBtn.addEventListener('click', () => switchSubjectTab('ask-ai'));
             return;
@@ -3062,20 +3057,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="fas fa-clone" style="font-size:2.3rem; opacity:0.45; margin-bottom:10px;"></i>
                     <p style="margin:0 0 12px;">${escapeHtml(gt('noFcSection'))}</p>
                     <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="fc-empty-gen-ai-btn" class="btn-action-primary">
-                            <i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(gt('genFcAction'))}
-                        </button>
                         <button type="button" id="fc-empty-ask-ai-btn" class="btn-action-secondary">
                             <i class="fas fa-robot"></i> ${escapeHtml(gt('askAiAction'))}
                         </button>
                     </div>
                 </div>
             `;
-            const emptyGenBtn = document.getElementById('fc-empty-gen-ai-btn');
-            if (emptyGenBtn) emptyGenBtn.addEventListener('click', () => {
-                if (fcStudentAiBox) fcStudentAiBox.style.display = 'block';
-                if (fcStudentAiTopic) fcStudentAiTopic.focus();
-            });
             const emptyAiBtn = document.getElementById('fc-empty-ask-ai-btn');
             if (emptyAiBtn) emptyAiBtn.addEventListener('click', () => switchSubjectTab('ask-ai'));
             return;
@@ -3522,20 +3509,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="fas fa-question-circle" style="font-size:2.2rem; opacity:0.45; margin-bottom:8px;"></i>
                     <p style="margin:0 0 12px;">${escapeHtml(gt('noQuizSection'))}</p>
                     <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="quiz-empty-gen-ai-btn" class="btn-action-primary">
-                            <i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(gt('genQuizAction'))}
-                        </button>
                         <button type="button" id="quiz-empty-ask-ai-btn" class="btn-action-secondary">
                             <i class="fas fa-robot"></i> ${escapeHtml(gt('askAiAction'))}
                         </button>
                     </div>
                 </div>
             `;
-            const genBtn = document.getElementById('quiz-empty-gen-ai-btn');
-            if (genBtn) genBtn.addEventListener('click', () => {
-                if (quizStudentAiBox) quizStudentAiBox.style.display = 'block';
-                if (quizStudentAiTopic) quizStudentAiTopic.focus();
-            });
             const b = document.getElementById('quiz-empty-ask-ai-btn');
             if (b) b.addEventListener('click', () => switchSubjectTab('ask-ai'));
             return;
@@ -3887,20 +3866,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="fas fa-book-open" style="font-size:2.2rem; opacity:0.45; margin-bottom:8px; color:#d97706;"></i>
                     <p style="margin:0 0 12px;">${escapeHtml(gt('noSummarySection'))}</p>
                     <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="summary-empty-ai-btn" class="btn-action-primary" style="background:linear-gradient(135deg,#d97706,#ea580c);">
-                            <i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(gt('aiSummaryBtn'))}
-                        </button>
                         <button type="button" id="summary-empty-ask-btn" class="btn-action-secondary">
                             <i class="fas fa-robot"></i> ${escapeHtml(gt('askAiAction'))}
                         </button>
                     </div>
                 </div>
             `;
-            const emptyAiBtn = document.getElementById('summary-empty-ai-btn');
-            if (emptyAiBtn) emptyAiBtn.addEventListener('click', () => {
-                if (summaryStudentAiBox) summaryStudentAiBox.style.display = 'block';
-                if (summaryStudentAiTopic) summaryStudentAiTopic.focus();
-            });
             const emptyAskBtn = document.getElementById('summary-empty-ask-btn');
             if (emptyAskBtn) emptyAskBtn.addEventListener('click', () => switchSubjectTab('ask-ai'));
             return;
@@ -6507,12 +6478,31 @@ document.addEventListener('DOMContentLoaded', function () {
             askAiStarterChips.querySelectorAll('.ai-chip-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (askAiInput) askAiInput.value = btn.textContent;
+                    setAskAiToolsOpen(false);
                     sendAskAiQuestion(btn.textContent);
                 });
             });
         }
         renderAskAiAttachmentBar();
         renderAskAiMessages();
+    }
+
+    function setAskAiToolsOpen(open) {
+        if (!askAiToolsDrawer || !askAiToolsToggleBtn) return;
+        const nextOpen = Boolean(open);
+        askAiToolsDrawer.classList.toggle('open', nextOpen);
+        askAiToolsToggleBtn.classList.toggle('active', nextOpen);
+        askAiToolsToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        if (askAiToolsChevron) {
+            askAiToolsChevron.className = nextOpen ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        }
+    }
+
+    if (askAiToolsToggleBtn && askAiToolsDrawer) {
+        askAiToolsToggleBtn.addEventListener('click', () => {
+            const isOpen = askAiToolsDrawer.classList.contains('open');
+            setAskAiToolsOpen(!isOpen);
+        });
     }
 
     async function sendAskAiQuestion(rawQuestion) {

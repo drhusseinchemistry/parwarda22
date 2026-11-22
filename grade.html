@@ -1123,6 +1123,45 @@
             background: rgba(37, 99, 235, 0.12);
         }
 
+        .ai-tools-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .ai-tools-icon-btn {
+            min-height: 36px;
+            min-width: 38px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, background 0.2s, color 0.2s;
+        }
+        .ai-tools-icon-btn:hover,
+        .ai-tools-icon-btn.active {
+            border-color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.14);
+            color: var(--blue-accent);
+        }
+        .ai-tools-drawer {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+        }
+        .ai-tools-drawer.open {
+            display: flex;
+        }
         .ai-starter-chips {
             display: flex;
             flex-wrap: wrap;
@@ -2242,7 +2281,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                     <span style="font-size:0.86rem; color:var(--secondary-text);" data-translate-key="ai_explain_sub_desc">فایلێن HTML یێن ئینتەرئەکتیڤ و شەرحکرن ب AI</span>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="ai-explain-gen-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#0284c7,#2563eb);">
+                        <button type="button" id="ai-explain-gen-toggle-btn" class="btn-action-primary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#0284c7,#2563eb);">
                             <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="tab_ai_study">شەرحکرن ب AI</span>
                         </button>
                         <details id="cf-html-upload-details" style="display:none;">
@@ -2294,7 +2333,7 @@
                         ٠ فلاش کارت
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="fc-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 11px; font-size:0.8rem; background:linear-gradient(135deg,#4f46e5,#2563eb);">
+                        <button type="button" id="fc-student-ai-toggle-btn" class="btn-action-primary" style="display:none; min-height:36px; padding:5px 11px; font-size:0.8rem; background:linear-gradient(135deg,#4f46e5,#2563eb);">
                             <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="generate_ai_btn">ب AI چێبکە</span>
                         </button>
                         <select id="flashcard-teacher-filter" style="padding:7px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem;">
@@ -2352,7 +2391,7 @@
                         پرسیاران هەلبژێرە داکو ئەنجامێ خۆ ببینی
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="quiz-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#7c3aed,#2563eb);">
+                        <button type="button" id="quiz-student-ai-toggle-btn" class="btn-action-primary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#7c3aed,#2563eb);">
                             <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="quiz_ai_btn">پرسیار ب AI</span>
                         </button>
                         <select id="quiz-teacher-filter" style="padding:7px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem;">
@@ -2395,21 +2434,30 @@
             <!-- SECTION 6: ASK AI (بەشێ پرسیارکرن ژ AI) -->
             <div id="panel-ask-ai" class="subject-panel" style="display:none;">
                 <div class="ai-chat-shell">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                        <span id="ask-ai-context-label" style="font-size:0.86rem; color:var(--secondary-text);">
-                            هەر پرسیارەکا تە دەربارەی ڤی بابەتی هەبیت بێژە AI
-                        </span>
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <a href="index.html?openProfile=ai" id="ask-ai-profile-link" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; text-decoration:none;">
-                                <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
-                            </a>
-                            <button type="button" id="ask-ai-clear-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem;">
-                                <i class="fas fa-trash-alt"></i> <span data-translate-key="clear_btn">پاقژکرن</span>
-                            </button>
-                        </div>
+                    <div class="ai-tools-toggle-row">
+                        <button type="button" id="ask-ai-tools-toggle-btn" class="ai-tools-icon-btn" aria-expanded="false" aria-controls="ask-ai-tools-drawer" title="AI Tools">
+                            <i class="fas fa-sliders-h"></i>
+                            <i class="fas fa-chevron-down" id="ask-ai-tools-chevron" style="font-size:0.72rem; opacity:0.8;"></i>
+                        </button>
                     </div>
 
-                    <div class="ai-starter-chips" id="ask-ai-starter-chips"></div>
+                    <div id="ask-ai-tools-drawer" class="ai-tools-drawer">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <span id="ask-ai-context-label" style="font-size:0.86rem; color:var(--secondary-text);">
+                                هەر پرسیارەکا تە دەربارەی ڤی بابەتی هەبیت بێژە AI
+                            </span>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <a href="index.html?openProfile=ai" id="ask-ai-profile-link" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; text-decoration:none;">
+                                    <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
+                                </a>
+                                <button type="button" id="ask-ai-clear-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem;">
+                                    <i class="fas fa-trash-alt"></i> <span data-translate-key="clear_btn">پاقژکرن</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ai-starter-chips" id="ask-ai-starter-chips"></div>
+                    </div>
 
                     <div class="ai-chat-messages" id="ask-ai-messages"></div>
 
@@ -2437,7 +2485,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                     <span style="font-size:0.86rem; color:var(--secondary-text);" data-translate-key="summary_sub_desc">پوختە، کورتیا گرنگ و خالێن سەرەکیێن ڤی بابەتی</span>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" id="summary-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#d97706,#ea580c);">
+                        <button type="button" id="summary-student-ai-toggle-btn" class="btn-action-primary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#d97706,#ea580c);">
                             <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="ai_summary_btn">کورتکرن ب AI</span>
                         </button>
                         <button type="button" id="summary-teacher-add-toggle-btn" class="btn-action-secondary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem;">
