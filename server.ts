@@ -28,6 +28,8 @@ const FLASHCARDS_FILE = path.join(__dirname, 'flashcards.json');
 const QUIZZES_FILE = path.join(__dirname, 'quizzes.json');
 const MALZAMAS_FILE = path.join(__dirname, 'malzamas.json');
 const VIDEOS_FILE = path.join(__dirname, 'videos.json');
+const CUSTOM_SECTIONS_FILE = path.join(__dirname, 'custom-sections.json');
+const CUSTOM_SECTION_ITEMS_FILE = path.join(__dirname, 'custom-section-items.json');
 
 function readJsonStore(filePath: string): any[] {
   try {
@@ -310,6 +312,8 @@ async function startServer() {
     const normalized = legacyMap[clean] || clean;
     const supported = new Set([
       'gemini-2.5-flash',
+      'gemini-3.8-flash',
+      'gemini-3-flash-preview',
       'gemini-4-hydrogen',
       'gemini-3.1-flash-lite',
       'gemini-4-argon',
@@ -329,6 +333,8 @@ async function startServer() {
     const ordered = Array.from(
       new Set([
         primary,
+        'gemini-3.8-flash',
+        'gemini-3-flash-preview',
         'gemini-4-hydrogen',
         'gemini-3.1-flash-lite',
         'gemini-2.5-flash',
@@ -382,18 +388,30 @@ async function startServer() {
     let lastErr: any = null;
     for (let i = 0; i < candidates.length; i++) {
       const candidate = candidates[i];
-      try {
-        return await ai.models.generateContent({
-          model: candidate,
-          contents: params.contents,
-          config: params.config
-        });
-      } catch (err: any) {
-        lastErr = err;
-        const info = isRetriableModelFailure(err);
-        recordModelFailure(candidate, info, apiKey);
-        if (!info.retriable || i === candidates.length - 1) {
-          throw err;
+      let curConfig = params.config;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          return await ai.models.generateContent({
+            model: candidate,
+            contents: params.contents,
+            config: curConfig
+          });
+        } catch (err: any) {
+          lastErr = err;
+          const msg = String(err?.message || '');
+          const status = Number(err?.status || err?.code || 0);
+          if (attempt === 0 && curConfig && curConfig.thinkingConfig && (status === 400 || /thinking/i.test(msg))) {
+            const stripped = { ...curConfig };
+            delete stripped.thinkingConfig;
+            curConfig = stripped;
+            continue;
+          }
+          const info = isRetriableModelFailure(err);
+          recordModelFailure(candidate, info, apiKey);
+          if (!info.retriable || i === candidates.length - 1) {
+            throw err;
+          }
+          break;
         }
       }
     }
@@ -411,18 +429,30 @@ async function startServer() {
     let lastErr: any = null;
     for (let i = 0; i < candidates.length; i++) {
       const candidate = candidates[i];
-      try {
-        return await ai.models.generateContentStream({
-          model: candidate,
-          contents: params.contents,
-          config: params.config
-        });
-      } catch (err: any) {
-        lastErr = err;
-        const info = isRetriableModelFailure(err);
-        recordModelFailure(candidate, info, apiKey);
-        if (!info.retriable || i === candidates.length - 1) {
-          throw err;
+      let curConfig = params.config;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          return await ai.models.generateContentStream({
+            model: candidate,
+            contents: params.contents,
+            config: curConfig
+          });
+        } catch (err: any) {
+          lastErr = err;
+          const msg = String(err?.message || '');
+          const status = Number(err?.status || err?.code || 0);
+          if (attempt === 0 && curConfig && curConfig.thinkingConfig && (status === 400 || /thinking/i.test(msg))) {
+            const stripped = { ...curConfig };
+            delete stripped.thinkingConfig;
+            curConfig = stripped;
+            continue;
+          }
+          const info = isRetriableModelFailure(err);
+          recordModelFailure(candidate, info, apiKey);
+          if (!info.retriable || i === candidates.length - 1) {
+            throw err;
+          }
+          break;
         }
       }
     }
@@ -478,6 +508,7 @@ async function startServer() {
         if (gc.responseMimeType) config.responseMimeType = gc.responseMimeType;
         if (gc.responseSchema) config.responseSchema = gc.responseSchema;
         if (typeof gc.maxOutputTokens === 'number') config.maxOutputTokens = gc.maxOutputTokens;
+        if (gc.thinkingConfig && typeof gc.thinkingConfig === 'object') config.thinkingConfig = gc.thinkingConfig;
       }
 
       const isStream = action === 'streamGenerateContent' || req.query.alt === 'sse';
@@ -2123,6 +2154,117 @@ Return STRICT JSON matching the schema.
         try { clientWs.send(delMsg); } catch (e) {}
       }
     }
+    res.json({ success: true });
+  });
+
+  // =========================================================================
+  // ADMIN DYNAMIC CUSTOM SECTIONS & ITEMS API
+  // =========================================================================
+  app.get('/api/custom-sections', (_req, res) => {
+    const sections = readJsonStore(CUSTOM_SECTIONS_FILE);
+    res.json({ success: true, sections });
+  });
+
+  app.post('/api/custom-sections', (req, res) => {
+    try {
+      const isAdmin = Boolean(req.body?.isAdmin);
+      if (!isAdmin) {
+        return res.status(403).json({ error: 'بتنی ئەدمین دشێت بەشا زێدە یان بگۆڕیت.' });
+      }
+      const raw = req.body?.section || req.body || {};
+      const title = String(raw.title || '').trim();
+      if (!title) {
+        return res.status(400).json({ error: 'ناڤێ بەشی پێویستە.' });
+      }
+      const allowedModes = new Set(['flashcards', 'quizzes', 'summary', 'malzama']);
+      const mode = allowedModes.has(String(raw.mode)) ? String(raw.mode) : 'flashcards';
+      const id = String(raw.id || `csec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+      const sectionObj = {
+        id,
+        title,
+        icon: String(raw.icon || 'fa-layer-group').trim(),
+        color: String(raw.color || '#2563eb').trim(),
+        mode,
+        scope: String(raw.scope || 'subject').trim(),
+        grade: String(raw.grade || '').trim(),
+        subjectId: String(raw.subjectId || '').trim(),
+        subjectName: String(raw.subjectName || '').trim(),
+        lang: String(raw.lang || 'all').trim(),
+        createdAt: Number(raw.createdAt || Date.now()),
+        updatedAt: Date.now()
+      };
+      const store = readJsonStore(CUSTOM_SECTIONS_FILE);
+      const idx = store.findIndex((s: any) => String(s.id) === id);
+      if (idx >= 0) {
+        store[idx] = { ...store[idx], ...sectionObj };
+      } else {
+        store.push(sectionObj);
+      }
+      writeJsonStore(CUSTOM_SECTIONS_FILE, store);
+      res.json({ success: true, section: sectionObj });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'نەشیا بەشێ نوو تۆمار بکەت.' });
+    }
+  });
+
+  app.delete('/api/custom-sections/:id', (req, res) => {
+    const isAdmin = Boolean(req.body?.isAdmin === true || req.query.isAdmin === 'true');
+    if (!isAdmin) {
+      return res.status(403).json({ error: 'بتنی ئەدمین دشێت بەشی ژێببەت.' });
+    }
+    const targetId = String(req.params.id || '');
+    const sections = readJsonStore(CUSTOM_SECTIONS_FILE);
+    const nextSections = sections.filter((s: any) => String(s.id) !== targetId);
+    writeJsonStore(CUSTOM_SECTIONS_FILE, nextSections);
+
+    const items = readJsonStore(CUSTOM_SECTION_ITEMS_FILE);
+    const nextItems = items.filter((it: any) => String(it.sectionId) !== targetId);
+    writeJsonStore(CUSTOM_SECTION_ITEMS_FILE, nextItems);
+
+    res.json({ success: true });
+  });
+
+  app.get('/api/custom-sections/:sectionId/items', (req, res) => {
+    const sectionId = String(req.params.sectionId || '');
+    const allItems = readJsonStore(CUSTOM_SECTION_ITEMS_FILE);
+    const items = sectionId === 'all'
+      ? allItems
+      : allItems.filter((it: any) => String(it.sectionId) === sectionId);
+    res.json({ success: true, items });
+  });
+
+  app.post('/api/custom-sections/:sectionId/items', (req, res) => {
+    try {
+      const sectionId = String(req.params.sectionId || '');
+      const raw = req.body?.item || req.body || {};
+      const itemId = String(raw.id || `csi_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+      const itemObj = {
+        ...raw,
+        id: itemId,
+        sectionId,
+        createdAt: Number(raw.createdAt || Date.now()),
+        updatedAt: Date.now()
+      };
+      const items = readJsonStore(CUSTOM_SECTION_ITEMS_FILE);
+      const idx = items.findIndex((it: any) => String(it.id) === itemId);
+      if (idx >= 0) {
+        items[idx] = { ...items[idx], ...itemObj };
+      } else {
+        items.unshift(itemObj);
+      }
+      writeJsonStore(CUSTOM_SECTION_ITEMS_FILE, items);
+      res.json({ success: true, item: itemObj });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'نەشیا ناڤەرۆکێ تۆمار بکەت.' });
+    }
+  });
+
+  app.delete('/api/custom-sections/:sectionId/items/:itemId', (req, res) => {
+    const sectionId = String(req.params.sectionId || '');
+    const itemId = String(req.params.itemId || '');
+    const items = readJsonStore(CUSTOM_SECTION_ITEMS_FILE);
+    const nextItems = items.filter((it: any) => !(String(it.id) === itemId && (!sectionId || sectionId === 'all' || String(it.sectionId) === sectionId)));
+    writeJsonStore(CUSTOM_SECTION_ITEMS_FILE, nextItems);
     res.json({ success: true });
   });
 

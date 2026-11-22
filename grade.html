@@ -595,6 +595,9 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
+            min-width: 0;
+            max-width: 100%;
+            width: 100%;
         }
         .ai-chat-messages {
             min-height: 500px;
@@ -609,6 +612,9 @@
             flex-direction: column;
             gap: 14px;
             scroll-behavior: smooth;
+            min-width: 0;
+            max-width: 100%;
+            width: 100%;
         }
         .ai-msg {
             max-width: 90%;
@@ -1271,15 +1277,21 @@
                 grid-template-columns: auto auto minmax(0, 1fr);
                 gap: 8px;
                 align-items: stretch;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
             }
             .ai-input-row textarea {
                 grid-column: 1 / -1;
                 grid-row: 1;
                 width: 100%;
+                max-width: 100%;
                 min-width: 0;
                 min-height: 54px;
                 padding: 10px 12px;
                 font-size: 16px;
+                box-sizing: border-box;
             }
             #ask-ai-attach-btn {
                 grid-column: 1;
@@ -1303,6 +1315,141 @@
                 padding: 0 12px !important;
                 font-size: 0.9rem;
             }
+        }
+
+        /* Admin Dynamic Custom Sections Bar, Tab Controls & Modal */
+        .admin-custom-section-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            border: 1.5px dashed rgba(37, 99, 235, 0.45);
+            background: rgba(37, 99, 235, 0.06);
+        }
+        .custom-tab-card-wrap {
+            position: relative;
+            display: flex;
+        }
+        .custom-tab-admin-actions {
+            position: absolute;
+            top: 6px;
+            inset-inline-start: 6px;
+            display: flex;
+            gap: 4px;
+            z-index: 4;
+        }
+        .custom-tab-mini-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+        .custom-tab-mini-btn:hover {
+            border-color: var(--blue-accent);
+            color: var(--blue-accent);
+        }
+        .custom-tab-mini-btn.del:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        .custom-mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(148, 163, 184, 0.16);
+            color: var(--secondary-text);
+            margin-top: 2px;
+        }
+        .custom-section-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2600;
+            padding: 16px;
+        }
+        .custom-section-modal-overlay.open {
+            display: flex;
+        }
+        .custom-section-modal-card {
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .custom-icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 7px;
+        }
+        .custom-icon-opt {
+            height: 40px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--primary-text);
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .custom-icon-opt.active {
+            border-color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.14);
+            color: var(--blue-accent);
+        }
+        .custom-color-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .custom-color-opt {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .custom-color-opt.active {
+            border-color: var(--primary-text);
+            transform: scale(1.14);
+        }
+        .inline-admin-add-box {
+            margin-bottom: 16px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1.5px dashed rgba(37, 99, 235, 0.42);
+            background: var(--surface-alt);
         }
         @media (max-width: 390px) {
             body {
@@ -1935,6 +2082,16 @@
                 بەشەکێ هەلبژێرە داکو لاپەڕێ تایبەت یێ وێ بۆ تە ڤەبیت:
             </p>
 
+            <!-- ADMIN ONLY: Dynamic Custom Section Creation Bar -->
+            <div id="admin-custom-section-bar" class="admin-custom-section-bar" style="display:none;">
+                <span style="font-size:0.84rem; font-weight:700; color:var(--primary-text);">
+                    <i class="fas fa-sliders-h" style="color:var(--blue-accent);"></i> <span id="admin-custom-bar-label">رێڤەبرنا بەشێن زێدەکری (بتنێ ئەدمین)</span>
+                </span>
+                <button type="button" id="btn-open-add-custom-section" class="btn-action-primary" style="min-height:38px; padding:6px 14px; font-size:0.84rem;">
+                    <i class="fas fa-plus"></i> <span id="btn-open-add-custom-section-label">زێدەکرنا بەشەکی نوو</span>
+                </button>
+            </div>
+
             <!-- SUBJECT WORKSPACE SECTION CARDS -->
             <div class="subject-tabs-5" role="navigation" id="subject-tabs-bar">
                 <button type="button" class="subject-tab-btn" data-tab="teachers">
@@ -1964,6 +2121,24 @@
                     </span>
                     <span class="subject-tab-count" id="count-ai-explain">0</span>
                 </button>
+                <button type="button" class="subject-tab-btn" data-tab="summary">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(217,119,6,0.14); color:#d97706;">
+                            <i class="fas fa-book-open"></i>
+                        </span>
+                        <span data-translate-key="tab_summary">کورتیا بابەتی</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-summary">0</span>
+                </button>
+                <button type="button" class="subject-tab-btn" data-tab="exams">
+                    <span class="subject-tab-btn-main">
+                        <span class="subject-tab-btn-icon" style="background:rgba(13,148,136,0.14); color:#0d9488;">
+                            <i class="fas fa-file-signature"></i>
+                        </span>
+                        <span data-translate-key="tab_exams">پرسیار و ئەزموونێن گشتی</span>
+                    </span>
+                    <span class="subject-tab-count" id="count-exams">0</span>
+                </button>
                 <button type="button" class="subject-tab-btn" data-tab="flashcards">
                     <span class="subject-tab-btn-main">
                         <span class="subject-tab-btn-icon" style="background:rgba(99,102,241,0.14); color:#6366f1;">
@@ -1991,6 +2166,7 @@
                     </span>
                     <i class="fas fa-chevron-left subject-tab-chevron"></i>
                 </button>
+                <div id="custom-subject-tabs-slot" style="display:contents;"></div>
             </div>
         </section>
 
@@ -2179,6 +2355,9 @@
                         <button type="button" id="quiz-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#7c3aed,#2563eb);">
                             <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="quiz_ai_btn">پرسیار ب AI</span>
                         </button>
+                        <select id="quiz-teacher-filter" style="padding:7px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem;">
+                            <option value="all" data-translate-key="all_teachers">هەموو مامۆستایان</option>
+                        </select>
                         <button type="button" id="reset-quizzes-btn" class="btn-action-secondary" style="min-height:36px; padding:5px 12px; font-size:0.8rem;">
                             <i class="fas fa-redo"></i> <span data-translate-key="restart_quiz_btn">دووبارە دەستپێبکە</span>
                         </button>
@@ -2251,6 +2430,87 @@
                         </button>
                     </form>
                 </div>
+            </div>
+
+            <!-- SECTION 7: SUBJECT SUMMARY (کورتیا بابەتی) -->
+            <div id="panel-summary" class="subject-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <span style="font-size:0.86rem; color:var(--secondary-text);" data-translate-key="summary_sub_desc">پوختە، کورتیا گرنگ و خالێن سەرەکیێن ڤی بابەتی</span>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="summary-student-ai-toggle-btn" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem; background:linear-gradient(135deg,#d97706,#ea580c);">
+                            <i class="fas fa-wand-magic-sparkles"></i> <span data-translate-key="ai_summary_btn">کورتکرن ب AI</span>
+                        </button>
+                        <button type="button" id="summary-teacher-add-toggle-btn" class="btn-action-secondary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem;">
+                            <i class="fas fa-plus"></i> <span data-translate-key="add_summary_btn">زێدەکرنا کورتیێ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="summary-student-ai-box" style="display:none; margin-bottom:14px; padding:12px 14px; border-radius:12px; border:1px solid rgba(217,119,6,0.35); background:var(--surface-alt);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <span style="font-size:0.84rem; font-weight:700; color:var(--primary-text);">
+                            <i class="fas fa-book-open" style="color:#d97706;"></i> <span data-translate-key="ai_summary_box_title">چێکرنا کورتیا بابەتی ب AI</span>
+                        </span>
+                        <a href="index.html?openProfile=ai" style="font-size:0.78rem; color:var(--blue-accent); font-weight:700; text-decoration:none;">
+                            <i class="fas fa-key"></i> <span data-translate-key="api_key_profile_link">کلیلێ API و مۆدێل (پڕۆفایل)</span>
+                        </a>
+                    </div>
+                    <form id="summary-student-ai-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="summary-student-ai-topic" data-translate-placeholder="ai_summary_topic_ph" placeholder="ناڤێ بەشی یان بابەتی بۆ کورتکرنێ..." required style="flex:1; min-width:180px; padding:8px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                        <button type="submit" id="summary-student-ai-gen-btn" class="btn-action-primary" style="min-height:38px; padding:0 14px; font-size:0.84rem;">
+                            <i class="fas fa-bolt"></i> <span data-translate-key="generate_btn">چێبکە</span>
+                        </button>
+                    </form>
+                    <div id="summary-student-ai-result" style="display:none; margin-top:12px; padding:14px; border-radius:12px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.9rem; line-height:1.75; white-space:pre-wrap; color:var(--primary-text);"></div>
+                </div>
+
+                <div id="summary-teacher-add-box" class="inline-admin-add-box" style="display:none;">
+                    <form id="summary-teacher-add-form" style="display:flex; flex-direction:column; gap:10px;">
+                        <input type="text" id="summary-add-title" placeholder="ناڤونیشانێ کورتیا بابەتی (نموونە: پوختا بەشێ ١)..." required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem;">
+                        <textarea id="summary-add-text" rows="4" placeholder="نڤیسینا کورتیا بابەتی و خالێن گرنگ..." style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem; resize:vertical;"></textarea>
+                        <input type="file" id="summary-add-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.pptx,.doc,.docx,.txt" style="font-size:0.82rem;">
+                        <div style="display:flex; gap:8px; justify-content:flex-end;">
+                            <button type="button" id="summary-add-cancel-btn" class="btn-action-secondary" style="min-height:38px; padding:6px 14px;">لادان</button>
+                            <button type="submit" id="summary-add-submit-btn" class="btn-action-primary" style="min-height:38px; padding:6px 16px;">بەلاڤکرنا کورتیێ</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="portal-items-grid" id="summary-container"></div>
+            </div>
+
+            <!-- SECTION 8: EXAMS & GENERAL QUESTIONS (پرسیار و ئەزموونێن گشتی) -->
+            <div id="panel-exams" class="subject-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <span style="font-size:0.86rem; color:var(--secondary-text);" data-translate-key="exams_sub_desc">پرسیارێن وەزاری، نموونێن ئەزموونان و تاقیکرنێن گشتی</span>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <select id="exams-teacher-filter" style="padding:7px 10px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem;">
+                            <option value="all" data-translate-key="all_teachers">هەموو مامۆستایان</option>
+                        </select>
+                        <button type="button" id="exams-teacher-add-toggle-btn" class="btn-action-primary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem; background:#0d9488;">
+                            <i class="fas fa-plus"></i> <span data-translate-key="add_exam_btn">زێدەکرنا پرسیار / ئەزموونێ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="exams-teacher-add-box" class="inline-admin-add-box" style="display:none;">
+                    <form id="exams-teacher-add-form" style="display:flex; flex-direction:column; gap:10px;">
+                        <input type="text" id="exams-add-title" placeholder="ناڤونیشانێ پرسیار یان ئەزموونێ (نموونە: ئەزموونا وزاری خۆلا ١)..." required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem;">
+                        <textarea id="exams-add-text" rows="3" placeholder="تێبینی یان دەقێ پرسیاران..." style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem; resize:vertical;"></textarea>
+                        <input type="file" id="exams-add-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.pptx,.doc,.docx,.txt" style="font-size:0.82rem;">
+                        <div style="display:flex; gap:8px; justify-content:flex-end;">
+                            <button type="button" id="exams-add-cancel-btn" class="btn-action-secondary" style="min-height:38px; padding:6px 14px;">لادان</button>
+                            <button type="submit" id="exams-add-submit-btn" class="btn-action-primary" style="min-height:38px; padding:6px 16px;">بەلاڤکرن</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="portal-items-grid" id="exams-container"></div>
+            </div>
+
+            <!-- DYNAMIC CUSTOM SECTION PANEL (Admin-created section with selectable mode) -->
+            <div id="panel-custom-section" class="subject-panel" style="display:none;">
+                <div id="custom-section-panel-inner"></div>
             </div>
         </section>
     </div>
@@ -2330,6 +2590,86 @@
                     <span class="bc-count" id="modal-branch-lit-count">15 بابەت</span>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ADMIN ONLY: CREATE / EDIT CUSTOM SUBJECT SECTION MODAL -->
+    <div id="custom-section-modal" class="custom-section-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="custom-section-modal-title">
+        <div class="custom-section-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <h3 id="custom-section-modal-title" style="margin:0; font-size:1.12rem; font-weight:800; color:var(--primary-text);">
+                    <i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> زێدەکرنا بەشەکی نوو
+                </h3>
+                <button type="button" id="close-custom-section-modal-btn" class="close-doc-btn" style="min-width:34px; height:34px;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="custom-section-form" style="display:flex; flex-direction:column; gap:13px;">
+                <input type="hidden" id="custom-section-edit-id" value="">
+                <div>
+                    <label for="custom-section-name-input" id="custom-section-name-label" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:var(--primary-text);">ناڤێ بەشی</label>
+                    <input type="text" id="custom-section-name-input" required maxlength="80" placeholder="نموونە: تاقیکرنێن خێرا، کورتە یاسا، تێبینیێن گرنگ..." style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--surface-alt); color:var(--primary-text); font-family:inherit; font-size:0.9rem;">
+                </div>
+
+                <div>
+                    <label for="custom-section-mode-select" id="custom-section-mode-label" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:var(--primary-text);">شێوازێ کارکرنا بەشی (وەکی کیش بەشی بیت؟)</label>
+                    <select id="custom-section-mode-select" style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--surface-alt); color:var(--primary-text); font-family:inherit; font-size:0.9rem;">
+                        <option value="flashcards">وەکی فلاش کارتان (Flashcards 3D)</option>
+                        <option value="quizzes">وەکی بەشێ هەلبژارتن (Quizzes MCQ)</option>
+                        <option value="summary">وەکی کورتیا بابەتی (Summary Notes)</option>
+                        <option value="malzama">وەکی مەلزەمە و فایلان (PDF / Files)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="custom-section-scope-select" id="custom-section-scope-label" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:5px; color:var(--primary-text);">کێڤە دیار ببیت؟</label>
+                    <select id="custom-section-scope-select" style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--surface-alt); color:var(--primary-text); font-family:inherit; font-size:0.9rem;">
+                        <option value="subject">بتنێ د ڤی بابەتی دا</option>
+                        <option value="grade">د هەموو بابەتێن ڤێ پۆلێ دا</option>
+                        <option value="global">د هەموو بابەت و پۆلان دا</option>
+                    </select>
+                </div>
+
+                <div>
+                    <span id="custom-section-icon-label" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:6px; color:var(--primary-text);">ئایکۆن</span>
+                    <div id="custom-section-icon-grid" class="custom-icon-grid">
+                        <button type="button" class="custom-icon-opt active" data-icon="fa-layer-group"><i class="fas fa-layer-group"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-clone"><i class="fas fa-clone"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-check-double"><i class="fas fa-check-double"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-book-open"><i class="fas fa-book-open"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-file-alt"><i class="fas fa-file-alt"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-star"><i class="fas fa-star"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-bolt"><i class="fas fa-bolt"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-flask"><i class="fas fa-flask"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-calculator"><i class="fas fa-calculator"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-graduation-cap"><i class="fas fa-graduation-cap"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-lightbulb"><i class="fas fa-lightbulb"></i></button>
+                        <button type="button" class="custom-icon-opt" data-icon="fa-puzzle-piece"><i class="fas fa-puzzle-piece"></i></button>
+                    </div>
+                </div>
+
+                <div>
+                    <span id="custom-section-color-label" style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:6px; color:var(--primary-text);">ڕەنگ</span>
+                    <div id="custom-section-color-grid" class="custom-color-grid">
+                        <button type="button" class="custom-color-opt active" data-color="#2563eb" style="background:#2563eb;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#7c3aed" style="background:#7c3aed;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#059669" style="background:#059669;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#d97706" style="background:#d97706;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#0d9488" style="background:#0d9488;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#e11d48" style="background:#e11d48;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#4f46e5" style="background:#4f46e5;"></button>
+                        <button type="button" class="custom-color-opt" data-color="#0284c7" style="background:#0284c7;"></button>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+                    <button type="button" id="cancel-custom-section-btn" class="btn-action-secondary" style="min-height:42px; padding:8px 18px;">لادان</button>
+                    <button type="submit" id="save-custom-section-btn" class="btn-action-primary" style="min-height:42px; padding:8px 20px;">
+                        <i class="fas fa-save"></i> <span id="save-custom-section-label">تۆمارکرن</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 

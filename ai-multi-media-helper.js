@@ -152,8 +152,8 @@
 
         if (isImage) {
             const rawDataUrl = await readFileAsDataUrl(file);
-            const dataUrl = (rawDataUrl.length > 900 * 1024 && !mime.includes('svg'))
-                ? await compressImageDataUrl(rawDataUrl, 1600, 0.85)
+            const dataUrl = (rawDataUrl.length > 220 * 1024 && !mime.includes('svg'))
+                ? await compressImageDataUrl(rawDataUrl, 1080, 0.78)
                 : rawDataUrl;
             const outMime = dataUrl.match(/^data:([^;]+);base64,/)?.[1] || mime || 'image/jpeg';
             return {
@@ -202,12 +202,22 @@
 
         const dataUrl = await readFileAsDataUrl(file);
         const base64Data = dataUrl.split(',')[1] || '';
-        const extResp = await fetch('/api/gemini/extract-file-text', {
-            method: 'POST',
-            headers: headers || { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fileName: file.name, mimeType: mime, base64Data })
-        });
-        const extData = await extResp.json().catch(() => ({}));
+        const extAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const extTimer = extAbort ? setTimeout(() => extAbort.abort(), 18000) : null;
+        let extData = {};
+        try {
+            const extResp = await fetch('/api/gemini/extract-file-text', {
+                method: 'POST',
+                headers: headers || { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fileName: file.name, mimeType: mime, base64Data }),
+                signal: extAbort ? extAbort.signal : undefined
+            });
+            extData = await extResp.json().catch(() => ({}));
+        } catch (e) {
+            extData = {};
+        } finally {
+            if (extTimer) clearTimeout(extTimer);
+        }
         return {
             id,
             name: file.name,

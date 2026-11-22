@@ -98,6 +98,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let selectedDetailTeacher = null;
     let malzamaTeacherFilter = 'all';
     let flashcardTeacherFilter = 'all';
+    let quizTeacherFilter = 'all';
+    let examsTeacherFilter = 'all';
     let flashcardIndex = 0;
     let flashcardFlipped = false;
     let flashcardHintShown = false;
@@ -113,6 +115,11 @@ document.addEventListener('DOMContentLoaded', function () {
     let aiPracticeFlashcards = {};
     let aiPracticeQuizzes = {};
     let aiExplainOutputs = {};
+    let aiSummaryOutputs = {};
+    let customSectionsList = [];
+    let customSectionItemsMap = {};
+    let customSectionUiState = {};
+    let subjectSummariesExtra = [];
     let currentViewingDocItem = null;
     let currentViewingDocTeacher = null;
 
@@ -173,7 +180,19 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'ناوەند', quizLvlMidDesc: 'ئاستێ تە ناوەندە. پێدڤیە پتر پێداچوونێ ل بابەتی بکەی.',
             quizLvlWeak: 'خراب (لاوازە)', quizLvlWeakDesc: 'ئاستێ تە نوکە لاوازە. باشترە جارەکا دی وانێ بخوینی و تاقیکرنێ دووبارە بکەی.',
             aiTutorPrefix: 'مامۆستایێ AI', modelLabel: 'مۆدێل',
-            tabTeachers: 'مامۆستایێن بابەتی', tabMalzama: 'مەلزەمە', tabAiExplain: 'شەرحکرن ب AI', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشێ هەلبژارتن', tabAskAi: 'پرسیارکرن ژ AI',
+            tabTeachers: 'مامۆستایێن بابەتی', tabMalzama: 'مەلزەمە', tabAiExplain: 'شەرحکرن ب AI', tabSummary: 'کورتیا بابەتی', tabExams: 'پرسیار و ئەزموونێن گشتی', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشێ هەلبژارتن', tabAskAi: 'پرسیارکرن ژ AI',
+            summaryDesc: 'پوختە، کورتیا گرنگ و خالێن سەرەکیێن ڤی بابەتی',
+            examsDesc: 'پرسیارێن وەزاری، نموونێن ئەزموونان و تاقیکرنێن گشتی',
+            noSummarySection: 'نوکە چ کورتی بۆ ڤی بابەتی د ڤی زمانی دا نینن. تۆ دشێی ب AI کورتیا وی چێبکەی!',
+            noExamsSection: 'نوکە چ پرسیار و ئەزموونێن گشتی بۆ ڤی بابەتی د ڤی زمانی دا نینن.',
+            aiSummaryBtn: 'کورتکرن ب AI', aiSummaryBoxTitle: 'چێکرنا کورتیا بابەتی ب AI', aiSummaryTopicPh: 'ناڤێ بەشی یان بابەتی بۆ کورتکرنێ...',
+            addSummaryBtn: 'زێدەکرنا کورتیێ', addExamBtn: 'زێدەکرنا پرسیار / ئەزموونێ',
+            adminCustomBarLabel: 'رێڤەبرنا بەشێن زێدەکری (بتنێ ئەدمین)', addCustomSectionBtn: 'زێدەکرنا بەشەکی نوو', editCustomSectionBtn: 'گۆڕینا بەشی',
+            modeFlashcards: 'وەکی فلاش کارتان (Flashcards 3D)', modeQuizzes: 'وەکی بەشێ هەلبژارتن (Quizzes)', modeSummary: 'وەکی کورتیا بابەتی (Summary)', modeMalzama: 'وەکی مەلزەمە و فایلان (Files)',
+            sectionNameLabel: 'ناڤێ بەشی', sectionModeLabel: 'شێوازێ کارکرنا بەشی (وەکی کیش بەشی بیت؟)', sectionScopeLabel: 'کێڤە دیار ببیت؟',
+            scopeSubject: 'بتنێ د ڤی بابەتی دا', scopeGrade: 'د هەموو بابەتێن ڤێ پۆلێ دا', scopeGlobal: 'د هەموو بابەت و پۆلان دا',
+            sectionIconLabel: 'ئایکۆن', sectionColorLabel: 'ڕەنگ', saveSectionBtn: 'تۆمارکرن', deleteSectionConfirm: 'تۆ پشتراستی دێ ڤی بەشی ژێبەی؟',
+            noCustomItems: 'هێشتا چ ناڤەرۆک د ڤی بەشی دا نەهاتیە زێدەکرن.', addItemBtn: 'زێدەکرنا ناڤەرۆکێ',
             langReqErr: 'تکایە زمانێ بابەتی هەلبژێرە!',
             htmlPublished: 'فایلێ HTML ب سەرکەفتوویی هاتە بەلاڤکرن! ✅',
             branchScientific: 'بەشێ علمی',
@@ -246,7 +265,19 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'مامناوەند', quizLvlMidDesc: 'ئاستت مامناوەندە. پێویستە زیاتر پێداچوونەوە بکەیت.',
             quizLvlWeak: 'لاواز', quizLvlWeakDesc: 'ئاستت لاوازە. باشترە وانەکە بخوێنیتەوە و تاقیکردنەوەکە دووبارە بکەیتەوە.',
             aiTutorPrefix: 'مامۆستای AI', modelLabel: 'مۆدێل',
-            tabTeachers: 'مامۆستایانی وانە', tabMalzama: 'مەلزەمە', tabAiExplain: 'شیکردنەوە بە AI', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشی هەڵبژاردن', tabAskAi: 'پرسیارکردن لە AI',
+            tabTeachers: 'مامۆستایانی وانە', tabMalzama: 'مەلزەمە', tabAiExplain: 'شیکردنەوە بە AI', tabSummary: 'کورتەی وانە', tabExams: 'پرسیار و ئەزموونە گشتییەکان', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشی هەڵبژاردن', tabAskAi: 'پرسیارکردن لە AI',
+            summaryDesc: 'پوختە و خاڵە سەرەکییەکانی ئەم وانەیە',
+            examsDesc: 'پرسیارە وزارییەکان و نموونەی تاقیکردنەوە گشتییەکان',
+            noSummarySection: 'لە ئێستادا هیچ کورتەیەک بۆ ئەم وانەیە بەم زمانە نییە. دەتوانیت بە AI دروستی بکەیت!',
+            noExamsSection: 'لە ئێستادا هیچ پرسیار و ئەزموونێکی گشتی بۆ ئەم وانەیە بەم زمانە نییە.',
+            aiSummaryBtn: 'کورتکردنەوە بە AI', aiSummaryBoxTitle: 'دروستکردنی کورتەی وانە بە AI', aiSummaryTopicPh: 'ناوی بەش یان بابەت بنووسە بۆ کورتکردنەوە...',
+            addSummaryBtn: 'زیادکردنی کورتە', addExamBtn: 'زیادکردنی پرسیار / ئەزموون',
+            adminCustomBarLabel: 'بەڕێوەبردنی بەشە زیادکراوەکان (تەنها ئەدمین)', addCustomSectionBtn: 'زیادکردنی بەشێکی نوێ', editCustomSectionBtn: 'گۆڕینی بەش',
+            modeFlashcards: 'وەک فلاش کارت (Flashcards 3D)', modeQuizzes: 'وەک بەشی هەڵبژاردن (Quizzes)', modeSummary: 'وەک کورتەی وانە (Summary)', modeMalzama: 'وەک مەلزەمە و فایل (Files)',
+            sectionNameLabel: 'ناوی بەش', sectionModeLabel: 'شێوازی کارکردنی بەش (وەک کام بەشە بێت؟)', sectionScopeLabel: 'لە کوێ دەربکەوێت؟',
+            scopeSubject: 'تەنها لەم وانەیەدا', scopeGrade: 'لە هەموو وانەکانی ئەم پۆلەدا', scopeGlobal: 'لە هەموو وانە و پۆلەکاندا',
+            sectionIconLabel: 'ئایکۆن', sectionColorLabel: 'ڕەنگ', saveSectionBtn: 'تۆمارکردن', deleteSectionConfirm: 'دڵنیایت دەتەوێت ئەم بەشە بسڕیتەوە؟',
+            noCustomItems: 'هێشتا هیچ ناوەڕۆکێک بۆ ئەم بەشە زیاد نەکراوە.', addItemBtn: 'زیادکردنی ناوەڕۆک',
             langReqErr: 'تکایە زمانی بابەتەکە هەڵبژێرە!',
             htmlPublished: 'فایلی HTML بە سەرکەوتوویی بڵاوکرایەوە! ✅',
             branchScientific: 'بەشی زانستی',
@@ -319,7 +350,19 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'متوسط', quizLvlMidDesc: 'مستواك متوسط. يُنصح بمراجعة الموضوع أكثر.',
             quizLvlWeak: 'ضعيف', quizLvlWeakDesc: 'تحتاج إلى مراجعة الدرس وإعادة الاختبار.',
             aiTutorPrefix: 'المعلم الذكي AI', modelLabel: 'النموذج',
-            tabTeachers: 'معلمو المادة', tabMalzama: 'الملازم', tabAiExplain: 'الشرح بالذكاء الاصطناعي', tabFlashcards: 'البطاقات', tabQuizzes: 'الاختبارات', tabAskAi: 'اسأل AI',
+            tabTeachers: 'معلمو المادة', tabMalzama: 'الملازم', tabAiExplain: 'الشرح بالذكاء الاصطناعي', tabSummary: 'ملخص المادة', tabExams: 'الأسئلة والامتحانات العامة', tabFlashcards: 'البطاقات', tabQuizzes: 'الاختبارات', tabAskAi: 'اسأل AI',
+            summaryDesc: 'أهم الملخصات والنقاط الجوهرية لهذه المادة',
+            examsDesc: 'الأسئلة الوزارية ونماذج الامتحانات العامة',
+            noSummarySection: 'لا توجد ملخصات لهذه المادة بهذه اللغة حالياً. يمكنك التلخيص بالذكاء الاصطناعي!',
+            noExamsSection: 'لا توجد أسئلة أو امتحانات عامة لهذه المادة بهذه اللغة حالياً.',
+            aiSummaryBtn: 'تلخيص بالذكاء الاصطناعي', aiSummaryBoxTitle: 'إنشاء ملخص للمادة بالذكاء الاصطناعي', aiSummaryTopicPh: 'اكتب اسم الفصل أو الموضوع لتلخيصه...',
+            addSummaryBtn: 'إضافة ملخص', addExamBtn: 'إضافة سؤال / امتحان',
+            adminCustomBarLabel: 'إدارة الأقسام المضافة (للمشرف فقط)', addCustomSectionBtn: 'إضافة قسم جديد', editCustomSectionBtn: 'تعديل القسم',
+            modeFlashcards: 'بنفس نظام البطاقات (Flashcards 3D)', modeQuizzes: 'بنفس نظام الاختبارات (Quizzes)', modeSummary: 'بنفس نظام الملخصات (Summary)', modeMalzama: 'بنفس نظام الملازم والملفات (Files)',
+            sectionNameLabel: 'اسم القسم', sectionModeLabel: 'نمط عمل القسم (يشبه أي قسم؟)', sectionScopeLabel: 'أين يظهر؟',
+            scopeSubject: 'في هذه المادة فقط', scopeGrade: 'في جميع مواد هذا الصف', scopeGlobal: 'في جميع المواد والصفوف',
+            sectionIconLabel: 'الأيقونة', sectionColorLabel: 'اللون', saveSectionBtn: 'حفظ', deleteSectionConfirm: 'هل أنت متأكد من حذف هذا القسم؟',
+            noCustomItems: 'لم تتم إضافة محتوى لهذا القسم بعد.', addItemBtn: 'إضافة محتوى',
             langReqErr: 'يرجى اختيار لغة المادة!',
             htmlPublished: 'تم نشر ملف HTML بنجاح! ✅',
             branchScientific: 'الفرع العلمي',
@@ -392,7 +435,19 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'Average', quizLvlMidDesc: 'Fair performance. Review the lessons to improve.',
             quizLvlWeak: 'Needs Work', quizLvlWeakDesc: 'Keep studying and retake the quiz to boost your score.',
             aiTutorPrefix: 'AI Tutor', modelLabel: 'Model',
-            tabTeachers: 'Teachers', tabMalzama: 'Study Notes', tabAiExplain: 'AI Explain', tabFlashcards: 'Flashcards', tabQuizzes: 'Quizzes', tabAskAi: 'Ask AI',
+            tabTeachers: 'Teachers', tabMalzama: 'Study Notes', tabAiExplain: 'AI Explain', tabSummary: 'Subject Summary', tabExams: 'Past Exams & Questions', tabFlashcards: 'Flashcards', tabQuizzes: 'Quizzes', tabAskAi: 'Ask AI',
+            summaryDesc: 'Concise summaries and core revision highlights for this subject',
+            examsDesc: 'Ministerial questions, sample papers, and general exam archives',
+            noSummarySection: 'No summaries available for this subject in English yet. Generate one with AI!',
+            noExamsSection: 'No past exams or general question sets available in English yet.',
+            aiSummaryBtn: 'Summarize with AI', aiSummaryBoxTitle: 'Generate Subject Summary with AI', aiSummaryTopicPh: 'Enter chapter or topic to summarize...',
+            addSummaryBtn: 'Add Summary', addExamBtn: 'Add Exam / Question',
+            adminCustomBarLabel: 'Manage Custom Sections (Admin Only)', addCustomSectionBtn: 'Add New Section', editCustomSectionBtn: 'Edit Section',
+            modeFlashcards: 'Flashcards Style (3D Cards)', modeQuizzes: 'Quizzes Style (Multiple Choice)', modeSummary: 'Summary Style (Key Notes)', modeMalzama: 'Study Notes / Files Style',
+            sectionNameLabel: 'Section Title', sectionModeLabel: 'Section Behavior Mode', sectionScopeLabel: 'Visibility Scope',
+            scopeSubject: 'This Subject Only', scopeGrade: 'All Subjects in This Grade', scopeGlobal: 'All Subjects & Grades',
+            sectionIconLabel: 'Icon', sectionColorLabel: 'Color', saveSectionBtn: 'Save Section', deleteSectionConfirm: 'Are you sure you want to delete this section?',
+            noCustomItems: 'No items added to this section yet.', addItemBtn: 'Add Content',
             langReqErr: 'Please select a language!',
             htmlPublished: 'HTML lesson published successfully! ✅',
             branchScientific: 'Scientific Branch',
@@ -465,7 +520,19 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'ܡܨܥܝܐ', quizLvlMidDesc: 'ܕܪܓܟ ܡܨܥܝܐ ܝܠܗ. ܒܥܐ ܬܢܝܐ ܝܬܝܪܐ.',
             quizLvlWeak: 'ܡܚܝܠܐ', quizLvlWeakDesc: 'ܕܪܓܟ ܡܚܝܠܐ ܝܠܗ. ܩܪܝ ܗܪܓܐ ܘܥܒܕ ܒܘܚܢܐ ܡܢ ܕܪܝܫ.',
             aiTutorPrefix: 'ܡܠܦܢܐ ܕAI', modelLabel: 'ܡܘܕܝܠ',
-            tabTeachers: 'ܡܠܦܢ̈ܐ ܕܡܠܘܐܐ', tabMalzama: 'ܡܙܡܘ̈ܪܐ', tabAiExplain: 'ܦܫܩܐ ܒAI', tabFlashcards: 'ܦܬܩ̈ܐ', tabQuizzes: 'ܒܘܚܢ̈ܐ', tabAskAi: 'ܫܐܠ ܠAI',
+            tabTeachers: 'ܡܠܦܢ̈ܐ ܕܡܠܘܐܐ', tabMalzama: 'ܡܙܡܘ̈ܪܐ', tabAiExplain: 'ܦܫܩܐ ܒAI', tabSummary: 'ܟܪܝܘܬܐ ܕܡܠܘܐܐ', tabExams: 'ܫܘܐܠ̈ܐ ܘܒܘܚܢ̈ܐ ܓܘܢܝ̈ܐ', tabFlashcards: 'ܦܬܩ̈ܐ', tabQuizzes: 'ܒܘܚܢ̈ܐ', tabAskAi: 'ܫܐܠ ܠAI',
+            summaryDesc: 'ܟܪܝܘܬܐ ܘܢܘܩܙ̈ܐ ܪ̈ܝܫܝܐ ܕܗܢܐ ܡܠܘܐܐ',
+            examsDesc: 'ܫܘܐܠ̈ܐ ܘܕܡܘ̈ܝܬܐ ܕܒܘܚܢ̈ܐ ܓܘܢܝ̈ܐ',
+            noSummarySection: 'ܠܝܬ ܟܪܝܘܬܐ ܠܗܢܐ ܡܠܘܐܐ ܒܠܫܢܐ ܣܘܪܝܝܐ.',
+            noExamsSection: 'ܠܝܬ ܒܘܚܢ̈ܐ ܓܘܢܝ̈ܐ ܠܗܢܐ ܡܠܘܐܐ ܒܠܫܢܐ ܣܘܪܝܝܐ.',
+            aiSummaryBtn: 'ܟܪܝܘܬܐ ܒAI', aiSummaryBoxTitle: 'ܥܒܕ ܟܪܝܘܬܐ ܒAI', aiSummaryTopicPh: 'ܟܬܘܒ ܫܡܐ ܕܦܣܘܩܐ...',
+            addSummaryBtn: 'ܐܘܣܦ ܟܪܝܘܬܐ', addExamBtn: 'ܐܘܣܦ ܒܘܚܢܐ',
+            adminCustomBarLabel: 'ܡܕܒܪܢܘܬܐ ܕܦܣܘܩ̈ܐ ܚܕ̈ܬܐ (ܡܕܒܪܢܐ)', addCustomSectionBtn: 'ܐܘܣܦ ܦܣܘܩܐ ܚܕܬܐ', editCustomSectionBtn: 'ܫܚܠܦ ܦܣܘܩܐ',
+            modeFlashcards: 'ܐܝܟ ܦܬܩ̈ܐ (Flashcards 3D)', modeQuizzes: 'ܐܝܟ ܒܘܚܢ̈ܐ (Quizzes)', modeSummary: 'ܐܝܟ ܟܪܝܘܬܐ (Summary)', modeMalzama: 'ܐܝܟ ܡܙܡܘ̈ܪܐ ܘܦܝܠ̈ܐ (Files)',
+            sectionNameLabel: 'ܫܡܐ ܕܦܣܘܩܐ', sectionModeLabel: 'ܙܢܐ ܕܦܣܘܩܐ', sectionScopeLabel: 'ܐܝܟܐ ܢܬܚܙܐ؟',
+            scopeSubject: 'ܒܗܢܐ ܡܠܘܐܐ ܒܠܚܘܕ', scopeGrade: 'ܒܟܠ ܡܠܘ̈ܐܐ ܕܗܢܐ ܣܕܪܐ', scopeGlobal: 'ܒܟܠ ܡܠܘ̈ܐܐ ܘܣܕܪ̈ܐ',
+            sectionIconLabel: 'ܨܘܪܬܐ', sectionColorLabel: 'ܓܘܢܐ', saveSectionBtn: 'ܢܛܘܪ', deleteSectionConfirm: 'ܒܥܝܬ ܠܡܠܚܝܐ ܗܢܐ ܦܣܘܩܐ؟',
+            noCustomItems: 'ܥܕܟܝܠ ܠܝܬ ܡܠܘܐܐ ܒܗܢܐ ܦܣܘܩܐ.', addItemBtn: 'ܐܘܣܦ ܡܠܘܐܐ',
             langReqErr: 'ܒܒܥܘ ܓܒܝ ܠܫܢܐ ܕܡܠܘܐܐ!',
             htmlPublished: 'ܦܝܠܐ ܕHTML ܐܬܦܪܣ ܒܟܫܝܪܘܬܐ! ✅',
             branchScientific: 'ܦܣܘܩܐ ܕܝܘܠܦܢܐ',
@@ -513,10 +580,24 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getSectionMeta(tabName) {
+        if (String(tabName || '').startsWith('custom:')) {
+            const secId = String(tabName).slice(7);
+            const found = customSectionsList.find(s => String(s.id) === secId);
+            if (found) {
+                return {
+                    title: found.title,
+                    icon: found.icon || 'fa-layer-group',
+                    color: found.color || '#2563eb',
+                    customSection: found
+                };
+            }
+        }
         const icons = {
             teachers: { title: gt('tabTeachers'), icon: 'fa-chalkboard-teacher', color: '#2563eb' },
             malzama: { title: gt('tabMalzama'), icon: 'fa-file-alt', color: '#059669' },
             'ai-explain': { title: gt('tabAiExplain'), icon: 'fa-code', color: '#0284c7' },
+            summary: { title: gt('tabSummary'), icon: 'fa-book-open', color: '#d97706' },
+            exams: { title: gt('tabExams'), icon: 'fa-file-signature', color: '#0d9488' },
             flashcards: { title: gt('tabFlashcards'), icon: 'fa-clone', color: '#6366f1' },
             quizzes: { title: gt('tabQuizzes'), icon: 'fa-check-double', color: '#7c3aed' },
             'ask-ai': { title: gt('tabAskAi'), icon: 'fa-robot', color: '#e11d48' }
@@ -589,18 +670,30 @@ document.addEventListener('DOMContentLoaded', function () {
     const sectionPageSubtitle = document.getElementById('section-page-subtitle');
 
     const tabBtns = document.querySelectorAll('#subject-tabs-bar .subject-tab-btn');
+    const customSubjectTabsSlot = document.getElementById('custom-subject-tabs-slot');
+    const adminCustomSectionBar = document.getElementById('admin-custom-section-bar');
+    const adminCustomBarLabel = document.getElementById('admin-custom-bar-label');
+    const btnOpenAddCustomSection = document.getElementById('btn-open-add-custom-section');
+    const btnOpenAddCustomSectionLabel = document.getElementById('btn-open-add-custom-section-label');
+
     const countTeachersEl = document.getElementById('count-teachers');
     const countMalzamaEl = document.getElementById('count-malzama');
     const countAiExplainEl = document.getElementById('count-ai-explain');
+    const countSummaryEl = document.getElementById('count-summary');
+    const countExamsEl = document.getElementById('count-exams');
     const countFlashcardsEl = document.getElementById('count-flashcards');
     const countQuizzesEl = document.getElementById('count-quizzes');
 
     const panelTeachers = document.getElementById('panel-teachers');
     const panelMalzama = document.getElementById('panel-malzama');
     const panelAiExplain = document.getElementById('panel-ai-explain');
+    const panelSummary = document.getElementById('panel-summary');
+    const panelExams = document.getElementById('panel-exams');
     const panelFlashcards = document.getElementById('panel-flashcards');
     const panelQuizzes = document.getElementById('panel-quizzes');
     const panelAskAi = document.getElementById('panel-ask-ai');
+    const panelCustomSection = document.getElementById('panel-custom-section');
+    const customSectionPanelInner = document.getElementById('custom-section-panel-inner');
 
     const teachersListView = document.getElementById('teachers-list-view');
     const teachersListContainer = document.getElementById('grade-teachers-list');
@@ -644,6 +737,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const quizScoreSummary = document.getElementById('quiz-score-summary');
     const quizProgressFill = document.getElementById('quiz-progress-fill');
+    const quizTeacherFilterEl = document.getElementById('quiz-teacher-filter');
     const quizStudentAiToggleBtn = document.getElementById('quiz-student-ai-toggle-btn');
     const quizStudentAiBox = document.getElementById('quiz-student-ai-box');
     const quizStudentAiForm = document.getElementById('quiz-student-ai-form');
@@ -652,6 +746,38 @@ document.addEventListener('DOMContentLoaded', function () {
     const quizStudentAiGenBtn = document.getElementById('quiz-student-ai-gen-btn');
     const resetQuizzesBtn = document.getElementById('reset-quizzes-btn');
     const quizzesContainer = document.getElementById('quizzes-container');
+
+    const summaryContainer = document.getElementById('summary-container');
+    const summaryStudentAiToggleBtn = document.getElementById('summary-student-ai-toggle-btn');
+    const summaryStudentAiBox = document.getElementById('summary-student-ai-box');
+    const summaryStudentAiForm = document.getElementById('summary-student-ai-form');
+    const summaryStudentAiTopic = document.getElementById('summary-student-ai-topic');
+    const summaryStudentAiGenBtn = document.getElementById('summary-student-ai-gen-btn');
+    const summaryStudentAiResult = document.getElementById('summary-student-ai-result');
+    const summaryTeacherAddToggleBtn = document.getElementById('summary-teacher-add-toggle-btn');
+    const summaryTeacherAddBox = document.getElementById('summary-teacher-add-box');
+    const summaryTeacherAddForm = document.getElementById('summary-teacher-add-form');
+    const summaryAddCancelBtn = document.getElementById('summary-add-cancel-btn');
+
+    const examsContainer = document.getElementById('exams-container');
+    const examsTeacherFilterEl = document.getElementById('exams-teacher-filter');
+    const examsTeacherAddToggleBtn = document.getElementById('exams-teacher-add-toggle-btn');
+    const examsTeacherAddBox = document.getElementById('exams-teacher-add-box');
+    const examsTeacherAddForm = document.getElementById('exams-teacher-add-form');
+    const examsAddCancelBtn = document.getElementById('exams-add-cancel-btn');
+
+    const customSectionModal = document.getElementById('custom-section-modal');
+    const closeCustomSectionModalBtn = document.getElementById('close-custom-section-modal-btn');
+    const cancelCustomSectionBtn = document.getElementById('cancel-custom-section-btn');
+    const customSectionForm = document.getElementById('custom-section-form');
+    const customSectionEditIdInput = document.getElementById('custom-section-edit-id');
+    const customSectionModalTitle = document.getElementById('custom-section-modal-title');
+    const customSectionNameInput = document.getElementById('custom-section-name-input');
+    const customSectionModeSelect = document.getElementById('custom-section-mode-select');
+    const customSectionScopeSelect = document.getElementById('custom-section-scope-select');
+    const customSectionIconGrid = document.getElementById('custom-section-icon-grid');
+    const customSectionColorGrid = document.getElementById('custom-section-color-grid');
+    const saveCustomSectionLabel = document.getElementById('save-custom-section-label');
 
     const askAiContextLabel = document.getElementById('ask-ai-context-label');
     const askAiStarterChips = document.getElementById('ask-ai-starter-chips');
@@ -962,8 +1088,24 @@ document.addEventListener('DOMContentLoaded', function () {
         return dataStore.getTeachersForGrade(pola, currentLanguage, currentSelectedSubject, activeDept, activeStage);
     }
 
-    function getSubjectMalzamas() {
-        if (!currentSelectedSubject) return { nonHtml: [], htmlItems: [] };
+    function isSummaryTaggedItem(item) {
+        if (!item) return false;
+        if (item.section === 'summary') return true;
+        return /\[\[section:summary\]\]/i.test(`${item.description || ''} ${item.chapter || ''}`);
+    }
+
+    function isExamTaggedItem(item) {
+        if (!item) return false;
+        if (item.section === 'exams' || item.cfType === 'exam_question' || item.type === 'exam_question') return true;
+        return /\[\[section:exams\]\]/i.test(`${item.description || ''} ${item.chapter || ''}`);
+    }
+
+    function stripSectionMarkerTags(text) {
+        return String(text || '').replace(/\s*\[\[section:(summary|exams)\]\]/gi, '').trim();
+    }
+
+    function getAllScopedSubjectMaterials() {
+        if (!currentSelectedSubject) return [];
         const pinnedIds = dataStore.getPinnedTeacherIds();
         const activeDept = getActiveDeptParam();
         const activeStage = getActiveStageParam();
@@ -974,6 +1116,8 @@ document.addEventListener('DOMContentLoaded', function () {
             .filter(m => itemMatchesCurrentScope(m) && dataStore.matchesSubject(m.subject, currentSelectedSubject, activeDept))
             .map(m => ({
                 ...m,
+                description: stripSectionMarkerTags(m.description || m.content || ''),
+                section: isSummaryTaggedItem(m) ? 'summary' : (isExamTaggedItem(m) ? 'exams' : (m.section || '')),
                 lang: window.normalizeLangCode ? window.normalizeLangCode(m.lang || m.dialect, 'ku_ba') : (m.lang || 'ku_ba'),
                 source: 'local'
             }));
@@ -981,7 +1125,8 @@ document.addEventListener('DOMContentLoaded', function () {
         // 2. Cloudflare Server items (strictly filtered by active language)
         const cfAll = (window.CloudflareLessons ? window.CloudflareLessons.getCachedLessons() : [])
             .filter(item => {
-                const isStudyFile = Boolean(item.fileUrl || item.htmlContent || (item.fileType && item.fileType !== 'post'));
+                const isExamType = item.cfType === 'exam_question' || item.type === 'exam_question';
+                const isStudyFile = Boolean(isExamType || item.fileUrl || item.htmlContent || (item.fileType && item.fileType !== 'post'));
                 if (!isStudyFile) return false;
                 const itemLang = window.normalizeLangCode ? window.normalizeLangCode(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba') : 'ku_ba';
                 if (itemLang !== normActive) return false;
@@ -1001,6 +1146,8 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .map(item => {
                 const normItemLang = window.normalizeLangCode ? window.normalizeLangCode(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba') : 'ku_ba';
+                const rawDesc = item.description || item.content || '';
+                const sec = isSummaryTaggedItem(item) ? 'summary' : (isExamTaggedItem(item) ? 'exams' : '');
                 return {
                     id: item.id,
                     teacherId: item.user_id || '',
@@ -1009,32 +1156,64 @@ document.addEventListener('DOMContentLoaded', function () {
                     departmentId: item.departmentId || '',
                     stage: item.stage || '',
                     subject: item.subject || '',
-                    chapter: item.chapter || '',
+                    chapter: stripSectionMarkerTags(item.chapter || ''),
                     lang: normItemLang,
                     dialect: window.langToDialect ? window.langToDialect(normItemLang) : (item.dialect || ''),
                     title: item.title,
-                    fileType: isHtmlLesson(item) ? 'html' : (item.fileType || 'pdf'),
+                    fileType: isHtmlLesson(item) ? 'html' : (item.fileType || (item.cfType === 'exam_question' ? 'exam' : 'pdf')),
+                    cfType: item.cfType || '',
+                    section: sec,
                     fileUrl: item.fileUrl || '',
                     fileName: item.fileName || '',
                     fileSize: item.fileSize || '',
                     htmlContent: item.htmlContent || (item.raw && item.raw.htmlContent) || '',
-                    description: item.description || item.content || '',
+                    description: stripSectionMarkerTags(rawDesc),
                     views: item.views || 0,
                     source: 'cloudflare'
                 };
             });
 
-        const combined = [...localAll, ...cfAll].sort((a, b) => {
+        // 3. Dedicated CloudflareDB extra summaries
+        const extraSummaries = (subjectSummariesExtra || [])
+            .filter(s => {
+                const sLang = window.normalizeLangCode ? window.normalizeLangCode(s.lang || 'ku_ba', 'ku_ba') : (s.lang || 'ku_ba');
+                if (sLang !== normActive) return false;
+                if (!itemMatchesCurrentScope(s)) return false;
+                return dataStore.matchesSubject(s.subject, currentSelectedSubject, activeDept);
+            })
+            .map(s => ({ ...s, section: 'summary', source: 'cloudflaredb' }));
+
+        const seenIds = new Set();
+        const merged = [];
+        [...extraSummaries, ...localAll, ...cfAll].forEach(it => {
+            const key = String(it.id || `${it.title}:${it.section}`);
+            if (seenIds.has(key)) return;
+            seenIds.add(key);
+            merged.push(it);
+        });
+
+        return merged.sort((a, b) => {
             const aPin = pinnedIds.includes(String(a.teacherId));
             const bPin = pinnedIds.includes(String(b.teacherId));
             if (aPin && !bPin) return -1;
             if (!aPin && bPin) return 1;
-            return (b.views || 0) - (a.views || 0);
+            return (b.createdAt || b.views || 0) - (a.createdAt || a.views || 0);
         });
+    }
 
+    function getSubjectMalzamas() {
+        const combined = getAllScopedSubjectMaterials();
         const htmlItems = combined.filter(isHtmlLesson);
-        const nonHtml = combined.filter(item => !isHtmlLesson(item));
+        const nonHtml = combined.filter(item => !isHtmlLesson(item) && item.section !== 'summary' && item.section !== 'exams');
         return { nonHtml, htmlItems };
+    }
+
+    function getSubjectSummaries() {
+        return getAllScopedSubjectMaterials().filter(item => item.section === 'summary');
+    }
+
+    function getSubjectExams() {
+        return getAllScopedSubjectMaterials().filter(item => item.section === 'exams');
     }
 
     function getSubjectQuizzes() {
@@ -1116,9 +1295,38 @@ document.addEventListener('DOMContentLoaded', function () {
         setSpan('[data-tab="teachers"] .subject-tab-btn-main span:last-child', gt('tabTeachers'));
         setSpan('[data-tab="malzama"] .subject-tab-btn-main span:last-child', gt('tabMalzama'));
         setSpan('[data-tab="ai-explain"] .subject-tab-btn-main span:last-child', gt('tabAiExplain'));
+        setSpan('[data-tab="summary"] .subject-tab-btn-main span:last-child', gt('tabSummary'));
+        setSpan('[data-tab="exams"] .subject-tab-btn-main span:last-child', gt('tabExams'));
         setSpan('[data-tab="flashcards"] .subject-tab-btn-main span:last-child', gt('tabFlashcards'));
         setSpan('[data-tab="quizzes"] .subject-tab-btn-main span:last-child', gt('tabQuizzes'));
         setSpan('[data-tab="ask-ai"] .subject-tab-btn-main span:last-child', gt('tabAskAi'));
+        setSpan('[data-translate-key="summary_sub_desc"]', gt('summaryDesc'));
+        setSpan('[data-translate-key="exams_sub_desc"]', gt('examsDesc'));
+        setSpan('#summary-student-ai-toggle-btn span', gt('aiSummaryBtn'));
+        setSpan('[data-translate-key="ai_summary_box_title"]', gt('aiSummaryBoxTitle'));
+        setSpan('#summary-teacher-add-toggle-btn span', gt('addSummaryBtn'));
+        setSpan('#exams-teacher-add-toggle-btn span', gt('addExamBtn'));
+        if (adminCustomBarLabel) adminCustomBarLabel.textContent = gt('adminCustomBarLabel');
+        if (btnOpenAddCustomSectionLabel) btnOpenAddCustomSectionLabel.textContent = gt('addCustomSectionBtn');
+        setSpan('#custom-section-name-label', gt('sectionNameLabel'));
+        setSpan('#custom-section-mode-label', gt('sectionModeLabel'));
+        setSpan('#custom-section-scope-label', gt('sectionScopeLabel'));
+        setSpan('#custom-section-icon-label', gt('sectionIconLabel'));
+        setSpan('#custom-section-color-label', gt('sectionColorLabel'));
+        setSpan('#save-custom-section-label', gt('saveSectionBtn'));
+        if (customSectionModeSelect) {
+            setSpan('#custom-section-mode-select option[value="flashcards"]', gt('modeFlashcards'));
+            setSpan('#custom-section-mode-select option[value="quizzes"]', gt('modeQuizzes'));
+            setSpan('#custom-section-mode-select option[value="summary"]', gt('modeSummary'));
+            setSpan('#custom-section-mode-select option[value="malzama"]', gt('modeMalzama'));
+        }
+        if (customSectionScopeSelect) {
+            setSpan('#custom-section-scope-select option[value="subject"]', gt('scopeSubject'));
+            setSpan('#custom-section-scope-select option[value="grade"]', gt('scopeGrade'));
+            setSpan('#custom-section-scope-select option[value="global"]', gt('scopeGlobal'));
+        }
+        const sumPh = document.getElementById('summary-student-ai-topic');
+        if (sumPh) sumPh.placeholder = gt('aiSummaryTopicPh');
         const htmlLangSel = document.getElementById('cf-html-lang');
         if (htmlLangSel && typeof window.renderLanguageSelectOptions === 'function') {
             const prev = htmlLangSel.value;
@@ -2037,6 +2245,15 @@ document.addEventListener('DOMContentLoaded', function () {
             flashcardGridMode = false;
             flashcardShuffledIds = null;
             quizAnswersState = {};
+            malzamaTeacherFilter = 'all';
+            flashcardTeacherFilter = 'all';
+            quizTeacherFilter = 'all';
+            examsTeacherFilter = 'all';
+            flashcardIndex = 0;
+            flashcardFlipped = false;
+            flashcardHintShown = false;
+            flashcardShuffledIds = null;
+            quizAnswersState = {};
             quizCurrentIndex = 0;
             quizShowResult = false;
             askAiHistory = [];
@@ -2058,7 +2275,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (subjectsView) subjectsView.style.display = 'none';
             if (workspaceView) workspaceView.style.display = 'block';
             if (sectionPageView) sectionPageView.style.display = 'none';
-            tabBtns.forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('#subject-tabs-bar .subject-tab-btn').forEach(btn => btn.classList.remove('active'));
             try {
                 const nextUrl = new URL(window.location.href);
                 if (isUnivMode() && currentUniId) nextUrl.searchParams.set('uni', currentUniId);
@@ -2077,8 +2294,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function switchSubjectTab(tabName, pushHistory = true) {
-        const validTabs = ['teachers', 'malzama', 'ai-explain', 'flashcards', 'quizzes', 'ask-ai'];
-        currentActiveTab = validTabs.includes(tabName) ? tabName : 'teachers';
+        const validTabs = ['teachers', 'malzama', 'ai-explain', 'summary', 'exams', 'flashcards', 'quizzes', 'ask-ai'];
+        const isCustomTab = String(tabName || '').startsWith('custom:');
+        currentActiveTab = (isCustomTab || validTabs.includes(tabName)) ? tabName : 'teachers';
 
         const meta = getSectionMeta(currentActiveTab);
         const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
@@ -2099,16 +2317,26 @@ document.addEventListener('DOMContentLoaded', function () {
         if (sectionPageIcon) sectionPageIcon.className = `fas ${meta.icon}`;
         if (sectionPageIconBox) sectionPageIconBox.style.background = meta.color;
 
-        tabBtns.forEach(btn => {
+        document.querySelectorAll('#subject-tabs-bar .subject-tab-btn').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-tab') === currentActiveTab);
         });
 
         if (panelTeachers) panelTeachers.style.display = currentActiveTab === 'teachers' ? 'block' : 'none';
         if (panelMalzama) panelMalzama.style.display = currentActiveTab === 'malzama' ? 'block' : 'none';
         if (panelAiExplain) panelAiExplain.style.display = currentActiveTab === 'ai-explain' ? 'block' : 'none';
+        if (panelSummary) panelSummary.style.display = currentActiveTab === 'summary' ? 'block' : 'none';
+        if (panelExams) panelExams.style.display = currentActiveTab === 'exams' ? 'block' : 'none';
         if (panelFlashcards) panelFlashcards.style.display = currentActiveTab === 'flashcards' ? 'block' : 'none';
         if (panelQuizzes) panelQuizzes.style.display = currentActiveTab === 'quizzes' ? 'block' : 'none';
         if (panelAskAi) panelAskAi.style.display = currentActiveTab === 'ask-ai' ? 'block' : 'none';
+        if (panelCustomSection) {
+            if (isCustomTab) {
+                panelCustomSection.style.display = 'block';
+                renderCustomSectionPanel(currentActiveTab.slice(7));
+            } else {
+                panelCustomSection.style.display = 'none';
+            }
+        }
 
         try {
             const nextUrl = new URL(window.location.href);
@@ -2139,12 +2367,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function refreshAllSubjectPanels() {
         if (!currentSelectedSubject) return;
+        renderCustomSectionTabs();
         renderTeachersSection();
         renderMalzamaSection();
         renderAiExplainSection();
+        renderSummarySection();
+        renderExamsSection();
         renderFlashcardsSection();
         renderQuizzesSection();
         renderAskAiSection();
+        if (currentActiveTab && String(currentActiveTab).startsWith('custom:')) {
+            renderCustomSectionPanel(currentActiveTab.slice(7));
+        }
     }
 
     // ==========================================
@@ -2416,7 +2650,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const jumpQ = document.getElementById('jump-teacher-quizzes-btn');
-        if (jumpQ) jumpQ.addEventListener('click', () => switchSubjectTab('quizzes'));
+        if (jumpQ) jumpQ.addEventListener('click', () => {
+            quizTeacherFilter = teacher.id;
+            quizCurrentIndex = 0;
+            quizShowResult = false;
+            renderQuizzesSection();
+            switchSubjectTab('quizzes');
+        });
     }
 
     if (detailTeacherPinBtn) {
@@ -2651,14 +2891,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 aiExplainLiveResult.textContent = `⏳ ${modelLabel} ...`;
             }
 
+            const aiCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const aiTimer = aiCtrl ? setTimeout(() => { try { aiCtrl.abort(); } catch (err) {} }, 35000) : null;
             try {
                 const promptText = `Explain the topic "${topic}" from the subject "${subName}" (${getGradeContextLabel()}) clearly and accurately in ${langTarget}. Include key points and a clear example.`;
                 const resp = await fetch(`/api/gemini/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
                     method: 'POST',
                     headers,
+                    signal: aiCtrl ? aiCtrl.signal : undefined,
                     body: JSON.stringify({
                         contents: [{ role: 'user', parts: [{ text: promptText }] }],
-                        generationConfig: { maxOutputTokens: 1600 }
+                        generationConfig: { maxOutputTokens: 1600, thinkingConfig: { thinkingBudget: 0 } }
                     })
                 });
                 const data = await resp.json().catch(() => ({}));
@@ -2674,10 +2917,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (err) {
                 if (aiExplainLiveResult) {
-                    aiExplainLiveResult.textContent = formatAiError(err.message);
+                    const errMsg = err && err.name === 'AbortError' ? 'Request timed out. Please try again.' : (err && err.message ? err.message : '');
+                    aiExplainLiveResult.textContent = formatAiError(errMsg);
                     aiExplainLiveResult.style.display = 'block';
                 }
             } finally {
+                if (aiTimer) clearTimeout(aiTimer);
                 if (aiExplainGenBtn) {
                     aiExplainGenBtn.disabled = false;
                     aiExplainGenBtn.innerHTML = `<i class="fas fa-magic"></i> ${escapeHtml(gt('explainBtn'))}`;
@@ -3239,8 +3484,33 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderQuizzesSection() {
-        const quizzes = getSubjectQuizzes();
-        if (countQuizzesEl) countQuizzesEl.textContent = quizzes.length;
+        const allQuizzes = getSubjectQuizzes();
+        if (countQuizzesEl) countQuizzesEl.textContent = allQuizzes.length;
+
+        if (quizTeacherFilterEl) {
+            const seenTeachers = new Map();
+            allQuizzes.forEach(q => {
+                if (!q.teacherId) return;
+                const key = String(q.teacherId);
+                const prev = seenTeachers.get(key) || { name: q.teacherName || gt('roleTeacher'), count: 0 };
+                prev.count += 1;
+                seenTeachers.set(key, prev);
+            });
+            const prevVal = String(quizTeacherFilter || 'all');
+            quizTeacherFilterEl.innerHTML = `<option value="all">${escapeHtml(gt('allTeachers'))} (${allQuizzes.length})</option>` +
+                Array.from(seenTeachers.entries()).map(([tid, info]) => `<option value="${escapeHtml(tid)}">${escapeHtml(info.name)} (${info.count})</option>`).join('');
+            if (prevVal !== 'all' && seenTeachers.has(prevVal)) {
+                quizTeacherFilterEl.value = prevVal;
+            } else {
+                quizTeacherFilter = 'all';
+                quizTeacherFilterEl.value = 'all';
+            }
+        }
+
+        const quizzes = quizTeacherFilter === 'all'
+            ? allQuizzes
+            : allQuizzes.filter(q => String(q.teacherId) === String(quizTeacherFilter));
+
         if (!quizzesContainer) return;
 
         if (quizzes.length === 0) {
@@ -3454,6 +3724,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    if (quizTeacherFilterEl) {
+        quizTeacherFilterEl.addEventListener('change', () => {
+            quizTeacherFilter = quizTeacherFilterEl.value || 'all';
+            quizCurrentIndex = 0;
+            quizShowResult = false;
+            renderQuizzesSection();
+        });
+    }
+
     if (resetQuizzesBtn) {
         resetQuizzesBtn.addEventListener('click', () => {
             quizAnswersState = {};
@@ -3542,6 +3821,1369 @@ document.addEventListener('DOMContentLoaded', function () {
                     quizStudentAiGenBtn.innerHTML = '<i class="fas fa-bolt"></i> چێبکە';
                 }
             }
+        });
+    }
+
+    // ==========================================
+    // SECTION 7: SUBJECT SUMMARY (کورتیا بابەتی)
+    // ==========================================
+    function readFileAsDataUrlSafe(file) {
+        return new Promise((resolve, reject) => {
+            try {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => reject(new Error('File read error'));
+                reader.readAsDataURL(file);
+            } catch (err) {
+                reject(err);
+            }
+        });
+    }
+
+    function detectDocFileType(file) {
+        if (!file) return 'pdf';
+        const name = String(file.name || '').toLowerCase();
+        const mime = String(file.type || '').toLowerCase();
+        if (name.endsWith('.html') || name.endsWith('.htm') || mime.includes('html')) return 'html';
+        if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(name)) return 'image';
+        if (name.endsWith('.pptx') || name.endsWith('.ppt') || mime.includes('presentation')) return 'pptx';
+        return 'pdf';
+    }
+
+    function getCurrentActorInfo() {
+        const cfUser = (window.CloudflareLessons && typeof window.CloudflareLessons.getCurrentUser === 'function')
+            ? window.CloudflareLessons.getCurrentUser()
+            : null;
+        const curTeacher = dataStore && typeof dataStore.getCurrentTeacher === 'function' ? dataStore.getCurrentTeacher() : null;
+        const id = (curTeacher && curTeacher.id) || (cfUser && cfUser.id) || (isContentAdminMode() ? 'admin' : 'teacher');
+        const name = (curTeacher && curTeacher.name) || (cfUser && (cfUser.full_name || cfUser.username)) || (isContentAdminMode() ? gt('roleAdmin') : gt('roleTeacher'));
+        return { id: String(id), name: String(name), cfUser };
+    }
+
+    function renderSummarySection() {
+        const items = getSubjectSummaries();
+        if (countSummaryEl) countSummaryEl.textContent = items.length;
+
+        const canAdd = canManageOrDownload();
+        if (summaryTeacherAddToggleBtn) summaryTeacherAddToggleBtn.style.display = canAdd ? 'inline-flex' : 'none';
+        if (!canAdd && summaryTeacherAddBox) summaryTeacherAddBox.style.display = 'none';
+
+        const savedAiSummary = aiSummaryOutputs[getAiSubjectKey()] || '';
+        if (summaryStudentAiResult) {
+            if (savedAiSummary) {
+                summaryStudentAiResult.textContent = savedAiSummary;
+                summaryStudentAiResult.style.display = 'block';
+            } else {
+                summaryStudentAiResult.style.display = 'none';
+                summaryStudentAiResult.textContent = '';
+            }
+        }
+
+        if (!summaryContainer) return;
+
+        if (items.length === 0) {
+            summaryContainer.innerHTML = `
+                <div style="grid-column:1 / -1; text-align:center; padding:32px 18px; color:var(--secondary-text); border:1px dashed var(--border-color); border-radius:14px;">
+                    <i class="fas fa-book-open" style="font-size:2.2rem; opacity:0.45; margin-bottom:8px; color:#d97706;"></i>
+                    <p style="margin:0 0 12px;">${escapeHtml(gt('noSummarySection'))}</p>
+                    <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="summary-empty-ai-btn" class="btn-action-primary" style="background:linear-gradient(135deg,#d97706,#ea580c);">
+                            <i class="fas fa-wand-magic-sparkles"></i> ${escapeHtml(gt('aiSummaryBtn'))}
+                        </button>
+                        <button type="button" id="summary-empty-ask-btn" class="btn-action-secondary">
+                            <i class="fas fa-robot"></i> ${escapeHtml(gt('askAiAction'))}
+                        </button>
+                    </div>
+                </div>
+            `;
+            const emptyAiBtn = document.getElementById('summary-empty-ai-btn');
+            if (emptyAiBtn) emptyAiBtn.addEventListener('click', () => {
+                if (summaryStudentAiBox) summaryStudentAiBox.style.display = 'block';
+                if (summaryStudentAiTopic) summaryStudentAiTopic.focus();
+            });
+            const emptyAskBtn = document.getElementById('summary-empty-ask-btn');
+            if (emptyAskBtn) emptyAskBtn.addEventListener('click', () => switchSubjectTab('ask-ai'));
+            return;
+        }
+
+        summaryContainer.innerHTML = items.map(item => {
+            const hasDoc = Boolean(item.fileUrl || item.fileData || item.htmlContent);
+            const isHtml = isHtmlLesson(item);
+            const canEdit = canEditContentItem(item) || (isContentAdminMode() && !isGuestSession());
+            if (hasDoc) {
+                return renderDocCardMarkup(item, isHtml);
+            }
+            return `
+                <div class="content-card-box">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                            <span class="format-tag" style="background:rgba(217,119,6,0.14); color:#d97706;"><i class="fas fa-book-open"></i> ${escapeHtml(gt('tabSummary'))}</span>
+                            <span style="font-size:0.74rem; color:var(--secondary-text);">${escapeHtml(item.teacherName || gt('roleTeacher'))}</span>
+                        </div>
+                        <h4 style="margin:0 0 8px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(item.title)}</h4>
+                        <div style="font-size:0.86rem; line-height:1.7; color:var(--primary-text); white-space:pre-line; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
+                            ${escapeHtml(item.description || item.content || '')}
+                        </div>
+                    </div>
+                    ${canEdit ? `
+                        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+                            <button type="button" class="btn-action-secondary btn-del-summary-item" data-summary-id="${escapeHtml(item.id)}" data-summary-source="${escapeHtml(item.source || 'local')}" style="min-height:34px; padding:4px 10px; font-size:0.78rem; color:#ef4444; border-color:rgba(239,68,68,0.4);">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        summaryContainer.querySelectorAll('.btn-open-doc').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const docId = btn.getAttribute('data-doc-id');
+                const found = items.find(i => String(i.id) === String(docId));
+                if (found) openDocumentModal(found, { id: found.teacherId, name: found.teacherName || gt('roleTeacher') });
+            });
+        });
+
+        summaryContainer.querySelectorAll('.btn-edit-content-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const docId = btn.getAttribute('data-item-id');
+                const found = items.find(i => String(i.id) === String(docId));
+                if (found && window.CloudflareLessons && typeof window.CloudflareLessons.openUniversalEditModal === 'function') {
+                    window.CloudflareLessons.openUniversalEditModal({
+                        item: found,
+                        type: 'malzama',
+                        source: found.source === 'cloudflare' ? 'cloudflare' : 'local',
+                        isAdmin: isContentAdminMode(),
+                        onSaved: () => refreshAllSubjectPanels()
+                    });
+                }
+            });
+        });
+
+        summaryContainer.querySelectorAll('.btn-del-summary-item').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const sid = btn.getAttribute('data-summary-id');
+                const src = btn.getAttribute('data-summary-source');
+                if (src === 'cloudflaredb') {
+                    subjectSummariesExtra = subjectSummariesExtra.filter(s => String(s.id) !== String(sid));
+                    try { localStorage.setItem('tp_subject_summaries_v1', JSON.stringify(subjectSummariesExtra)); } catch (e) {}
+                    if (window.CloudflareDB) {
+                        window.CloudflareDB.collection('subject_summaries').doc(sid).delete().catch(() => {});
+                    }
+                } else if (dataStore && typeof dataStore.deleteContent === 'function') {
+                    dataStore.deleteContent(sid, 'malzama');
+                }
+                renderSummarySection();
+            });
+        });
+    }
+
+    if (summaryStudentAiToggleBtn && summaryStudentAiBox) {
+        summaryStudentAiToggleBtn.addEventListener('click', () => {
+            const isHidden = summaryStudentAiBox.style.display === 'none' || !summaryStudentAiBox.style.display;
+            summaryStudentAiBox.style.display = isHidden ? 'block' : 'none';
+            if (isHidden && summaryStudentAiTopic) summaryStudentAiTopic.focus();
+        });
+    }
+
+    if (summaryStudentAiForm) {
+        summaryStudentAiForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const topic = summaryStudentAiTopic ? summaryStudentAiTopic.value.trim() : '';
+            if (!topic) return;
+            const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
+            const subName = getLocalizedSubjectObjName(subObj);
+            const langInstructionMap = {
+                ku_ba: 'Badini Kurdish (کوردی بادینی in Arabic script)',
+                ku_so: 'Sorani Kurdish (کوردی سۆرانی in Arabic script)',
+                ar: 'Arabic (العربية)',
+                en: 'English',
+                syr: 'Syriac / Sureth (ܣܘܪܝܝܐ)'
+            };
+            const langTarget = langInstructionMap[currentLanguage] || getLangLabelSafe(currentLanguage);
+            const { model, modelLabel, headers } = getActiveAiConfig();
+
+            if (summaryStudentAiGenBtn) {
+                summaryStudentAiGenBtn.disabled = true;
+                summaryStudentAiGenBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${escapeHtml(gt('waitMsg'))}`;
+            }
+            if (summaryStudentAiResult) {
+                summaryStudentAiResult.style.display = 'block';
+                summaryStudentAiResult.textContent = `⏳ ${modelLabel} ...`;
+            }
+
+            const aiCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const aiTimer = aiCtrl ? setTimeout(() => { try { aiCtrl.abort(); } catch (err) {} }, 35000) : null;
+            try {
+                const promptText = `Create a concise, crystal-clear study summary (كورتیا بابەتی) with bulleted key concepts, definitions, and formulas (if any) for "${topic}" in subject "${subName}" (${getGradeContextLabel()}). Write strictly in ${langTarget}.`;
+                const resp = await fetch(`/api/gemini/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+                    method: 'POST',
+                    headers,
+                    signal: aiCtrl ? aiCtrl.signal : undefined,
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                        generationConfig: { maxOutputTokens: 1600, thinkingConfig: { thinkingBudget: 0 } }
+                    })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                    throw new Error((data && data.error && data.error.message) || `HTTP ${resp.status}`);
+                }
+                const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p?.text || '').join('').trim();
+                if (!text) throw new Error('Empty AI response.');
+                aiSummaryOutputs[getAiSubjectKey()] = text;
+                if (summaryStudentAiResult) {
+                    summaryStudentAiResult.textContent = text;
+                    summaryStudentAiResult.style.display = 'block';
+                }
+            } catch (err) {
+                if (summaryStudentAiResult) {
+                    const errMsg = err && err.name === 'AbortError' ? 'Request timed out. Please try again.' : (err && err.message ? err.message : '');
+                    summaryStudentAiResult.textContent = formatAiError(errMsg);
+                    summaryStudentAiResult.style.display = 'block';
+                }
+            } finally {
+                if (aiTimer) clearTimeout(aiTimer);
+                if (summaryStudentAiGenBtn) {
+                    summaryStudentAiGenBtn.disabled = false;
+                    summaryStudentAiGenBtn.innerHTML = `<i class="fas fa-bolt"></i> ${escapeHtml(gt('generateBtn'))}`;
+                }
+            }
+        });
+    }
+
+    if (summaryTeacherAddToggleBtn && summaryTeacherAddBox) {
+        summaryTeacherAddToggleBtn.addEventListener('click', () => {
+            if (!canManageOrDownload()) return;
+            const isHidden = summaryTeacherAddBox.style.display === 'none' || !summaryTeacherAddBox.style.display;
+            summaryTeacherAddBox.style.display = isHidden ? 'block' : 'none';
+        });
+    }
+    if (summaryAddCancelBtn && summaryTeacherAddBox) {
+        summaryAddCancelBtn.addEventListener('click', () => { summaryTeacherAddBox.style.display = 'none'; });
+    }
+    if (summaryTeacherAddForm) {
+        summaryTeacherAddForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!canManageOrDownload()) return;
+            const titleEl = document.getElementById('summary-add-title');
+            const textEl = document.getElementById('summary-add-text');
+            const fileEl = document.getElementById('summary-add-file');
+            const submitBtn = document.getElementById('summary-add-submit-btn');
+
+            const title = titleEl ? titleEl.value.trim() : '';
+            const bodyText = textEl ? textEl.value.trim() : '';
+            const file = fileEl && fileEl.files ? fileEl.files[0] : null;
+            if (!title || (!bodyText && !file)) return;
+
+            const actor = getCurrentActorInfo();
+            const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
+            const subVal = subObj ? (subObj.id || subObj.name) : currentSelectedSubject;
+            const normLang = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : currentLanguage;
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                if (file && window.CloudflareLessons && actor.cfUser && typeof window.CloudflareLessons.uploadLesson === 'function') {
+                    await window.CloudflareLessons.uploadLesson({
+                        file,
+                        meta: {
+                            user_id: actor.cfUser.id,
+                            author_name: actor.name,
+                            role: actor.cfUser.role || 'teacher',
+                            title,
+                            description: `${bodyText}\n[[section:summary]]`.trim(),
+                            subject: subVal,
+                            grade: String(pola),
+                            branch: isTrackGrade() ? getActiveBranchParam() : '',
+                            departmentId: getActiveDeptParam() || '',
+                            stage: getActiveStageParam() || '',
+                            lang: normLang,
+                            dialect: window.langToDialect ? window.langToDialect(normLang) : normLang,
+                            fileType: detectDocFileType(file),
+                            fileName: file.name,
+                            createdAt: new Date().toISOString()
+                        }
+                    });
+                } else if (file) {
+                    const dataUrl = await readFileAsDataUrlSafe(file);
+                    dataStore.saveMalzama({
+                        teacherId: actor.id,
+                        teacherName: actor.name,
+                        grade: String(pola),
+                        branch: isTrackGrade() ? getActiveBranchParam() : '',
+                        departmentId: getActiveDeptParam() || '',
+                        stage: getActiveStageParam() || '',
+                        subject: subVal,
+                        chapter: '[[section:summary]]',
+                        title,
+                        fileType: detectDocFileType(file),
+                        fileUrl: dataUrl,
+                        fileData: dataUrl,
+                        fileName: file.name,
+                        fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+                        description: `${bodyText} [[section:summary]]`.trim(),
+                        lang: normLang
+                    });
+                } else {
+                    const summaryObj = {
+                        id: 'sum_' + Date.now(),
+                        teacherId: actor.id,
+                        teacherName: actor.name,
+                        grade: String(pola),
+                        branch: isTrackGrade() ? getActiveBranchParam() : '',
+                        departmentId: getActiveDeptParam() || '',
+                        stage: getActiveStageParam() || '',
+                        subject: subVal,
+                        title,
+                        description: bodyText,
+                        section: 'summary',
+                        lang: normLang,
+                        createdAt: Date.now()
+                    };
+                    subjectSummariesExtra.unshift(summaryObj);
+                    try { localStorage.setItem('tp_subject_summaries_v1', JSON.stringify(subjectSummariesExtra)); } catch (err) {}
+                    if (window.CloudflareDB) {
+                        window.CloudflareDB.collection('subject_summaries').doc(summaryObj.id).set(summaryObj, { merge: true }).catch(() => {});
+                    }
+                    if (dataStore && typeof dataStore.saveMalzama === 'function') {
+                        dataStore.saveMalzama({
+                            id: summaryObj.id,
+                            teacherId: actor.id,
+                            teacherName: actor.name,
+                            grade: String(pola),
+                            branch: isTrackGrade() ? getActiveBranchParam() : '',
+                            departmentId: getActiveDeptParam() || '',
+                            stage: getActiveStageParam() || '',
+                            subject: subVal,
+                            chapter: '[[section:summary]]',
+                            title,
+                            fileType: 'text',
+                            description: `${bodyText} [[section:summary]]`.trim(),
+                            lang: normLang
+                        });
+                    }
+                }
+                summaryTeacherAddForm.reset();
+                if (summaryTeacherAddBox) summaryTeacherAddBox.style.display = 'none';
+                notifyUser(gt('htmlPublished').replace('HTML ', ''), 'success');
+                refreshAllSubjectPanels();
+            } catch (err) {
+                notifyUser(err?.message || 'Error saving summary.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // ==========================================
+    // SECTION 8: EXAMS & GENERAL QUESTIONS (پرسیار و ئەزموونێن گشتی)
+    // ==========================================
+    function renderExamsSection() {
+        const allExams = getSubjectExams();
+        if (countExamsEl) countExamsEl.textContent = allExams.length;
+
+        const canAdd = canManageOrDownload();
+        if (examsTeacherAddToggleBtn) examsTeacherAddToggleBtn.style.display = canAdd ? 'inline-flex' : 'none';
+        if (!canAdd && examsTeacherAddBox) examsTeacherAddBox.style.display = 'none';
+
+        if (examsTeacherFilterEl) {
+            const seenTeachers = new Map();
+            allExams.forEach(ex => {
+                if (!ex.teacherId) return;
+                const key = String(ex.teacherId);
+                const prev = seenTeachers.get(key) || { name: ex.teacherName || gt('roleTeacher'), count: 0 };
+                prev.count += 1;
+                seenTeachers.set(key, prev);
+            });
+            const prevVal = String(examsTeacherFilter || 'all');
+            examsTeacherFilterEl.innerHTML = `<option value="all">${escapeHtml(gt('allTeachers'))} (${allExams.length})</option>` +
+                Array.from(seenTeachers.entries()).map(([tid, info]) => `<option value="${escapeHtml(tid)}">${escapeHtml(info.name)} (${info.count})</option>`).join('');
+            if (prevVal !== 'all' && seenTeachers.has(prevVal)) {
+                examsTeacherFilterEl.value = prevVal;
+            } else {
+                examsTeacherFilter = 'all';
+                examsTeacherFilterEl.value = 'all';
+            }
+        }
+
+        const filtered = examsTeacherFilter === 'all'
+            ? allExams
+            : allExams.filter(ex => String(ex.teacherId) === String(examsTeacherFilter));
+
+        if (!examsContainer) return;
+
+        if (filtered.length === 0) {
+            examsContainer.innerHTML = `
+                <div style="grid-column:1 / -1; text-align:center; padding:32px 18px; color:var(--secondary-text); border:1px dashed var(--border-color); border-radius:14px;">
+                    <i class="fas fa-file-signature" style="font-size:2.2rem; opacity:0.45; margin-bottom:8px; color:#0d9488;"></i>
+                    <p style="margin:0;">${escapeHtml(gt('noExamsSection'))}</p>
+                </div>
+            `;
+            return;
+        }
+
+        examsContainer.innerHTML = filtered.map(ex => {
+            const hasDoc = Boolean(ex.fileUrl || ex.fileData || ex.htmlContent);
+            if (hasDoc) return renderDocCardMarkup(ex, isHtmlLesson(ex));
+            const canEdit = canEditContentItem(ex) || (isContentAdminMode() && !isGuestSession());
+            return `
+                <div class="content-card-box">
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                            <span class="format-tag" style="background:rgba(13,148,136,0.14); color:#0d9488;"><i class="fas fa-file-signature"></i> ${escapeHtml(gt('tabExams'))}</span>
+                            <span style="font-size:0.74rem; color:var(--secondary-text);">${escapeHtml(ex.teacherName || gt('roleTeacher'))}</span>
+                        </div>
+                        <h4 style="margin:0 0 8px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(ex.title)}</h4>
+                        <div style="font-size:0.86rem; line-height:1.7; color:var(--primary-text); white-space:pre-line; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
+                            ${escapeHtml(ex.description || ex.content || '')}
+                        </div>
+                    </div>
+                    ${canEdit ? `
+                        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+                            <button type="button" class="btn-action-secondary btn-del-exam-item" data-exam-id="${escapeHtml(ex.id)}" style="min-height:34px; padding:4px 10px; font-size:0.78rem; color:#ef4444; border-color:rgba(239,68,68,0.4);">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        examsContainer.querySelectorAll('.btn-open-doc').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const docId = btn.getAttribute('data-doc-id');
+                const found = filtered.find(i => String(i.id) === String(docId));
+                if (found) openDocumentModal(found, { id: found.teacherId, name: found.teacherName || gt('roleTeacher') });
+            });
+        });
+
+        examsContainer.querySelectorAll('.btn-edit-content-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const docId = btn.getAttribute('data-item-id');
+                const found = filtered.find(i => String(i.id) === String(docId));
+                if (found && window.CloudflareLessons && typeof window.CloudflareLessons.openUniversalEditModal === 'function') {
+                    window.CloudflareLessons.openUniversalEditModal({
+                        item: found,
+                        type: 'malzama',
+                        source: found.source === 'cloudflare' ? 'cloudflare' : 'local',
+                        isAdmin: isContentAdminMode(),
+                        onSaved: () => refreshAllSubjectPanels()
+                    });
+                }
+            });
+        });
+
+        examsContainer.querySelectorAll('.btn-del-exam-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const eid = btn.getAttribute('data-exam-id');
+                if (dataStore && typeof dataStore.deleteContent === 'function') {
+                    dataStore.deleteContent(eid, 'malzama');
+                }
+                renderExamsSection();
+            });
+        });
+    }
+
+    if (examsTeacherFilterEl) {
+        examsTeacherFilterEl.addEventListener('change', () => {
+            examsTeacherFilter = examsTeacherFilterEl.value || 'all';
+            renderExamsSection();
+        });
+    }
+    if (examsTeacherAddToggleBtn && examsTeacherAddBox) {
+        examsTeacherAddToggleBtn.addEventListener('click', () => {
+            if (!canManageOrDownload()) return;
+            const isHidden = examsTeacherAddBox.style.display === 'none' || !examsTeacherAddBox.style.display;
+            examsTeacherAddBox.style.display = isHidden ? 'block' : 'none';
+        });
+    }
+    if (examsAddCancelBtn && examsTeacherAddBox) {
+        examsAddCancelBtn.addEventListener('click', () => { examsTeacherAddBox.style.display = 'none'; });
+    }
+    if (examsTeacherAddForm) {
+        examsTeacherAddForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!canManageOrDownload()) return;
+            const titleEl = document.getElementById('exams-add-title');
+            const textEl = document.getElementById('exams-add-text');
+            const fileEl = document.getElementById('exams-add-file');
+            const submitBtn = document.getElementById('exams-add-submit-btn');
+
+            const title = titleEl ? titleEl.value.trim() : '';
+            const bodyText = textEl ? textEl.value.trim() : '';
+            const file = fileEl && fileEl.files ? fileEl.files[0] : null;
+            if (!title || (!bodyText && !file)) return;
+
+            const actor = getCurrentActorInfo();
+            const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
+            const subVal = subObj ? (subObj.id || subObj.name) : currentSelectedSubject;
+            const normLang = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : currentLanguage;
+
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                if (file && window.CloudflareLessons && actor.cfUser && typeof window.CloudflareLessons.uploadLesson === 'function') {
+                    await window.CloudflareLessons.uploadLesson({
+                        file,
+                        meta: {
+                            user_id: actor.cfUser.id,
+                            author_name: actor.name,
+                            role: actor.cfUser.role || 'teacher',
+                            type: 'exam_question',
+                            cfType: 'exam_question',
+                            title,
+                            description: `${bodyText}\n[[section:exams]]`.trim(),
+                            subject: subVal,
+                            grade: String(pola),
+                            branch: isTrackGrade() ? getActiveBranchParam() : '',
+                            departmentId: getActiveDeptParam() || '',
+                            stage: getActiveStageParam() || '',
+                            lang: normLang,
+                            dialect: window.langToDialect ? window.langToDialect(normLang) : normLang,
+                            fileType: detectDocFileType(file),
+                            fileName: file.name,
+                            createdAt: new Date().toISOString()
+                        }
+                    });
+                } else {
+                    const dataUrl = file ? await readFileAsDataUrlSafe(file) : '';
+                    dataStore.saveMalzama({
+                        teacherId: actor.id,
+                        teacherName: actor.name,
+                        grade: String(pola),
+                        branch: isTrackGrade() ? getActiveBranchParam() : '',
+                        departmentId: getActiveDeptParam() || '',
+                        stage: getActiveStageParam() || '',
+                        subject: subVal,
+                        chapter: '[[section:exams]]',
+                        title,
+                        fileType: file ? detectDocFileType(file) : 'text',
+                        fileUrl: dataUrl,
+                        fileData: dataUrl,
+                        fileName: file ? file.name : '',
+                        fileSize: file ? `${Math.max(1, Math.round(file.size / 1024))} KB` : '',
+                        description: `${bodyText} [[section:exams]]`.trim(),
+                        lang: normLang
+                    });
+                }
+                examsTeacherAddForm.reset();
+                if (examsTeacherAddBox) examsTeacherAddBox.style.display = 'none';
+                notifyUser(gt('htmlPublished').replace('HTML ', ''), 'success');
+                refreshAllSubjectPanels();
+            } catch (err) {
+                notifyUser(err?.message || 'Error saving exam item.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // ==========================================
+    // ADMIN DYNAMIC CUSTOM SUBJECT SECTIONS ENGINE
+    // ==========================================
+    function persistCustomSectionsLocal() {
+        try {
+            localStorage.setItem('tp_custom_sections_v1', JSON.stringify(customSectionsList));
+            localStorage.setItem('tp_custom_section_items_v1', JSON.stringify(customSectionItemsMap));
+        } catch (e) {}
+    }
+
+    function readCustomSectionsLocal() {
+        try {
+            const secs = JSON.parse(localStorage.getItem('tp_custom_sections_v1') || '[]');
+            if (Array.isArray(secs)) customSectionsList = secs;
+            const itemsMap = JSON.parse(localStorage.getItem('tp_custom_section_items_v1') || '{}');
+            if (itemsMap && typeof itemsMap === 'object') customSectionItemsMap = itemsMap;
+            const sums = JSON.parse(localStorage.getItem('tp_subject_summaries_v1') || '[]');
+            if (Array.isArray(sums)) subjectSummariesExtra = sums;
+        } catch (e) {}
+    }
+
+    async function loadCustomSectionsAndItems() {
+        readCustomSectionsLocal();
+        const sectionById = new Map(customSectionsList.map(s => [String(s.id), s]));
+        const itemMapBySec = new Map();
+        Object.keys(customSectionItemsMap || {}).forEach(sid => {
+            const m = new Map();
+            (customSectionItemsMap[sid] || []).forEach(it => m.set(String(it.id), it));
+            itemMapBySec.set(String(sid), m);
+        });
+
+        try {
+            const [sRes, iRes] = await Promise.all([
+                fetch('/api/custom-sections').then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch('/api/custom-sections/all/items').then(r => r.ok ? r.json() : null).catch(() => null)
+            ]);
+            if (sRes && Array.isArray(sRes.sections)) {
+                sRes.sections.forEach(s => {
+                    const prev = sectionById.get(String(s.id));
+                    if (!prev || Number(s.updatedAt || s.createdAt || 0) >= Number(prev.updatedAt || prev.createdAt || 0)) {
+                        sectionById.set(String(s.id), s);
+                    }
+                });
+            }
+            if (iRes && Array.isArray(iRes.items)) {
+                iRes.items.forEach(it => {
+                    const sid = String(it.sectionId || '');
+                    if (!sid) return;
+                    if (!itemMapBySec.has(sid)) itemMapBySec.set(sid, new Map());
+                    const m = itemMapBySec.get(sid);
+                    const prev = m.get(String(it.id));
+                    if (!prev || Number(it.updatedAt || it.createdAt || 0) >= Number(prev.updatedAt || prev.createdAt || 0)) {
+                        m.set(String(it.id), it);
+                    }
+                });
+            }
+        } catch (e) {}
+
+        if (window.CloudflareDB) {
+            try {
+                const [cfSecs, cfItems, cfSums] = await Promise.all([
+                    window.CloudflareDB.collection('custom_sections').get().catch(() => null),
+                    window.CloudflareDB.collection('custom_section_items').get().catch(() => null),
+                    window.CloudflareDB.collection('subject_summaries').get().catch(() => null)
+                ]);
+                if (cfSecs && Array.isArray(cfSecs.docs)) {
+                    cfSecs.docs.forEach(d => {
+                        const s = d.data();
+                        if (!s || !s.id) return;
+                        const prev = sectionById.get(String(s.id));
+                        if (!prev || Number(s.updatedAt || s.createdAt || 0) >= Number(prev.updatedAt || prev.createdAt || 0)) {
+                            sectionById.set(String(s.id), s);
+                        }
+                    });
+                }
+                if (cfItems && Array.isArray(cfItems.docs)) {
+                    cfItems.docs.forEach(d => {
+                        const it = d.data();
+                        if (!it || !it.id || !it.sectionId) return;
+                        const sid = String(it.sectionId);
+                        if (!itemMapBySec.has(sid)) itemMapBySec.set(sid, new Map());
+                        const m = itemMapBySec.get(sid);
+                        const prev = m.get(String(it.id));
+                        if (!prev || Number(it.updatedAt || it.createdAt || 0) >= Number(prev.updatedAt || prev.createdAt || 0)) {
+                            m.set(String(it.id), it);
+                        }
+                    });
+                }
+                if (cfSums && Array.isArray(cfSums.docs)) {
+                    const sumMap = new Map(subjectSummariesExtra.map(s => [String(s.id), s]));
+                    cfSums.docs.forEach(d => {
+                        const s = d.data();
+                        if (s && s.id) sumMap.set(String(s.id), s);
+                    });
+                    subjectSummariesExtra = Array.from(sumMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    try { localStorage.setItem('tp_subject_summaries_v1', JSON.stringify(subjectSummariesExtra)); } catch (e) {}
+                }
+            } catch (e) {}
+        }
+
+        customSectionsList = Array.from(sectionById.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const nextItemsMap = {};
+        itemMapBySec.forEach((m, sid) => {
+            nextItemsMap[sid] = Array.from(m.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        });
+        customSectionItemsMap = nextItemsMap;
+        persistCustomSectionsLocal();
+
+        if (currentSelectedSubject) {
+            renderCustomSectionTabs();
+            renderSummarySection();
+            if (currentActiveTab && String(currentActiveTab).startsWith('custom:')) {
+                renderCustomSectionPanel(currentActiveTab.slice(7));
+            }
+        }
+    }
+
+    function getMatchingCustomSectionsForSubject() {
+        if (!currentSelectedSubject) return [];
+        const activeDept = getActiveDeptParam();
+        return (customSectionsList || []).filter(sec => {
+            const scope = String(sec.scope || 'subject');
+            if (scope === 'global') return true;
+            if (sec.grade && String(sec.grade) !== String(pola)) return false;
+            if (sec.departmentId && activeDept && String(sec.departmentId) !== String(activeDept)) return false;
+            if (scope === 'grade') return true;
+            return dataStore.matchesSubject(sec.subjectId || sec.subjectName, currentSelectedSubject, activeDept);
+        });
+    }
+
+    function getCustomSectionItemsForCurrentSubject(sectionId) {
+        const list = customSectionItemsMap[String(sectionId)] || [];
+        const activeDept = getActiveDeptParam();
+        const normActive = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : (currentLanguage || 'ku_ba');
+        return list.filter(it => {
+            if (it.lang && it.lang !== 'all') {
+                const itLang = window.normalizeLangCode ? window.normalizeLangCode(it.lang, 'ku_ba') : it.lang;
+                if (itLang !== normActive) return false;
+            }
+            if (it.grade && String(it.grade) !== String(pola)) return false;
+            if (it.subjectId && currentSelectedSubject && !dataStore.matchesSubject(it.subjectId, currentSelectedSubject, activeDept)) return false;
+            return true;
+        });
+    }
+
+    function getModeBadgeLabel(mode) {
+        const m = String(mode || 'flashcards');
+        if (m === 'flashcards') return gt('tabFlashcards');
+        if (m === 'quizzes') return gt('tabQuizzes');
+        if (m === 'summary') return gt('tabSummary');
+        return gt('tabMalzama');
+    }
+
+    function hexToRgba(hex, alpha) {
+        const h = String(hex || '#2563eb').replace('#', '');
+        const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h.padEnd(6, '0');
+        const r = parseInt(full.slice(0, 2), 16) || 37;
+        const g = parseInt(full.slice(2, 4), 16) || 99;
+        const b = parseInt(full.slice(4, 6), 16) || 235;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function renderCustomSectionTabs() {
+        const isAdmin = !isGuestSession() && isContentAdminMode();
+        if (adminCustomSectionBar) {
+            adminCustomSectionBar.style.display = isAdmin ? 'flex' : 'none';
+        }
+        if (!customSubjectTabsSlot) return;
+
+        const secs = getMatchingCustomSectionsForSubject();
+        if (secs.length === 0) {
+            customSubjectTabsSlot.innerHTML = '';
+            return;
+        }
+
+        customSubjectTabsSlot.innerHTML = secs.map(sec => {
+            const tabKey = `custom:${sec.id}`;
+            const isActive = currentActiveTab === tabKey;
+            const itemsCount = getCustomSectionItemsForCurrentSubject(sec.id).length;
+            const color = sec.color || '#2563eb';
+            const icon = sec.icon || 'fa-layer-group';
+            return `
+                <div class="custom-tab-card-wrap">
+                    <button type="button" class="subject-tab-btn ${isActive ? 'active' : ''}" data-tab="${escapeHtml(tabKey)}" style="width:100%;">
+                        <span class="subject-tab-btn-main">
+                            <span class="subject-tab-btn-icon" style="background:${hexToRgba(color, 0.14)}; color:${escapeHtml(color)};">
+                                <i class="fas ${escapeHtml(icon)}"></i>
+                            </span>
+                            <span style="display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:0;">
+                                <span>${escapeHtml(sec.title)}</span>
+                                <span class="custom-mode-badge">${escapeHtml(getModeBadgeLabel(sec.mode))}</span>
+                            </span>
+                        </span>
+                        <span class="subject-tab-count">${itemsCount}</span>
+                    </button>
+                    ${isAdmin ? `
+                        <div class="custom-tab-admin-actions">
+                            <button type="button" class="custom-tab-mini-btn btn-edit-custom-sec" data-sec-id="${escapeHtml(sec.id)}" title="${escapeHtml(gt('editCustomSectionBtn'))}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button type="button" class="custom-tab-mini-btn del btn-del-custom-sec" data-sec-id="${escapeHtml(sec.id)}" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        customSubjectTabsSlot.querySelectorAll('.subject-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const t = btn.getAttribute('data-tab');
+                if (t) switchSubjectTab(t, true);
+            });
+        });
+
+        customSubjectTabsSlot.querySelectorAll('.btn-edit-custom-sec').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isGuestSession() || !isContentAdminMode()) return;
+                const sid = btn.getAttribute('data-sec-id');
+                const found = customSectionsList.find(s => String(s.id) === String(sid));
+                if (found) openCustomSectionModal(found);
+            });
+        });
+
+        customSubjectTabsSlot.querySelectorAll('.btn-del-custom-sec').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                if (isGuestSession() || !isContentAdminMode()) return;
+                const sid = btn.getAttribute('data-sec-id');
+                await deleteCustomSectionRecord(sid);
+            });
+        });
+    }
+
+    function openCustomSectionModal(editSec = null) {
+        if (isGuestSession() || !isContentAdminMode() || !customSectionModal) return;
+        const iconVal = (editSec && editSec.icon) || 'fa-layer-group';
+        const colorVal = (editSec && editSec.color) || '#2563eb';
+        if (customSectionEditIdInput) customSectionEditIdInput.value = editSec ? editSec.id : '';
+        if (customSectionNameInput) customSectionNameInput.value = editSec ? (editSec.title || '') : '';
+        if (customSectionModeSelect) customSectionModeSelect.value = editSec ? (editSec.mode || 'flashcards') : 'flashcards';
+        if (customSectionScopeSelect) customSectionScopeSelect.value = editSec ? (editSec.scope || 'subject') : 'subject';
+        if (customSectionModalTitle) {
+            customSectionModalTitle.innerHTML = `<i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> ${escapeHtml(editSec ? gt('editCustomSectionBtn') : gt('addCustomSectionBtn'))}`;
+        }
+        if (customSectionIconGrid) {
+            customSectionIconGrid.querySelectorAll('.custom-icon-opt').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-icon') === iconVal);
+            });
+        }
+        if (customSectionColorGrid) {
+            customSectionColorGrid.querySelectorAll('.custom-color-opt').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-color') === colorVal);
+            });
+        }
+        customSectionModal.classList.add('open');
+        if (customSectionNameInput) customSectionNameInput.focus();
+    }
+
+    function closeCustomSectionModal() {
+        if (customSectionModal) customSectionModal.classList.remove('open');
+    }
+
+    if (btnOpenAddCustomSection) {
+        btnOpenAddCustomSection.addEventListener('click', () => openCustomSectionModal(null));
+    }
+    if (closeCustomSectionModalBtn) {
+        closeCustomSectionModalBtn.addEventListener('click', closeCustomSectionModal);
+    }
+    if (cancelCustomSectionBtn) {
+        cancelCustomSectionBtn.addEventListener('click', closeCustomSectionModal);
+    }
+    if (customSectionModal) {
+        customSectionModal.addEventListener('click', (e) => {
+            if (e.target === customSectionModal) closeCustomSectionModal();
+        });
+    }
+    if (customSectionIconGrid) {
+        customSectionIconGrid.querySelectorAll('.custom-icon-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                customSectionIconGrid.querySelectorAll('.custom-icon-opt').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    }
+    if (customSectionColorGrid) {
+        customSectionColorGrid.querySelectorAll('.custom-color-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                customSectionColorGrid.querySelectorAll('.custom-color-opt').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    }
+
+    async function saveCustomSectionRecord(sectionObj) {
+        if (isGuestSession() || !isContentAdminMode()) return;
+        const idx = customSectionsList.findIndex(s => String(s.id) === String(sectionObj.id));
+        if (idx >= 0) customSectionsList[idx] = sectionObj;
+        else customSectionsList.push(sectionObj);
+        persistCustomSectionsLocal();
+
+        try {
+            await fetch('/api/custom-sections', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isAdmin: true, section: sectionObj })
+            });
+        } catch (e) {}
+
+        if (window.CloudflareDB) {
+            window.CloudflareDB.collection('custom_sections').doc(sectionObj.id).set(sectionObj, { merge: true }).catch(() => {});
+        }
+        renderCustomSectionTabs();
+    }
+
+    async function deleteCustomSectionRecord(sectionId) {
+        if (isGuestSession() || !isContentAdminMode()) return;
+        customSectionsList = customSectionsList.filter(s => String(s.id) !== String(sectionId));
+        delete customSectionItemsMap[String(sectionId)];
+        persistCustomSectionsLocal();
+
+        try {
+            await fetch(`/api/custom-sections/${encodeURIComponent(sectionId)}?isAdmin=true`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isAdmin: true })
+            });
+        } catch (e) {}
+
+        if (window.CloudflareDB) {
+            window.CloudflareDB.collection('custom_sections').doc(sectionId).delete().catch(() => {});
+        }
+        if (currentActiveTab === `custom:${sectionId}`) {
+            showSubjectSectionMenu(false);
+        } else {
+            renderCustomSectionTabs();
+        }
+    }
+
+    async function saveCustomSectionItemRecord(sectionId, itemObj) {
+        const sid = String(sectionId);
+        if (!Array.isArray(customSectionItemsMap[sid])) customSectionItemsMap[sid] = [];
+        customSectionItemsMap[sid].unshift(itemObj);
+        persistCustomSectionsLocal();
+
+        try {
+            await fetch(`/api/custom-sections/${encodeURIComponent(sid)}/items`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ item: itemObj })
+            });
+        } catch (e) {}
+
+        if (window.CloudflareDB) {
+            window.CloudflareDB.collection('custom_section_items').doc(itemObj.id).set(itemObj, { merge: true }).catch(() => {});
+        }
+        renderCustomSectionTabs();
+        renderCustomSectionPanel(sid);
+    }
+
+    async function deleteCustomSectionItemRecord(sectionId, itemId) {
+        const sid = String(sectionId);
+        if (Array.isArray(customSectionItemsMap[sid])) {
+            customSectionItemsMap[sid] = customSectionItemsMap[sid].filter(it => String(it.id) !== String(itemId));
+        }
+        persistCustomSectionsLocal();
+
+        try {
+            await fetch(`/api/custom-sections/${encodeURIComponent(sid)}/items/${encodeURIComponent(itemId)}`, {
+                method: 'DELETE'
+            });
+        } catch (e) {}
+
+        if (window.CloudflareDB) {
+            window.CloudflareDB.collection('custom_section_items').doc(itemId).delete().catch(() => {});
+        }
+        renderCustomSectionTabs();
+        renderCustomSectionPanel(sid);
+    }
+
+    if (customSectionForm) {
+        customSectionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isGuestSession() || !isContentAdminMode()) return;
+            const title = customSectionNameInput ? customSectionNameInput.value.trim() : '';
+            if (!title) return;
+
+            const editId = customSectionEditIdInput ? customSectionEditIdInput.value.trim() : '';
+            const existing = editId ? customSectionsList.find(s => String(s.id) === editId) : null;
+            const activeIconBtn = customSectionIconGrid ? customSectionIconGrid.querySelector('.custom-icon-opt.active') : null;
+            const activeColorBtn = customSectionColorGrid ? customSectionColorGrid.querySelector('.custom-color-opt.active') : null;
+            const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
+
+            const sectionObj = {
+                id: editId || `csec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                title,
+                mode: customSectionModeSelect ? customSectionModeSelect.value : 'flashcards',
+                scope: customSectionScopeSelect ? customSectionScopeSelect.value : 'subject',
+                icon: activeIconBtn ? activeIconBtn.getAttribute('data-icon') : 'fa-layer-group',
+                color: activeColorBtn ? activeColorBtn.getAttribute('data-color') : '#2563eb',
+                grade: String(pola),
+                departmentId: getActiveDeptParam() || '',
+                subjectId: currentSelectedSubject || '',
+                subjectName: subObj ? (subObj.name || '') : '',
+                lang: 'all',
+                createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(),
+                updatedAt: Date.now()
+            };
+
+            await saveCustomSectionRecord(sectionObj);
+            closeCustomSectionModal();
+            notifyUser(`${title} ✅`, 'success');
+        });
+    }
+
+    function renderCustomSectionPanel(sectionId) {
+        if (!customSectionPanelInner) return;
+        const sec = customSectionsList.find(s => String(s.id) === String(sectionId));
+        if (!sec) {
+            customSectionPanelInner.innerHTML = `<div style="text-align:center; padding:30px; color:var(--secondary-text);">${escapeHtml(gt('noCustomItems'))}</div>`;
+            return;
+        }
+
+        const sid = String(sec.id);
+        if (!customSectionUiState[sid]) {
+            customSectionUiState[sid] = {
+                fcIdx: 0, fcFlipped: false, fcHint: false, fcGrid: false, fcKnown: new Set(),
+                qIdx: 0, qAnswers: {}, qShowResult: false, addOpen: false
+            };
+        }
+        const st = customSectionUiState[sid];
+        const items = getCustomSectionItemsForCurrentSubject(sid);
+        const canAdd = canManageOrDownload();
+        const mode = String(sec.mode || 'flashcards');
+
+        let addFormMarkup = '';
+        if (canAdd) {
+            if (mode === 'flashcards') {
+                addFormMarkup = `
+                    <form id="cs-add-form-${sid}" class="inline-admin-add-box" style="display:${st.addOpen ? 'flex' : 'none'}; flex-direction:column; gap:9px;">
+                        <input type="text" id="cs-fc-front-${sid}" placeholder="${escapeHtml(gt('fcFrontLabel'))}" required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <textarea id="cs-fc-back-${sid}" rows="2" placeholder="${escapeHtml(gt('fcBackLabel'))}" required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                        <input type="text" id="cs-fc-hint-${sid}" placeholder="${escapeHtml(gt('fcHintLabel'))}" style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="submit" class="btn-action-primary" style="min-height:38px; padding:6px 16px;">${escapeHtml(gt('saveSectionBtn'))}</button>
+                        </div>
+                    </form>
+                `;
+            } else if (mode === 'quizzes') {
+                addFormMarkup = `
+                    <form id="cs-add-form-${sid}" class="inline-admin-add-box" style="display:${st.addOpen ? 'flex' : 'none'}; flex-direction:column; gap:9px;">
+                        <input type="text" id="cs-q-text-${sid}" placeholder="Question / پرسیار..." required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+                            <input type="text" id="cs-q-opt0-${sid}" placeholder="Option 1" required style="padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <input type="text" id="cs-q-opt1-${sid}" placeholder="Option 2" required style="padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <input type="text" id="cs-q-opt2-${sid}" placeholder="Option 3" style="padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <input type="text" id="cs-q-opt3-${sid}" placeholder="Option 4" style="padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <select id="cs-q-correct-${sid}" style="padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                                <option value="0">1 ✓</option>
+                                <option value="1">2 ✓</option>
+                                <option value="2">3 ✓</option>
+                                <option value="3">4 ✓</option>
+                            </select>
+                            <input type="text" id="cs-q-exp-${sid}" placeholder="Explanation (optional)..." style="flex:1; min-width:160px; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <button type="submit" class="btn-action-primary" style="min-height:38px; padding:6px 16px;">${escapeHtml(gt('saveSectionBtn'))}</button>
+                        </div>
+                    </form>
+                `;
+            } else if (mode === 'summary') {
+                addFormMarkup = `
+                    <form id="cs-add-form-${sid}" class="inline-admin-add-box" style="display:${st.addOpen ? 'flex' : 'none'}; flex-direction:column; gap:9px;">
+                        <input type="text" id="cs-sum-title-${sid}" placeholder="Title / ناڤونیشان..." required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <textarea id="cs-sum-body-${sid}" rows="4" placeholder="Summary notes..." required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button type="submit" class="btn-action-primary" style="min-height:38px; padding:6px 16px;">${escapeHtml(gt('saveSectionBtn'))}</button>
+                        </div>
+                    </form>
+                `;
+            } else {
+                addFormMarkup = `
+                    <form id="cs-add-form-${sid}" class="inline-admin-add-box" style="display:${st.addOpen ? 'flex' : 'none'}; flex-direction:column; gap:9px;">
+                        <input type="text" id="cs-file-title-${sid}" placeholder="File / Resource Title..." required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <input type="text" id="cs-file-desc-${sid}" placeholder="Description..." style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                        <input type="file" id="cs-file-input-${sid}" accept=".pdf,.png,.jpg,.jpeg,.webp,.pptx,.html,.htm,.txt" required style="font-size:0.82rem;">
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button type="submit" class="btn-action-primary" style="min-height:38px; padding:6px 16px;">${escapeHtml(gt('saveSectionBtn'))}</button>
+                        </div>
+                    </form>
+                `;
+            }
+        }
+
+        let bodyHtml = '';
+        if (items.length === 0) {
+            bodyHtml = `
+                <div style="text-align:center; padding:34px 18px; color:var(--secondary-text); border:1px dashed var(--border-color); border-radius:14px;">
+                    <i class="fas ${escapeHtml(sec.icon || 'fa-layer-group')}" style="font-size:2.2rem; opacity:0.45; margin-bottom:8px; color:${escapeHtml(sec.color || '#2563eb')};"></i>
+                    <p style="margin:0;">${escapeHtml(gt('noCustomItems'))}</p>
+                </div>
+            `;
+        } else if (mode === 'flashcards') {
+            if (st.fcIdx >= items.length) st.fcIdx = 0;
+            if (st.fcIdx < 0) st.fcIdx = items.length - 1;
+            if (st.fcGrid) {
+                bodyHtml = `<div class="portal-items-grid">${items.map((card, idx) => {
+                    const canDel = canEditContentItem(card) || (isContentAdminMode() && !isGuestSession());
+                    return `
+                        <div class="content-card-box">
+                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--secondary-text); margin-bottom:6px;">
+                                <span>#${idx + 1}</span>
+                                <span>${escapeHtml(card.teacherName || '')}</span>
+                            </div>
+                            <h4 style="margin:0 0 8px; font-size:0.98rem;">${escapeHtml(card.front || card.title)}</h4>
+                            <div style="padding:10px 12px; border-radius:10px; background:rgba(37,99,235,0.08); font-size:0.86rem; white-space:pre-line;">${escapeHtml(card.back || card.description || '')}</div>
+                            <div style="display:flex; gap:8px; margin-top:8px;">
+                                <button type="button" class="btn-action-secondary cs-fc-open-idx" data-idx="${idx}" style="flex:1; min-height:34px; font-size:0.78rem;">${escapeHtml(gt('fcOpen3D'))}</button>
+                                ${canDel ? `<button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(card.id)}" style="min-height:34px; color:#ef4444;"><i class="fas fa-trash"></i></button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('')}</div>`;
+            } else {
+                const card = items[st.fcIdx];
+                const isKnown = st.fcKnown.has(card.id);
+                const canDel = canEditContentItem(card) || (isContentAdminMode() && !isGuestSession());
+                bodyHtml = `
+                    <div class="flashcard-scene">
+                        <div id="cs-active-fc-${sid}" class="flashcard-card-3d ${st.fcFlipped ? 'is-flipped' : ''}">
+                            <div class="flashcard-face flashcard-face-front">
+                                <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--secondary-text);">
+                                    <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">${st.fcIdx + 1} / ${items.length}</span>
+                                    <span>${escapeHtml(card.teacherName || '')}</span>
+                                </div>
+                                <div style="text-align:center; padding:18px 8px; font-size:1.15rem; font-weight:800; line-height:1.65; white-space:pre-line;">${escapeHtml(card.front || card.title)}</div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--secondary-text);">
+                                    ${card.hint ? `<button type="button" id="cs-fc-hint-${sid}" class="btn-action-secondary" style="min-height:30px; padding:3px 10px; font-size:0.76rem;"><i class="fas fa-lightbulb" style="color:#f59e0b;"></i> ${st.fcHint ? escapeHtml(card.hint) : escapeHtml(gt('fcHintLabel'))}</button>` : '<span></span>'}
+                                    <span><i class="fas fa-sync-alt"></i> ${escapeHtml(gt('fcFlipPrompt'))}</span>
+                                </div>
+                            </div>
+                            <div class="flashcard-face flashcard-face-back">
+                                <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--secondary-text);">
+                                    <span style="padding:3px 10px; border-radius:999px; background:rgba(16,185,129,0.16); color:#10b981; font-weight:700;">${escapeHtml(gt('fcBackLabel'))}</span>
+                                    <span>${isKnown ? `✅ ${escapeHtml(gt('fcKnownBadge'))}` : ''}</span>
+                                </div>
+                                <div style="text-align:center; padding:18px 8px; font-size:1.06rem; font-weight:700; line-height:1.7; white-space:pre-line;">${escapeHtml(card.back || card.description || '')}</div>
+                                <div style="text-align:center; font-size:0.78rem; color:var(--secondary-text);"><i class="fas fa-sync-alt"></i> ${escapeHtml(gt('fcFlipBack'))}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px;">
+                        <button type="button" id="cs-fc-prev-${sid}" class="btn-action-secondary" style="min-height:40px;"><i class="fas fa-arrow-right"></i> ${escapeHtml(gt('fcPrev'))}</button>
+                        <button type="button" id="cs-fc-flip-${sid}" class="btn-action-primary" style="min-height:40px;"><i class="fas fa-sync-alt"></i> ${escapeHtml(gt('fcFlip'))}</button>
+                        <button type="button" id="cs-fc-know-${sid}" class="btn-action-secondary" style="min-height:40px; ${isKnown ? 'background:rgba(16,185,129,0.15); border-color:#10b981; color:#10b981;' : ''}"><i class="fas fa-check-circle"></i> ${escapeHtml(isKnown ? gt('fcKnownDone') : gt('fcKnow'))}</button>
+                        ${canDel ? `<button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(card.id)}" style="min-height:40px; color:#ef4444;"><i class="fas fa-trash"></i></button>` : ''}
+                        <button type="button" id="cs-fc-next-${sid}" class="btn-action-secondary" style="min-height:40px;">${escapeHtml(gt('fcNext'))} <i class="fas fa-arrow-left"></i></button>
+                    </div>
+                `;
+            }
+        } else if (mode === 'quizzes') {
+            if (st.qIdx >= items.length) st.qIdx = items.length - 1;
+            if (st.qIdx < 0) st.qIdx = 0;
+            if (st.qShowResult) {
+                let correct = 0;
+                items.forEach(q => { if (st.qAnswers[q.id] === q.correctIndex) correct += 1; });
+                const pct = Math.round((correct / items.length) * 100);
+                bodyHtml = `
+                    <div class="content-card-box" style="max-width:620px; margin:0 auto; padding:24px; text-align:center;">
+                        <div style="font-size:2.3rem; font-weight:900; color:#10b981; margin-bottom:6px; direction:ltr;">${pct}%</div>
+                        <p style="margin:0 0 16px;">${correct} / ${items.length}</p>
+                        <button type="button" id="cs-q-restart-${sid}" class="btn-action-primary"><i class="fas fa-redo"></i> ${escapeHtml(gt('quizRestartBtn'))}</button>
+                    </div>
+                `;
+            } else {
+                const q = items[st.qIdx];
+                const picked = st.qAnswers[q.id];
+                const answered = picked !== undefined;
+                const isCorrect = answered && picked === q.correctIndex;
+                const isFirst = st.qIdx === 0;
+                const isLast = st.qIdx === items.length - 1;
+                const canDel = canEditContentItem(q) || (isContentAdminMode() && !isGuestSession());
+                bodyHtml = `
+                    <div class="content-card-box" style="max-width:680px; margin:0 auto; padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:0.8rem; color:var(--secondary-text);">
+                            <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">${st.qIdx + 1} / ${items.length}</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span>${escapeHtml(q.teacherName || '')}</span>
+                                ${canDel ? `<button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(q.id)}" style="min-height:28px; padding:2px 8px; color:#ef4444;"><i class="fas fa-trash"></i></button>` : ''}
+                            </div>
+                        </div>
+                        <h4 style="margin:0 0 14px; font-size:1.06rem;">${escapeHtml(q.question)}</h4>
+                        <div style="display:flex; flex-direction:column; gap:8px;">
+                            ${(q.options || []).map((opt, idx) => {
+                                let style = 'background:var(--surface-alt); border-color:var(--border-color); color:var(--primary-text);';
+                                let iconClass = 'far fa-circle';
+                                if (answered) {
+                                    if (idx === q.correctIndex) { style = 'background:rgba(16,185,129,0.15); border-color:#10b981; color:#10b981; font-weight:700;'; iconClass = 'fas fa-check-circle'; }
+                                    else if (idx === picked) { style = 'background:rgba(239,68,68,0.15); border-color:#ef4444; color:#ef4444;'; iconClass = 'fas fa-times-circle'; }
+                                }
+                                return `<button type="button" class="cs-q-opt-btn" data-qid="${escapeHtml(q.id)}" data-opt-idx="${idx}" ${answered ? 'disabled' : ''} style="text-align:start; padding:11px 14px; border-radius:11px; border:1.5px solid; font-family:inherit; display:flex; justify-content:space-between; align-items:center; cursor:${answered ? 'default' : 'pointer'}; ${style}"><span>${escapeHtml(opt)}</span><i class="${iconClass}"></i></button>`;
+                            }).join('')}
+                        </div>
+                        ${answered ? `<div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:${isCorrect ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)'}; color:${isCorrect ? '#10b981' : '#ef4444'}; font-size:0.86rem;"><strong>${escapeHtml(isCorrect ? gt('quizCorrectMsg') : gt('quizWrongMsg'))}</strong>${q.explanation ? `<div style="margin-top:4px; color:var(--primary-text);">${escapeHtml(q.explanation)}</div>` : ''}</div>` : ''}
+                        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px;">
+                            <button type="button" id="cs-q-prev-${sid}" class="btn-action-secondary" ${isFirst ? 'disabled style="opacity:0.45;"' : ''}><i class="fas fa-arrow-right"></i> ${escapeHtml(gt('quizPrevBtn'))}</button>
+                            <button type="button" id="cs-q-next-${sid}" class="btn-action-primary">${isLast ? escapeHtml(gt('quizFinalBtn')) : escapeHtml(gt('quizNextBtn'))} <i class="fas fa-arrow-left"></i></button>
+                        </div>
+                    </div>
+                `;
+            }
+        } else if (mode === 'summary') {
+            bodyHtml = `<div class="portal-items-grid">${items.map(it => {
+                const canDel = canEditContentItem(it) || (isContentAdminMode() && !isGuestSession());
+                return `
+                    <div class="content-card-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                            <span class="format-tag" style="background:${hexToRgba(sec.color, 0.14)}; color:${escapeHtml(sec.color)};"><i class="fas ${escapeHtml(sec.icon)}"></i> ${escapeHtml(sec.title)}</span>
+                            <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.teacherName || '')}</span>
+                        </div>
+                        <h4 style="margin:0 0 8px;">${escapeHtml(it.title)}</h4>
+                        <div style="font-size:0.86rem; line-height:1.7; white-space:pre-line; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">${escapeHtml(it.description || it.content || '')}</div>
+                        ${canDel ? `<div style="display:flex; justify-content:flex-end; margin-top:8px;"><button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(it.id)}" style="min-height:32px; color:#ef4444;"><i class="fas fa-trash"></i></button></div>` : ''}
+                    </div>
+                `;
+            }).join('')}</div>`;
+        } else {
+            bodyHtml = `<div class="portal-items-grid">${items.map(it => {
+                const ft = (it.fileType || (isHtmlLesson(it) ? 'html' : 'pdf')).toLowerCase();
+                const typeIcon = { pptx: 'fa-file-powerpoint', html: 'fa-code', image: 'fa-file-image', pdf: 'fa-file-pdf' }[ft] || 'fa-file-alt';
+                const canDl = canManageOrDownload();
+                const canDel = canEditContentItem(it) || (isContentAdminMode() && !isGuestSession());
+                return `
+                    <div class="content-card-box">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                                <span class="format-tag ${ft}"><i class="fas ${typeIcon}"></i> ${ft.toUpperCase()}</span>
+                                <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.fileSize || '')}</span>
+                            </div>
+                            <h4 style="margin:0 0 5px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(it.title)}</h4>
+                            <div style="font-size:0.78rem; color:var(--blue-accent); font-weight:600; margin-bottom:6px;">
+                                <i class="fas fa-chalkboard-teacher"></i> ${escapeHtml(it.teacherName || gt('roleTeacher'))}
+                            </div>
+                            <p style="margin:0; font-size:0.8rem; color:var(--secondary-text); line-height:1.45;">
+                                ${escapeHtml(it.description || '')}
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-action-primary btn-open-doc" data-doc-id="${escapeHtml(it.id)}" style="flex:1;">
+                                <i class="fas ${isHtmlLesson(it) ? 'fa-play-circle' : 'fa-eye'}"></i>
+                                ${escapeHtml(isHtmlLesson(it) ? gt('openHtml') : gt('viewDoc'))}
+                            </button>
+                            ${canDl && it.fileUrl ? `<a href="${escapeHtml(it.fileUrl)}" download target="_blank" class="btn-action-secondary" title="${escapeHtml(gt('downloadBtn'))}"><i class="fas fa-download"></i></a>` : ''}
+                            ${canDel ? `<button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(it.id)}" style="color:#ef4444; border-color:rgba(239,68,68,0.4);"><i class="fas fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('')}</div>`;
+        }
+
+        customSectionPanelInner.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; padding:10px 14px; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border-color);">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="custom-mode-badge" style="margin:0; font-size:0.78rem; padding:4px 10px;">${escapeHtml(getModeBadgeLabel(mode))}</span>
+                    <span style="font-size:0.84rem; font-weight:700;">${items.length}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    ${mode === 'flashcards' ? `<button type="button" id="cs-fc-toggle-grid-${sid}" class="btn-action-secondary" style="min-height:36px; padding:5px 11px; font-size:0.8rem;"><i class="fas fa-th-large"></i> ${escapeHtml(st.fcGrid ? gt('singleCardBtn') : gt('allCardsBtn'))}</button>` : ''}
+                    ${canAdd ? `<button type="button" id="cs-add-toggle-${sid}" class="btn-action-primary" style="min-height:36px; padding:5px 12px; font-size:0.8rem;"><i class="fas fa-plus"></i> ${escapeHtml(gt('addItemBtn'))}</button>` : ''}
+                </div>
+            </div>
+            ${addFormMarkup}
+            ${bodyHtml}
+        `;
+
+        const addToggle = document.getElementById(`cs-add-toggle-${sid}`);
+        if (addToggle) addToggle.addEventListener('click', () => { st.addOpen = !st.addOpen; renderCustomSectionPanel(sid); });
+
+        const gridToggle = document.getElementById(`cs-fc-toggle-grid-${sid}`);
+        if (gridToggle) gridToggle.addEventListener('click', () => { st.fcGrid = !st.fcGrid; renderCustomSectionPanel(sid); });
+
+        const addForm = document.getElementById(`cs-add-form-${sid}`);
+        if (addForm) {
+            addForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!canManageOrDownload()) return;
+                const actor = getCurrentActorInfo();
+                const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
+                const normLang = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : currentLanguage;
+                const baseItem = {
+                    id: `csi_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    sectionId: sid,
+                    teacherId: actor.id,
+                    teacherName: actor.name,
+                    grade: String(pola),
+                    subjectId: subObj ? (subObj.id || subObj.name) : currentSelectedSubject,
+                    lang: normLang,
+                    createdAt: Date.now()
+                };
+                if (mode === 'flashcards') {
+                    const front = (document.getElementById(`cs-fc-front-${sid}`) || {}).value?.trim();
+                    const back = (document.getElementById(`cs-fc-back-${sid}`) || {}).value?.trim();
+                    const hint = (document.getElementById(`cs-fc-hint-${sid}`) || {}).value?.trim() || '';
+                    if (!front || !back) return;
+                    st.addOpen = false;
+                    await saveCustomSectionItemRecord(sid, { ...baseItem, front, back, hint });
+                } else if (mode === 'quizzes') {
+                    const question = (document.getElementById(`cs-q-text-${sid}`) || {}).value?.trim();
+                    const opts = [0, 1, 2, 3].map(i => ((document.getElementById(`cs-q-opt${i}-${sid}`) || {}).value || '').trim()).filter(Boolean);
+                    const correctIndex = parseInt((document.getElementById(`cs-q-correct-${sid}`) || {}).value || '0', 10) || 0;
+                    const explanation = (document.getElementById(`cs-q-exp-${sid}`) || {}).value?.trim() || '';
+                    if (!question || opts.length < 2) return;
+                    st.addOpen = false;
+                    await saveCustomSectionItemRecord(sid, { ...baseItem, question, options: opts, correctIndex: Math.min(correctIndex, opts.length - 1), explanation });
+                } else if (mode === 'summary') {
+                    const title = (document.getElementById(`cs-sum-title-${sid}`) || {}).value?.trim();
+                    const description = (document.getElementById(`cs-sum-body-${sid}`) || {}).value?.trim();
+                    if (!title || !description) return;
+                    st.addOpen = false;
+                    await saveCustomSectionItemRecord(sid, { ...baseItem, title, description });
+                } else {
+                    const title = (document.getElementById(`cs-file-title-${sid}`) || {}).value?.trim();
+                    const description = (document.getElementById(`cs-file-desc-${sid}`) || {}).value?.trim() || '';
+                    const fInput = document.getElementById(`cs-file-input-${sid}`);
+                    const file = fInput && fInput.files ? fInput.files[0] : null;
+                    if (!title || !file) return;
+                    const dataUrl = await readFileAsDataUrlSafe(file);
+                    st.addOpen = false;
+                    await saveCustomSectionItemRecord(sid, {
+                        ...baseItem,
+                        title,
+                        description,
+                        fileType: detectDocFileType(file),
+                        fileName: file.name,
+                        fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+                        fileUrl: dataUrl,
+                        fileData: dataUrl
+                    });
+                }
+            });
+        }
+
+        // Flashcard interactive bindings
+        const activeFc = document.getElementById(`cs-active-fc-${sid}`);
+        if (activeFc) activeFc.addEventListener('click', (e) => {
+            if (e.target && e.target.closest && e.target.closest(`#cs-fc-hint-${sid}`)) return;
+            st.fcFlipped = !st.fcFlipped;
+            activeFc.classList.toggle('is-flipped', st.fcFlipped);
+        });
+        const hintBtn = document.getElementById(`cs-fc-hint-${sid}`);
+        if (hintBtn) hintBtn.addEventListener('click', (e) => { e.stopPropagation(); st.fcHint = !st.fcHint; renderCustomSectionPanel(sid); });
+        const flipBtn = document.getElementById(`cs-fc-flip-${sid}`);
+        if (flipBtn) flipBtn.addEventListener('click', () => { st.fcFlipped = !st.fcFlipped; if (activeFc) activeFc.classList.toggle('is-flipped', st.fcFlipped); });
+        const prevFcBtn = document.getElementById(`cs-fc-prev-${sid}`);
+        if (prevFcBtn) prevFcBtn.addEventListener('click', () => { st.fcIdx = (st.fcIdx - 1 + items.length) % items.length; st.fcFlipped = false; st.fcHint = false; renderCustomSectionPanel(sid); });
+        const nextFcBtn = document.getElementById(`cs-fc-next-${sid}`);
+        if (nextFcBtn) nextFcBtn.addEventListener('click', () => { st.fcIdx = (st.fcIdx + 1) % items.length; st.fcFlipped = false; st.fcHint = false; renderCustomSectionPanel(sid); });
+        const knowFcBtn = document.getElementById(`cs-fc-know-${sid}`);
+        if (knowFcBtn) knowFcBtn.addEventListener('click', () => {
+            const c = items[st.fcIdx];
+            if (!c) return;
+            if (st.fcKnown.has(c.id)) st.fcKnown.delete(c.id);
+            else { st.fcKnown.add(c.id); if (items.length > 1) { st.fcIdx = (st.fcIdx + 1) % items.length; st.fcFlipped = false; } }
+            renderCustomSectionPanel(sid);
+        });
+        customSectionPanelInner.querySelectorAll('.cs-fc-open-idx').forEach(btn => {
+            btn.addEventListener('click', () => { st.fcIdx = parseInt(btn.getAttribute('data-idx'), 10) || 0; st.fcGrid = false; st.fcFlipped = false; renderCustomSectionPanel(sid); });
+        });
+
+        // Quiz interactive bindings
+        customSectionPanelInner.querySelectorAll('.cs-q-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const qid = btn.getAttribute('data-qid');
+                const optIdx = parseInt(btn.getAttribute('data-opt-idx'), 10);
+                if (st.qAnswers[qid] !== undefined) return;
+                st.qAnswers[qid] = optIdx;
+                renderCustomSectionPanel(sid);
+            });
+        });
+        const prevQBtn = document.getElementById(`cs-q-prev-${sid}`);
+        if (prevQBtn) prevQBtn.addEventListener('click', () => { st.qIdx = Math.max(0, st.qIdx - 1); renderCustomSectionPanel(sid); });
+        const nextQBtn = document.getElementById(`cs-q-next-${sid}`);
+        if (nextQBtn) nextQBtn.addEventListener('click', () => {
+            if (st.qIdx >= items.length - 1) st.qShowResult = true;
+            else st.qIdx += 1;
+            renderCustomSectionPanel(sid);
+        });
+        const restartQBtn = document.getElementById(`cs-q-restart-${sid}`);
+        if (restartQBtn) restartQBtn.addEventListener('click', () => { st.qAnswers = {}; st.qIdx = 0; st.qShowResult = false; renderCustomSectionPanel(sid); });
+
+        // Malzama & delete bindings
+        customSectionPanelInner.querySelectorAll('.btn-open-doc').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const docId = btn.getAttribute('data-doc-id');
+                const found = items.find(i => String(i.id) === String(docId));
+                if (found) openDocumentModal(found, { id: found.teacherId, name: found.teacherName || gt('roleTeacher') });
+            });
+        });
+        customSectionPanelInner.querySelectorAll('.cs-del-item').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const iid = btn.getAttribute('data-item-id');
+                await deleteCustomSectionItemRecord(sid, iid);
+            });
         });
     }
 
@@ -4940,6 +6582,12 @@ document.addEventListener('DOMContentLoaded', function () {
             askAiSendBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${escapeHtml(gt('waitMsg'))}`;
         }
 
+        askAiHistory.push({ role: 'model', text: '⏳ ...', qState: {} });
+        const assistantIdx = askAiHistory.length - 1;
+        let lastRenderAt = 0;
+        const streamController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const streamTimeout = streamController ? setTimeout(() => { try { streamController.abort(); } catch (e) {} }, 42000) : null;
+
         try {
             const systemInstructionText = [
                 `You are an expert, visually clear, supportive curriculum tutor teaching "${subName}" for "${getGradeContextLabel()}".`,
@@ -4952,6 +6600,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ].join(' ');
 
             const priorHistory = askAiHistory
+                .slice(0, assistantIdx)
                 .filter(m => m.role === 'user' || m.role === 'model')
                 .slice(-10);
 
@@ -4965,35 +6614,85 @@ document.addEventListener('DOMContentLoaded', function () {
                 };
             });
 
-            const resp = await fetch(`/api/gemini/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            const resp = await fetch(`/api/gemini/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
                 method: 'POST',
                 headers,
+                signal: streamController ? streamController.signal : undefined,
                 body: JSON.stringify({
                     systemInstruction: { parts: [{ text: systemInstructionText }] },
                     contents: conversationContents,
-                    generationConfig: { maxOutputTokens: 4096 }
+                    generationConfig: {
+                        maxOutputTokens: 4096,
+                        thinkingConfig: { thinkingBudget: 0 }
+                    }
                 })
             });
 
-            const data = await resp.json().catch(() => ({}));
             if (!resp.ok) {
-                const serverErr = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+                const errData = await resp.json().catch(() => ({}));
+                const serverErr = (errData && errData.error && errData.error.message) || `HTTP ${resp.status}`;
                 throw new Error(serverErr);
             }
 
-            const answerText = data?.candidates?.[0]?.content?.parts
-                ?.map(p => p?.text || '')
-                .join('')
-                .trim();
+            const cType = String(resp.headers.get('content-type') || '').toLowerCase();
+            let accumulatedText = '';
 
-            if (!answerText) {
-                throw new Error('Empty AI response.');
+            if (resp.body && typeof resp.body.getReader === 'function' && !cType.includes('application/json')) {
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let buffer = '';
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split(/\r?\n/);
+                    buffer = lines.pop() || '';
+                    let updated = false;
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i].trim();
+                        if (!line.startsWith('data:')) continue;
+                        const payloadStr = line.slice(5).trim();
+                        if (!payloadStr || payloadStr === '[DONE]') continue;
+                        try {
+                            const chunk = JSON.parse(payloadStr);
+                            if (chunk && chunk.error && chunk.error.message) {
+                                throw new Error(chunk.error.message);
+                            }
+                            const partText = (chunk?.candidates?.[0]?.content?.parts || []).map(p => p?.text || '').join('');
+                            if (partText) {
+                                accumulatedText += partText;
+                                updated = true;
+                            }
+                        } catch (parseErr) {
+                            if (parseErr && parseErr.message && !/JSON/i.test(parseErr.message)) throw parseErr;
+                        }
+                    }
+                    if (updated) {
+                        askAiHistory[assistantIdx].text = accumulatedText;
+                        const now = Date.now();
+                        if (now - lastRenderAt > 105) {
+                            lastRenderAt = now;
+                            renderAskAiMessages();
+                        }
+                    }
+                }
+            } else {
+                const data = await resp.json().catch(() => ({}));
+                accumulatedText = (data?.candidates?.[0]?.content?.parts || []).map(p => p?.text || '').join('').trim();
             }
 
-            askAiHistory.push({ role: 'model', text: answerText, qState: {} });
+            const finalAnswer = accumulatedText.trim();
+            if (!finalAnswer) {
+                throw new Error('Empty AI response.');
+            }
+            askAiHistory[assistantIdx].text = finalAnswer;
         } catch (err) {
-            askAiHistory.push({ role: 'error', text: formatAiError(err?.message || '') });
+            const msg = err && err.name === 'AbortError'
+                ? 'Request timed out. Please try again.'
+                : (err?.message || '');
+            askAiHistory[assistantIdx] = { role: 'error', text: formatAiError(msg) };
         } finally {
+            if (streamTimeout) clearTimeout(streamTimeout);
             isAskAiSending = false;
             if (askAiSendBtn) {
                 askAiSendBtn.disabled = false;
@@ -5480,6 +7179,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (currentSelectedSubject) {
             renderMalzamaSection();
             renderAiExplainSection();
+            renderSummarySection();
+            renderExamsSection();
         } else if (isUnivMode() && currentDeptId) {
             renderSubjectsGrid();
         }
@@ -5525,6 +7226,23 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     if (window.TPPwaManager && typeof window.TPPwaManager.hydrateCurrentStage === 'function') {
         try { window.TPPwaManager.hydrateCurrentStage(); } catch (e) {}
+    }
+
+    readCustomSectionsLocal();
+    loadCustomSectionsAndItems().catch(() => {});
+
+    if (window.CloudflareDB) {
+        try {
+            window.CloudflareDB.collection('custom_sections').onSnapshot(() => {
+                loadCustomSectionsAndItems().catch(() => {});
+            });
+            window.CloudflareDB.collection('custom_section_items').onSnapshot(() => {
+                loadCustomSectionsAndItems().catch(() => {});
+            });
+            window.CloudflareDB.collection('subject_summaries').onSnapshot(() => {
+                loadCustomSectionsAndItems().catch(() => {});
+            });
+        } catch (e) {}
     }
 
     langPills.forEach(p => p.classList.toggle('active', p.getAttribute('data-lang') === currentLanguage));

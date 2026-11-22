@@ -1,6 +1,8 @@
 (function (global) {
   const GEMINI_MODEL_OPTIONS = [
     { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Fast & Default)', shortLabel: 'Gemini 2.5 Flash' },
+    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (Latest Flash)', shortLabel: 'Gemini 3.8 Flash' },
+    { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview (Fast)', shortLabel: 'Gemini 3 Flash' },
     { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Smart Fallback)', shortLabel: 'Gemini 4 Hydrogen' },
     { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash Lite (Ultra Fast)', shortLabel: 'Gemini 3.1 Flash Lite' },
     { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Advanced Reasoning)', shortLabel: 'Gemini 2.5 Pro' },
@@ -208,12 +210,15 @@
 
   function getModelFallbackChain(primaryModel) {
     const m = normalizeGeminiModel(primaryModel);
-    const list = [m];
-    if (/pro|argon|carbon/i.test(m)) {
-      list.push('gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro');
-    } else {
-      list.push('gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro');
-    }
+    const list = [
+      m,
+      'gemini-3.8-flash',
+      'gemini-3-flash-preview',
+      'gemini-4-hydrogen',
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-2.5-pro'
+    ];
     const deduped = Array.from(new Set(list));
     const filtered = deduped.filter((id) => !sessionUnavailableModels.has(id));
     return filtered.length > 0 ? filtered : deduped;
@@ -249,29 +254,64 @@
       }
       endpoint.searchParams.set('key', apiKey);
 
-      const resp = await originalFetch(endpoint.toString(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      let requestPayload = payload;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = abortCtrl ? setTimeout(() => abortCtrl.abort(), 40000) : null;
+        let resp;
+        try {
+          resp = await originalFetch(endpoint.toString(), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestPayload),
+            signal: abortCtrl ? abortCtrl.signal : undefined
+          });
+        } catch (netErr) {
+          if (timer) clearTimeout(timer);
+          lastStatus = 504;
+          lastErrorText = (netErr && netErr.name === 'AbortError')
+            ? 'Request timed out while waiting for AI'
+            : ((netErr && netErr.message) || 'Network error');
+          lastErrorJson = null;
+          break;
+        }
+        if (timer) clearTimeout(timer);
 
-      if (resp.ok) {
-        return { resp, modelUsed: candidateModel };
-      }
+        if (resp.ok) {
+          return { resp, modelUsed: candidateModel };
+        }
 
-      lastStatus = resp.status;
-      lastErrorText = await resp.text().catch(() => '');
-      try {
-        lastErrorJson = JSON.parse(lastErrorText);
-      } catch (e) {
-        lastErrorJson = null;
+        lastStatus = resp.status;
+        lastErrorText = await resp.text().catch(() => '');
+        try {
+          lastErrorJson = JSON.parse(lastErrorText);
+        } catch (e) {
+          lastErrorJson = null;
+        }
+
+        const msg = (lastErrorJson && lastErrorJson.error && lastErrorJson.error.message) || lastErrorText || '';
+        if (
+          attempt === 0 &&
+          resp.status === 400 &&
+          requestPayload &&
+          requestPayload.generationConfig &&
+          requestPayload.generationConfig.thinkingConfig &&
+          /thinking/i.test(msg)
+        ) {
+          const nextGc = { ...requestPayload.generationConfig };
+          delete nextGc.thinkingConfig;
+          requestPayload = { ...requestPayload, generationConfig: nextGc };
+          continue;
+        }
+
+        if (/no longer available|not found|not supported|deprecated|unavailable for new users/i.test(msg) || resp.status === 404) {
+          sessionUnavailableModels.add(candidateModel);
+        }
+        break;
       }
 
       const msg = (lastErrorJson && lastErrorJson.error && lastErrorJson.error.message) || lastErrorText || '';
-      if (/no longer available|not found|not supported|deprecated|unavailable for new users/i.test(msg) || resp.status === 404) {
-        sessionUnavailableModels.add(candidateModel);
-      }
-      const canRetryNext = isRetriableModelError(resp.status, msg);
+      const canRetryNext = lastStatus === 504 || isRetriableModelError(lastStatus, msg);
       if (!canRetryNext || i === candidates.length - 1) {
         break;
       }
