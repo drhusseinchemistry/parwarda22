@@ -13,6 +13,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return fb;
     }
 
+    function safeSetLS(key, value) {
+        if (typeof window.safeLocalStorageSet === 'function') {
+            return window.safeLocalStorageSet(key, value);
+        }
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
     function getActiveLang() {
         try {
             const stored = localStorage.getItem('userLanguage') || localStorage.getItem('app_active_language');
@@ -63,6 +75,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errScopeReq: 'تکایە ب لایێ کەم پۆلەکێ یان بەشەکێ زانکۆ/پەیمانگایێ هەلبژێرە.',
             lblStudentGrades: 'پۆلێن خواندنێ هەلبژێرە (قۆناغا خۆ دیار بکە):',
             studentGradesHint: 'دەمێ قۆناغا ١٠ تا ١٢ هەلبژێری، دیار بکە علمی یان وێژەیی.',
+            lblStudentUnivScope: 'تە چ زانکۆ یان پەیمانگا، چ بەش، و چەند مەرحەلە دڤێن؟',
+            lblStuUnivDepts: 'زانکۆ و بەشێ خۆ هەلبژێرە (ئێکەم جار زانکۆ پاش بەش):',
+            lblStuInstDepts: 'پەیمانگا و بەشێ خۆ هەلبژێرە (ئێکەم جار پەیمانگا پاش بەش):',
+            lblStuStages: 'چەند مەرحەلە دڤێن؟ (مەرحەلێن خۆ هەلبژێرە):',
+            allStagesBtn: 'هەمی مەرحەلە',
+            errStudentUnivDeptReq: 'تکایە زانکۆ یان پەیمانگایەکێ و بەشێ خۆ هەلبژێرە!',
+            errStudentStageReq: 'تکایە ب لایێ کەم مەرحەلەکێ هەلبژێرە!',
             branchQuestion: 'تە بەشێ زانستی (علمی) دڤێت یان وێژەیی؟',
             branchSci: 'علمی (زانستی)',
             branchLit: 'وێژەیی',
@@ -117,6 +136,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errScopeReq: 'تکایە لانیکەم پۆلێک یان بەشێکی زانکۆ/پەیمانگا هەڵبژێرە.',
             lblStudentGrades: 'پۆلەکانی خوێندن هەڵبژێرە (قۆناغەکەت دیاری بکە):',
             studentGradesHint: 'کاتێک قۆناغی ١٠ تا ١٢ هەڵدەبژێریت، دیاری بکە زانستی یان وێژەیی.',
+            lblStudentUnivScope: 'کام زانکۆ یان پەیمانگا، کام بەش، و چەند قۆناغت دەوێت؟',
+            lblStuUnivDepts: 'زانکۆ و بەشەکەت هەڵبژێرە (یەکەم جار زانکۆ پاشان بەش):',
+            lblStuInstDepts: 'پەیمانگا و بەشەکەت هەڵبژێرە (یەکەم جار پەیمانگا پاشان بەش):',
+            lblStuStages: 'چەند قۆناغت دەوێت؟ (قۆناغەکانت هەڵبژێرە):',
+            allStagesBtn: 'هەموو قۆناغەکان',
+            errStudentUnivDeptReq: 'تکایە زانکۆ یان پەیمانگایەک و بەشەکەت هەڵبژێرە!',
+            errStudentStageReq: 'تکایە لانیکەم قۆناغێک هەڵبژێرە!',
             branchQuestion: 'بەشی زانستی (علمی) دەتەوێت یان وێژەیی؟',
             branchSci: 'زانستی (علمی)',
             branchLit: 'وێژەیی',
@@ -171,6 +197,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errScopeReq: 'يرجى اختيار صف دراسي واحد أو قسم جامعي على الأقل.',
             lblStudentGrades: 'اختر الصفوف الدراسية (حدد مرحلتك):',
             studentGradesHint: 'عند اختيار الصف 10 إلى 12، حدد العلمي أو الأدبي.',
+            lblStudentUnivScope: 'أي جامعة أو معهد، وأي قسم، وكم مرحلة تريد؟',
+            lblStuUnivDepts: 'اختر الجامعة والقسم (اختر الجامعة ثم القسم):',
+            lblStuInstDepts: 'اختر المعهد والقسم (اختر المعهد ثم القسم):',
+            lblStuStages: 'كم مرحلة تريد؟ (اختر المراحل):',
+            allStagesBtn: 'كل المراحل',
+            errStudentUnivDeptReq: 'يرجى اختيار جامعة أو معهد والقسم الخاص بك!',
+            errStudentStageReq: 'يرجى اختيار مرحلة واحدة على الأقل!',
             branchQuestion: 'هل تريد الفرع العلمي أم الأدبي؟',
             branchSci: 'علمي',
             branchLit: 'أدبي',
@@ -225,6 +258,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errScopeReq: 'Please select at least one grade or university/institute department.',
             lblStudentGrades: 'Select your study grade(s):',
             studentGradesHint: 'When selecting Grades 10–12, choose Scientific or Literary.',
+            lblStudentUnivScope: 'Which university or institute, department, and stages do you want?',
+            lblStuUnivDepts: 'Select your university & department (university then department):',
+            lblStuInstDepts: 'Select your institute & department (institute then department):',
+            lblStuStages: 'How many stages do you want? (Select stages):',
+            allStagesBtn: 'All Stages',
+            errStudentUnivDeptReq: 'Please select a university or institute and department!',
+            errStudentStageReq: 'Please select at least one stage!',
             branchQuestion: 'Do you want Scientific or Literary?',
             branchSci: 'Scientific',
             branchLit: 'Literary',
@@ -279,6 +319,13 @@ document.addEventListener('DOMContentLoaded', () => {
             errScopeReq: 'ܒܒܥܘ ܓܒܝ ܚܕ ܣܕܪܐ ܐܘ ܦܣܘܩܐ ܒܨܝܪ.',
             lblStudentGrades: 'ܓܒܝ ܣܕܪ̈ܐ ܕܝܘܠܦܢܟ:',
             studentGradesHint: 'ܟܕ ܓܒܝܬ ܣܕܪܐ 10 ܥܕܡܐ 12، ܓܒܝ ܝܘܠܦܢܝܐ (علمي) ܐܘ ܣܦܪܝܐ (وێژەیی).',
+            lblStudentUnivScope: 'ܐܝܢܐ ܒܝܬ ܨܘܒܐ ܐܘ ܡܕܪܫܬܐ، ܐܝܢܐ ܦܣܘܩܐ، ܘܟܡܐ ܫܘܝ̈ܐ ܒܥܝܬ؟',
+            lblStuUnivDepts: 'ܓܒܝ ܒܝܬ ܨܘܒܐ ܘܦܣܘܩܐ:',
+            lblStuInstDepts: 'ܓܒܝ ܡܕܪܫܬܐ ܘܦܣܘܩܐ:',
+            lblStuStages: 'ܟܡܐ ܫܘܝ̈ܐ ܒܥܝܬ؟ (ܓܒܝ ܫܘܝ̈ܐ):',
+            allStagesBtn: 'ܟܠ ܫܘܝ̈ܐ',
+            errStudentUnivDeptReq: 'ܒܒܥܘ ܓܒܝ ܒܝܬ ܨܘܒܐ ܐܘ ܡܕܪܫܬܐ ܘܦܣܘܩܐ!',
+            errStudentStageReq: 'ܒܒܥܘ ܓܒܝ ܚܕ ܫܘܝܐ ܒܨܝܪ!',
             branchQuestion: 'ܒܥܝܬ ܝܘܠܦܢܝܐ (علمي) ܐܘ ܣܦܪܝܐ (وێژەیی)؟',
             branchSci: 'ܝܘܠܦܢܝܐ (علمي)',
             branchLit: 'ܣܦܪܝܐ (وێژەیی)',
@@ -323,6 +370,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const regInstituteDeptsList = document.getElementById('reg-institute-depts-list');
     const regStagesWrap = document.getElementById('reg-stages-wrap');
     const regStagesList = document.getElementById('reg-stages-list');
+    const regStudentUnivScope = document.getElementById('reg-student-univ-scope');
+    const regStuInstUniversity = document.getElementById('reg-stu-inst-university');
+    const regStuInstInstitute = document.getElementById('reg-stu-inst-institute');
+    const regStuUniversityDeptsWrap = document.getElementById('reg-stu-university-depts-wrap');
+    const regStuUniversityDeptsList = document.getElementById('reg-stu-university-depts-list');
+    const regStuInstituteDeptsWrap = document.getElementById('reg-stu-institute-depts-wrap');
+    const regStuInstituteDeptsList = document.getElementById('reg-stu-institute-depts-list');
+    const regStuStagesWrap = document.getElementById('reg-stu-stages-wrap');
+    const regStuStagesList = document.getElementById('reg-stu-stages-list');
     const teacherSubjectInput = document.getElementById('teacher_subject');
     const teacherDialectInput = document.getElementById('teacher_dialect');
     const usernameInputEl = document.getElementById('username');
@@ -338,6 +394,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let regUnivPicker = null;
     let regInstPicker = null;
+    let regStuUnivPicker = null;
+    let regStuInstPicker = null;
 
     function getLocalizedGradeLabel(g) {
         const ds = window.EducationalData;
@@ -372,6 +430,80 @@ document.addEventListener('DOMContentLoaded', () => {
                 </label>
             `;
         }).join('');
+    }
+
+    function renderStudentStagesCheckboxes() {
+        if (!regStuStagesList) return;
+        const prevChecked = new Set(Array.from(regStuStagesList.querySelectorAll('.reg-stu-stage-cb:checked')).map(cb => cb.value));
+        const hasPrev = regStuStagesList.querySelectorAll('.reg-stu-stage-cb').length > 0;
+        const selDepts = [
+            ...(regStuInstUniversity && regStuInstUniversity.checked && regStuUnivPicker ? regStuUnivPicker.getSelected() : []),
+            ...(regStuInstInstitute && regStuInstInstitute.checked && regStuInstPicker ? regStuInstPicker.getSelected() : [])
+        ];
+        const ds = window.EducationalData;
+        let maxStages = 4;
+        if (selDepts.length > 0 && ds && typeof ds.getDepartmentStageCount === 'function') {
+            maxStages = Math.max(...selDepts.map(id => ds.getDepartmentStageCount(id)));
+            if (!maxStages || maxStages < 1) maxStages = 4;
+        }
+        const stageNums = Array.from({ length: maxStages }, (_, idx) => String(idx + 1));
+        regStuStagesList.innerHTML = stageNums.map(st => {
+            const isChecked = hasPrev ? prevChecked.has(st) : st === '1';
+            return `
+                <label style="display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:7px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.76rem; cursor:pointer;">
+                    <input type="checkbox" class="reg-stu-stage-cb" value="${st}" ${isChecked ? 'checked' : ''}>
+                    <span>${rt('stagePrefix')} ${st}</span>
+                </label>
+            `;
+        }).join('') + `
+            <button type="button" id="reg-stu-all-stages-btn" style="padding:4px 10px; border-radius:7px; border:1px solid rgba(22,163,74,0.4); background:rgba(22,163,74,0.1); color:#15803d; font-family:inherit; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                ${rt('allStagesBtn')}
+            </button>
+        `;
+        const allBtn = document.getElementById('reg-stu-all-stages-btn');
+        if (allBtn) {
+            allBtn.addEventListener('click', () => {
+                regStuStagesList.querySelectorAll('.reg-stu-stage-cb').forEach(cb => { cb.checked = true; });
+            });
+        }
+    }
+
+    function syncStudentUnivScopeVisibility(scrollIntoViewIfNewlyShown = false) {
+        if (!regStudentGradesList || !regStudentUnivScope) return;
+        const checkedGrades = Array.from(regStudentGradesList.querySelectorAll('.reg-student-grade-cb:checked')).map(cb => String(cb.value));
+        const roleRadio = document.querySelector('input[name="role"]:checked');
+        const isStudent = !roleRadio || roleRadio.value === 'student';
+        const showScope = isStudent && checkedGrades.includes('univ');
+        const wasHidden = regStudentUnivScope.style.display === 'none' || regStudentUnivScope.style.display === '';
+        regStudentUnivScope.style.display = showScope ? 'block' : 'none';
+        const showU = Boolean(regStuInstUniversity && regStuInstUniversity.checked);
+        const showI = Boolean(regStuInstInstitute && regStuInstInstitute.checked);
+        if (regStuUniversityDeptsWrap) regStuUniversityDeptsWrap.style.display = showU ? 'block' : 'none';
+        if (regStuInstituteDeptsWrap) regStuInstituteDeptsWrap.style.display = showI ? 'block' : 'none';
+        if (regStuStagesWrap) regStuStagesWrap.style.display = (showScope && (showU || showI)) ? 'block' : 'none';
+        if (showScope && wasHidden && scrollIntoViewIfNewlyShown) {
+            try { regStudentUnivScope.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }
+    }
+
+    function mountStudentUnivPickers() {
+        const ds = window.EducationalData;
+        if (!regStuUnivPicker && regStuUniversityDeptsList && ds && typeof ds.mountDepartmentPicker === 'function') {
+            regStuUnivPicker = ds.mountDepartmentPicker(regStuUniversityDeptsList, {
+                mode: 'multi',
+                categoryFilter: 'university',
+                onChange: () => renderStudentStagesCheckboxes()
+            });
+        }
+        if (!regStuInstPicker && regStuInstituteDeptsList && ds && typeof ds.mountDepartmentPicker === 'function') {
+            regStuInstPicker = ds.mountDepartmentPicker(regStuInstituteDeptsList, {
+                mode: 'multi',
+                categoryFilter: 'institute',
+                onChange: () => renderStudentStagesCheckboxes()
+            });
+        }
+        renderStudentStagesCheckboxes();
+        syncStudentUnivScopeVisibility(false);
     }
 
     function getActiveTrackGradesForForm() {
@@ -486,13 +618,17 @@ document.addEventListener('DOMContentLoaded', () => {
             cb.className = 'reg-student-grade-cb';
             cb.value = String(g.id);
             cb.checked = prevGrades.has(String(g.id));
-            cb.addEventListener('change', renderRegHighBranchPrompt);
+            cb.addEventListener('change', () => {
+                renderRegHighBranchPrompt();
+                syncStudentUnivScopeVisibility(cb.value === 'univ' && cb.checked);
+            });
             const sp = document.createElement('span');
             sp.textContent = getLocalizedGradeLabel(g);
             lbl.appendChild(cb);
             lbl.appendChild(sp);
             regStudentGradesList.appendChild(lbl);
         });
+        mountStudentUnivPickers();
     }
 
     function renderTeacherScopeOptions() {
@@ -569,6 +705,12 @@ document.addEventListener('DOMContentLoaded', () => {
         setText('reg-lbl-specialty', 'lblSpecialty');
         setText('reg-lbl-student-grades', 'lblStudentGrades');
         setText('reg-student-grades-hint', 'studentGradesHint');
+        setText('reg-lbl-student-univ-scope', 'lblStudentUnivScope');
+        setText('reg-lbl-stu-university', 'lblUniversity');
+        setText('reg-lbl-stu-institute', 'lblInstitute');
+        setText('reg-lbl-stu-univ-depts', 'lblStuUnivDepts');
+        setText('reg-lbl-stu-inst-depts', 'lblStuInstDepts');
+        setText('reg-lbl-stu-stages', 'lblStuStages');
         setText('reg-lbl-scope', 'lblScope');
         setText('reg-lbl-school', 'lblSchool');
         setText('reg-lbl-university', 'lblUniversity');
@@ -610,8 +752,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.switchAppLanguage === 'function') {
                 window.switchAppLanguage(val);
             } else {
-                localStorage.setItem('userLanguage', val);
-                localStorage.setItem('app_active_language', val);
+                safeSetLS('userLanguage', val);
+                safeSetLS('app_active_language', val);
                 applyRegisterTranslations();
             }
         });
@@ -622,6 +764,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTeacherScopeOptions();
     [regInstSchool, regInstUniversity, regInstInstitute].forEach(cb => {
         if (cb) cb.addEventListener('change', syncTeacherScopeVisibility);
+    });
+    [regStuInstUniversity, regStuInstInstitute].forEach(cb => {
+        if (cb) cb.addEventListener('change', () => {
+            syncStudentUnivScopeVisibility(false);
+            renderStudentStagesCheckboxes();
+        });
     });
     syncTeacherScopeVisibility();
 
@@ -673,6 +821,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (teacherScopeWrap) teacherScopeWrap.style.display = isTeacher ? 'block' : 'none';
         if (!isTeacher && teacherSubjectInput) teacherSubjectInput.value = '';
         renderRegHighBranchPrompt();
+        syncStudentUnivScopeVisibility(false);
         syncAvatarPickerForRole(role);
     }
 
@@ -694,14 +843,40 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function compressAvatarDataUrl(dataUrl, maxDim = 200, quality = 0.72) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width || maxDim;
+                    let h = img.height || maxDim;
+                    const scale = Math.min(1, maxDim / Math.max(w, h));
+                    w = Math.max(32, Math.round(w * scale));
+                    h = Math.max(32, Math.round(h * scale));
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                } catch (err) {
+                    resolve(dataUrl);
+                }
+            };
+            img.onerror = () => resolve(dataUrl);
+            img.src = dataUrl;
+        });
+    }
+
     if (regAvatarUpload) {
         regAvatarUpload.addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (ev) => {
+            reader.onload = async (ev) => {
+                const compressed = await compressAvatarDataUrl(ev.target.result, 200, 0.72);
                 hasCustomUploadedAvatar = true;
-                selectedAvatarUrl = ev.target.result;
+                selectedAvatarUrl = compressed;
                 if (regAvatarPreview) regAvatarPreview.src = selectedAvatarUrl;
             };
             reader.readAsDataURL(file);
@@ -787,6 +962,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else if (regStudentGradesList) {
                 selectedGrades = Array.from(regStudentGradesList.querySelectorAll('.reg-student-grade-cb:checked')).map(cb => String(cb.value));
+                if (selectedGrades.includes('univ')) {
+                    const useStuUniv = Boolean(regStuInstUniversity && regStuInstUniversity.checked);
+                    const useStuInst = Boolean(regStuInstInstitute && regStuInstInstitute.checked);
+                    if (useStuUniv && regStuUnivPicker) {
+                        selectedDepartments.push(...regStuUnivPicker.getSelected());
+                    }
+                    if (useStuInst && regStuInstPicker) {
+                        selectedDepartments.push(...regStuInstPicker.getSelected());
+                    }
+                    selectedDepartments = Array.from(new Set(selectedDepartments));
+                    if (selectedDepartments.length === 0) {
+                        if (registerError) {
+                            registerError.textContent = rt('errStudentUnivDeptReq');
+                            registerError.style.display = 'block';
+                        }
+                        if (regStudentUnivScope) {
+                            try { regStudentUnivScope.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+                        }
+                        return;
+                    }
+                    if ((useStuUniv || useStuInst) && regStuStagesList) {
+                        selectedStages = Array.from(regStuStagesList.querySelectorAll('.reg-stu-stage-cb:checked')).map(cb => String(cb.value));
+                    }
+                    if (selectedStages.length === 0) {
+                        if (registerError) {
+                            registerError.textContent = rt('errStudentStageReq');
+                            registerError.style.display = 'block';
+                        }
+                        if (regStuStagesWrap) {
+                            try { regStuStagesWrap.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+                        }
+                        return;
+                    }
+                    const stuTypes = [];
+                    if (useStuUniv) stuTypes.push('university');
+                    if (useStuInst) stuTypes.push('institute');
+                    institutionType = stuTypes.length > 1 ? 'mixed' : (stuTypes[0] || 'university');
+                }
             }
 
             const selectedTrackGrades = ['10', '11', '12'].filter(g => selectedGrades.includes(g));
@@ -825,6 +1038,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(rt('errServerDown'));
                 }
 
+                const firstDeptId = selectedDepartments[0] || '';
+                const firstDeptObj = firstDeptId && window.EducationalData && typeof window.EducationalData.getUniversityDepartmentById === 'function'
+                    ? window.EducationalData.getUniversityDepartmentById(firstDeptId)
+                    : null;
+
                 await window.CloudflareLessons.registerAccount({
                     name: full_name,
                     full_name: full_name,
@@ -840,11 +1058,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     gradeBranches: gradeBranches,
                     departments: selectedDepartments,
                     stages: selectedStages,
+                    selectedUniversityId: firstDeptObj ? firstDeptObj.universityId : '',
+                    selectedDepartmentId: firstDeptId,
+                    selectedStage: selectedStages[0] || '',
                     canAddDeptSubjects: true,
                     avatar: selectedAvatarUrl || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar(role) : '')
                 });
 
-                try { localStorage.setItem('tp_pwa_post_auth_guide', '1'); } catch (e) {}
+                safeSetLS('tp_pwa_post_auth_guide', '1');
 
                 const successMsg = role === 'teacher' ? rt('successTeacher') : rt('successStudent');
                 if (registerSuccess) {

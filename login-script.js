@@ -141,8 +141,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.switchAppLanguage === 'function') {
                 window.switchAppLanguage(val);
             } else {
-                localStorage.setItem('userLanguage', val);
-                localStorage.setItem('app_active_language', val);
+                if (typeof window.safeLocalStorageSet === 'function') {
+                    window.safeLocalStorageSet('userLanguage', val);
+                    window.safeLocalStorageSet('app_active_language', val);
+                } else {
+                    try {
+                        localStorage.setItem('userLanguage', val);
+                        localStorage.setItem('app_active_language', val);
+                    } catch (err) {}
+                }
                 applyLoginTranslations();
             }
         });

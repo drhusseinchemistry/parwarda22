@@ -2177,6 +2177,26 @@ class EducationalDataStore {
         this.syncServerData();
     }
 
+    safeSetItem(key, value) {
+        const strVal = typeof value === 'string' ? value : String(value);
+        if (typeof window !== 'undefined' && typeof window.safeLocalStorageSet === 'function') {
+            return window.safeLocalStorageSet(key, strVal);
+        }
+        try {
+            localStorage.setItem(key, strVal);
+            return true;
+        } catch (err) {
+            try {
+                localStorage.removeItem('cf_db_cache_v1');
+                localStorage.removeItem('tp_offline_cf_lessons_v1');
+                localStorage.setItem(key, strVal);
+                return true;
+            } catch (err2) {
+                return false;
+            }
+        }
+    }
+
     // ===== Cloudflare Worker (D1) sync بۆ فلاش کارت و پسیارێن هەلبژارتن =====
     cloudBase() {
         return (typeof window !== 'undefined' && window.API_BASE_URL)
@@ -3594,7 +3614,7 @@ class EducationalDataStore {
         if (!Array.isArray(gradesArray) || gradesArray.length === 0) {
             gradesArray = ['10', '11', '12'];
         }
-        localStorage.setItem(this.STORAGE_KEY_STUDENT_GRADES, JSON.stringify(gradesArray));
+        this.safeSetItem(this.STORAGE_KEY_STUDENT_GRADES, JSON.stringify(gradesArray));
         window.dispatchEvent(new CustomEvent('studentGradesChanged', { detail: { grades: gradesArray } }));
     }
 
@@ -3619,7 +3639,7 @@ class EducationalDataStore {
     }
 
     setUserRole(role) {
-        localStorage.setItem(this.STORAGE_KEY_CURRENT_ROLE, role);
+        this.safeSetItem(this.STORAGE_KEY_CURRENT_ROLE, role);
         window.dispatchEvent(new CustomEvent('userRoleChanged', { detail: { role } }));
     }
 
@@ -3632,7 +3652,11 @@ class EducationalDataStore {
     }
 
     setCurrentTeacher(teacher) {
-        localStorage.setItem(this.STORAGE_KEY_CURRENT_TEACHER, JSON.stringify(teacher));
+        let safeTeacher = teacher;
+        if (safeTeacher && typeof safeTeacher === 'object' && typeof safeTeacher.avatar === 'string' && safeTeacher.avatar.length > 120000) {
+            safeTeacher = { ...safeTeacher, avatar: '' };
+        }
+        this.safeSetItem(this.STORAGE_KEY_CURRENT_TEACHER, JSON.stringify(safeTeacher));
     }
 
     canAutoApprove() {
@@ -4263,7 +4287,7 @@ class EducationalDataStore {
             if (teachers[idx].canAddDeptSubjects === undefined) {
                 teachers[idx].canAddDeptSubjects = true;
             }
-            localStorage.setItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
+            this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
             const cur = this.getCurrentTeacher();
             if (cur && cur.id === teacherId) {
                 this.setCurrentTeacher(teachers[idx]);
@@ -4300,7 +4324,7 @@ class EducationalDataStore {
             if (permData.status) teachers[idx].status = permData.status;
             if (permData.subject !== undefined) teachers[idx].subject = permData.subject;
             teachers[idx].updatedAt = Date.now();
-            localStorage.setItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
+            this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
             const cur = this.getCurrentTeacher();
             if (cur && cur.id === teacherId) {
                 this.setCurrentTeacher(teachers[idx]);
@@ -4330,7 +4354,7 @@ class EducationalDataStore {
         const idx = teachers.findIndex(t => t.id === teacherId);
         if (idx >= 0) {
             teachers[idx].status = 'rejected';
-            localStorage.setItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
+            this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
             const cur = this.getCurrentTeacher();
             if (cur && cur.id === teacherId) {
                 this.setCurrentTeacher(teachers[idx]);
@@ -4393,7 +4417,7 @@ class EducationalDataStore {
             teachers.push(savedTeacher);
         }
 
-        localStorage.setItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
+        this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
         this.setCurrentTeacher(savedTeacher);
 
         if (typeof window !== 'undefined' && window.CloudflareDB && this.cloudToken()) {
@@ -4415,7 +4439,7 @@ class EducationalDataStore {
         const tIndex = teachers.findIndex(t => t.id === teacherId);
         if (tIndex >= 0) {
             teachers[tIndex].viewsCount = (teachers[tIndex].viewsCount || 0) + 1;
-            localStorage.setItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
+            this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
 
             if (typeof window !== 'undefined' && window.CloudflareDB && this.cloudToken()) {
                 try {

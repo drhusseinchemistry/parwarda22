@@ -26,6 +26,27 @@
     const ADMIN_USERNAME = 'hussein';
     const ADMIN_PASSWORD = 'password123';
 
+    function safeSetLS(key, val) {
+        if (!key) return false;
+        if (typeof global.safeLocalStorageSet === 'function') {
+            return global.safeLocalStorageSet(key, val);
+        }
+        const strVal = typeof val === 'string' ? val : String(val);
+        try {
+            localStorage.setItem(key, strVal);
+            return true;
+        } catch (err) {
+            try {
+                localStorage.removeItem('cf_db_cache_v1');
+                localStorage.removeItem('tp_offline_cf_lessons_v1');
+                localStorage.setItem(key, strVal);
+                return true;
+            } catch (err2) {
+                return false;
+            }
+        }
+    }
+
     function isAdminCredentials(username, password) {
         return username && username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
     }
@@ -326,9 +347,9 @@
             || (existingProfile && existingProfile.subject)
             || 'کیمیا (Chemistry)';
 
-        localStorage.setItem('parwarda_user', JSON.stringify(user));
+        safeSetLS('parwarda_user', JSON.stringify(user));
 
-        localStorage.setItem('app_logged_in_user', JSON.stringify({
+        safeSetLS('app_logged_in_user', JSON.stringify({
             uid: String(user.id),
             id: String(user.id),
             displayName: resolvedName,
@@ -341,7 +362,7 @@
             cfAuth: true
         }));
 
-        localStorage.setItem('app_user_profile', JSON.stringify({
+        safeSetLS('app_user_profile', JSON.stringify({
             ownerUid: String(user.id),
             name: resolvedName,
             username: user.username,
@@ -362,13 +383,15 @@
             updatedAt: Date.now()
         }));
 
-        localStorage.setItem('app_learn_user_role', isAdminRole ? 'super_admin' : user.role);
+        safeSetLS('app_learn_user_role', isAdminRole ? 'super_admin' : user.role);
         if (isAdminRole) {
-            localStorage.setItem('parwarda_admin_unlocked', 'true');
-            localStorage.setItem('is_admin_mode_active', 'true');
+            safeSetLS('parwarda_admin_unlocked', 'true');
+            safeSetLS('is_admin_mode_active', 'true');
         } else {
-            localStorage.removeItem('parwarda_admin_unlocked');
-            localStorage.removeItem('is_admin_mode_active');
+            try {
+                localStorage.removeItem('parwarda_admin_unlocked');
+                localStorage.removeItem('is_admin_mode_active');
+            } catch (e) {}
         }
 
         if (user.role === 'teacher' || isAdminRole) {
@@ -391,22 +414,22 @@
             if (global.EducationalData && typeof global.EducationalData.setCurrentTeacher === 'function') {
                 global.EducationalData.setCurrentTeacher(teacherObj);
             } else {
-                localStorage.setItem('app_learn_current_teacher', JSON.stringify(teacherObj));
+                safeSetLS('app_learn_current_teacher', JSON.stringify(teacherObj));
             }
         } else {
-            localStorage.removeItem('app_learn_current_teacher');
+            try { localStorage.removeItem('app_learn_current_teacher'); } catch (e) {}
         }
     }
 
     function setCurrentUser(user) {
         if (!user) {
-            localStorage.removeItem(CF_USER_STORAGE_KEY);
+            try { localStorage.removeItem(CF_USER_STORAGE_KEY); } catch (e) {}
             syncUserToAppMirrors(null);
             global.dispatchEvent(new CustomEvent('parwardaAuthChanged', { detail: null }));
             return null;
         }
         const normalized = normalizeUser(user);
-        localStorage.setItem(CF_USER_STORAGE_KEY, JSON.stringify(normalized));
+        safeSetLS(CF_USER_STORAGE_KEY, JSON.stringify(normalized));
         syncUserToAppMirrors(normalized);
         global.dispatchEvent(new CustomEvent('parwardaAuthChanged', { detail: normalized }));
         return normalized;
@@ -528,8 +551,8 @@
         } else {
             if (settings.theme === 'dark' || settings.theme === 'light') {
                 document.documentElement.setAttribute('data-theme', settings.theme);
-                localStorage.setItem('userTheme', settings.theme);
-                localStorage.setItem('theme', settings.theme);
+                safeSetLS('userTheme', settings.theme);
+                safeSetLS('theme', settings.theme);
                 const themeBtn = document.getElementById('theme-toggle-btn');
                 if (themeBtn) {
                     themeBtn.innerHTML = settings.theme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
@@ -541,8 +564,8 @@
                     ? global.normalizeLangCode(settings.lang, '')
                     : (['ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(settings.lang) ? settings.lang : '');
                 if (normSettingsLang) {
-                    localStorage.setItem('userLanguage', normSettingsLang);
-                    localStorage.setItem('app_active_language', normSettingsLang);
+                    safeSetLS('userLanguage', normSettingsLang);
+                    safeSetLS('app_active_language', normSettingsLang);
                     if (typeof global.applyGlobalTranslations === 'function') {
                         global.applyGlobalTranslations(normSettingsLang);
                     }
@@ -552,14 +575,14 @@
 
             if (Array.isArray(settings.grades) && settings.grades.length > 0) {
                 const cleanedGrades = settings.grades.map(String);
-                localStorage.setItem('app_learn_student_grades', JSON.stringify(cleanedGrades));
-                localStorage.setItem('student_followed_grades', JSON.stringify(cleanedGrades));
+                safeSetLS('app_learn_student_grades', JSON.stringify(cleanedGrades));
+                safeSetLS('student_followed_grades', JSON.stringify(cleanedGrades));
             }
 
             if (Array.isArray(settings.pinnedTeachers)) {
                 try {
                     const cleanedPins = Array.from(new Set(settings.pinnedTeachers.map(String).filter(Boolean)));
-                    localStorage.setItem('app_learn_pinned_teachers', JSON.stringify(cleanedPins));
+                    safeSetLS('app_learn_pinned_teachers', JSON.stringify(cleanedPins));
                     global.dispatchEvent(new CustomEvent('teachersPinChanged', { detail: { pinnedIds: cleanedPins } }));
                 } catch (e) {}
             }
@@ -567,7 +590,7 @@
             if (Array.isArray(settings.pinnedSubjects)) {
                 try {
                     const cleanedSubPins = Array.from(new Set(settings.pinnedSubjects.map(String).filter(Boolean)));
-                    localStorage.setItem('app_learn_pinned_subjects', JSON.stringify(cleanedSubPins));
+                    safeSetLS('app_learn_pinned_subjects', JSON.stringify(cleanedSubPins));
                     global.dispatchEvent(new CustomEvent('subjectsPinChanged', { detail: { pinnedKeys: cleanedSubPins } }));
                 } catch (e) {}
             }
@@ -579,7 +602,7 @@
                     ['10', '11', '12'].forEach(g => {
                         if (gb[g] === 'scientific' || gb[g] === 'literary') {
                             cleanedMap[g] = gb[g];
-                            localStorage.setItem(`grade_branch_${g}`, gb[g]);
+                            safeSetLS(`grade_branch_${g}`, gb[g]);
                         }
                     });
                     const hasExplicitPerGrade = Object.keys(cleanedMap).length > 0;
@@ -587,23 +610,23 @@
                         ? settings.highSchoolBranch
                         : (cleanedMap['12'] || cleanedMap['11'] || cleanedMap['10'] || '');
                     if (primaryBr) {
-                        localStorage.setItem('app_learn_high_school_branch', primaryBr);
+                        safeSetLS('app_learn_high_school_branch', primaryBr);
                         if (!hasExplicitPerGrade) {
                             ['10', '11', '12'].forEach(g => {
                                 cleanedMap[g] = primaryBr;
-                                localStorage.setItem(`grade_branch_${g}`, primaryBr);
+                                safeSetLS(`grade_branch_${g}`, primaryBr);
                             });
                         }
                     }
                     if (hasExplicitPerGrade) {
                         ['10', '11', '12'].forEach(g => {
                             if (!cleanedMap[g]) {
-                                localStorage.removeItem(`grade_branch_${g}`);
+                                try { localStorage.removeItem(`grade_branch_${g}`); } catch (e) {}
                             }
                         });
                     }
                     if (Object.keys(cleanedMap).length > 0) {
-                        localStorage.setItem('app_learn_grade_branches', JSON.stringify(cleanedMap));
+                        safeSetLS('app_learn_grade_branches', JSON.stringify(cleanedMap));
                     }
                     global.dispatchEvent(new CustomEvent('highSchoolBranchChanged', {
                         detail: { branch: primaryBr, gradeBranches: cleanedMap }
@@ -613,7 +636,7 @@
 
             if (Array.isArray(settings.departments)) {
                 try {
-                    localStorage.setItem('app_learn_student_departments', JSON.stringify(settings.departments.map(String)));
+                    safeSetLS('app_learn_student_departments', JSON.stringify(settings.departments.map(String)));
                 } catch (e) {}
             }
 
@@ -623,7 +646,7 @@
             if (hasUnivSel) {
                 try {
                     const fallbackDept = (Array.isArray(settings.departments) && settings.departments[0]) ? String(settings.departments[0]) : '';
-                    localStorage.setItem('app_learn_student_univ_selection', JSON.stringify({
+                    safeSetLS('app_learn_student_univ_selection', JSON.stringify({
                         uniId: String(settings.selectedUniversityId || ''),
                         deptId: String(settings.selectedDepartmentId !== undefined ? settings.selectedDepartmentId : fallbackDept),
                         stage: String(settings.selectedStage || '')
@@ -637,10 +660,10 @@
             if (typeof global.saveUserAiConfig === 'function') {
                 global.saveUserAiConfig({ apiKey: k, syncServer: false });
             } else {
-                localStorage.setItem('user_gemini_api_key', k);
-                localStorage.setItem('custom_gemini_api_key', k);
-                localStorage.setItem('gk', k);
-                localStorage.setItem('gk2', k);
+                safeSetLS('user_gemini_api_key', k);
+                safeSetLS('custom_gemini_api_key', k);
+                safeSetLS('gk', k);
+                safeSetLS('gk2', k);
             }
         }
         if (typeof settings.geminiModel === 'string' && settings.geminiModel.trim()) {
@@ -650,8 +673,8 @@
                 if (typeof global.saveUserAiConfig === 'function') {
                     global.saveUserAiConfig({ model: m, syncServer: false, userExplicit: false });
                 } else {
-                    localStorage.setItem('custom_gemini_model', m);
-                    localStorage.setItem('user_gemini_model', m);
+                    safeSetLS('custom_gemini_model', m);
+                    safeSetLS('user_gemini_model', m);
                 }
             }
         }
@@ -681,10 +704,8 @@
         }
 
         user.settings = nextSettings;
-        localStorage.setItem(CF_USER_STORAGE_KEY, JSON.stringify(user));
-        try {
-            localStorage.setItem('parwarda_user', JSON.stringify(user));
-        } catch (e) {}
+        safeSetLS(CF_USER_STORAGE_KEY, JSON.stringify(user));
+        safeSetLS('parwarda_user', JSON.stringify(user));
 
         _settingsSaveDepth++;
         _lastSettingsSaveAt = Date.now();
@@ -875,13 +896,64 @@
             throw new Error(getAuthErrorCopy('missingFields'));
         }
 
+        const scopePayload = {
+            institutionType: opts.institutionType || 'school',
+            grades: Array.isArray(opts.grades) ? opts.grades.map(String).filter(Boolean) : [],
+            departments: Array.isArray(opts.departments) ? opts.departments.map(String).filter(Boolean) : [],
+            stages: Array.isArray(opts.stages) ? opts.stages.map(String).filter(Boolean) : [],
+            subject: subject,
+            dialect: dialect
+        };
+        if (scopePayload.departments.length > 0 && !scopePayload.grades.includes('univ')) {
+            scopePayload.grades.push('univ');
+        }
+
+        const cleanGradeBranches = {};
+        if (opts.gradeBranches && typeof opts.gradeBranches === 'object') {
+            ['10', '11', '12'].forEach(g => {
+                const b = opts.gradeBranches[g];
+                if (b === 'scientific' || b === 'literary') cleanGradeBranches[g] = b;
+            });
+        }
+        const primaryBranch = (opts.highSchoolBranch === 'scientific' || opts.highSchoolBranch === 'literary')
+            ? opts.highSchoolBranch
+            : (cleanGradeBranches['12'] || cleanGradeBranches['11'] || cleanGradeBranches['10'] || '');
+
+        const resolvedRegLang = (typeof global.normalizeLangCode === 'function')
+            ? global.normalizeLangCode(opts.lang || dialect, '')
+            : '';
+
+        const primaryDeptId = opts.selectedDepartmentId || scopePayload.departments[0] || '';
+        let primaryUniId = opts.selectedUniversityId || '';
+        if (!primaryUniId && primaryDeptId && global.EducationalData && typeof global.EducationalData.getUniversityDepartmentById === 'function') {
+            const deptMeta = global.EducationalData.getUniversityDepartmentById(primaryDeptId);
+            if (deptMeta && deptMeta.universityId) primaryUniId = String(deptMeta.universityId);
+        }
+        const primaryStage = opts.selectedStage || scopePayload.stages[0] || '';
+        const canAddDeptSubjects = opts.canAddDeptSubjects !== undefined ? Boolean(opts.canAddDeptSubjects) : true;
+        const safeAvatarForServer = (chosenAvatar && chosenAvatar.length <= 150000) ? chosenAvatar : '';
+
         const bodyObj = {
             name: full_name,
             username: username,
             password: password,
             role: role,
             subject: subject,
-            dialect: dialect
+            dialect: dialect,
+            lang: resolvedRegLang || 'ku_ba',
+            language: resolvedRegLang || 'ku_ba',
+            grades: scopePayload.grades,
+            departments: scopePayload.departments,
+            stages: scopePayload.stages,
+            institutionType: scopePayload.institutionType,
+            canAddDeptSubjects: canAddDeptSubjects,
+            branch: primaryBranch,
+            highSchoolBranch: primaryBranch,
+            gradeBranches: cleanGradeBranches,
+            selectedUniversityId: primaryUniId,
+            selectedDepartmentId: primaryDeptId,
+            selectedStage: primaryStage,
+            avatar: safeAvatarForServer
         };
 
         const res = await fetch(`${CLOUDFLARE_WORKER_URL}/api/register`, {
@@ -903,7 +975,7 @@
 
         if (!res.ok) {
             const rawErr = String((data && (data.error || data.message)) || text || '');
-            if (res.status === 409 || isDuplicateUsernameErrorText(rawErr)) {
+            if (res.status === 409 || (data && data.code === 'USERNAME_EXISTS') || isDuplicateUsernameErrorText(rawErr)) {
                 const dupErr = new Error(getAuthErrorCopy('usernameExists'));
                 dupErr.code = 'USERNAME_EXISTS';
                 dupErr.username = username;
@@ -918,13 +990,13 @@
         }
 
         if (data && data.token) {
-            localStorage.setItem('parwarda_token', data.token);
-            localStorage.setItem('token', data.token);
+            safeSetLS('parwarda_token', data.token);
+            safeSetLS('token', data.token);
         }
         if (data && data.user) {
-            localStorage.setItem('parwarda_user', JSON.stringify(data.user));
+            safeSetLS('parwarda_user', JSON.stringify(data.user));
         } else if (data) {
-            localStorage.setItem('parwarda_user', JSON.stringify(data));
+            safeSetLS('parwarda_user', JSON.stringify(data));
         }
 
         // Auto-login to obtain real Cloudflare D1 JWT token immediately
@@ -941,44 +1013,20 @@
             finalUser = normalizeUser(data, { full_name, username, role });
         }
 
-        const scopePayload = {
-            institutionType: opts.institutionType || 'school',
-            grades: Array.isArray(opts.grades) ? opts.grades.map(String).filter(Boolean) : [],
-            departments: Array.isArray(opts.departments) ? opts.departments.map(String).filter(Boolean) : [],
-            stages: Array.isArray(opts.stages) ? opts.stages.map(String).filter(Boolean) : [],
-            subject: subject,
-            dialect: dialect
-        };
-        if (role === 'teacher' && scopePayload.departments.length > 0 && !scopePayload.grades.includes('univ')) {
-            scopePayload.grades.push('univ');
-        }
-
-        const cleanGradeBranches = {};
-        if (opts.gradeBranches && typeof opts.gradeBranches === 'object') {
-            ['10', '11', '12'].forEach(g => {
-                const b = opts.gradeBranches[g];
-                if (b === 'scientific' || b === 'literary') cleanGradeBranches[g] = b;
-            });
-        }
-        const primaryBranch = (opts.highSchoolBranch === 'scientific' || opts.highSchoolBranch === 'literary')
-            ? opts.highSchoolBranch
-            : (cleanGradeBranches['12'] || cleanGradeBranches['11'] || cleanGradeBranches['10'] || '');
-
         const settingsPatch = {};
-        if (chosenAvatar && chosenAvatar.length <= 180000) settingsPatch.avatar = chosenAvatar;
-        const resolvedRegLang = (typeof global.normalizeLangCode === 'function')
-            ? global.normalizeLangCode(opts.lang || dialect, '')
-            : '';
+        if (safeAvatarForServer) settingsPatch.avatar = safeAvatarForServer;
         if (resolvedRegLang) settingsPatch.lang = resolvedRegLang;
         if (scopePayload.grades.length > 0) settingsPatch.grades = scopePayload.grades;
         if (scopePayload.departments.length > 0) settingsPatch.departments = scopePayload.departments;
+        if (scopePayload.stages.length > 0) settingsPatch.stages = scopePayload.stages;
+        if (scopePayload.institutionType) settingsPatch.institutionType = scopePayload.institutionType;
+        if (primaryUniId) settingsPatch.selectedUniversityId = primaryUniId;
+        if (primaryDeptId) settingsPatch.selectedDepartmentId = primaryDeptId;
+        if (primaryStage) settingsPatch.selectedStage = primaryStage;
         if (Object.keys(cleanGradeBranches).length > 0) settingsPatch.gradeBranches = cleanGradeBranches;
         if (primaryBranch) settingsPatch.highSchoolBranch = primaryBranch;
 
-        const canAddDeptSubjects = opts.canAddDeptSubjects !== undefined ? Boolean(opts.canAddDeptSubjects) : true;
         if (role === 'teacher') {
-            settingsPatch.institutionType = scopePayload.institutionType;
-            settingsPatch.stages = scopePayload.stages;
             settingsPatch.canAddDeptSubjects = canAddDeptSubjects;
             settingsPatch.subject = subject;
         }
@@ -993,26 +1041,33 @@
                 ? global.normalizeLangCode(opts.lang || dialect, 'ku_ba')
                 : ({ 'بادینی': 'ku_ba', 'سۆرانی': 'ku_so', 'عەرەبی': 'ar', 'ئینگلیزی': 'en', 'English': 'en', 'سریانی': 'syr', 'سرياني': 'syr', 'ܣܘܪܝܝܐ': 'syr' }[dialect] || 'ku_ba');
             const tStatus = (finalUser.status === 'approved') ? 'approved' : 'pending';
-            global.EducationalData.saveTeacher({
-                id: String(finalUser.id || ('t_' + Date.now())),
-                cfUserId: String(finalUser.id || ''),
-                username: finalUser.username || username,
-                name: finalUser.full_name || full_name,
-                subject: subject,
-                avatar: chosenAvatar,
-                institutionType: scopePayload.institutionType,
-                grades: scopePayload.grades.length > 0 ? scopePayload.grades : ['10', '11', '12'],
-                departments: scopePayload.departments,
-                stages: scopePayload.stages,
-                canAddDeptSubjects,
-                lang: resolvedTeacherLang,
-                status: tStatus
-            });
+            try {
+                global.EducationalData.saveTeacher({
+                    id: String(finalUser.id || ('t_' + Date.now())),
+                    cfUserId: String(finalUser.id || ''),
+                    username: finalUser.username || username,
+                    name: finalUser.full_name || full_name,
+                    subject: subject,
+                    avatar: safeAvatarForServer || (global.AvatarPresets ? global.AvatarPresets.getDefaultAvatar('teacher') : ''),
+                    institutionType: scopePayload.institutionType,
+                    grades: scopePayload.grades.length > 0 ? scopePayload.grades : ['10', '11', '12'],
+                    departments: scopePayload.departments,
+                    stages: scopePayload.stages,
+                    canAddDeptSubjects,
+                    lang: resolvedTeacherLang,
+                    status: tStatus
+                });
+            } catch (e) {}
         }
 
         finalUser = setCurrentUser(finalUser);
         if (Object.keys(settingsPatch).length > 0) {
-            saveUserSettingsToServer(settingsPatch).catch(() => {});
+            try {
+                await Promise.race([
+                    saveUserSettingsToServer(settingsPatch).catch(() => {}),
+                    new Promise(resolve => setTimeout(resolve, 2500))
+                ]);
+            } catch (e) {}
         }
 
         if (finalUser && finalUser.settings) {
@@ -1062,20 +1117,20 @@
         }
 
         if (data && data.token) {
-            localStorage.setItem('parwarda_token', data.token);
-            localStorage.setItem('token', data.token);
+            safeSetLS('parwarda_token', data.token);
+            safeSetLS('token', data.token);
         }
         if (data && data.user) {
-            localStorage.setItem('parwarda_user', JSON.stringify(data.user));
+            safeSetLS('parwarda_user', JSON.stringify(data.user));
             if (data.user.role === 'admin' || username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-                localStorage.setItem('parwarda_admin_unlocked', 'true');
-                localStorage.setItem('is_admin_mode_active', 'true');
+                safeSetLS('parwarda_admin_unlocked', 'true');
+                safeSetLS('is_admin_mode_active', 'true');
             }
         } else if (data) {
-            localStorage.setItem('parwarda_user', JSON.stringify(data));
+            safeSetLS('parwarda_user', JSON.stringify(data));
             if (username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
-                localStorage.setItem('parwarda_admin_unlocked', 'true');
-                localStorage.setItem('is_admin_mode_active', 'true');
+                safeSetLS('parwarda_admin_unlocked', 'true');
+                safeSetLS('is_admin_mode_active', 'true');
             }
         }
 
@@ -2883,9 +2938,25 @@
 
                         <div id="cf-reg-student-scope-wrap" style="background:rgba(22,163,74,0.06); border:1.5px solid rgba(22,163,74,0.28); border-radius:12px; padding:10px; margin-bottom:12px;">
                             <div style="font-weight:700; font-size:0.84rem; color:#15803d; margin-bottom:6px;">
-                                <i class="fas fa-graduation-cap"></i> پۆلا خۆ یا خواندنێ هەلبژێرە (ئارەزوومەندانە):
+                                <i class="fas fa-graduation-cap"></i> پۆلا خۆ یا خواندنێ هەلبژێرە:
                             </div>
                             <div id="cf-reg-student-grades" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;"></div>
+                            <div id="cf-reg-student-univ-scope" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(22,163,74,0.3);">
+                                <div style="font-size:0.8rem; font-weight:800; color:#15803d; margin-bottom:6px;">
+                                    <i class="fas fa-university"></i> تە چ زانکۆ یان پەیمانگا، چ بەش، و چەند مەرحەلە دڤێن؟
+                                </div>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                                    <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; cursor:pointer; background:var(--surface-color,#fff); padding:4px 9px; border-radius:8px; border:1px solid var(--border-color,#d1d5db);">
+                                        <input type="checkbox" id="cf-reg-stu-inst-university" checked> زانکۆ
+                                    </label>
+                                    <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; cursor:pointer; background:var(--surface-color,#fff); padding:4px 9px; border-radius:8px; border:1px solid var(--border-color,#d1d5db);">
+                                        <input type="checkbox" id="cf-reg-stu-inst-institute"> پەیمانگا
+                                    </label>
+                                </div>
+                                <div id="cf-reg-stu-univ-depts" style="display:block; background:var(--surface-color,#fff); border:1px solid var(--border-color,#d1d5db); border-radius:9px; padding:7px; margin-bottom:6px;"></div>
+                                <div id="cf-reg-stu-inst-depts" style="display:none; background:var(--surface-color,#fff); border:1px solid var(--border-color,#d1d5db); border-radius:9px; padding:7px; margin-bottom:6px;"></div>
+                                <div id="cf-reg-stu-stages-wrap" style="display:block; background:var(--surface-color,#fff); border:1px solid var(--border-color,#d1d5db); border-radius:9px; padding:7px;"></div>
+                            </div>
                             <div id="cf-reg-high-branch-wrap" style="display:none; margin-top:8px; padding:9px; border-radius:10px; background:rgba(37,99,235,0.07); border:1.5px solid rgba(37,99,235,0.3);"></div>
                         </div>
 
@@ -3037,6 +3108,74 @@
                 });
             }
 
+            const studentUnivScopeWrap = modal.querySelector('#cf-reg-student-univ-scope');
+            const stuInstUnivChk = modal.querySelector('#cf-reg-stu-inst-university');
+            const stuInstInstChk = modal.querySelector('#cf-reg-stu-inst-institute');
+            const stuUnivDeptsBox = modal.querySelector('#cf-reg-stu-univ-depts');
+            const stuInstDeptsBox = modal.querySelector('#cf-reg-stu-inst-depts');
+            const stuStagesBoxWrap = modal.querySelector('#cf-reg-stu-stages-wrap');
+            let cfRegStuUnivPicker = null;
+            let cfRegStuInstPicker = null;
+
+            function renderCfStuStages() {
+                if (!stuStagesBoxWrap) return;
+                const prevChecked = new Set(Array.from(stuStagesBoxWrap.querySelectorAll('.cf-reg-stu-stage-cb:checked')).map(c => c.value));
+                const hasPrev = stuStagesBoxWrap.querySelectorAll('.cf-reg-stu-stage-cb').length > 0;
+                const selDepts = [
+                    ...(stuInstUnivChk && stuInstUnivChk.checked && cfRegStuUnivPicker ? cfRegStuUnivPicker.getSelected() : []),
+                    ...(stuInstInstChk && stuInstInstChk.checked && cfRegStuInstPicker ? cfRegStuInstPicker.getSelected() : [])
+                ];
+                let maxStages = 4;
+                if (selDepts.length > 0 && global.EducationalData && typeof global.EducationalData.getDepartmentStageCount === 'function') {
+                    maxStages = Math.max(...selDepts.map(id => global.EducationalData.getDepartmentStageCount(id)));
+                    if (!maxStages || maxStages < 1) maxStages = 4;
+                }
+                const nums = Array.from({ length: maxStages }, (_, idx) => String(idx + 1));
+                stuStagesBoxWrap.innerHTML = '<div style="font-size:0.76rem; font-weight:700; margin-bottom:5px; color:var(--secondary-text,#64748b);">مەرحەلە (قۆناغێن زانکۆ/پەیمانگا):</div><div style="display:flex; flex-wrap:wrap; gap:5px;">' +
+                    nums.map(st => {
+                        const checked = hasPrev ? prevChecked.has(st) : st === '1';
+                        return `<label style="display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:7px; border:1px solid var(--border-color,#d1d5db); font-size:0.74rem; cursor:pointer;">
+                            <input type="checkbox" class="cf-reg-stu-stage-cb" value="${st}" ${checked ? 'checked' : ''}>
+                            <span>مەرحەلا ${st}</span>
+                        </label>`;
+                    }).join('') + '</div>';
+            }
+
+            if (stuUnivDeptsBox && global.EducationalData && typeof global.EducationalData.mountDepartmentPicker === 'function') {
+                stuUnivDeptsBox.innerHTML = '<div style="font-size:0.76rem; font-weight:700; margin-bottom:5px; color:#15803d;">زانکۆ و بەشێ خۆ هەلبژێرە:</div><div class="cf-reg-stu-univ-picker-host"></div>';
+                cfRegStuUnivPicker = global.EducationalData.mountDepartmentPicker(stuUnivDeptsBox.querySelector('.cf-reg-stu-univ-picker-host'), {
+                    mode: 'multi',
+                    categoryFilter: 'university',
+                    onChange: () => renderCfStuStages()
+                });
+            }
+            if (stuInstDeptsBox && global.EducationalData && typeof global.EducationalData.mountDepartmentPicker === 'function') {
+                stuInstDeptsBox.innerHTML = '<div style="font-size:0.76rem; font-weight:700; margin-bottom:5px; color:#0284c7;">پەیمانگا و بەشێ خۆ هەلبژێرە:</div><div class="cf-reg-stu-inst-picker-host"></div>';
+                cfRegStuInstPicker = global.EducationalData.mountDepartmentPicker(stuInstDeptsBox.querySelector('.cf-reg-stu-inst-picker-host'), {
+                    mode: 'multi',
+                    categoryFilter: 'institute',
+                    onChange: () => renderCfStuStages()
+                });
+            }
+            renderCfStuStages();
+
+            function syncCfStudentUnivVisibility() {
+                const checked = studentGradesBox
+                    ? Array.from(studentGradesBox.querySelectorAll('.cf-reg-student-grade-cb:checked')).map(c => String(c.value))
+                    : [];
+                const hasUniv = checked.includes('univ');
+                if (studentUnivScopeWrap) studentUnivScopeWrap.style.display = hasUniv ? 'block' : 'none';
+                const showU = Boolean(stuInstUnivChk && stuInstUnivChk.checked);
+                const showI = Boolean(stuInstInstChk && stuInstInstChk.checked);
+                if (stuUnivDeptsBox) stuUnivDeptsBox.style.display = showU ? 'block' : 'none';
+                if (stuInstDeptsBox) stuInstDeptsBox.style.display = showI ? 'block' : 'none';
+                if (stuStagesBoxWrap) stuStagesBoxWrap.style.display = (hasUniv && (showU || showI)) ? 'block' : 'none';
+            }
+            [stuInstUnivChk, stuInstInstChk].forEach(cb => cb && cb.addEventListener('change', () => {
+                syncCfStudentUnivVisibility();
+                renderCfStuStages();
+            }));
+
             if (studentGradesBox) {
                 const allGrades = global.GRADES_CONFIG || [];
                 studentGradesBox.innerHTML = allGrades.map(g => `
@@ -3048,8 +3187,10 @@
                 studentGradesBox.addEventListener('change', () => {
                     const checked = Array.from(studentGradesBox.querySelectorAll('.cf-reg-student-grade-cb:checked')).map(c => String(c.value));
                     renderCfHighBranchPrompt(studentHighBranchWrap, checked);
+                    syncCfStudentUnivVisibility();
                 });
             }
+            syncCfStudentUnivVisibility();
 
             // Populate Teacher Institution / Grade / Department selectors inside CF Register Modal
             if (schoolGradesBox) {
@@ -3208,6 +3349,32 @@
                     institutionType = types.length > 1 ? 'mixed' : (types[0] || 'school');
                 } else if (studentGradesBox) {
                     selectedGrades = Array.from(studentGradesBox.querySelectorAll('.cf-reg-student-grade-cb:checked')).map(c => c.value);
+                    if (selectedGrades.includes('univ')) {
+                        const useU = Boolean(stuInstUnivChk && stuInstUnivChk.checked);
+                        const useI = Boolean(stuInstInstChk && stuInstInstChk.checked);
+                        if (useU && cfRegStuUnivPicker) selectedDepts.push(...cfRegStuUnivPicker.getSelected());
+                        if (useI && cfRegStuInstPicker) selectedDepts.push(...cfRegStuInstPicker.getSelected());
+                        selectedDepts = Array.from(new Set(selectedDepts));
+                        if (selectedDepts.length === 0) {
+                            errEl.textContent = 'تکایە زانکۆ یان پەیمانگایەکێ و بەشێ خۆ هەلبژێرە!';
+                            errEl.style.display = 'block';
+                            if (studentUnivScopeWrap) studentUnivScopeWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            return;
+                        }
+                        if ((useU || useI) && stuStagesBoxWrap) {
+                            selectedStages = Array.from(stuStagesBoxWrap.querySelectorAll('.cf-reg-stu-stage-cb:checked')).map(c => c.value);
+                        }
+                        if (selectedStages.length === 0) {
+                            errEl.textContent = 'تکایە ب لایێ کەم مەرحەلەکێ هەلبژێرە!';
+                            errEl.style.display = 'block';
+                            if (stuStagesBoxWrap) stuStagesBoxWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            return;
+                        }
+                        const stuTypes = [];
+                        if (useU) stuTypes.push('university');
+                        if (useI) stuTypes.push('institute');
+                        institutionType = stuTypes.length > 1 ? 'mixed' : (stuTypes[0] || 'university');
+                    }
                 }
 
                 const checkedTrackGrades = ['10', '11', '12'].filter(g => selectedGrades.includes(g));

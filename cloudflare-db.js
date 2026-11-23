@@ -15,6 +15,84 @@
     const CACHE_STORAGE_KEY = 'cf_db_cache_v1';
     const DOC_KIND = 'cf_doc';
 
+    function evictHeavyCachesForQuota() {
+        const heavyExactKeys = [
+            CACHE_STORAGE_KEY,
+            'tp_offline_cf_lessons_v1',
+            'tp_custom_section_items_v1',
+            'tp_subject_summaries_v1'
+        ];
+        heavyExactKeys.forEach((k) => {
+            try { localStorage.removeItem(k); } catch (e) {}
+        });
+        try {
+            const toRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && (k.indexOf('tp_offline_stage_') === 0 || k.indexOf('tp_offline_bundle_') === 0)) {
+                    toRemove.push(k);
+                }
+            }
+            toRemove.forEach((k) => {
+                try { localStorage.removeItem(k); } catch (e) {}
+            });
+        } catch (e) {}
+        ['app_learn_malzamas_v5', 'edu_malzamas_v1', 'app_learn_malzamas'].forEach((mKey) => {
+            try {
+                const raw = localStorage.getItem(mKey);
+                if (raw && raw.length > 50000) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) {
+                        const slim = arr.map((item) => {
+                            if (item && typeof item.fileData === 'string' && item.fileData.length > 30000) {
+                                return Object.assign({}, item, { fileData: '' });
+                            }
+                            return item;
+                        });
+                        localStorage.setItem(mKey, JSON.stringify(slim));
+                    }
+                }
+            } catch (e) {
+                try { localStorage.removeItem(mKey); } catch (e2) {}
+            }
+        });
+    }
+
+    function safeLocalStorageSet(key, val) {
+        if (!key) return false;
+        const strVal = typeof val === 'string' ? val : String(val);
+        try {
+            localStorage.setItem(key, strVal);
+            return true;
+        } catch (err) {
+            evictHeavyCachesForQuota();
+            try {
+                localStorage.setItem(key, strVal);
+                return true;
+            } catch (err2) {
+                if (strVal.charAt(0) === '{' || strVal.charAt(0) === '[') {
+                    try {
+                        const parsed = JSON.parse(strVal);
+                        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                            const slimObj = Object.assign({}, parsed);
+                            if (typeof slimObj.avatar === 'string' && slimObj.avatar.length > 8000) slimObj.avatar = '';
+                            if (typeof slimObj.photoURL === 'string' && slimObj.photoURL.length > 8000) slimObj.photoURL = '';
+                            if (slimObj.settings && typeof slimObj.settings.avatar === 'string' && slimObj.settings.avatar.length > 8000) {
+                                slimObj.settings = Object.assign({}, slimObj.settings, { avatar: '' });
+                            }
+                            localStorage.setItem(key, JSON.stringify(slimObj));
+                            return true;
+                        }
+                    } catch (err3) {}
+                }
+                return false;
+            }
+        }
+    }
+
+    global.safeLocalStorageSet = safeLocalStorageSet;
+    global.evictHeavyCachesForQuota = evictHeavyCachesForQuota;
+
     function getAuthToken() {
         try {
             return localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
@@ -901,15 +979,15 @@
                 throw new Error(data.error || data.message || 'یوزەرنەیم یان پاسوۆرد خەلەتە.');
             }
             if (data.token) {
-                localStorage.setItem('parwarda_token', data.token);
-                localStorage.setItem('token', data.token);
+                safeLocalStorageSet('parwarda_token', data.token);
+                safeLocalStorageSet('token', data.token);
             }
             const userObj = data.user || data;
-            localStorage.setItem('parwarda_user', JSON.stringify(userObj));
-            localStorage.setItem('parwarda_cf_user', JSON.stringify(userObj));
+            safeLocalStorageSet('parwarda_user', JSON.stringify(userObj));
+            safeLocalStorageSet('parwarda_cf_user', JSON.stringify(userObj));
             if (userObj && userObj.role === 'admin') {
-                localStorage.setItem('parwarda_admin_unlocked', 'true');
-                localStorage.setItem('is_admin_mode_active', 'true');
+                safeLocalStorageSet('parwarda_admin_unlocked', 'true');
+                safeLocalStorageSet('is_admin_mode_active', 'true');
             }
             global.dispatchEvent(new CustomEvent('parwardaAuthChanged', { detail: userObj }));
             return normalizeAuthUser(userObj);
@@ -931,8 +1009,8 @@
                     if (global.CloudflareLessons && typeof global.CloudflareLessons.setCurrentUser === 'function') {
                         global.CloudflareLessons.setCurrentUser(d.user);
                     } else {
-                        localStorage.setItem('parwarda_user', JSON.stringify(d.user));
-                        localStorage.setItem('parwarda_cf_user', JSON.stringify(d.user));
+                        safeLocalStorageSet('parwarda_user', JSON.stringify(d.user));
+                        safeLocalStorageSet('parwarda_cf_user', JSON.stringify(d.user));
                         emitAuthChange();
                     }
                     return normalizeAuthUser(d.user);

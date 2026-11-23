@@ -1852,9 +1852,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function saveUserProfile(profileData) {
         if (!profileData) {
-            localStorage.removeItem('app_user_profile');
+            try { localStorage.removeItem('app_user_profile'); } catch (e) {}
         } else {
-            localStorage.setItem('app_user_profile', JSON.stringify(profileData));
+            const safeVal = JSON.stringify(profileData);
+            if (typeof window.safeLocalStorageSet === 'function') {
+                window.safeLocalStorageSet('app_user_profile', safeVal);
+            } else {
+                try { localStorage.setItem('app_user_profile', safeVal); } catch (e) {}
+            }
         }
     }
 
@@ -1888,7 +1893,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function saveUserSession(user) {
         if (!user) {
-            localStorage.removeItem('app_logged_in_user');
+            try { localStorage.removeItem('app_logged_in_user'); } catch (e) {}
         } else {
             const userData = {
                 displayName: user.displayName || user.fullName || 'بەکارهێنەر',
@@ -1897,7 +1902,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 uid: user.uid || 'user-' + Date.now(),
                 isGuest: Boolean(user.isGuest)
             };
-            localStorage.setItem('app_logged_in_user', JSON.stringify(userData));
+            const safeVal = JSON.stringify(userData);
+            if (typeof window.safeLocalStorageSet === 'function') {
+                window.safeLocalStorageSet('app_logged_in_user', safeVal);
+            } else {
+                try { localStorage.setItem('app_logged_in_user', safeVal); } catch (e) {}
+            }
         }
     }
 
@@ -2567,8 +2577,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (profileData.avatar && profileData.avatar.length <= 180000) {
                     cfUserNow.settings.avatar = profileData.avatar;
                 }
-                localStorage.setItem('parwarda_cf_user', JSON.stringify(cfUserNow));
-                localStorage.setItem('parwarda_user', JSON.stringify(cfUserNow));
+                const serializedCf = JSON.stringify(cfUserNow);
+                if (typeof window.safeLocalStorageSet === 'function') {
+                    window.safeLocalStorageSet('parwarda_cf_user', serializedCf);
+                    window.safeLocalStorageSet('parwarda_user', serializedCf);
+                } else {
+                    try {
+                        localStorage.setItem('parwarda_cf_user', serializedCf);
+                        localStorage.setItem('parwarda_user', serializedCf);
+                    } catch (e) {}
+                }
                 if (isAdminAccount || effectiveProfileRole === 'teacher') {
                     const existingTeacherMir = dataStore.getCurrentTeacher() || {};
                     dataStore.setCurrentTeacher(Object.assign({}, existingTeacherMir, {
