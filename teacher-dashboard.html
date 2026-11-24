@@ -217,14 +217,64 @@
             }
             .teacher-badge-action {
                 width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
             }
-            .teacher-badge-action button {
-                width: 100%;
+            .teacher-badge-action button,
+            .teacher-badge-action a {
+                flex: 1 1 auto;
                 justify-content: center;
             }
             .tab-pane {
                 padding: 14px 11px;
             }
+        }
+        .teacher-badge-action {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .prof-social-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 9px;
+        }
+        .prof-social-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 5px 8px;
+        }
+        .prof-social-row:focus-within {
+            border-color: var(--blue-accent);
+        }
+        .prof-social-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        .prof-social-row input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            direction: ltr;
+            text-align: left;
+            padding: 5px 2px;
         }
         .submission-card {
             background-color: var(--surface-color);
@@ -428,9 +478,16 @@
                     </div>
                     <p id="t-display-subject" style="margin: 3px 0 0; color: var(--blue-accent); font-size: 0.88rem; font-weight: 600;"></p>
                     <p id="t-display-grades" style="margin: 2px 0 0; color: var(--secondary-text); font-size: 0.8rem;"></p>
+                    <div id="t-social-icons-preview" style="display:none; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
                 </div>
             </div>
             <div class="teacher-badge-action">
+                <a id="open-public-profile-btn" href="teacher-profile.html" target="_blank" rel="noopener noreferrer" class="topbar-btn" style="padding: 8px 13px; font-size: 0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-id-card" style="color:var(--blue-accent);"></i> <span>ڤەکرنا پڕۆفایلی</span>
+                </a>
+                <button type="button" id="copy-teacher-profile-link-btn" class="topbar-btn" style="padding: 8px 13px; font-size: 0.84rem; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-link" style="color:#10b981;"></i> <span>کۆپیکرنا لینکی</span>
+                </button>
                 <button id="edit-teacher-profile-btn" class="btn-save" style="padding: 9px 16px; font-size: 0.86rem; display:inline-flex; align-items:center; gap:6px;">
                     <i class="fas fa-user-edit"></i> <span data-translate-key="edit_profile_title">گوهۆرینا پڕۆفایل</span>
                 </button>
@@ -1440,9 +1497,22 @@
 
     <!-- Teacher Profile Edit Modal -->
     <div id="teacher-profile-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width:480px;">
+        <div class="modal-content" style="max-width:540px; max-height:90vh; overflow-y:auto;">
             <h2 class="modal-header" data-translate-key="td_prof_title">گوهۆرینا پڕۆفایلێ مامۆستایی</h2>
             <form id="teacher-profile-form">
+                <!-- Shareable Profile Link Preview -->
+                <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.22); border-radius:12px; padding:10px 12px; margin-bottom:14px; text-align:start;">
+                    <div id="prof-share-box-title" style="font-weight:700; font-size:0.82rem; color:var(--blue-accent); margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+                        <i class="fas fa-share-alt"></i> <span>لینکێ پڕۆفایلێ تە یێ تایبەت بۆ بەلاڤکرنێ</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <input type="text" id="prof-share-url-preview" readonly dir="ltr" style="flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--secondary-text); font-size:0.78rem; font-family:monospace;">
+                        <button type="button" id="prof-copy-link-btn" class="btn-save" style="padding:7px 12px; font-size:0.78rem; white-space:nowrap;">
+                            <i class="fas fa-copy"></i> <span>کۆپی</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="form-group" style="text-align:start; background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px;">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
                         <div style="display:flex; align-items:center; gap:10px;">
@@ -1482,6 +1552,56 @@
                 <div class="form-group" style="text-align:start;">
                     <label data-translate-key="td_prof_bio_lbl">کورتەیەک دەربارەی خۆ (بایۆ)</label>
                     <textarea id="prof-bio" rows="2" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                </div>
+
+                <!-- Social Media Links (Icon-only to visitors) -->
+                <div id="prof-social-card" style="background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px; text-align:start;">
+                    <div id="prof-social-heading" style="font-weight:700; font-size:0.86rem; color:var(--primary-text); margin-bottom:4px; display:flex; align-items:center; gap:7px;">
+                        <i class="fas fa-globe" style="color:var(--blue-accent);"></i> <span>لینکێن سۆشیال میدیایێ (تنێ ئایکۆن دیار دبن)</span>
+                    </div>
+                    <p id="prof-social-hint" style="margin:0 0 10px; font-size:0.76rem; color:var(--secondary-text);">لینک یان ناڤێ هەژمارا خۆ بنڤیسە؛ بۆ خەلکی تنێ ئایکۆنێن سۆشیالێ دیار دبن.</p>
+                    <div class="prof-social-grid">
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#1877F2; color:#fff;"><i class="fab fa-facebook-f"></i></span>
+                            <input type="text" id="prof-social-facebook" placeholder="Facebook URL / username" aria-label="Facebook">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); color:#fff;"><i class="fab fa-instagram"></i></span>
+                            <input type="text" id="prof-social-instagram" placeholder="Instagram URL / @username" aria-label="Instagram">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#FFFC00; color:#111827;"><i class="fab fa-snapchat"></i></span>
+                            <input type="text" id="prof-social-snapchat" placeholder="Snapchat URL / username" aria-label="Snapchat">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#25D366; color:#fff;"><i class="fab fa-whatsapp"></i></span>
+                            <input type="text" id="prof-social-whatsapp" placeholder="WhatsApp 0750... / wa.me/..." aria-label="WhatsApp">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#7360F2; color:#fff;"><i class="fab fa-viber"></i></span>
+                            <input type="text" id="prof-social-viber" placeholder="Viber 0750... / invite link" aria-label="Viber">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#0f172a; color:#fff;"><i class="fab fa-tiktok"></i></span>
+                            <input type="text" id="prof-social-tiktok" placeholder="TikTok URL / @username" aria-label="TikTok">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#1DA1F2; color:#fff;"><i class="fab fa-twitter"></i></span>
+                            <input type="text" id="prof-social-twitter" placeholder="X / Twitter URL / @handle" aria-label="Twitter">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#26A5E4; color:#fff;"><i class="fab fa-telegram-plane"></i></span>
+                            <input type="text" id="prof-social-telegram" placeholder="Telegram t.me/... / @user" aria-label="Telegram">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#FF0000; color:#fff;"><i class="fab fa-youtube"></i></span>
+                            <input type="text" id="prof-social-youtube" placeholder="YouTube channel / @handle" aria-label="YouTube">
+                        </div>
+                        <div class="prof-social-row">
+                            <span class="prof-social-badge" style="background:#2563eb; color:#fff;"><i class="fas fa-globe"></i></span>
+                            <input type="text" id="prof-social-website" placeholder="https://..." aria-label="Website">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Custom Gemini API Key & Model Settings inside Teacher Profile -->

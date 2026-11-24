@@ -207,7 +207,10 @@ document.addEventListener('DOMContentLoaded', function () {
             subAddedMsg: 'بابەت ب سەرکەفتوویی هاتە زێدەکرن ✅',
             subRemovedMsg: 'بابەت هاتە ژێبرن.',
             subsRestoredMsg: 'هەموو بابەتێن سەرەکی هاتنە ڤەگەڕاندن ✅',
-            noSubjectsYet: 'هێشتا چ بابەت نەهاتینە زێدەکرن.'
+            noSubjectsYet: 'هێشتا چ بابەت نەهاتینە زێدەکرن.',
+            profileBtn: 'پڕۆفایل',
+            copyProfileLinkTitle: 'کۆپیکرنا لینکێ پڕۆفایلێ مامۆستای',
+            profileLinkCopied: 'لینکێ پڕۆفایلێ مامۆستای هاتە کۆپیکرن! 🔗'
         },
         ku_so: {
             myGrades: 'پۆلەکانم', teacherPanel: 'پانێڵی مامۆستا',
@@ -292,7 +295,10 @@ document.addEventListener('DOMContentLoaded', function () {
             subAddedMsg: 'وانە بە سەرکەوتوویی زیادکرا ✅',
             subRemovedMsg: 'وانەکە سڕایەوە.',
             subsRestoredMsg: 'هەموو وانە سەرەکییەکان گەڕێندرانەوە ✅',
-            noSubjectsYet: 'هێشتا هیچ وانەیەک زیاد نەکراوە.'
+            noSubjectsYet: 'هێشتا هیچ وانەیەک زیاد نەکراوە.',
+            profileBtn: 'پرۆفایل',
+            copyProfileLinkTitle: 'کۆپیکردنی لینکی پرۆفایلی مامۆستا',
+            profileLinkCopied: 'لینکی پرۆفایلی مامۆستا کۆپی کرا! 🔗'
         },
         ar: {
             myGrades: 'صفوفي', teacherPanel: 'لوحة المعلم',
@@ -377,7 +383,10 @@ document.addEventListener('DOMContentLoaded', function () {
             subAddedMsg: 'تمت إضافة المادة بنجاح ✅',
             subRemovedMsg: 'تم حذف المادة.',
             subsRestoredMsg: 'تمت استعادة جميع المواد الأساسية ✅',
-            noSubjectsYet: 'لم يتم إضافة أي مواد بعد.'
+            noSubjectsYet: 'لم يتم إضافة أي مواد بعد.',
+            profileBtn: 'الملف الشخصي',
+            copyProfileLinkTitle: 'نسخ رابط ملف المعلم',
+            profileLinkCopied: 'تم نسخ رابط ملف المعلم! 🔗'
         },
         en: {
             myGrades: 'My Grades', teacherPanel: 'Teacher Panel',
@@ -462,7 +471,10 @@ document.addEventListener('DOMContentLoaded', function () {
             subAddedMsg: 'Subject added successfully ✅',
             subRemovedMsg: 'Subject removed.',
             subsRestoredMsg: 'Default subjects restored ✅',
-            noSubjectsYet: 'No subjects added yet.'
+            noSubjectsYet: 'No subjects added yet.',
+            profileBtn: 'Profile',
+            copyProfileLinkTitle: 'Copy teacher profile link',
+            profileLinkCopied: 'Teacher profile link copied! 🔗'
         },
         syr: {
             myGrades: 'ܣܕܪ̈ܝ', teacherPanel: 'ܠܘܚܐ ܕܡܠܦܢܐ',
@@ -547,7 +559,10 @@ document.addEventListener('DOMContentLoaded', function () {
             subAddedMsg: 'ܡܠܘܐܐ ܐܬܬܘܣܦ ܒܟܫܝܪܘܬܐ ✅',
             subRemovedMsg: 'ܡܠܘܐܐ ܐܬܠܚܝ.',
             subsRestoredMsg: 'ܟܠ ܡܠܘ̈ܐܐ ܫܪ̈ܫܝܐ ܐܬܗܦܟܘ ✅',
-            noSubjectsYet: 'ܠܝܬ ܡܠܘ̈ܐܐ ܥܕܟܝܠ.'
+            noSubjectsYet: 'ܠܝܬ ܡܠܘ̈ܐܐ ܥܕܟܝܠ.',
+            profileBtn: 'ܦܪܘܦܝܠ',
+            copyProfileLinkTitle: 'ܢܣܟ ܐܣܘܪܐ ܕܦܪܘܦܝܠ',
+            profileLinkCopied: 'ܐܣܘܪܐ ܕܦܪܘܦܝܠ ܐܬܢܣܟ! 🔗'
         }
     };
 
@@ -702,6 +717,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const detailTeacherAvatar = document.getElementById('detail-teacher-avatar');
     const detailTeacherName = document.getElementById('detail-teacher-name');
     const detailTeacherBio = document.getElementById('detail-teacher-bio');
+    const detailTeacherSocials = document.getElementById('detail-teacher-socials');
+    const detailTeacherProfileLink = document.getElementById('detail-teacher-profile-link');
+    const detailTeacherCopyLinkBtn = document.getElementById('detail-teacher-copy-link-btn');
     const detailTeacherPinBtn = document.getElementById('detail-teacher-pin-btn');
     const closeTeacherDetailBtn = document.getElementById('close-teacher-detail-btn');
     const teacherDetailSections = document.getElementById('teacher-detail-sections');
@@ -2431,6 +2449,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const vCount = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => v.teacherId === teacher.id && itemMatchesCurrentScope(v)).length;
             const mCount = dataStore.getAllMalzamas(true, null, false, currentLanguage).filter(m => m.teacherId === teacher.id && itemMatchesCurrentScope(m)).length;
             const qCount = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => q.teacherId === teacher.id && itemMatchesCurrentScope(q)).length;
+            const socialIconsHtml = (typeof dataStore.renderTeacherSocialIconsHtml === 'function')
+                ? dataStore.renderTeacherSocialIconsHtml(teacher, 28)
+                : '';
+            const profileUrl = (typeof dataStore.getTeacherProfileUrl === 'function')
+                ? dataStore.getTeacherProfileUrl(teacher)
+                : `teacher-profile.html?teacher=${encodeURIComponent(teacher.id)}`;
 
             return `
                 <div class="teacher-card-interactive ${isPinned ? 'pinned-card' : ''}" data-teacher-id="${escapeHtml(teacher.id)}">
@@ -2457,10 +2481,16 @@ document.addEventListener('DOMContentLoaded', function () {
                         <p style="margin:0; font-size:0.82rem; color:var(--secondary-text); line-height:1.5;">
                             ${escapeHtml(teacher.bio || gt('roleTeacher'))}
                         </p>
+                        ${socialIconsHtml ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px;">${socialIconsHtml}</div>` : ''}
                     </div>
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border-color); font-size:0.78rem; color:var(--secondary-text);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border-color); font-size:0.78rem; color:var(--secondary-text);">
                         <span>${vCount} ${escapeHtml(gt('videosWord'))} • ${mCount} ${escapeHtml(gt('malzamasWord'))} • ${qCount} ${escapeHtml(gt('quizzesWord'))}</span>
-                        <span style="color:var(--blue-accent); font-weight:700;">${escapeHtml(gt('openBtn'))} <i class="fas fa-chevron-left"></i></span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <a href="${escapeHtml(profileUrl)}" onclick="event.stopPropagation();" class="btn-action-secondary" style="padding:3px 9px; min-height:26px; font-size:0.74rem; text-decoration:none;">
+                                <i class="fas fa-id-card" style="color:var(--blue-accent);"></i> ${escapeHtml(gt('profileBtn'))}
+                            </a>
+                            <span style="color:var(--blue-accent); font-weight:700;">${escapeHtml(gt('openBtn'))} <i class="fas fa-chevron-left"></i></span>
+                        </div>
                     </div>
                 </div>
             `;
@@ -2500,6 +2530,23 @@ document.addEventListener('DOMContentLoaded', function () {
         if (detailTeacherAvatar) detailTeacherAvatar.src = teacher.avatar || getFallbackAvatar();
         if (detailTeacherName) detailTeacherName.textContent = teacher.name;
         if (detailTeacherBio) detailTeacherBio.textContent = `${getLocalizedSubjectObjName({ id: teacher.subject, name: teacher.subject })} • ${getLangLabelSafe(teacher.lang || teacher.dialect)} • ${(teacher.viewsCount || 0).toLocaleString()}`;
+        if (detailTeacherSocials) {
+            const detailSocialHtml = (typeof dataStore.renderTeacherSocialIconsHtml === 'function')
+                ? dataStore.renderTeacherSocialIconsHtml(teacher, 32)
+                : '';
+            detailTeacherSocials.innerHTML = detailSocialHtml;
+            detailTeacherSocials.style.display = detailSocialHtml ? 'flex' : 'none';
+        }
+        if (detailTeacherProfileLink) {
+            detailTeacherProfileLink.href = (typeof dataStore.getTeacherProfileUrl === 'function')
+                ? dataStore.getTeacherProfileUrl(teacher)
+                : `teacher-profile.html?teacher=${encodeURIComponent(teacher.id)}`;
+            const lblSpan = detailTeacherProfileLink.querySelector('span');
+            if (lblSpan) lblSpan.textContent = gt('profileBtn');
+        }
+        if (detailTeacherCopyLinkBtn) {
+            detailTeacherCopyLinkBtn.title = gt('copyProfileLinkTitle');
+        }
         if (detailTeacherPinBtn) {
             detailTeacherPinBtn.style.display = guestNow ? 'none' : 'inline-flex';
             detailTeacherPinBtn.className = `btn-pin-teacher ${isPinned ? 'pinned' : ''}`;
@@ -2659,6 +2706,41 @@ document.addEventListener('DOMContentLoaded', function () {
             quizShowResult = false;
             renderQuizzesSection();
             switchSubjectTab('quizzes');
+        });
+    }
+
+    if (detailTeacherCopyLinkBtn) {
+        detailTeacherCopyLinkBtn.addEventListener('click', async () => {
+            if (!selectedDetailTeacher) return;
+            const relUrl = (typeof dataStore.getTeacherProfileUrl === 'function')
+                ? dataStore.getTeacherProfileUrl(selectedDetailTeacher)
+                : `teacher-profile.html?teacher=${encodeURIComponent(selectedDetailTeacher.id)}`;
+            let fullUrl = relUrl;
+            try { fullUrl = new URL(relUrl, window.location.href).href; } catch (e) {}
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(fullUrl);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = fullUrl;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = fullUrl;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (ex) {}
+                document.body.removeChild(ta);
+            }
+            notifyUser(gt('profileLinkCopied'), 'success');
         });
     }
 

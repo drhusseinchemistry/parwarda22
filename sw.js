@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v11';
+const APP_SHELL_CACHE = 'tp-app-shell-v12';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
@@ -12,6 +12,7 @@ const APP_SHELL_URLS = [
   '/register.html',
   '/university.html',
   '/teacher-dashboard.html',
+  '/teacher-profile.html',
   '/admin-panel.html',
   '/admin.html',
   '/posts.html',
@@ -55,6 +56,7 @@ const APP_SHELL_URLS = [
   '/grade.js',
   '/university.js',
   '/teacher-dashboard.js',
+  '/teacher-profile.js',
   '/admin-panel-script.js',
   '/multi-lang-study-studio.js',
   '/ai-multi-media-helper.js',

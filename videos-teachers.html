@@ -65,6 +65,7 @@
                     rank1: 'پلە ١',
                     views: 'بینین',
                     defaultSubj: 'کیمیا',
+                    profileBtn: 'پڕۆفایل',
                     empty: (l) => `هێشتا چ مامۆستا ب زمانێ (${l}) بۆ ڤێ پۆلێ نینن.`,
                     backLink: 'زڤرین بۆ هەلبژارتنا پولان'
                 },
@@ -74,6 +75,7 @@
                     rank1: 'پلەی ١',
                     views: 'بینین',
                     defaultSubj: 'کیمیا',
+                    profileBtn: 'پرۆفایل',
                     empty: (l) => `هیچ مامۆستایەک بە زمانی (${l}) بۆ ئەم پۆلە نییە.`,
                     backLink: 'گەڕانەوە بۆ هەڵبژاردنی پۆلەکان'
                 },
@@ -83,6 +85,7 @@
                     rank1: 'المركز ١',
                     views: 'مشاهدة',
                     defaultSubj: 'الكيمياء',
+                    profileBtn: 'الملف الشخصي',
                     empty: (l) => `لا يوجد معلمون بلغة (${l}) لهذا الصف حالياً.`,
                     backLink: 'العودة لاختيار الصفوف'
                 },
@@ -92,6 +95,7 @@
                     rank1: 'Rank #1',
                     views: 'views',
                     defaultSubj: 'Chemistry',
+                    profileBtn: 'Profile',
                     empty: (l) => `No teachers available in (${l}) for this grade yet.`,
                     backLink: 'Back to Grades'
                 },
@@ -101,6 +105,7 @@
                     rank1: 'ܕܪܓܐ ١',
                     views: 'ܚܙܬ̈ܐ',
                     defaultSubj: 'ܟܝܡܝܐ',
+                    profileBtn: 'ܦܪܘܦܝܠ',
                     empty: (l) => `ܠܝܬ ܡܠܦܢ̈ܐ ܒܠܫܢܐ (${l}) ܠܗܢܐ ܣܕܪܐ ܗܫܐ.`,
                     backLink: 'ܗܦܘܟ ܠܓܘܒܝܐ ܕܣܕܪ̈ܐ'
                 }
@@ -146,22 +151,46 @@
                         const isRank1 = idx === 0;
                         const colorClass = idx % 2 === 0 ? 'blue' : 'purple';
                         const subj = t.subject || ui.defaultSubj;
+                        const socialIconsHtml = (dataStore && typeof dataStore.renderTeacherSocialIconsHtml === 'function')
+                            ? dataStore.renderTeacherSocialIconsHtml(t, 28)
+                            : '';
+                        const profileUrl = (dataStore && typeof dataStore.getTeacherProfileUrl === 'function')
+                            ? dataStore.getTeacherProfileUrl(t)
+                            : `teacher-profile.html?teacher=${encodeURIComponent(t.id)}`;
+                        const targetGradeUrl = `grade.html?pola=${encodeURIComponent(pola)}${t.subject ? `&subject=${encodeURIComponent(t.subject)}` : ''}&tab=teachers&teacher=${encodeURIComponent(t.id)}`;
                         return `
-                            <a href="grade.html?pola=${encodeURIComponent(pola)}" class="action-card ${colorClass}" style="position:relative; text-align:start;">
+                            <div class="action-card ${colorClass} vt-teacher-card" data-target-url="${escapeHtml(targetGradeUrl)}" role="link" tabindex="0" style="position:relative; text-align:start; cursor:pointer;">
                                 <i class="fas fa-chalkboard-teacher"></i>
-                                <div style="flex:1;">
+                                <div style="flex:1; min-width:0;">
                                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                                         <h3>${escapeHtml(t.name)}</h3>
-                                        <div style="display:flex; align-items:center; gap:6px;">
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                             <span style="background:rgba(37,99,235,0.14); color:#2563eb; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px;">${escapeHtml(langLabel)}</span>
                                             ${isRank1 ? `<span style="background:#ff9800; color:#fff; font-size:0.75rem; padding:2px 8px; border-radius:10px;"><i class="fas fa-fire"></i> ${escapeHtml(ui.rank1)}</span>` : ''}
                                         </div>
                                     </div>
                                     <p>${escapeHtml(subj)} | <i class="fas fa-eye"></i> ${(t.viewsCount || 0).toLocaleString()} ${escapeHtml(ui.views)}</p>
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">${socialIconsHtml}</div>
+                                        <a href="${escapeHtml(profileUrl)}" onclick="event.stopPropagation();" style="display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:8px; border:1px solid rgba(37,99,235,0.25); background:rgba(37,99,235,0.08); color:#2563eb; font-size:0.76rem; font-weight:700; text-decoration:none;">
+                                            <i class="fas fa-id-card"></i> ${escapeHtml(ui.profileBtn)}
+                                        </a>
+                                    </div>
                                 </div>
-                            </a>
+                            </div>
                         `;
                     }).join('');
+
+                    grid.querySelectorAll('.vt-teacher-card').forEach(card => {
+                        const go = () => {
+                            const url = card.getAttribute('data-target-url');
+                            if (url) window.location.href = url;
+                        };
+                        card.addEventListener('click', go);
+                        card.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+                        });
+                    });
                 }
             }
 

@@ -63,6 +63,14 @@ document.addEventListener('DOMContentLoaded', function () {
             errTitle: 'هەڵە',
             successTitle: 'ب سەرکەفتی',
             editProfileBtn: 'گوهۆرینا پڕۆفایل',
+            viewProfileBtn: 'ڤەکرنا پڕۆفایلی',
+            copyProfileLinkBtn: 'کۆپیکرنا لینکی',
+            linkCopiedTitle: 'لینک هاتە کۆپیکرن ✅',
+            linkCopiedDesc: 'دشێی نوکە لینکێ پڕۆفایلێ خۆ بۆ قوتابی و خەلکی بنێری.',
+            shareBoxTitle: 'لینکێ پڕۆفایلێ تە یێ تایبەت بۆ بەلاڤکرنێ',
+            copyShortBtn: 'کۆپی',
+            socialHeading: 'لینکێن سۆشیال میدیایێ (تنێ ئایکۆن دیار دبن)',
+            socialHint: 'لینک یان ناڤێ هەژمارا خۆ بنڤیسە؛ بۆ خەلکی تنێ ئایکۆنێن سۆشیالێ دیار دبن.',
             statViews: 'تێکڕایا بینینێن قوتابیان',
             statVideos: 'ڤیدیۆیێن یوتیوبێ',
             statQuizzes: 'پرسیارێن هەڵبژارتن',
@@ -274,6 +282,14 @@ document.addEventListener('DOMContentLoaded', function () {
             errTitle: 'هەڵە',
             successTitle: 'سەرکەوتوو بوو',
             editProfileBtn: 'گۆڕینی پرۆفایل',
+            viewProfileBtn: 'کردنەوەی پرۆفایل',
+            copyProfileLinkBtn: 'کۆپیکردنی لینک',
+            linkCopiedTitle: 'لینک کۆپی کرا ✅',
+            linkCopiedDesc: 'ئێستا دەتوانیت لینکی پرۆفایلەکەت بۆ قوتابیان بنێریت.',
+            shareBoxTitle: 'لینکی تایبەتی پرۆفایلەکەت بۆ بڵاوکردنەوە',
+            copyShortBtn: 'کۆپی',
+            socialHeading: 'لینکەکانی سۆشیال میدیا (تەنها ئایکۆن دیار دەبن)',
+            socialHint: 'لینک یان ناوی هەژمارەکەت بنووسە؛ بۆ میوانان تەنها ئایکۆنی سۆشیال میدیا دیار دەبێت.',
             statViews: 'کۆی بینەرەکانی قوتابیان',
             statVideos: 'ڤیدیۆکانی یوتیوب',
             statQuizzes: 'پرسیارەکانی هەڵبژاردن',
@@ -485,6 +501,14 @@ document.addEventListener('DOMContentLoaded', function () {
             errTitle: 'خطأ',
             successTitle: 'تم بنجاح',
             editProfileBtn: 'تعديل الملف الشخصي',
+            viewProfileBtn: 'عرض ملفي العام',
+            copyProfileLinkBtn: 'نسخ رابط الملف',
+            linkCopiedTitle: 'تم نسخ الرابط ✅',
+            linkCopiedDesc: 'يمكنك الآن مشاركة رابط ملفك الشخصي مع الطلاب والجميع.',
+            shareBoxTitle: 'رابط ملفك الشخصي القابل للمشاركة',
+            copyShortBtn: 'نسخ',
+            socialHeading: 'روابط التواصل الاجتماعي (تظهر كأيقونات فقط)',
+            socialHint: 'أدخل روابطك أو أسماء حساباتك؛ للزوار تظهر الأيقونات فقط.',
             statViews: 'إجمالي مشاهدات الطلاب',
             statVideos: 'فيديوهات يوتيوب',
             statQuizzes: 'أسئلة الاختيار',
@@ -696,6 +720,14 @@ document.addEventListener('DOMContentLoaded', function () {
             errTitle: 'Error',
             successTitle: 'Success',
             editProfileBtn: 'Edit Profile',
+            viewProfileBtn: 'View Public Profile',
+            copyProfileLinkBtn: 'Copy Profile Link',
+            linkCopiedTitle: 'Profile Link Copied ✅',
+            linkCopiedDesc: 'You can now share your public profile link anywhere.',
+            shareBoxTitle: 'Your Shareable Public Profile Link',
+            copyShortBtn: 'Copy',
+            socialHeading: 'Social Media Links (Icons Only to Visitors)',
+            socialHint: 'Enter your links, handles, or phone numbers; visitors will only see clickable icons.',
             statViews: 'Total Student Views',
             statVideos: 'YouTube Videos',
             statQuizzes: 'Multiple-Choice Quizzes',
@@ -907,6 +939,14 @@ document.addEventListener('DOMContentLoaded', function () {
             errTitle: 'ܦܘܕܐ',
             successTitle: 'ܒܟܫܝܪܘܬܐ',
             editProfileBtn: 'ܫܘܚܠܦܐ ܕܦܐܬܐ',
+            viewProfileBtn: 'ܚܙܝܬܐ ܕܦܐܬܐ ܓܘܢܝܬܐ',
+            copyProfileLinkBtn: 'ܢܣܟ ܐܣܪܐ ܕܦܐܬܐ',
+            linkCopiedTitle: 'ܐܣܪܐ ܐܬܢܣܟ ✅',
+            linkCopiedDesc: 'ܡܨܝܬ ܗܫܐ ܠܫܕܪܘ ܐܣܪܐ ܕܦܐܬܟ ܠܝܠܘܦ̈ܐ.',
+            shareBoxTitle: 'ܐܣܪܐ ܕܦܐܬܟ ܓܘܢܝܬܐ ܠܦܪܣܐ',
+            copyShortBtn: 'ܢܣܟ',
+            socialHeading: 'ܐܣܪ̈ܐ ܕܣܘܫܝܐܠ ܡܝܕܝܐ (ܒܠܚܘܕ ܨܘܪ̈ܬܐ ܡܬܚܙܝܢ)',
+            socialHint: 'ܟܬܘܒ ܐܣܪ̈ܝܟ؛ ܠܣܥܘܪ̈ܐ ܒܠܚܘܕ ܨܘܪ̈ܬܐ ܕܣܘܫܝܐܠ ܡܬܚܙܝܢ.',
             statViews: 'ܚܙܝܬ̈ܐ ܕܝܠܘ̈ܦܐ',
             statVideos: 'ܚܙܘܢ̈ܐ ܕܝܘܬܝܘܒ',
             statQuizzes: 'ܫܘܐܠ̈ܐ ܕܓܒܝܬܐ',
@@ -1243,6 +1283,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 ? existingLocal.canAddDeptSubjects
                 : (cfSettings.canAddDeptSubjects !== undefined ? cfSettings.canAddDeptSubjects : true)),
             lang: cfSettings.lang || (existingLocal && existingLocal.lang) || dataStore.getActiveLanguage(),
+            socialLinks: (existingLocal && existingLocal.socialLinks && Object.keys(existingLocal.socialLinks).length > 0)
+                ? existingLocal.socialLinks
+                : ((cfSettings.socialLinks && typeof cfSettings.socialLinks === 'object') ? cfSettings.socialLinks : {}),
             status: resolvedStatus
         });
         dataStore.setCurrentTeacher(currentTeacher);
@@ -1825,6 +1868,18 @@ document.addEventListener('DOMContentLoaded', function () {
         refreshPublishLangSelectOptions();
         const editBtnEl = document.getElementById('edit-teacher-profile-btn');
         if (editBtnEl) editBtnEl.innerHTML = `<i class="fas fa-user-edit"></i> ${tdt('editProfileBtn')}`;
+        const openPubBtn = document.getElementById('open-public-profile-btn');
+        if (openPubBtn) openPubBtn.innerHTML = `<i class="fas fa-id-card" style="color:var(--blue-accent);"></i> <span>${tdt('viewProfileBtn')}</span>`;
+        const copyLinkBtn = document.getElementById('copy-teacher-profile-link-btn');
+        if (copyLinkBtn) copyLinkBtn.innerHTML = `<i class="fas fa-link" style="color:#10b981;"></i> <span>${tdt('copyProfileLinkBtn')}</span>`;
+        const shareBoxTitleSpan = document.querySelector('#prof-share-box-title span');
+        if (shareBoxTitleSpan) shareBoxTitleSpan.textContent = tdt('shareBoxTitle');
+        const profCopySpan = document.querySelector('#prof-copy-link-btn span');
+        if (profCopySpan) profCopySpan.textContent = tdt('copyShortBtn');
+        const socialHeadSpan = document.querySelector('#prof-social-heading span');
+        if (socialHeadSpan) socialHeadSpan.textContent = tdt('socialHeading');
+        const socialHintEl = document.getElementById('prof-social-hint');
+        if (socialHintEl) socialHintEl.textContent = tdt('socialHint');
         const statLabels = document.querySelectorAll('.stats-grid .stat-card .label');
         const statKeys = ['statViews', 'statVideos', 'statQuizzes', 'statMalzamas'];
         statLabels.forEach((el, idx) => { if (statKeys[idx]) el.textContent = tdt(statKeys[idx]); });
@@ -1945,6 +2000,17 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isSuperAdmin) {
             if (superAdminTag) superAdminTag.style.display = 'inline-block';
             if (adminHubLink) adminHubLink.style.display = 'inline-flex';
+        }
+
+        const openPubProfileBtn = document.getElementById('open-public-profile-btn');
+        if (openPubProfileBtn && typeof dataStore.getTeacherProfileUrl === 'function') {
+            openPubProfileBtn.href = dataStore.getTeacherProfileUrl(currentTeacher);
+        }
+        const socialPreviewEl = document.getElementById('t-social-icons-preview');
+        if (socialPreviewEl && typeof dataStore.renderTeacherSocialIconsHtml === 'function') {
+            const iconsHtml = dataStore.renderTeacherSocialIconsHtml(currentTeacher, 30);
+            socialPreviewEl.innerHTML = iconsHtml;
+            socialPreviewEl.style.display = iconsHtml ? 'flex' : 'none';
         }
 
         // Stats calculation (strictly scoped to active language)
@@ -3176,12 +3242,70 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('parwardaAiConfigChanged', updateAiModelBadge);
     window.addEventListener('parwardaSettingsApplied', updateAiModelBadge);
 
+    const SOCIAL_INPUT_KEYS = ['facebook', 'instagram', 'snapchat', 'whatsapp', 'viber', 'tiktok', 'twitter', 'telegram', 'youtube', 'website'];
+    const profShareUrlPreview = document.getElementById('prof-share-url-preview');
+    const profCopyLinkBtn = document.getElementById('prof-copy-link-btn');
+    const copyTeacherProfileLinkBtn = document.getElementById('copy-teacher-profile-link-btn');
+
+    function getMyPublicProfileUrl() {
+        if (typeof dataStore.getTeacherProfileUrl === 'function') {
+            return dataStore.getTeacherProfileUrl(currentTeacher);
+        }
+        const key = currentTeacher.id || currentTeacher.cfUserId || currentTeacher.username || '';
+        return new URL(`teacher-profile.html?teacher=${encodeURIComponent(String(key))}`, window.location.href).toString();
+    }
+
+    async function copyPublicProfileLinkToClipboard() {
+        const shareUrl = getMyPublicProfileUrl();
+        let copied = false;
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(shareUrl);
+                copied = true;
+            }
+        } catch (e) {}
+        if (!copied) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = shareUrl;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+                document.body.appendChild(ta);
+                ta.select();
+                copied = document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch (e2) {}
+        }
+        if (copied) {
+            showSubmissionToast(tdt('linkCopiedTitle'), tdt('linkCopiedDesc'), true);
+        } else if (profShareUrlPreview) {
+            openTeacherProfileModal(false);
+            profShareUrlPreview.focus();
+            profShareUrlPreview.select();
+        }
+    }
+
+    if (copyTeacherProfileLinkBtn) {
+        copyTeacherProfileLinkBtn.addEventListener('click', copyPublicProfileLinkToClipboard);
+    }
+    if (profCopyLinkBtn) {
+        profCopyLinkBtn.addEventListener('click', copyPublicProfileLinkToClipboard);
+    }
+
     function openTeacherProfileModal(focusAi = false) {
         profName.value = currentTeacher.name || '';
         profSubject.value = currentTeacher.subject || '';
         profPhone.value = currentTeacher.phone || '';
         profBio.value = currentTeacher.bio || '';
         if (profLang) profLang.value = currentTeacher.lang || 'ku_ba';
+        if (profShareUrlPreview) {
+            profShareUrlPreview.value = getMyPublicProfileUrl();
+        }
+        const existingSocial = (currentTeacher.socialLinks && typeof currentTeacher.socialLinks === 'object') ? currentTeacher.socialLinks : {};
+        SOCIAL_INPUT_KEYS.forEach((k) => {
+            const inp = document.getElementById(`prof-social-${k}`);
+            if (inp) inp.value = existingSocial[k] || '';
+        });
         if (profGeminiKeyInput) {
             profGeminiKeyInput.value = typeof window.getUserApiKey === 'function'
                 ? window.getUserApiKey()
@@ -3256,15 +3380,26 @@ document.addEventListener('DOMContentLoaded', function () {
             profLang.focus();
             return;
         }
+        const rawSocial = {};
+        SOCIAL_INPUT_KEYS.forEach((k) => {
+            const inp = document.getElementById(`prof-social-${k}`);
+            if (inp && inp.value.trim()) rawSocial[k] = inp.value.trim();
+        });
+        const cleanSocial = typeof dataStore.normalizeSocialLinks === 'function'
+            ? dataStore.normalizeSocialLinks(rawSocial)
+            : rawSocial;
         const finalAvatar = selectedTeacherAvatar || currentTeacher.avatar || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('teacher') : '');
         const updated = dataStore.saveTeacher({
             id: currentTeacher.id,
+            cfUserId: currentTeacher.cfUserId || (cfAuthUser && cfAuthUser.id ? String(cfAuthUser.id) : ''),
+            username: currentTeacher.username || (cfAuthUser && cfAuthUser.username ? String(cfAuthUser.username) : ''),
             name: profName.value.trim(),
             subject: profSubject.value.trim(),
             phone: profPhone.value.trim(),
             bio: profBio.value.trim(),
             lang: selectedProfLang || currentTeacher.lang || 'ku_ba',
-            avatar: finalAvatar
+            avatar: finalAvatar,
+            socialLinks: cleanSocial
         });
         currentTeacher = updated;
 
@@ -3289,6 +3424,12 @@ document.addEventListener('DOMContentLoaded', function () {
             if (profNow) {
                 profNow.avatar = finalAvatar;
                 profNow.name = updated.name;
+                profNow.bio = updated.bio;
+                profNow.subject = updated.subject;
+                profNow.phone = updated.phone;
+                profNow.lang = updated.lang;
+                profNow.socialLinks = cleanSocial;
+                profNow.teacherId = updated.id;
                 localStorage.setItem('app_user_profile', JSON.stringify(profNow));
             }
             const loggedNow = JSON.parse(localStorage.getItem('app_logged_in_user') || 'null');
@@ -3303,12 +3444,28 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser()) {
             const curCf = window.CloudflareLessons.getCurrentUser();
             curCf.full_name = updated.name;
-            curCf.settings = Object.assign({}, curCf.settings || {}, { geminiApiKey: nextApiKey, geminiModel: nextModel });
+            curCf.settings = Object.assign({}, curCf.settings || {}, {
+                geminiApiKey: nextApiKey,
+                geminiModel: nextModel,
+                socialLinks: cleanSocial,
+                bio: updated.bio,
+                subject: updated.subject,
+                phone: updated.phone,
+                lang: updated.lang
+            });
             if (finalAvatar && finalAvatar.length <= 180000) curCf.settings.avatar = finalAvatar;
             localStorage.setItem('parwarda_cf_user', JSON.stringify(curCf));
             localStorage.setItem('parwarda_user', JSON.stringify(curCf));
 
-            const serverPayload = { geminiApiKey: nextApiKey, geminiModel: nextModel };
+            const serverPayload = {
+                geminiApiKey: nextApiKey,
+                geminiModel: nextModel,
+                socialLinks: cleanSocial,
+                bio: updated.bio,
+                subject: updated.subject,
+                phone: updated.phone,
+                lang: updated.lang
+            };
             if (finalAvatar && finalAvatar.length <= 180000) serverPayload.avatar = finalAvatar;
             window.CloudflareLessons.saveUserSettingsToServer(serverPayload);
         }

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 import * as webPush from 'web-push';
 import multer from 'multer';
 import zlib from 'zlib';
-import { generatePowerPointHtml, PresentationData } from './slide-template-engine.js';
+import { generatePowerPointHtml, type PresentationData } from './slide-template-engine.ts';
 
 dotenv.config();
 

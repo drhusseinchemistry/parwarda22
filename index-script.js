@@ -78,8 +78,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const topUserAvatar = document.getElementById('top-user-avatar');
     const topUserName = document.getElementById('top-user-name');
     const topUserBio = document.getElementById('top-user-bio');
+    const topUserSocialIcons = document.getElementById('top-user-social-icons');
     const personalizedUserCard = document.getElementById('personalized-user-card');
     const editMyProfileBtn = document.getElementById('edit-my-profile-btn');
+    const homePublicProfileLink = document.getElementById('home-public-profile-link');
+    const homeCopyProfileLinkBtn = document.getElementById('home-copy-profile-link-btn');
     const btnTopSignout = document.getElementById('btn-top-signout');
     const pendingTeacherVerifyBtn = document.getElementById('pending-teacher-verify-btn');
 
@@ -1287,6 +1290,47 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        const resolveProfileTeacherObj = () => {
+            const pTid = profile && profile.teacherId ? String(profile.teacherId) : '';
+            const cfUid = cfUser && cfUser.id ? String(cfUser.id) : '';
+            const cfUname = cfUser && cfUser.username ? String(cfUser.username) : '';
+            const found = (pTid && dataStore.getTeacherById(pTid))
+                || (cfUid && dataStore.getTeacherById(cfUid))
+                || (cfUname && dataStore.getTeacherById(cfUname))
+                || (isSuperAdmin && dataStore.getTeacherById('t_hussein'))
+                || dataStore.getCurrentTeacher();
+            if (found) return found;
+            if (cfUser && (cfUser.role === 'teacher' || cfUser.role === 'admin')) {
+                return {
+                    id: isSuperAdmin ? 't_hussein' : (cfUid || cfUname),
+                    cfUserId: cfUid,
+                    username: cfUname,
+                    name: cfUser.full_name || cfUname,
+                    socialLinks: (cfUser.settings && cfUser.settings.socialLinks) || (profile && profile.socialLinks) || {}
+                };
+            }
+            if (profile && (profile.role === 'teacher' || profile.role === 'admin') && (pTid || profile.username)) {
+                return {
+                    id: pTid || profile.username,
+                    username: profile.username || '',
+                    socialLinks: profile.socialLinks || {}
+                };
+            }
+            return null;
+        };
+        const activeHomeTeacher = (!guestNow && (isSuperAdmin || role === 'teacher')) ? resolveProfileTeacherObj() : null;
+        const activeTeacherUrl = (activeHomeTeacher && typeof dataStore.getTeacherProfileUrl === 'function')
+            ? dataStore.getTeacherProfileUrl(activeHomeTeacher)
+            : '';
+
+        if (topUserSocialIcons) {
+            const iconsHtml = (!guestNow && activeHomeTeacher && typeof dataStore.renderTeacherSocialIconsHtml === 'function')
+                ? dataStore.renderTeacherSocialIconsHtml(activeHomeTeacher, 22)
+                : '';
+            topUserSocialIcons.innerHTML = iconsHtml;
+            topUserSocialIcons.style.display = iconsHtml ? 'flex' : 'none';
+        }
+
         if (isSuperAdmin) {
             if (homeRoleBadge) {
                 homeRoleBadge.className = 'role-badge-pill admin';
@@ -1296,9 +1340,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (homeAdminLink) homeAdminLink.style.display = 'inline-flex';
             if (homeTeacherLink) homeTeacherLink.style.display = 'inline-flex';
+            if (homePublicProfileLink) {
+                homePublicProfileLink.style.display = activeTeacherUrl ? 'inline-flex' : 'none';
+                if (activeTeacherUrl) homePublicProfileLink.href = activeTeacherUrl;
+            }
+            if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = activeTeacherUrl ? 'inline-flex' : 'none';
             if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
         } else if (role === 'teacher') {
-            const teacherRec = (profile && profile.teacherId ? dataStore.getTeacherById(profile.teacherId) : null) || dataStore.getCurrentTeacher();
+            const teacherRec = activeHomeTeacher || dataStore.getCurrentTeacher();
             const isVerifiedCfTeacher = Boolean(cfUser && cfUser.role === 'teacher' && cfUser.status === 'approved');
             const teacherStatus = isVerifiedCfTeacher
                 ? 'approved'
@@ -1314,6 +1363,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     homeRoleText.innerHTML = `<i class="fas fa-chalkboard-teacher"></i> ${tr('teacher_role', 'مامۆستا')}`;
                 }
                 if (homeTeacherLink) homeTeacherLink.style.display = 'inline-flex';
+                if (homePublicProfileLink) {
+                    homePublicProfileLink.style.display = activeTeacherUrl ? 'inline-flex' : 'none';
+                    if (activeTeacherUrl) homePublicProfileLink.href = activeTeacherUrl;
+                }
+                if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = activeTeacherUrl ? 'inline-flex' : 'none';
                 if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
             } else {
                 if (homeRoleBadge) {
@@ -1325,6 +1379,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         : `<i class="fas fa-clock"></i> ${tr('teacher_role', 'مامۆستا')} (⏳)`;
                 }
                 if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+                if (homePublicProfileLink) homePublicProfileLink.style.display = 'none';
+                if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = 'none';
                 if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'inline-flex';
             }
             if (homeAdminLink) homeAdminLink.style.display = 'none';
@@ -1336,6 +1392,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 homeRoleText.innerHTML = `<i class="fas fa-user-clock"></i> ${guestDisplayWord}`;
             }
             if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+            if (homePublicProfileLink) homePublicProfileLink.style.display = 'none';
+            if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = 'none';
             if (homeAdminLink) homeAdminLink.style.display = 'none';
             if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
         } else {
@@ -1346,6 +1404,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 homeRoleText.innerHTML = `<i class="fas fa-user-graduate"></i> ${tr('student_role', 'قوتابی')}`;
             }
             if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+            if (homePublicProfileLink) homePublicProfileLink.style.display = 'none';
+            if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = 'none';
             if (homeAdminLink) homeAdminLink.style.display = 'none';
             if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'none';
         }
@@ -2043,6 +2103,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const profileGeminiModelSelect = document.getElementById('profile-gemini-model-select');
     const profileGeminiStatus = document.getElementById('profile-gemini-status');
     const btnSaveProfileAiOnly = document.getElementById('btn-save-profile-ai-only');
+    const profileSocialShareSection = document.getElementById('profile-social-share-section');
+    const profSetupShareBox = document.getElementById('prof-setup-share-box');
+    const profSetupShareUrl = document.getElementById('prof-setup-share-url');
+    const profSetupCopyLinkBtn = document.getElementById('prof-setup-copy-link-btn');
+    const profSetupOpenProfileLink = document.getElementById('prof-setup-open-profile-link');
+    const PROFILE_SOCIAL_INPUT_IDS = {
+        facebook: 'prof-setup-social-facebook',
+        instagram: 'prof-setup-social-instagram',
+        snapchat: 'prof-setup-social-snapchat',
+        whatsapp: 'prof-setup-social-whatsapp',
+        viber: 'prof-setup-social-viber',
+        tiktok: 'prof-setup-social-tiktok',
+        twitter: 'prof-setup-social-twitter',
+        telegram: 'prof-setup-social-telegram',
+        youtube: 'prof-setup-social-youtube',
+        website: 'prof-setup-social-website'
+    };
 
     // Teacher WhatsApp / Telegram Verification Modal Elements
     const teacherVerifyModal = document.getElementById('teacher-whatsapp-verify-modal');
@@ -2140,11 +2217,78 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function copyTextQuietly(text, toastMsg) {
+        const done = () => { if (toastMsg) showAppToast(toastMsg, 'success'); };
+        const fallback = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            done();
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
-                if (toastMsg) showAppToast(toastMsg, 'success');
-            }).catch(() => {});
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+            fallback();
         }
+    }
+
+    function readProfileSetupSocialLinks() {
+        const raw = {};
+        Object.keys(PROFILE_SOCIAL_INPUT_IDS).forEach((key) => {
+            const el = document.getElementById(PROFILE_SOCIAL_INPUT_IDS[key]);
+            if (el) raw[key] = el.value.trim();
+        });
+        return (typeof dataStore.normalizeSocialLinks === 'function')
+            ? dataStore.normalizeSocialLinks(raw)
+            : raw;
+    }
+
+    function getAbsoluteTeacherProfileUrl(teacherObj) {
+        if (!teacherObj || typeof dataStore.getTeacherProfileUrl !== 'function') return '';
+        const rel = dataStore.getTeacherProfileUrl(teacherObj);
+        if (!rel) return '';
+        try { return new URL(rel, window.location.href).href; } catch (e) { return rel; }
+    }
+
+    if (homeCopyProfileLinkBtn) {
+        homeCopyProfileLinkBtn.addEventListener('click', () => {
+            const cfUserNow = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+            const prof = getUserProfile();
+            const isAdmin = dataStore.isCurrentUserSuperAdmin() || (cfUserNow && cfUserNow.role === 'admin');
+            const teacherObj = (prof && prof.teacherId && dataStore.getTeacherById(prof.teacherId))
+                || (cfUserNow && cfUserNow.id && dataStore.getTeacherById(String(cfUserNow.id)))
+                || (cfUserNow && cfUserNow.username && dataStore.getTeacherById(String(cfUserNow.username)))
+                || (isAdmin && dataStore.getTeacherById('t_hussein'))
+                || dataStore.getCurrentTeacher()
+                || (cfUserNow ? { id: isAdmin ? 't_hussein' : String(cfUserNow.id || ''), username: cfUserNow.username || '' } : null);
+            const url = getAbsoluteTeacherProfileUrl(teacherObj);
+            if (!url) return;
+            copyTextQuietly(url, msg5({
+                ku_ba: 'لینکێ پڕۆفایلێ تە هاتە کۆپیکرن! 🔗',
+                ku_so: 'لینکی پرۆفایلەکەت کۆپی کرا! 🔗',
+                ar: 'تم نسخ رابط ملفك الشخصي! 🔗',
+                en: 'Your public profile link has been copied! 🔗',
+                syr: 'ܐܣܘܪܐ ܕܦܪܘܦܝܠܟ ܐܬܢܣܟ! 🔗'
+            }));
+        });
+    }
+
+    if (profSetupCopyLinkBtn) {
+        profSetupCopyLinkBtn.addEventListener('click', () => {
+            const url = profSetupShareUrl ? profSetupShareUrl.value.trim() : '';
+            if (!url) return;
+            copyTextQuietly(url, msg5({
+                ku_ba: 'لینکێ پڕۆفایلێ تە هاتە کۆپیکرن! 🔗',
+                ku_so: 'لینکی پرۆفایلەکەت کۆپی کرا! 🔗',
+                ar: 'تم نسخ رابط ملفك الشخصي! 🔗',
+                en: 'Your public profile link has been copied! 🔗',
+                syr: 'ܐܣܘܪܐ ܕܦܪܘܦܝܠܟ ܐܬܢܣܟ! 🔗'
+            }));
+        });
     }
 
     if (copyAdminPhoneBtn) {
@@ -2269,10 +2413,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const storedProfile = getUserProfile();
         const storedUser = prefillUser || getStoredUser();
+        const cfUserOpen = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const cfSettingsOpen = (cfUserOpen && cfUserOpen.settings && typeof cfUserOpen.settings === 'object') ? cfUserOpen.settings : {};
+        const isSuperAdminOpen = dataStore.isCurrentUserSuperAdmin() || (cfUserOpen && cfUserOpen.role === 'admin');
+        const isTeacherRoleOpen = isSuperAdminOpen
+            || (cfUserOpen && cfUserOpen.role === 'teacher')
+            || (storedProfile && (storedProfile.role === 'teacher' || storedProfile.role === 'admin'));
 
-        currentSetupRole = (storedProfile && (storedProfile.role === 'teacher' || storedProfile.role === 'admin' ? 'teacher' : 'student')) || 'student';
+        currentSetupRole = isTeacherRoleOpen ? 'teacher' : 'student';
         const defaultRoleAvatar = (window.AvatarPresets && window.AvatarPresets.getDefaultAvatar(currentSetupRole)) || RANDOM_AVATARS[0];
-        currentSetupAvatar = (storedProfile && storedProfile.avatar) || (storedUser && storedUser.photoURL) || defaultRoleAvatar;
+        currentSetupAvatar = (storedProfile && storedProfile.avatar) || cfSettingsOpen.avatar || (storedUser && storedUser.photoURL) || defaultRoleAvatar;
         hasCustomSetupUpload = Boolean(currentSetupAvatar && window.AvatarPresets && !window.AvatarPresets.isPresetAvatar(currentSetupAvatar) && !currentSetupAvatar.includes('googleusercontent.com'));
 
         if (profileFormError) {
@@ -2282,7 +2432,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Show close button when user already has an active home workspace
         if (closeProfileSetupBtn) {
-            const canDismiss = Boolean(storedProfile && storedProfile.isProfileComplete);
+            const canDismiss = Boolean((storedProfile && storedProfile.isProfileComplete) || cfUserOpen);
             closeProfileSetupBtn.style.display = canDismiss ? 'inline-flex' : 'none';
         }
 
@@ -2294,9 +2444,17 @@ document.addEventListener('DOMContentLoaded', () => {
             profilePreviewAvatar.src = currentSetupAvatar;
         }
 
+        const existingTRec = (storedProfile && storedProfile.teacherId ? dataStore.getTeacherById(storedProfile.teacherId) : null)
+            || (cfUserOpen && cfUserOpen.id ? dataStore.getTeacherById(String(cfUserOpen.id)) : null)
+            || (cfUserOpen && cfUserOpen.username ? dataStore.getTeacherById(String(cfUserOpen.username)) : null)
+            || (isSuperAdminOpen ? dataStore.getTeacherById('t_hussein') : null)
+            || dataStore.getCurrentTeacher();
+
         // Fill Name
         if (profileInputName) {
             const rawName = (storedProfile && !storedProfile.isGuest && storedProfile.name)
+                || (cfUserOpen && cfUserOpen.full_name)
+                || (existingTRec && existingTRec.name)
                 || (storedUser && !storedUser.isGuest && (storedUser.displayName || storedUser.fullName))
                 || '';
             profileInputName.value = rawName;
@@ -2304,24 +2462,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Fill Bio / Note
         if (profileInputBio) {
-            profileInputBio.value = (storedProfile && !storedProfile.isGuest && storedProfile.bio) || '';
+            const rawBio = (storedProfile && !storedProfile.isGuest && storedProfile.bio)
+                || (existingTRec && existingTRec.bio)
+                || cfSettingsOpen.bio
+                || '';
+            profileInputBio.value = rawBio;
         }
 
         // Fill Teacher Extra Fields
         if (profileTeacherSubject) {
-            profileTeacherSubject.value = (storedProfile && storedProfile.subject) || 'کیمیا (Chemistry)';
+            profileTeacherSubject.value = (storedProfile && storedProfile.subject)
+                || (existingTRec && existingTRec.subject)
+                || cfSettingsOpen.subject
+                || 'کیمیا (Chemistry)';
         }
         if (profileTeacherPhone) {
-            profileTeacherPhone.value = (storedProfile && storedProfile.phone) || '';
+            profileTeacherPhone.value = (storedProfile && storedProfile.phone)
+                || (existingTRec && existingTRec.phone)
+                || cfSettingsOpen.phone
+                || '';
         }
-        const existingTRec = (storedProfile && storedProfile.teacherId ? dataStore.getTeacherById(storedProfile.teacherId) : null) || dataStore.getCurrentTeacher();
         if (profileTeacherLang) {
             const presetLang = (existingTRec && (existingTRec.lang || existingTRec.dialect))
                 || (storedProfile && (storedProfile.lang || storedProfile.dialect))
+                || cfSettingsOpen.lang
                 || '';
             profileTeacherLang.value = presetLang ? normLang(presetLang, '') : '';
         }
         populateProfileTeacherScopeOptions(existingTRec);
+
+        // Fill Social Links & Public Profile Share Link
+        const existingSocial = (existingTRec && existingTRec.socialLinks && Object.keys(existingTRec.socialLinks).length > 0)
+            ? existingTRec.socialLinks
+            : ((storedProfile && storedProfile.socialLinks && Object.keys(storedProfile.socialLinks).length > 0)
+                ? storedProfile.socialLinks
+                : ((cfSettingsOpen.socialLinks && typeof cfSettingsOpen.socialLinks === 'object') ? cfSettingsOpen.socialLinks : {}));
+        Object.keys(PROFILE_SOCIAL_INPUT_IDS).forEach((key) => {
+            const el = document.getElementById(PROFILE_SOCIAL_INPUT_IDS[key]);
+            if (el) el.value = existingSocial[key] || '';
+        });
+
+        const shareTargetTeacher = existingTRec || (cfUserOpen ? {
+            id: isSuperAdminOpen ? 't_hussein' : String(cfUserOpen.id || cfUserOpen.username || ''),
+            username: cfUserOpen.username || ''
+        } : null);
+        const shareFullUrl = getAbsoluteTeacherProfileUrl(shareTargetTeacher);
+        if (profSetupShareBox) {
+            profSetupShareBox.style.display = shareFullUrl ? 'block' : 'none';
+            if (shareFullUrl && profSetupShareUrl) profSetupShareUrl.value = shareFullUrl;
+            if (shareFullUrl && profSetupOpenProfileLink) profSetupOpenProfileLink.href = shareFullUrl;
+        }
 
         // Fill Custom Gemini API Key & Model
         if (profileGeminiKeyInput) {
@@ -2360,6 +2550,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 profileRoleStudentCard.style.background = 'var(--surface-color)';
             }
             if (profileTeacherFields) profileTeacherFields.style.display = 'block';
+            if (profileSocialShareSection) profileSocialShareSection.style.display = 'block';
         } else {
             if (profileRoleStudentCard) {
                 profileRoleStudentCard.classList.add('active');
@@ -2372,6 +2563,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 profileRoleTeacherCard.style.background = 'var(--surface-color)';
             }
             if (profileTeacherFields) profileTeacherFields.style.display = 'none';
+            if (profileSocialShareSection) profileSocialShareSection.style.display = 'none';
         }
 
         if (window.AvatarPresets && !hasCustomSetupUpload) {
@@ -2529,6 +2721,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const resolvedTeacherLang = rawTeacherLang ? normLang(rawTeacherLang, 'ku_ba') : normLang(dataStore.getActiveLanguage(), 'ku_ba');
             const resolvedTeacherDialect = typeof window.langToDialect === 'function' ? window.langToDialect(resolvedTeacherLang) : resolvedTeacherLang;
+            const cleanSocialLinks = (currentSetupRole === 'teacher') ? readProfileSetupSocialLinks() : {};
 
             const profileData = {
                 ownerUid: (cfUserNow && cfUserNow.id) || currentUser.uid || '',
@@ -2541,6 +2734,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 phone: phoneVal,
                 lang: resolvedTeacherLang,
                 dialect: resolvedTeacherDialect,
+                socialLinks: cleanSocialLinks,
                 teacherId: (existingProfile && existingProfile.teacherId) || '',
                 teacherStatus: (existingProfile && existingProfile.teacherStatus) || '',
                 isProfileComplete: true,
@@ -2567,13 +2761,20 @@ document.addEventListener('DOMContentLoaded', () => {
             saveUserSession(currentUser);
             dataStore.setUserRole(isAdminAccount ? 'super_admin' : currentSetupRole);
 
-            // Sync name, avatar, and Gemini AI settings across Cloudflare mirrors + server
+            // Sync name, avatar, socialLinks, and Gemini AI settings across Cloudflare mirrors + server
             if (cfUserNow) {
                 cfUserNow.full_name = name;
                 cfUserNow.settings = Object.assign({}, cfUserNow.settings || {}, {
                     geminiApiKey: nextGeminiKey,
-                    geminiModel: nextGeminiModel
+                    geminiModel: nextGeminiModel,
+                    bio: bio
                 });
+                if (currentSetupRole === 'teacher') {
+                    cfUserNow.settings.socialLinks = cleanSocialLinks;
+                    cfUserNow.settings.subject = subjectVal;
+                    cfUserNow.settings.phone = phoneVal;
+                    cfUserNow.settings.lang = resolvedTeacherLang;
+                }
                 if (profileData.avatar && profileData.avatar.length <= 180000) {
                     cfUserNow.settings.avatar = profileData.avatar;
                 }
@@ -2590,12 +2791,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isAdminAccount || effectiveProfileRole === 'teacher') {
                     const existingTeacherMir = dataStore.getCurrentTeacher() || {};
                     dataStore.setCurrentTeacher(Object.assign({}, existingTeacherMir, {
-                        id: existingTeacherMir.id || profileData.teacherId || String(cfUserNow.id),
+                        id: existingTeacherMir.id || profileData.teacherId || (isAdminAccount ? 't_hussein' : String(cfUserNow.id)),
+                        cfUserId: String(cfUserNow.id || existingTeacherMir.cfUserId || ''),
                         name: name,
                         username: cfUserNow.username || existingTeacherMir.username || '',
                         subject: subjectVal || existingTeacherMir.subject || 'کیمیا (Chemistry)',
+                        bio: bio || existingTeacherMir.bio || '',
+                        phone: phoneVal || existingTeacherMir.phone || '',
                         lang: resolvedTeacherLang,
                         dialect: resolvedTeacherDialect,
+                        socialLinks: cleanSocialLinks,
                         avatar: profileData.avatar
                     }));
                 }
@@ -2617,8 +2822,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 const cfSettingsPayload = {
                     geminiApiKey: nextGeminiKey,
-                    geminiModel: nextGeminiModel
+                    geminiModel: nextGeminiModel,
+                    bio: bio
                 };
+                if (currentSetupRole === 'teacher') {
+                    cfSettingsPayload.socialLinks = cleanSocialLinks;
+                    cfSettingsPayload.subject = subjectVal;
+                    cfSettingsPayload.phone = phoneVal;
+                    cfSettingsPayload.lang = resolvedTeacherLang;
+                }
                 if (hasProfBranches) {
                     const finalBrMap = typeof dataStore.getStudentGradeBranches === 'function' ? dataStore.getStudentGradeBranches() : cleanProfMap;
                     cfSettingsPayload.gradeBranches = finalBrMap;
@@ -2634,9 +2846,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isSuperAdmin = dataStore.isCurrentUserSuperAdmin();
                 const realEmail = (currentUser.email && currentUser.email !== 'user@chem.vip' && currentUser.email !== 'student@chem.vip') ? currentUser.email : '';
                 const existingTeacher = (profileData.teacherId ? dataStore.getTeacherById(profileData.teacherId) : null)
+                    || (cfUserNow && cfUserNow.id ? dataStore.getTeacherById(String(cfUserNow.id)) : null)
+                    || (cfUserNow && cfUserNow.username ? dataStore.getTeacherById(String(cfUserNow.username)) : null)
+                    || (isSuperAdmin ? dataStore.getTeacherById('t_hussein') : null)
                     || (realEmail ? dataStore.getAllTeachers().find(t => t.email && t.email.toLowerCase() === realEmail.toLowerCase()) : null);
 
-                const isAlreadyApproved = isAdminAccount || isSuperAdmin || (existingTeacher && existingTeacher.status !== 'pending' && existingTeacher.status !== 'rejected');
+                const isAlreadyApproved = isAdminAccount || isSuperAdmin || (cfUserNow && cfUserNow.role === 'teacher' && cfUserNow.status === 'approved') || (existingTeacher && existingTeacher.status !== 'pending' && existingTeacher.status !== 'rejected');
 
                 // Collect requested teacher scope
                 let chosenGrades = [];
@@ -2662,13 +2877,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const chosenInstType = instTypes.length > 1 ? 'mixed' : (instTypes[0] || 'school');
 
                 if (isAlreadyApproved) {
+                    const resolvedTeacherId = (existingTeacher && existingTeacher.id)
+                        || (isSuperAdmin ? 't_hussein' : ((cfUserNow && cfUserNow.id) ? String(cfUserNow.id) : ('t_' + Date.now())));
                     const savedTeacher = dataStore.saveTeacher({
-                        id: (existingTeacher && existingTeacher.id) || (isSuperAdmin ? 't_hussein' : ('t_' + Date.now())),
+                        id: resolvedTeacherId,
+                        cfUserId: (cfUserNow && cfUserNow.id) ? String(cfUserNow.id) : (existingTeacher && existingTeacher.cfUserId ? String(existingTeacher.cfUserId) : ''),
+                        username: (cfUserNow && cfUserNow.username) || (existingTeacher && existingTeacher.username) || profileData.username || '',
                         name: name,
                         subject: subjectVal || 'کیمیا (Chemistry)',
                         email: realEmail,
                         phone: phoneVal,
-                        bio: bio || 'مامۆستایێ شارەزا',
+                        bio: bio || (existingTeacher && existingTeacher.bio) || 'مامۆستایێ شارەزا',
                         avatar: profileData.avatar,
                         institutionType: isSuperAdmin ? 'all' : ((existingTeacher && existingTeacher.institutionType) || chosenInstType),
                         grades: isSuperAdmin ? ['kg', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', 'univ'] : ((existingTeacher && existingTeacher.grades) || chosenGrades),
@@ -2676,6 +2895,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         canAddDeptSubjects: isSuperAdmin ? true : (existingTeacher && existingTeacher.canAddDeptSubjects !== undefined ? existingTeacher.canAddDeptSubjects : true),
                         lang: resolvedTeacherLang,
                         dialect: resolvedTeacherDialect,
+                        socialLinks: cleanSocialLinks,
                         status: 'approved',
                         viewsCount: (existingTeacher && existingTeacher.viewsCount) || 10
                     });
@@ -2692,9 +2912,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         syr: `ܒܫܝܢܐ ܡܠܦܢܐ ${name}! ܠܘܚܐ ܕܡܠܦܢܐ ܡܬܬܥܝܪ.`
                     }), 'success');
                 } else {
-                    const pendingTeacherId = (existingTeacher && existingTeacher.id) || profileData.teacherId || ('t_' + Date.now());
+                    const pendingTeacherId = (existingTeacher && existingTeacher.id)
+                        || profileData.teacherId
+                        || ((cfUserNow && cfUserNow.id) ? String(cfUserNow.id) : ('t_' + Date.now()));
                     const pendingTeacher = dataStore.saveTeacher({
                         id: pendingTeacherId,
+                        cfUserId: (cfUserNow && cfUserNow.id) ? String(cfUserNow.id) : '',
+                        username: (cfUserNow && cfUserNow.username) || profileData.username || '',
                         name: name,
                         subject: subjectVal || 'کیمیا (Chemistry)',
                         email: realEmail,
@@ -2707,6 +2931,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         canAddDeptSubjects: true,
                         lang: resolvedTeacherLang,
                         dialect: resolvedTeacherDialect,
+                        socialLinks: cleanSocialLinks,
                         status: 'pending',
                         viewsCount: 10
                     });
@@ -2723,7 +2948,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             grades: chosenGrades,
                             departments: chosenDepts,
                             subject: subjectVal || 'کیمیا (Chemistry)',
-                            lang: resolvedTeacherLang
+                            lang: resolvedTeacherLang,
+                            bio: bio,
+                            socialLinks: cleanSocialLinks
                         }).catch(() => {});
                     }
 

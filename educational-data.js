@@ -4246,12 +4246,160 @@ class EducationalDataStore {
     }
 
     // Teacher Management
+    normalizeSocialLinks(raw) {
+        const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        const keys = ['facebook', 'instagram', 'snapchat', 'whatsapp', 'viber', 'tiktok', 'twitter', 'telegram', 'youtube', 'website'];
+        const out = {};
+        keys.forEach((k) => {
+            const val = String(src[k] || '').trim();
+            if (!val) return;
+            if (/^(javascript|data|vbscript):/i.test(val)) return;
+            out[k] = val.slice(0, 300);
+        });
+        return out;
+    }
+
+    resolveSocialHref(platform, rawVal) {
+        const val = String(rawVal || '').trim();
+        if (!val || /^(javascript|data|vbscript):/i.test(val)) return '';
+        const cleanHandle = (s) => s.replace(/^@+/, '').replace(/^\/+|\/+$/g, '').trim();
+        if (platform === 'whatsapp') {
+            if (/^https?:\/\//i.test(val)) return val;
+            if (/^whatsapp:\/\//i.test(val)) return val;
+            let digits = val.replace(/[^\d+]/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('00')) digits = digits.slice(2);
+            else if (digits.startsWith('+')) digits = digits.slice(1);
+            else if (digits.startsWith('07') && digits.length === 11) digits = '964' + digits.slice(1);
+            else if (digits.startsWith('0') && digits.length >= 10) digits = '964' + digits.slice(1);
+            return digits ? `https://wa.me/${digits}` : '';
+        }
+        if (platform === 'viber') {
+            if (/^(viber:|https?:\/\/)/i.test(val)) return val;
+            let digits = val.replace(/[^\d+]/g, '');
+            if (!digits) return '';
+            if (digits.startsWith('00')) digits = '+' + digits.slice(2);
+            else if (digits.startsWith('07') && digits.length === 11) digits = '+964' + digits.slice(1);
+            else if (digits.startsWith('0') && digits.length >= 10) digits = '+964' + digits.slice(1);
+            else if (!digits.startsWith('+')) digits = '+' + digits;
+            return digits.length > 4 ? `viber://chat?number=${encodeURIComponent(digits)}` : '';
+        }
+        if (/^https?:\/\//i.test(val)) return val;
+        if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(val)) return `https://${val}`;
+        const h = cleanHandle(val);
+        if (!h) return '';
+        switch (platform) {
+            case 'facebook': return `https://www.facebook.com/${encodeURIComponent(h)}`;
+            case 'instagram': return `https://www.instagram.com/${encodeURIComponent(h)}/`;
+            case 'snapchat': return `https://www.snapchat.com/add/${encodeURIComponent(h)}`;
+            case 'tiktok': return `https://www.tiktok.com/@${encodeURIComponent(h)}`;
+            case 'twitter': return `https://x.com/${encodeURIComponent(h)}`;
+            case 'telegram': return `https://t.me/${encodeURIComponent(h)}`;
+            case 'youtube': return val.startsWith('@') ? `https://www.youtube.com/@${encodeURIComponent(h)}` : `https://www.youtube.com/@${encodeURIComponent(h)}`;
+            case 'website': return `https://${val}`;
+            default: return '';
+        }
+    }
+
+    getSocialPlatformsMeta() {
+        return [
+            { key: 'facebook', label: 'Facebook', icon: 'fab fa-facebook-f', bg: '#1877F2', fg: '#ffffff' },
+            { key: 'instagram', label: 'Instagram', icon: 'fab fa-instagram', bg: 'linear-gradient(135deg, #f58529, #dd2a7b, #8134af)', fg: '#ffffff' },
+            { key: 'snapchat', label: 'Snapchat', icon: 'fab fa-snapchat', bg: '#FFFC00', fg: '#111827' },
+            { key: 'whatsapp', label: 'WhatsApp', icon: 'fab fa-whatsapp', bg: '#25D366', fg: '#ffffff' },
+            { key: 'viber', label: 'Viber', icon: 'fab fa-viber', bg: '#7360F2', fg: '#ffffff' },
+            { key: 'tiktok', label: 'TikTok', icon: 'fab fa-tiktok', bg: '#0f172a', fg: '#ffffff' },
+            { key: 'twitter', label: 'X / Twitter', icon: 'fab fa-twitter', bg: '#1DA1F2', fg: '#ffffff' },
+            { key: 'telegram', label: 'Telegram', icon: 'fab fa-telegram-plane', bg: '#26A5E4', fg: '#ffffff' },
+            { key: 'youtube', label: 'YouTube', icon: 'fab fa-youtube', bg: '#FF0000', fg: '#ffffff' },
+            { key: 'website', label: 'Website', icon: 'fas fa-globe', bg: '#2563eb', fg: '#ffffff' }
+        ];
+    }
+
+    renderTeacherSocialIconsHtml(teacherOrLinks, size = 40) {
+        const rawLinks = (teacherOrLinks && teacherOrLinks.socialLinks) ? teacherOrLinks.socialLinks : (teacherOrLinks || {});
+        const links = this.normalizeSocialLinks(rawLinks);
+        const metas = this.getSocialPlatformsMeta();
+        const px = Math.max(32, Number(size) || 40);
+        const iconFs = Math.round(px * 0.44);
+        const buttons = [];
+        metas.forEach((m) => {
+            const rawVal = links[m.key];
+            if (!rawVal) return;
+            const href = this.resolveSocialHref(m.key, rawVal);
+            if (!href) return;
+            const safeHref = href.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            buttons.push(
+                `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="teacher-social-icon-link" data-platform="${m.key}" title="${m.label}" aria-label="${m.label}" onclick="event.stopPropagation();" style="width:${px}px;height:${px}px;border-radius:12px;background:${m.bg};color:${m.fg};display:inline-flex;align-items:center;justify-content:center;font-size:${iconFs}px;text-decoration:none;flex-shrink:0;box-shadow:0 3px 10px rgba(15,23,42,0.14);transition:transform 0.18s ease, box-shadow 0.18s ease;"><i class="${m.icon}"></i></a>`
+            );
+        });
+        return buttons.join('');
+    }
+
+    getTeacherProfileUrl(teacherOrId) {
+        let key = '';
+        if (teacherOrId && typeof teacherOrId === 'object') {
+            key = teacherOrId.id || teacherOrId.cfUserId || teacherOrId.username || '';
+        } else {
+            key = String(teacherOrId || '').trim();
+        }
+        const rel = key ? `teacher-profile.html?teacher=${encodeURIComponent(String(key))}` : 'teacher-profile.html';
+        try {
+            if (typeof window !== 'undefined' && window.location && window.location.href && !window.location.href.startsWith('about:')) {
+                return new URL(rel, window.location.href).toString();
+            }
+        } catch (e) {}
+        return rel;
+    }
+
+    mergeTeacherAliases(list) {
+        if (!Array.isArray(list)) return [];
+        const mainMap = new Map();
+        const aliasEntries = [];
+        list.forEach((t) => {
+            if (!t || typeof t !== 'object') return;
+            if (t.aliasForTeacherId) {
+                aliasEntries.push(t);
+            } else {
+                mainMap.set(String(t.id), { ...t });
+            }
+        });
+        aliasEntries.forEach((al) => {
+            const targetId = String(al.aliasForTeacherId);
+            const target = mainMap.get(targetId);
+            if (!target) {
+                const clean = { ...al };
+                delete clean.aliasForTeacherId;
+                mainMap.set(String(clean.id), clean);
+                return;
+            }
+            const alTs = Number(al.updatedAt) || 0;
+            const tgTs = Number(target.updatedAt) || 0;
+            if (alTs >= tgTs) {
+                if (al.name) target.name = al.name;
+                if (al.subject) target.subject = al.subject;
+                if (al.phone !== undefined) target.phone = al.phone;
+                if (al.bio !== undefined) target.bio = al.bio;
+                if (al.lang) target.lang = al.lang;
+                if (al.avatar) target.avatar = al.avatar;
+                if (al.socialLinks && typeof al.socialLinks === 'object') {
+                    target.socialLinks = this.normalizeSocialLinks(al.socialLinks);
+                }
+                target.updatedAt = alTs;
+            } else if ((!target.socialLinks || Object.keys(target.socialLinks).length === 0) && al.socialLinks) {
+                target.socialLinks = this.normalizeSocialLinks(al.socialLinks);
+            }
+        });
+        return Array.from(mainMap.values());
+    }
+
     getAllTeachers(filterLang = null) {
         try {
             let list = JSON.parse(localStorage.getItem(this.STORAGE_KEY_TEACHERS) || '[]');
             if (!Array.isArray(list) || list.length === 0) {
                 list = DEFAULT_TEACHERS;
             }
+            list = this.mergeTeacherAliases(list);
             if (filterLang) {
                 const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
                 list = list.filter(t => this.normalizeLangCode(t.lang || t.dialect, 'ku_ba') === targetLang);
@@ -4263,8 +4411,14 @@ class EducationalDataStore {
     }
 
     getTeacherById(id) {
+        const key = String(id || '').trim();
+        if (!key) return null;
         const teachers = this.getAllTeachers();
-        return teachers.find(t => t.id === id) || null;
+        return teachers.find(t =>
+            String(t.id) === key ||
+            (t.cfUserId && String(t.cfUserId) === key) ||
+            (t.username && String(t.username).toLowerCase() === key.toLowerCase())
+        ) || null;
     }
 
     getPendingTeachers() {
@@ -4379,6 +4533,9 @@ class EducationalDataStore {
             (teacherData.email && t.email && t.email.toLowerCase() === teacherData.email.toLowerCase())
         );
 
+        const cfNow = (typeof window !== 'undefined' && window.CloudflareLessons && typeof window.CloudflareLessons.getCurrentUser === 'function')
+            ? window.CloudflareLessons.getCurrentUser()
+            : null;
         const normArr = (v, fallback) => Array.isArray(v) ? v.map(String).filter(Boolean) : fallback;
         let savedTeacher;
         if (existingIndex >= 0) {
@@ -4387,6 +4544,15 @@ class EducationalDataStore {
             savedTeacher.departments = normArr(teacherData.departments, teachers[existingIndex].departments || []);
             savedTeacher.stages = normArr(teacherData.stages, teachers[existingIndex].stages || []);
             savedTeacher.institutionType = teacherData.institutionType || teachers[existingIndex].institutionType || (savedTeacher.departments.length > 0 && savedTeacher.grades.filter(g => g !== 'univ').length === 0 ? 'university' : 'school');
+            if (teacherData.socialLinks !== undefined) {
+                savedTeacher.socialLinks = this.normalizeSocialLinks(teacherData.socialLinks);
+            } else {
+                savedTeacher.socialLinks = this.normalizeSocialLinks(teachers[existingIndex].socialLinks);
+            }
+            if (!savedTeacher.cfUserId && cfNow && cfNow.id && (cfNow.role === 'teacher' || cfNow.role === 'admin')) {
+                savedTeacher.cfUserId = String(cfNow.id);
+            }
+            savedTeacher.updatedAt = Date.now();
             teachers[existingIndex] = savedTeacher;
         } else {
             const fallbackTeacherAvatar = (typeof window !== 'undefined' && window.AvatarPresets)
@@ -4395,15 +4561,16 @@ class EducationalDataStore {
             const initDepts = normArr(teacherData.departments, []);
             const initGrades = normArr(teacherData.grades, initDepts.length > 0 ? ['univ'] : ['10', '11', '12']);
             savedTeacher = {
-                id: teacherData.id || 't_' + Date.now(),
-                cfUserId: teacherData.cfUserId || '',
-                username: teacherData.username || '',
+                id: teacherData.id || (cfNow && cfNow.role === 'teacher' && cfNow.id ? String(cfNow.id) : ('t_' + Date.now())),
+                cfUserId: teacherData.cfUserId || (cfNow && cfNow.id ? String(cfNow.id) : ''),
+                username: teacherData.username || (cfNow && cfNow.username ? String(cfNow.username) : ''),
                 name: teacherData.name,
                 subject: teacherData.subject || 'کیمیا',
                 email: teacherData.email || '',
                 phone: teacherData.phone || '',
                 bio: teacherData.bio || 'مامۆستایێ شارەزا',
                 avatar: teacherData.avatar || fallbackTeacherAvatar,
+                socialLinks: this.normalizeSocialLinks(teacherData.socialLinks),
                 viewsCount: teacherData.viewsCount || 10,
                 institutionType: teacherData.institutionType || (initDepts.length > 0 ? 'university' : 'school'),
                 grades: initGrades,
@@ -4412,7 +4579,8 @@ class EducationalDataStore {
                 canAddDeptSubjects: teacherData.canAddDeptSubjects !== undefined ? Boolean(teacherData.canAddDeptSubjects) : true,
                 lang: teacherData.lang || this.getActiveLanguage(),
                 status: teacherData.status || 'approved',
-                createdAt: Date.now()
+                createdAt: Date.now(),
+                updatedAt: Date.now()
             };
             teachers.push(savedTeacher);
         }
@@ -4426,7 +4594,16 @@ class EducationalDataStore {
                 if (remoteDoc.avatar && remoteDoc.avatar.length > 200000) {
                     remoteDoc.avatar = '';
                 }
-                window.CloudflareDB.collection('teachers').doc(savedTeacher.id).set(remoteDoc, { merge: true }).catch(() => {});
+                window.CloudflareDB.collection('teachers').doc(savedTeacher.id).set(remoteDoc, { merge: true }).catch(() => {
+                    const cfUid = savedTeacher.cfUserId || (cfNow && cfNow.id ? String(cfNow.id) : '');
+                    if (cfUid && String(cfUid) !== String(savedTeacher.id)) {
+                        window.CloudflareDB.collection('teachers').doc(String(cfUid)).set({
+                            ...remoteDoc,
+                            id: String(cfUid),
+                            aliasForTeacherId: savedTeacher.id
+                        }, { merge: true }).catch(() => {});
+                    }
+                });
             } catch (e) {}
         }
         window.dispatchEvent(new CustomEvent('teachersUpdated', { detail: { teachers, updatedTeacher: savedTeacher } }));

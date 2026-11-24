@@ -703,6 +703,7 @@
                                 <span id="home-lang-indicator" style="font-size:0.74rem; background:rgba(37,99,235,0.08); color:var(--blue-accent); padding:2px 8px; border-radius:10px; font-weight:600;">باهدینی</span>
                             </div>
                             <div id="top-user-bio" style="font-size:0.76rem; color:var(--secondary-text); max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none; unicode-bidi:plaintext; text-align:start;"></div>
+                            <div id="top-user-social-icons" style="display:none; align-items:center; flex-wrap:wrap; gap:5px; margin-top:4px;"></div>
                         </div>
                     </div>
                 </div>
@@ -739,6 +740,12 @@
                     </button>
                     <button id="open-settings-btn" class="btn-cancel">
                         <i class="fas fa-sliders-h"></i> <span data-translate-key="nav_settings">ڕێکخستن</span>
+                    </button>
+                    <a href="teacher-profile.html" id="home-public-profile-link" class="btn-cancel" style="display:none; text-decoration:none;">
+                        <i class="fas fa-id-card" style="color:var(--blue-accent);"></i> <span data-translate-key="nav_public_profile">پڕۆفایلێ من یێ گشتی</span>
+                    </a>
+                    <button type="button" id="home-copy-profile-link-btn" class="btn-cancel" style="display:none;">
+                        <i class="fas fa-link" style="color:#16a34a;"></i> <span data-translate-key="profile_copy_link_btn">کۆپیکرنا لینکی</span>
                     </button>
                     <a href="teacher-dashboard.html" id="home-teacher-link" class="btn-save" style="display:none;">
                         <i class="fas fa-chalkboard-teacher"></i> <span data-translate-key="nav_teacher_dashboard">پەناڵی مامۆستایان</span>
@@ -1300,6 +1307,78 @@
                     <i class="fas fa-pen-fancy" style="color:#28a745;"></i> <span data-translate-key="profile_bio_lbl">تێبینیەک یان کورتەیەک دەربارەی خۆ بنڤیسە:</span>
                 </label>
                 <textarea id="profile-input-bio" rows="2" data-translate-placeholder="profile_bio_ph" placeholder="بۆ نموونە: قوتابیێ پۆلا ١٢ یێ زانستی یان مامۆستایێ کیمیایێ..." style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.88rem; box-sizing:border-box;"></textarea>
+            </div>
+
+            <!-- 4b. Teacher Social Media Links & Public Profile Share Link -->
+            <div id="profile-social-share-section" style="display:none; background:rgba(37,99,235,0.05); border:1.5px solid rgba(37,99,235,0.25); border-radius:14px; padding:14px; margin-bottom:16px; text-align:start;">
+                <div id="prof-setup-share-box" style="display:none; padding:10px 12px; border-radius:11px; border:1px solid rgba(37,99,235,0.22); background:var(--surface-color); margin-bottom:12px;">
+                    <div style="font-weight:800; font-size:0.84rem; color:var(--blue-accent); display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                        <i class="fas fa-share-alt"></i>
+                        <span data-translate-key="profile_share_heading">لینکێ پڕۆفایلێ تە یێ گشتی</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <input type="text" id="prof-setup-share-url" readonly style="flex:1; min-width:140px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-color); background:rgba(15,23,42,0.03); color:var(--primary-text); font-size:0.78rem; direction:ltr; text-align:left; box-sizing:border-box;">
+                        <button type="button" id="prof-setup-copy-link-btn" class="btn-save" style="padding:7px 11px; font-size:0.78rem; background:#2563eb; border-color:#2563eb; white-space:nowrap;">
+                            <i class="fas fa-copy"></i> <span data-translate-key="profile_copy_link_btn">کۆپیکرنا لینکی</span>
+                        </button>
+                        <a id="prof-setup-open-profile-link" href="teacher-profile.html" target="_blank" rel="noopener noreferrer" class="btn-cancel" style="padding:7px 11px; font-size:0.78rem; text-decoration:none; display:inline-flex; align-items:center; gap:5px; white-space:nowrap;">
+                            <i class="fas fa-external-link-alt"></i> <span data-translate-key="profile_open_link_btn">ڤەکرنا پڕۆفایلی</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:8px;">
+                    <div style="font-weight:800; font-size:0.88rem; color:var(--primary-text); display:flex; align-items:center; gap:6px; margin-bottom:3px;">
+                        <i class="fas fa-hashtag" style="color:var(--blue-accent);"></i>
+                        <span data-translate-key="profile_social_heading">لینکێن سۆشیال میدیایێ (تنێ ئایکۆن دیار دبن)</span>
+                    </div>
+                    <p data-translate-key="profile_social_hint" style="margin:0; font-size:0.75rem; color:var(--secondary-text); line-height:1.45;">
+                        لینک یان ناڤێ هەژمارێن خۆ بنڤیسە — ل دەف قوتابی و خەلکی تنێ ئایکۆن دهێنە نیشاندان.
+                    </p>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:8px;">
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#1877F2; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-facebook-f"></i></span>
+                        <input type="text" id="prof-setup-social-facebook" placeholder="Facebook URL / username" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-instagram"></i></span>
+                        <input type="text" id="prof-setup-social-instagram" placeholder="Instagram (@user / URL)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#FFFC00; color:#111; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-snapchat-ghost"></i></span>
+                        <input type="text" id="prof-setup-social-snapchat" placeholder="Snapchat (@user / URL)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#25D366; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-whatsapp"></i></span>
+                        <input type="text" id="prof-setup-social-whatsapp" placeholder="WhatsApp (0750... / link)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#7360F2; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-viber"></i></span>
+                        <input type="text" id="prof-setup-social-viber" placeholder="Viber (0750... / link)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#111827; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-tiktok"></i></span>
+                        <input type="text" id="prof-setup-social-tiktok" placeholder="TikTok (@user / URL)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#0f172a; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-twitter"></i></span>
+                        <input type="text" id="prof-setup-social-twitter" placeholder="X / Twitter (@user / URL)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#0088CC; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-telegram-plane"></i></span>
+                        <input type="text" id="prof-setup-social-telegram" placeholder="Telegram (@user / t.me/...)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#FF0000; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fab fa-youtube"></i></span>
+                        <input type="text" id="prof-setup-social-youtube" placeholder="YouTube (@channel / URL)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color);">
+                        <span style="width:28px; height:28px; border-radius:8px; background:#0284c7; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-size:0.85rem;"><i class="fas fa-globe"></i></span>
+                        <input type="text" id="prof-setup-social-website" placeholder="Website (https://...)" style="flex:1; min-width:0; border:none; background:transparent; color:var(--primary-text); font-size:0.8rem; outline:none; direction:ltr; text-align:left;">
+                    </div>
+                </div>
             </div>
 
             <!-- 5. Custom Gemini API Key & Model Settings -->
