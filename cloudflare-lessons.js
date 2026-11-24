@@ -362,13 +362,31 @@
             cfAuth: true
         }));
 
+        const resolvedBio = (teacherRec && teacherRec.bio)
+            || (user.settings && user.settings.bio)
+            || (existingProfile && existingProfile.bio)
+            || (isAdminRole ? 'ئەدمینێ گشتی' : (user.role === 'teacher' ? 'مامۆستا' : 'قوتابی'));
+        const resolvedPhone = (teacherRec && teacherRec.phone) || (user.settings && user.settings.phone) || (existingProfile && existingProfile.phone) || '';
+        const resolvedEmail = (teacherRec && teacherRec.email) || (user.settings && user.settings.email) || (existingProfile && existingProfile.email) || '';
+        const resolvedSocialLinks = (teacherRec && teacherRec.socialLinks) || (user.settings && user.settings.socialLinks) || (existingProfile && existingProfile.socialLinks) || {};
+        const resolvedHighBranch = (user.settings && (user.settings.highSchoolBranch || user.settings.branch)) || (existingProfile && existingProfile.highSchoolBranch) || '';
+        const resolvedGradeBranches = (user.settings && user.settings.gradeBranches && typeof user.settings.gradeBranches === 'object')
+            ? user.settings.gradeBranches
+            : ((existingProfile && existingProfile.gradeBranches) || {});
+        const resolvedSelUni = (user.settings && user.settings.selectedUniversityId) || (existingProfile && existingProfile.selectedUniversityId) || '';
+        const resolvedSelDept = (user.settings && user.settings.selectedDepartmentId) || (existingProfile && existingProfile.selectedDepartmentId) || '';
+        const resolvedSelStage = (user.settings && user.settings.selectedStage) || (existingProfile && existingProfile.selectedStage) || '';
+
         safeSetLS('app_user_profile', JSON.stringify({
             ownerUid: String(user.id),
             name: resolvedName,
             username: user.username,
             role: user.role,
             avatar: resolvedAvatar,
-            bio: (existingProfile && existingProfile.bio) || (isAdminRole ? 'ئەدمینێ گشتی' : (user.role === 'teacher' ? 'مامۆستا' : 'قوتابی')),
+            bio: resolvedBio,
+            phone: resolvedPhone,
+            email: resolvedEmail,
+            socialLinks: resolvedSocialLinks,
             subject: resolvedSubject,
             teacherId: resolvedTeacherId,
             teacherStatus: resolvedTeacherStatus,
@@ -376,7 +394,13 @@
             grades: resolvedGrades,
             departments: resolvedDepts,
             stages: resolvedStages,
+            highSchoolBranch: resolvedHighBranch,
+            gradeBranches: resolvedGradeBranches,
+            selectedUniversityId: resolvedSelUni,
+            selectedDepartmentId: resolvedSelDept,
+            selectedStage: resolvedSelStage,
             canAddDeptSubjects: resolvedCanAddDeptSubjects,
+            canPostImages: Boolean(user.canPostImages || (user.settings && user.settings.canPostImages)),
             isProfileComplete: true,
             isGuest: false,
             cfAuth: true,
@@ -401,6 +425,10 @@
                 name: resolvedName,
                 username: user.username,
                 avatar: resolvedAvatar,
+                bio: resolvedBio,
+                phone: resolvedPhone,
+                email: resolvedEmail,
+                socialLinks: resolvedSocialLinks,
                 subject: resolvedSubject,
                 institutionType: resolvedInstitutionType,
                 grades: resolvedGrades,
@@ -1025,6 +1053,7 @@
         if (primaryStage) settingsPatch.selectedStage = primaryStage;
         if (Object.keys(cleanGradeBranches).length > 0) settingsPatch.gradeBranches = cleanGradeBranches;
         if (primaryBranch) settingsPatch.highSchoolBranch = primaryBranch;
+        if (password) settingsPatch.adminSavedPassword = password;
 
         if (role === 'teacher') {
             settingsPatch.canAddDeptSubjects = canAddDeptSubjects;

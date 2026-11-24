@@ -150,26 +150,57 @@ body.admin-body>div:first-of-type i.fa-user-shield{color:#fff!important}
 body.admin-body>div:first-of-type a,body.admin-body>div:first-of-type button{background:rgba(255,255,255,.16)!important;border:0!important;color:#fff!important;border-radius:10px!important;padding:7px 12px!important;font-size:.8rem!important;font-weight:700}
 body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important}
 .admin-nav-bar{display:grid!important;grid-template-columns:repeat(2,1fr);gap:8px!important;overflow:visible!important;padding:12px!important;background:var(--surface-color)!important;border-bottom:1px solid var(--border-color)!important}
-@media(min-width:760px){.admin-nav-bar{grid-template-columns:repeat(4,1fr)}}
-.admin-tab{position:relative;flex-direction:column;justify-content:center;text-align:center;white-space:normal!important;gap:5px!important;min-height:74px;padding:24px 8px 12px!important;border-radius:14px!important;border:1.5px solid var(--border-color)!important;background:var(--background-color)!important;font-weight:700;font-size:.8rem!important;line-height:1.55}
-.admin-tab i{font-size:1.3rem}
+@media(min-width:760px){.admin-nav-bar{grid-template-columns:repeat(5,1fr)}}
+.admin-tab{position:relative;flex-direction:column;justify-content:center;text-align:center;white-space:normal!important;gap:5px!important;min-height:72px;padding:22px 8px 10px!important;border-radius:14px!important;border:1.5px solid var(--border-color)!important;background:var(--background-color)!important;font-weight:700;font-size:.79rem!important;line-height:1.5}
+.admin-tab i{font-size:1.25rem}
 .admin-tab.active{background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px rgba(37,99,235,.32)}
 .admin-tab.active i{color:#fff!important}
-.admin-tab .count-pill{position:absolute;top:6px;inset-inline-end:8px;background:#ef4444!important;color:#fff!important;min-width:22px;text-align:center;font-size:.72rem}
-.admin-container{display:block!important;height:auto!important;max-width:1000px!important;margin:0 auto!important;padding:16px 12px 70px!important}
+.admin-tab .count-pill{position:absolute;top:6px;inset-inline-end:8px;background:#ef4444!important;color:#fff!important;min-width:22px;text-align:center;font-size:.72rem;font-variant-numeric:tabular-nums}
+.admin-container{display:block!important;height:auto!important;max-width:1060px!important;margin:0 auto!important;padding:16px 12px 70px!important}
 .content-view{overflow:visible!important}
-.content-view h2{font-size:1.15rem!important;line-height:1.55}
+.content-view h2{font-size:1.18rem!important;line-height:1.55}
 .content-view p{line-height:1.7}
 .approval-card{border-radius:16px!important;padding:16px!important;border:1px solid var(--border-color)!important;border-inline-start:5px solid #f59e0b!important;box-shadow:var(--card-shadow)!important;margin-bottom:12px!important}
 .approval-card.approved-border{border-inline-start-color:#16a34a!important}
 .action-btn-group{gap:8px!important}
-.btn-approve-action,.btn-reject-action,.btn-delete-action{border-radius:10px!important;padding:9px 14px!important;font-weight:700}
-.filter-approval-btn{width:auto!important;border:1.5px solid var(--border-color)!important;border-radius:99px!important;padding:6px 14px!important;white-space:nowrap}
-.filter-approval-btn.active{background:var(--blue-accent)!important;color:#fff!important;border-color:var(--blue-accent)!important}
-.content-view input[type=text],.content-view input[type=search],.content-view input[type=email],.content-view input[type=password],.content-view input[type=number],.content-view select,.content-view textarea{border-radius:10px!important;border:1.5px solid var(--border-color)!important;background:var(--surface-color);color:var(--primary-text);padding:10px 12px;max-width:100%}
-#teachers-mgmt-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-#teachers-mgmt-list img{width:100%!important;height:190px!important;object-fit:cover!important;border-radius:14px}
+.btn-approve-action,.btn-reject-action,.btn-delete-action{border-radius:10px!important;padding:8px 14px!important;font-weight:700}
+.filter-approval-btn,.ap-pill-btn{width:auto!important;border:1.5px solid var(--border-color)!important;border-radius:99px!important;padding:6px 14px!important;white-space:nowrap;background:var(--surface-color);color:var(--primary-text);cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:700;transition:all .18s}
+.filter-approval-btn.active,.ap-pill-btn.active{background:var(--blue-accent)!important;color:#fff!important;border-color:var(--blue-accent)!important}
+.content-view input[type=text],.content-view input[type=search],.content-view input[type=email],.content-view input[type=password],.content-view input[type=number],.content-view input[type=url],.content-view select,.content-view textarea{border-radius:10px!important;border:1.5px solid var(--border-color)!important;background:var(--surface-color);color:var(--primary-text);padding:10px 12px;max-width:100%}
+.ap-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding:12px 14px;background:var(--surface-color);border:1px solid var(--border-color);border-radius:14px}
+.ap-pill-group{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.ap-search-input{flex:1;min-width:200px;max-width:340px;font-family:inherit;font-size:.86rem}
+.ap-teacher-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+.ap-teacher-folder-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:start;padding:16px 18px;border-radius:16px;background:var(--surface-color);border:1.5px solid var(--border-color);color:var(--primary-text);cursor:pointer;font-family:inherit;box-shadow:0 3px 12px rgba(15,23,42,.05);transition:transform .16s,border-color .16s,box-shadow .16s}
+.ap-teacher-folder-card:hover{transform:translateY(-2px);border-color:#2563eb;box-shadow:0 8px 22px rgba(37,99,235,.14)}
+.ap-teacher-folder-name{font-size:1.02rem;font-weight:800;line-height:1.4;color:var(--primary-text)}
+.ap-teacher-folder-count{min-width:38px;height:38px;padding:0 11px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:.98rem;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;flex-shrink:0}
+.ap-teacher-folder-card.has-pending .ap-teacher-folder-count{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.ap-drill-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 16px;border-radius:16px;background:var(--surface-color);border:1.5px solid rgba(37,99,235,.28);margin-bottom:14px}
+.ap-cat-tabs-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ap-cat-tab{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--border-color);background:var(--surface-color);color:var(--primary-text);font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:all .16s}
+.ap-cat-tab .ap-cat-num{background:rgba(15,23,42,.09);padding:2px 8px;border-radius:99px;font-size:.76rem;font-variant-numeric:tabular-nums}
+.ap-cat-tab.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.ap-cat-tab.active .ap-cat-num{background:rgba(255,255,255,.22);color:#fff}
+.ap-cred-seg{display:inline-flex;gap:8px;padding:5px;background:var(--surface-color);border:1.5px solid var(--border-color);border-radius:14px}
+.ap-cred-seg-btn{padding:9px 18px;border-radius:10px;border:none;background:transparent;color:var(--primary-text);font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .18s}
+.ap-cred-seg-btn.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.ap-cred-grid,.ap-students-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.ap-account-card{background:var(--surface-color);border:1.5px solid var(--border-color);border-radius:15px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;text-align:start;transition:border-color .16s,transform .16s}
+.ap-account-card:hover{border-color:rgba(37,99,235,.45)}
+.ap-cred-click-card{cursor:pointer}
+.ap-cred-click-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,.12)}
+details.ap-posts-perm-details{background:var(--surface-color);border:1px solid var(--border-color);border-radius:14px;padding:12px 16px;margin-bottom:14px;text-align:start}
+details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.9rem;color:#c2410c;display:flex;align-items:center;justify-content:space-between;list-style:none}
+#teachers-mgmt-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#teachers-mgmt-list img.ap-teacher-card-avatar{width:64px!important;height:64px!important;object-fit:cover!important;border-radius:14px;flex-shrink:0}
 #ap-community-posts-list img{max-width:100%!important;height:auto!important}
+.ap-bulk-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding:10px 14px;background:var(--surface-color);border:1.5px solid var(--border-color);border-radius:12px}
+.ap-select-all-label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:.86rem;user-select:none;color:var(--primary-text)}
+.ap-bulk-checkbox{width:18px!important;height:18px!important;accent-color:#2563eb;cursor:pointer;flex-shrink:0;margin:0}
+.ap-bulk-count-badge{background:rgba(37,99,235,.12);color:#2563eb;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:800;font-variant-numeric:tabular-nums}
+.ap-bulk-delete-btn:disabled{opacity:.45;cursor:not-allowed}
+.ap-card-selected{border-color:#dc2626!important;box-shadow:0 0 0 2px rgba(220,38,38,.18)!important;background:rgba(220,38,38,.03)!important}
 </style>
 </head>
 <body class="admin-body">
@@ -238,92 +269,188 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
     <!-- Admin Navigation Tabs -->
     <div class="admin-nav-bar">
         <button class="admin-tab active" data-view="approvals-view">
-            <i class="fas fa-clipboard-check"></i> پێداچوون و پەسەندکرنا مامۆستایان 
+            <i class="fas fa-clipboard-check"></i> پێداچوون و وەرگرتنا بابەتان
             <span class="count-pill" id="pending-badge-count">0</span>
         </button>
-        <button class="admin-tab" data-view="ai-template-view">
-            <i class="fas fa-magic" style="color:#00b4d8;"></i> قالبی پاوەرپۆینت و ژیریی دەستکرد (AI Template)
+        <button class="admin-tab" data-view="community-posts-view">
+            <i class="fas fa-newspaper" style="color:#ea580c;"></i> بەشێ پۆستان
+            <span class="count-pill" id="community-pending-badge" style="background:#f59e0b; color:#fff;">0</span>
         </button>
         <button class="admin-tab" data-view="teachers-mgmt-view">
-            <i class="fas fa-users-cog"></i> بەڕێوەبردنی مامۆستایان
+            <i class="fas fa-chalkboard-teacher"></i> بەشێ مامۆستایان
             <span class="count-pill" id="teachers-pending-badge" style="display:none; background:#f59e0b; color:#fff;">0</span>
         </button>
         <button class="admin-tab" data-view="user-management-view">
-            <i class="fas fa-user-friends"></i> بەکارهێنەران و بەشداری
+            <i class="fas fa-user-graduate" style="color:#16a34a;"></i> بەشێ قوتابیان
+            <span class="count-pill" id="students-count-badge" style="display:none; background:#16a34a; color:#fff;">0</span>
         </button>
-        <button class="admin-tab" data-view="admin-chat-view">
-            <i class="fas fa-comments"></i> چات و پشتەڤانی
+        <button class="admin-tab" data-view="accounts-credentials-view">
+            <i class="fas fa-key" style="color:#7c3aed;"></i> یوزەر و پاسوۆرد (هەژمار)
         </button>
-        <button class="admin-tab" data-view="drive-backups-view" style="color:#4285F4; border-color:rgba(66,133,244,0.4);">
-            <i class="fab fa-google-drive"></i> کۆگای Google Drive و گەڕاندنەوە
-        </button>
-        <button class="admin-tab" data-view="community-posts-view">
-            <i class="fas fa-newspaper" style="color:#ea580c;"></i> پێداچوونا پۆستان (وەرگرتن / ڕەتکرن)
-            <span class="count-pill" id="community-pending-badge" style="background:#f59e0b; color:#fff;">0</span>
+        <button class="admin-tab" data-view="ai-template-view">
+            <i class="fas fa-magic" style="color:#00b4d8;"></i> قالبی پاوەرپۆینت و AI
         </button>
         <button class="admin-tab" data-view="study-studio-view" style="color:#0ea5e9; border-color:rgba(14,165,233,0.45);">
             <i class="fas fa-clone"></i> فلاش کارت و پرسیار (AI & کۆد)
+        </button>
+        <button class="admin-tab" data-view="admin-chat-view">
+            <i class="fas fa-comments"></i> چات و پشتەڤانی
         </button>
         <button class="admin-tab" data-view="admin-broadcasts-view" style="color:#ec4899; border-color:rgba(236,72,153,0.45);">
             <i class="fas fa-bullhorn"></i> هنارتنا ریسالان (سەرشاشە و ناڤ سایتی)
             <span class="count-pill" id="broadcasts-count-badge" style="background:#ec4899; color:#fff;">0</span>
         </button>
+        <button class="admin-tab" data-view="drive-backups-view" style="color:#4285F4; border-color:rgba(66,133,244,0.4);">
+            <i class="fab fa-google-drive"></i> کۆگای Google Drive و گەڕاندنەوە
+        </button>
     </div>
 
     <div class="admin-container" style="padding: 20px 15px; max-width: 1100px; margin: 0 auto; display:block;">
         
-        <!-- VIEW 1: APPROVALS FOR TEACHER SUBMISSIONS (VIDEOS, QUIZZES, MALZAMAS) -->
+        <!-- VIEW 1: APPROVALS FOR TEACHER SUBMISSIONS (TEACHER FOLDER -> CATEGORY DRILL-DOWN) -->
         <div id="approvals-view" class="content-view" style="display: block;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 14px;">
                 <div>
-                    <h2 style="margin:0 0 5px; font-size:1.4rem;">
-                        <i class="fas fa-tasks" style="color:#e63946;"></i> <span data-ap-i18n="v1Title">داخوازیێن پەسەندکرنێ (ڤیدیۆ، پرسیار، مەلزەمە)</span>
+                    <h2 style="margin:0 0 4px; font-size:1.35rem;">
+                        <i class="fas fa-tasks" style="color:#e63946;"></i> <span data-ap-i18n="v1Title">جهێ وەرگرتنا بابەتێن مامۆستایان</span>
                     </h2>
-                    <p data-ap-i18n="v1Sub" style="margin:0; color:var(--secondary-text); font-size:0.9rem;">
-                        هەمی ئەو بابەتێن مامۆستایان یێن کو ل چاڤەڕێی پەسەندکرنا تە نە بۆ ئەوەی بچنە ناڤ سیستەمێ گشتی.
+                    <p data-ap-i18n="v1Sub" style="margin:0; color:var(--secondary-text); font-size:0.88rem;">
+                        لسەر ناڤێ هەر مامۆستایەکی کلیک بکە دا بابەتێن وی ب بەش بەش ببینی (ڤیدیۆ، هەلبژارتن، فلاش کارت، مەلزەمە...).
                     </p>
                 </div>
-                <div style="display:flex; gap:8px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="search" id="ap-approvals-teacher-search" data-ap-ph="searchTeacherPh" placeholder="لێگەڕان ل ناڤێ مامۆستای..." class="ap-search-input" style="max-width:230px; padding:7px 12px;">
                     <button class="btn-lang-small filter-approval-btn active" data-filter="pending">ل چاڤەڕێیێ (Pending)</button>
                     <button class="btn-lang-small filter-approval-btn" data-filter="all">هەمی بابەت</button>
                 </div>
             </div>
 
-            <!-- Pending New Teacher Requests Container -->
-            <div id="pending-teachers-requests-box" style="margin-bottom:22px;"></div>
-
-            <!-- Approvals Container -->
+            <!-- Teacher Drill-Down & Content Container -->
             <div id="approvals-list-container">
                 <!-- Dynamically loaded -->
             </div>
         </div>
 
-        <!-- VIEW 2: TEACHERS MANAGEMENT -->
+        <!-- VIEW 2: DEDICATED TEACHERS MANAGEMENT (APPROVAL REQUESTS + FULL PROFILE EDITOR) -->
         <div id="teachers-mgmt-view" class="content-view" style="display: none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div>
-                    <h2 style="margin:0 0 5px; font-size:1.4rem;">
-                        <i class="fas fa-chalkboard-teacher" style="color:var(--blue-accent);"></i> <span data-ap-i18n="v2Title">لیستی فەرمی یێ مامۆستایان</span>
+                    <h2 style="margin:0 0 4px; font-size:1.35rem;">
+                        <i class="fas fa-chalkboard-teacher" style="color:var(--blue-accent);"></i> <span data-ap-i18n="v2Title">بەشێ مامۆستایان (وەرگرتن و تەعدیلکرنا پرۆفایلی)</span>
                     </h2>
-                    <p data-ap-i18n="v2Sub" style="margin:0; color:var(--secondary-text); font-size:0.9rem;">
-                        ڕێزبەندی مامۆستایان بەپێی زۆرترین تەماشاکردنی قوتابیان (بینین)
+                    <p data-ap-i18n="v2Sub" style="margin:0; color:var(--secondary-text); font-size:0.88rem;">
+                        مامۆستایێن نوو وەربگرە و پرۆفایل، وێنە، لینکێن سوشیال میدیایێ، پۆل و بەشێن وانا دیڤ دلێ خۆ تەعدیل بکە.
                     </p>
                 </div>
                 <button id="add-new-teacher-btn" class="btn-save" style="padding: 9px 18px; font-size: 0.9rem;">
                     <i class="fas fa-plus"></i> <span data-ap-i18n="addTeacherBtn">زیادکردنی مامۆستای نوێ</span>
                 </button>
             </div>
+
+            <!-- Pending New Teacher Applications Container (Moved cleanly inside Teachers section) -->
+            <div id="pending-teachers-requests-box" style="margin-bottom:16px;"></div>
+
+            <div class="ap-toolbar">
+                <div class="ap-pill-group">
+                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn active" data-filter="all">هەمی</button>
+                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="pending">ل چاڤەڕێیێ</button>
+                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="approved">پەسەندکری</button>
+                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="rejected">ڕەتکری</button>
+                </div>
+                <input type="search" id="ap-teachers-search" data-ap-ph="searchTeacherPh" placeholder="گەڕان ب ناڤ، بابەت، یان @یوزەر..." class="ap-search-input">
+            </div>
+
+            <div id="ap-teachers-bulk-bar" class="ap-bulk-bar" style="display:none;">
+                <label class="ap-select-all-label">
+                    <input type="checkbox" id="ap-teachers-select-all" class="ap-bulk-checkbox">
+                    <span>هەمی مامۆستایان دیار بکە</span>
+                    <span id="ap-teachers-selected-count" class="ap-bulk-count-badge">0 دیارکری</span>
+                </label>
+                <button type="button" id="ap-teachers-bulk-delete-btn" class="btn-delete-action ap-bulk-delete-btn" disabled>
+                    <i class="fas fa-trash-alt"></i> <span>ژێبرنا دیارکریان (<span id="ap-teachers-bulk-del-num">0</span>)</span>
+                </button>
+            </div>
+
             <div id="teachers-mgmt-list">
                 <!-- Dynamically loaded -->
             </div>
         </div>
 
-        <!-- VIEW 3: USER MANAGEMENT (Original) -->
+        <!-- VIEW 3: DEDICATED STUDENTS MANAGEMENT & PROFILE EDITOR -->
         <div id="user-management-view" class="content-view" style="display: none;">
-            <h2 style="margin: 0 0 15px; font-size: 1.3rem;"><i class="fas fa-users"></i> <span data-ap-i18n="v3Title">بەڕێوەبردنی هەژمارەکانی بەکارهێنەران</span></h2>
-            <ul id="admin-user-list" style="list-style:none; padding:0; margin:0;">
-                <!-- User management items will be loaded here -->
-            </ul>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div>
+                    <h2 style="margin: 0 0 4px; font-size: 1.35rem;">
+                        <i class="fas fa-user-graduate" style="color:#16a34a;"></i> <span data-ap-i18n="v3Title">بەشێ قوتابیان و تەعدیلکرنا پرۆفایلان</span>
+                    </h2>
+                    <p data-ap-i18n="v3Sub" style="margin:0; color:var(--secondary-text); font-size:0.88rem;">
+                        هەمی قوتابیێن تۆمارکری ببینە و پرۆفایل، وێنە، پۆل/زانکۆ و دەسەڵاتێن وانا تەعدیل بکە.
+                    </p>
+                </div>
+                <button type="button" id="ap-students-refresh-btn" class="btn-cancel" style="padding:8px 14px; font-size:0.86rem;">
+                    <i class="fas fa-sync-alt"></i> <span data-ap-i18n="refreshBtn">نوێکردنەوە</span>
+                </button>
+            </div>
+
+            <div class="ap-toolbar">
+                <div class="ap-pill-group">
+                    <button type="button" class="ap-pill-btn ap-student-filter-btn active" data-filter="all">هەمی</button>
+                    <button type="button" class="ap-pill-btn ap-student-filter-btn" data-filter="approved">پەسەندکری / چالاک</button>
+                    <button type="button" class="ap-pill-btn ap-student-filter-btn" data-filter="pending">ل چاڤەڕێیێ</button>
+                </div>
+                <input type="search" id="ap-students-search" data-ap-ph="searchStudentPh" placeholder="گەڕان ب ناڤ یان @یوزەرنەیم..." class="ap-search-input">
+            </div>
+
+            <div id="ap-students-status-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-size:0.88rem; font-weight:700;"></div>
+            <div id="ap-students-bulk-bar" class="ap-bulk-bar" style="display:none;">
+                <label class="ap-select-all-label">
+                    <input type="checkbox" id="ap-students-select-all" class="ap-bulk-checkbox">
+                    <span>هەمی قوتابیان دیار بکە</span>
+                    <span id="ap-students-selected-count" class="ap-bulk-count-badge">0 دیارکری</span>
+                </label>
+                <button type="button" id="ap-students-bulk-delete-btn" class="btn-delete-action ap-bulk-delete-btn" disabled>
+                    <i class="fas fa-trash-alt"></i> <span>ژێبرنا دیارکریان (<span id="ap-students-bulk-del-num">0</span>)</span>
+                </button>
+            </div>
+            <div id="admin-user-list" class="ap-students-grid">
+                <!-- Student management cards loaded here -->
+            </div>
+        </div>
+
+        <!-- VIEW 3B: DEDICATED ACCOUNTS & CREDENTIALS (TEACHERS vs STUDENTS SEPARATED) -->
+        <div id="accounts-credentials-view" class="content-view" style="display: none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div>
+                    <h2 style="margin:0 0 4px; font-size:1.35rem;">
+                        <i class="fas fa-key" style="color:#7c3aed;"></i> <span data-ap-i18n="vCredTitle">بەشێ یوزەرنەیم و پاسوۆردان (هەژمار)</span>
+                    </h2>
+                    <p data-ap-i18n="vCredSub" style="margin:0; color:var(--secondary-text); font-size:0.88rem;">
+                        مامۆستا و قوتابی ب تەمامی ژێک جودانە — لسەر هەر هەژمارەکی کلیک بکە دا یوزەرنەیم و پاسوۆردێ وی ببینی یان بگوھۆڕی.
+                    </p>
+                </div>
+                <button type="button" id="ap-cred-refresh-btn" class="btn-cancel" style="padding:8px 14px; font-size:0.86rem;">
+                    <i class="fas fa-sync-alt"></i> <span data-ap-i18n="refreshBtn">نوێکردنەوە</span>
+                </button>
+            </div>
+
+            <div class="ap-toolbar">
+                <div class="ap-cred-seg" role="tablist">
+                    <button type="button" class="ap-cred-seg-btn active" id="ap-cred-tab-teacher" data-role="teacher">
+                        <i class="fas fa-chalkboard-teacher"></i> <span data-ap-i18n="credTeachersTab">مامۆستا</span>
+                        <span id="ap-cred-teacher-count" style="background:rgba(255,255,255,0.25); padding:1px 8px; border-radius:99px; font-size:0.78rem; font-variant-numeric:tabular-nums;">0</span>
+                    </button>
+                    <button type="button" class="ap-cred-seg-btn" id="ap-cred-tab-student" data-role="student">
+                        <i class="fas fa-user-graduate"></i> <span data-ap-i18n="credStudentsTab">قوتابی</span>
+                        <span id="ap-cred-student-count" style="background:rgba(15,23,42,0.1); padding:1px 8px; border-radius:99px; font-size:0.78rem; font-variant-numeric:tabular-nums;">0</span>
+                    </button>
+                </div>
+                <input type="search" id="ap-cred-search" data-ap-ph="searchCredPh" placeholder="لێگەڕان ب ناڤ یان یوزەرنەیم..." class="ap-search-input">
+            </div>
+
+            <div id="ap-cred-status-msg" style="display:none; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-size:0.88rem; font-weight:700;"></div>
+            <div id="ap-cred-list" class="ap-cred-grid">
+                <!-- Account cards separated by Teachers / Students -->
+            </div>
         </div>
 
         <!-- VIEW 4: CHATS (Original) -->
@@ -489,53 +616,57 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
             </div>
         </div>
 
-        <!-- VIEW 7: COMMUNITY POSTS MODERATION & SINGLE-USER IMAGE PERMISSION -->
+        <!-- VIEW 7: COMMUNITY POSTS MODERATION (CLEAN & SIMPLE) -->
         <div id="community-posts-view" class="content-view" style="display:none;">
-            <div style="background:var(--surface-color); border:1px solid var(--border-color); border-radius:16px; padding:20px; margin-bottom:18px; text-align:start; box-shadow:0 4px 15px var(--shadow-color);">
-                <h2 style="margin:0 0 6px; font-size:1.35rem; color:var(--primary-text); display:flex; align-items:center; gap:8px;">
-                    <i class="fas fa-image" style="color:#ea580c;"></i> <span data-ap-i18n="v7ImgPermTitle">ڕێکپێدانا وێنە بەلاڤکرنێ د پۆستان دا</span>
-                </h2>
-                <p data-ap-i18n="v7ImgPermSub" style="margin:0 0 14px; color:var(--secondary-text); font-size:0.88rem;">
-                    قوتابی ب تنێ دشێن پۆستێن نڤیسینێ (بێ وێنە) فرێکەن. ئەدمین دشێت ب تنێ بۆ کەسەکی دیارکری رێکێ بدەت وێنەیان ژی بەلاڤ بکەت.
-                </p>
-
-                <form id="ap-grant-image-form" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
-                    <input type="text" id="ap-grant-username" data-ap-ph="v7GrantPh" placeholder="یوزەرنەیم یان ناڤێ بەکارهێنەری بنڤیسە..." required style="flex:1; min-width:210px; padding:9px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
-                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; cursor:pointer;">
-                        <input type="checkbox" id="ap-grant-single-only" checked>
-                        <span data-ap-i18n="v7SingleOnly">ب تنێ ئێک کەس رێپێدای بیت (ڕێکێ ژ یێن دی بستینە)</span>
-                    </label>
-                    <button type="submit" class="btn-save" style="background:#ea580c; padding:9px 18px; font-size:0.88rem;">
-                        <i class="fas fa-user-check"></i> <span data-ap-i18n="v7GrantBtn">رێکپێدان</span>
-                    </button>
-                </form>
-
-                <div data-ap-i18n="v7CurrentAuth" style="font-size:0.86rem; color:var(--secondary-text); margin-bottom:6px; font-weight:bold;">
-                    کەسێ رێپێدای یێ نوکە بۆ بەلاڤکرنا وێنەیان:
-                </div>
-                <div id="ap-authorized-users-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div>
                     <h2 style="margin:0 0 4px; font-size:1.35rem;">
-                        <i class="fas fa-newspaper" style="color:#ea580c;"></i> <span data-ap-i18n="v7PostsTitle">پێداچوونا پۆستێن قوتابیان و بەکارهێنەران</span>
+                        <i class="fas fa-newspaper" style="color:#ea580c;"></i> <span data-ap-i18n="v7PostsTitle">بەشێ پۆستان (پێداچوون و ڕێکخستن)</span>
                     </h2>
-                    <p data-ap-i18n="v7PostsSub" style="margin:0; color:var(--secondary-text); font-size:0.88rem;">
-                        هەر پۆستەکێ ل چاڤەڕێیێ دا ل ڤێرە دهێتە پێداچوون؛ بۆ بەلاڤکرنا پۆستێن نوو یێن ئەدمینی، بەشێ پۆستێن گشتی بکاربینە.
+                    <p data-ap-i18n="v7PostsSub" style="margin:0; color:var(--secondary-text); font-size:0.86rem;">
+                        هەر پۆستەکێ ل چاڤەڕێیێ دا ب سادەیی وەربگرە، تەعدیل بکە، یان ڕەت بکە.
                     </p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                     <a href="posts.html" class="btn-save" style="background:#ea580c; border-color:#ea580c; color:#fff; padding:7px 14px; font-size:0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-                        <i class="fas fa-plus-circle"></i> <span data-ap-i18n="v7PublishPost">بەلاڤکرنا پۆستێ د پۆستێن گشتی دا</span>
+                        <i class="fas fa-plus-circle"></i> <span data-ap-i18n="v7PublishPost">بەلاڤکرنا پۆستێ نوو</span>
                     </a>
-                    <button type="button" class="btn-lang-small ap-community-filter-btn active" data-filter="pending">ل چاڤەڕێیێ (چاوەروان)</button>
-                    <button type="button" class="btn-lang-small ap-community-filter-btn" data-filter="all">هەمی پۆست</button>
-                    <button type="button" id="ap-refresh-community-btn" class="btn-cancel" style="padding:6px 12px; font-size:0.85rem;">
+                    <button type="button" id="ap-refresh-community-btn" class="btn-cancel" style="padding:7px 12px; font-size:0.84rem;">
                         <i class="fas fa-sync-alt"></i> <span data-ap-i18n="refreshBtn">نوێکردنەوە</span>
                     </button>
                 </div>
             </div>
+
+            <div class="ap-toolbar">
+                <div class="ap-pill-group">
+                    <button type="button" class="btn-lang-small ap-community-filter-btn active" data-filter="pending">ل چاڤەڕێیێ (Pending)</button>
+                    <button type="button" class="btn-lang-small ap-community-filter-btn" data-filter="all">هەمی پۆست</button>
+                </div>
+                <input type="search" id="ap-posts-search" data-ap-ph="searchPostsPh" placeholder="گەڕان د ناڤ پۆستان دا..." class="ap-search-input">
+            </div>
+
+            <details class="ap-posts-perm-details">
+                <summary>
+                    <span><i class="fas fa-image"></i> <span data-ap-i18n="v7ImgPermTitle">ڕێکپێدانا وێنە بەلاڤکرنێ بۆ قوتابییەکی دیارکری</span></span>
+                    <i class="fas fa-chevron-down" style="font-size:0.8rem; opacity:0.7;"></i>
+                </summary>
+                <div style="margin-top:12px;">
+                    <p data-ap-i18n="v7ImgPermSub" style="margin:0 0 10px; color:var(--secondary-text); font-size:0.82rem;">
+                        قوتابی ب تنێ دشێن پۆستێن نڤیسینێ فرێکەن. ئەدمین دشێت ل ڤێرە رێکێ بدەتە قوتابییەکی دیارکری وێنەیان بەلاڤ بکەت.
+                    </p>
+                    <form id="ap-grant-image-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                        <input type="text" id="ap-grant-username" data-ap-ph="v7GrantPh" placeholder="یوزەرنەیم یان ناڤ..." required style="flex:1; min-width:190px; padding:8px 12px;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+                            <input type="checkbox" id="ap-grant-single-only" checked>
+                            <span data-ap-i18n="v7SingleOnly">ب تنێ ئێک کەس رێپێدای بیت</span>
+                        </label>
+                        <button type="submit" class="btn-save" style="background:#ea580c; padding:8px 16px; font-size:0.84rem;">
+                            <i class="fas fa-user-check"></i> <span data-ap-i18n="v7GrantBtn">رێکپێدان</span>
+                        </button>
+                    </form>
+                    <div id="ap-authorized-users-list" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                </div>
+            </details>
 
             <div id="ap-community-status-msg" style="display:none; padding:11px 14px; border-radius:10px; margin-bottom:14px; font-size:0.9rem; text-align:start;"></div>
             <div id="ap-community-posts-list"></div>
@@ -836,18 +967,42 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
         </div>
     </div>
 
-    <!-- TEACHER PERMISSIONS & ADD/EDIT MODAL -->
+    <!-- TEACHER FULL PROFILE & PERMISSIONS MODAL -->
     <div id="ap-teacher-perm-modal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(4px); align-items:center; justify-content:center; z-index:10001; padding:14px;">
-        <div style="background:var(--surface-color); color:var(--primary-text); border:1px solid var(--border-color); border-radius:18px; max-width:680px; width:100%; max-height:90vh; overflow-y:auto; padding:22px; text-align:start; box-shadow:0 20px 55px rgba(0,0,0,0.45);">
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px;">
+        <div style="background:var(--surface-color); color:var(--primary-text); border:1px solid var(--border-color); border-radius:18px; max-width:760px; width:100%; max-height:92vh; overflow-y:auto; padding:22px; text-align:start; box-shadow:0 20px 55px rgba(0,0,0,0.45);">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px; gap:10px; flex-wrap:wrap;">
                 <h3 id="ap-perm-modal-title" style="margin:0; font-size:1.15rem; color:var(--blue-accent); display:flex; align-items:center; gap:8px;">
-                    <i class="fas fa-user-check"></i> دیارکرنا دەسەڵاتێن مامۆستای (پۆل و بەش)
+                    <i class="fas fa-user-check"></i> تەعدیلکرنا پرۆفایل و دەسەڵاتێن مامۆستای
                 </h3>
-                <button type="button" id="ap-perm-close-btn" class="btn-cancel" style="padding:4px 10px; border-radius:8px; font-size:1.1rem;">&times;</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <a id="ap-perm-public-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-cancel" style="display:none; padding:5px 11px; font-size:0.8rem; text-decoration:none; color:#2563eb; border-color:rgba(37,99,235,0.35);">
+                        <i class="fas fa-id-badge"></i> پرۆفایلێ گشتی
+                    </a>
+                    <button type="button" id="ap-perm-close-btn" class="btn-cancel" style="padding:4px 10px; border-radius:8px; font-size:1.1rem;">&times;</button>
+                </div>
             </div>
             <form id="ap-teacher-perm-form" style="display:flex; flex-direction:column; gap:14px;">
                 <input type="hidden" id="ap-perm-teacher-id">
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+
+                <!-- Avatar + Basic Info -->
+                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:12px; border-radius:14px; border:1px solid var(--border-color); background:var(--background-color);">
+                    <img id="ap-perm-avatar-preview" src="" alt="Avatar" style="width:74px; height:74px; border-radius:16px; object-fit:cover; border:2px solid rgba(37,99,235,0.35); background:var(--surface-color); flex-shrink:0;">
+                    <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <label for="ap-perm-avatar-file" class="btn-save" style="padding:6px 12px; font-size:0.8rem; cursor:pointer; margin:0; display:inline-flex; align-items:center; gap:5px;">
+                                <i class="fas fa-upload"></i> ئەپلۆدکرنا وێنەی
+                            </label>
+                            <input type="file" id="ap-perm-avatar-file" accept="image/*" style="display:none;">
+                            <button type="button" id="ap-perm-avatar-presets-toggle" class="btn-cancel" style="padding:6px 12px; font-size:0.8rem;">
+                                <i class="fas fa-icons"></i> ئاڤاتارێن حازر
+                            </button>
+                        </div>
+                        <input type="text" id="ap-perm-avatar-url" dir="ltr" placeholder="لینکێ وێنەی (URL) یان ژ سەرێ ئەپلۆد بکە..." style="width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem; box-sizing:border-box;">
+                    </div>
+                    <div id="ap-perm-avatar-presets" style="display:none; width:100%; margin-top:4px; padding-top:8px; border-top:1px dashed var(--border-color);"></div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px;">
                     <div>
                         <label data-ap-i18n="permNameLbl" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ناڤێ مامۆستای</label>
                         <input type="text" id="ap-perm-name" data-ap-ph="permNamePh" required placeholder="ناڤێ تەمام..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
@@ -867,7 +1022,50 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
                             <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
                         </select>
                     </div>
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ڕەوش (Status)</label>
+                        <select id="ap-perm-status" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                            <option value="approved">پەسەندکری (Approved) ✅</option>
+                            <option value="pending">ل چاڤەڕێیێ (Pending) ⏳</option>
+                            <option value="rejected">ڕەتکری (Rejected) ❌</option>
+                        </select>
+                    </div>
                 </div>
+
+                <!-- Contact & Bio -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-phone"></i> ژمارا مۆبایلێ (Phone)</label>
+                        <input type="text" id="ap-perm-phone" dir="ltr" placeholder="0750..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-envelope"></i> ئیمەیل (Email)</label>
+                        <input type="email" id="ap-perm-email" dir="ltr" placeholder="teacher@example.com" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                    </div>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-pen"></i> تێبینی و کورتەیا پرۆفایلی (Bio)</label>
+                    <textarea id="ap-perm-bio" rows="2" placeholder="زانیاری دەربارەی مامۆستای و ئەزموونا وی..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box; resize:vertical;"></textarea>
+                </div>
+
+                <!-- Social Media Links -->
+                <details style="padding:12px; border-radius:12px; border:1px solid rgba(37,99,235,0.28); background:rgba(37,99,235,0.03);">
+                    <summary style="cursor:pointer; font-weight:800; font-size:0.86rem; color:#2563eb;">
+                        <i class="fas fa-share-alt"></i> لینکێن سوشیال میدیایێ (Facebook, Instagram, TikTok, WhatsApp...)
+                    </summary>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:9px; margin-top:10px;">
+                        <input type="text" id="ap-perm-soc-facebook" dir="ltr" placeholder="Facebook URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-instagram" dir="ltr" placeholder="Instagram URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-snapchat" dir="ltr" placeholder="Snapchat URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-whatsapp" dir="ltr" placeholder="WhatsApp (link or 0750...)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-viber" dir="ltr" placeholder="Viber (link or 0750...)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-tiktok" dir="ltr" placeholder="TikTok URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-twitter" dir="ltr" placeholder="X / Twitter URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-telegram" dir="ltr" placeholder="Telegram URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-youtube" dir="ltr" placeholder="YouTube URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        <input type="text" id="ap-perm-soc-website" dir="ltr" placeholder="Website URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                    </div>
+                </details>
 
                 <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--background-color);">
                     <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--blue-accent);">
@@ -903,8 +1101,177 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
 
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
                     <button type="button" id="ap-perm-cancel-btn" data-ap-i18n="cancelBtn" class="btn-cancel" style="padding:9px 16px;">پەشیمانبوون</button>
-                    <button type="submit" class="btn-save" style="padding:9px 20px; background:#16a34a; border-color:#16a34a;">
-                        <i class="fas fa-save"></i> <span data-ap-i18n="permSaveApproveBtn">پاشەکەوتکرن و پەسەندکرن ✅</span>
+                    <button type="submit" id="ap-perm-submit-btn" class="btn-save" style="padding:9px 20px; background:#16a34a; border-color:#16a34a;">
+                        <i class="fas fa-save"></i> <span data-ap-i18n="permSaveApproveBtn">پاشەکەوتکرنا گوهۆڕینان ✅</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- STUDENT PROFILE EDIT MODAL -->
+    <div id="ap-student-edit-modal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(4px); align-items:center; justify-content:center; z-index:10002; padding:14px;">
+        <div style="background:var(--surface-color); color:var(--primary-text); border:1px solid var(--border-color); border-radius:18px; max-width:680px; width:100%; max-height:92vh; overflow-y:auto; padding:22px; text-align:start; box-shadow:0 20px 55px rgba(0,0,0,0.45);">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px;">
+                <h3 id="ap-stu-modal-title" style="margin:0; font-size:1.15rem; color:#16a34a; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-user-graduate"></i> تەعدیلکرنا پرۆفایلێ قوتابی
+                </h3>
+                <button type="button" id="ap-stu-close-btn" class="btn-cancel" style="padding:4px 10px; border-radius:8px; font-size:1.1rem;">&times;</button>
+            </div>
+            <form id="ap-student-edit-form" style="display:flex; flex-direction:column; gap:13px;">
+                <input type="hidden" id="ap-stu-id">
+                <input type="hidden" id="ap-stu-username-val">
+
+                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:12px; border-radius:14px; border:1px solid var(--border-color); background:var(--background-color);">
+                    <img id="ap-stu-avatar-preview" src="" alt="Avatar" style="width:70px; height:70px; border-radius:16px; object-fit:cover; border:2px solid rgba(22,163,74,0.35); background:var(--surface-color); flex-shrink:0;">
+                    <div style="flex:1; min-width:210px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                            <span id="ap-stu-username-badge" style="font-size:0.84rem; font-weight:800; color:#2563eb; direction:ltr;">@student</span>
+                            <div style="display:flex; gap:6px;">
+                                <label for="ap-stu-avatar-file" class="btn-save" style="padding:5px 11px; font-size:0.78rem; cursor:pointer; margin:0; background:#16a34a; border-color:#16a34a; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-upload"></i> ئەپلۆد
+                                </label>
+                                <input type="file" id="ap-stu-avatar-file" accept="image/*" style="display:none;">
+                                <button type="button" id="ap-stu-avatar-presets-toggle" class="btn-cancel" style="padding:5px 11px; font-size:0.78rem;">
+                                    <i class="fas fa-icons"></i> ئاڤاتار
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" id="ap-stu-avatar-url" dir="ltr" placeholder="Avatar URL..." style="width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem; box-sizing:border-box;">
+                    </div>
+                    <div id="ap-stu-avatar-presets" style="display:none; width:100%; padding-top:8px; border-top:1px dashed var(--border-color);"></div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ناڤێ تەمام</label>
+                        <input type="text" id="ap-stu-name" required style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">زمانێ خواندنێ</label>
+                        <select id="ap-stu-lang" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                            <option value="ku_ba">کوردی بادینی</option>
+                            <option value="ku_so">کوردی سۆرانی</option>
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ڕەوشا هەژماری</label>
+                        <select id="ap-stu-status" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                            <option value="approved">چالاک / پەسەندکری ✅</option>
+                            <option value="pending">ل چاڤەڕێیێ ⏳</option>
+                            <option value="rejected">ڕاگرتی / ڕەتکری ❌</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">مۆبایل (Phone)</label>
+                        <input type="text" id="ap-stu-phone" dir="ltr" placeholder="0750..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ئیمەیل (Email)</label>
+                        <input type="email" id="ap-stu-email" dir="ltr" placeholder="student@example.com" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">تێبینیێن پرۆفایلی (Bio)</label>
+                    <textarea id="ap-stu-bio" rows="2" placeholder="زانیاری دەربارەی قوتابی..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box; resize:vertical;"></textarea>
+                </div>
+
+                <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--background-color);">
+                    <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px; color:#16a34a;">
+                        <i class="fas fa-school"></i> پۆلێن خواندنێ (قوتابخانە / زانکۆ):
+                    </div>
+                    <div id="ap-stu-grades-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(115px, 1fr)); gap:6px;"></div>
+                    <div id="ap-stu-branch-wrap" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-color);"></div>
+                </div>
+
+                <div id="ap-stu-univ-wrap" style="display:none; padding:12px; border-radius:12px; border:1px solid rgba(124,58,237,0.3); background:rgba(124,58,237,0.04);">
+                    <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px; color:#7c3aed;">
+                        <i class="fas fa-university"></i> زانکۆ / پەیمانگا و بەش و مەرحەلە:
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;">
+                        <select id="ap-stu-uni-sel" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                        <select id="ap-stu-dept-sel" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                        <select id="ap-stu-stage-sel" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></select>
+                    </div>
+                </div>
+
+                <label style="display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid rgba(234,88,12,0.3); background:rgba(234,88,12,0.05); font-size:0.84rem; font-weight:700; color:#c2410c; cursor:pointer;">
+                    <input type="checkbox" id="ap-stu-can-post-images">
+                    <span>رێپێدانا بەلاڤکرنا وێنەیان د پۆستێن گشتی دا</span>
+                </label>
+
+                <div id="ap-stu-err" style="display:none; color:#dc2626; font-size:0.84rem; font-weight:700;"></div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" id="ap-stu-cancel-btn" data-ap-i18n="cancelBtn" class="btn-cancel" style="padding:9px 16px;">پەشیمانبوون</button>
+                    <button type="submit" id="ap-stu-save-btn" class="btn-save" style="padding:9px 20px; background:#16a34a; border-color:#16a34a;">
+                        <i class="fas fa-save"></i> پاشەکەوتکرنا پرۆفایلێ قوتابی ✅
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ACCOUNT CREDENTIALS VIEW & EDIT MODAL (USERNAME & PASSWORD) -->
+    <div id="ap-cred-edit-modal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(4px); align-items:center; justify-content:center; z-index:10003; padding:14px;">
+        <div style="background:var(--surface-color); color:var(--primary-text); border:1px solid var(--border-color); border-radius:18px; max-width:480px; width:100%; padding:22px; text-align:start; box-shadow:0 20px 55px rgba(0,0,0,0.45);">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px;">
+                <h3 style="margin:0; font-size:1.12rem; color:#7c3aed; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-key"></i> <span id="ap-cred-modal-title">یوزەرنەیم و پاسوۆرد</span>
+                </h3>
+                <button type="button" id="ap-cred-close-btn" class="btn-cancel" style="padding:4px 10px; border-radius:8px; font-size:1.1rem;">&times;</button>
+            </div>
+            <form id="ap-cred-edit-form" style="display:flex; flex-direction:column; gap:13px;">
+                <input type="hidden" id="ap-cred-user-id">
+                <input type="hidden" id="ap-cred-role-val">
+
+                <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background:var(--background-color); border:1px solid var(--border-color);">
+                    <img id="ap-cred-avatar" src="" alt="" style="width:48px; height:48px; border-radius:12px; object-fit:cover; flex-shrink:0;">
+                    <div>
+                        <div id="ap-cred-fullname" style="font-weight:800; font-size:1rem;"></div>
+                        <div id="ap-cred-role-badge" style="font-size:0.78rem; color:var(--secondary-text);"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="ap-cred-username" style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:5px;">یوزەرنەیم (Username)</label>
+                    <input type="text" id="ap-cred-username" required dir="ltr" style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                </div>
+
+                <div>
+                    <label for="ap-cred-saved-pass" style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:5px;">پاسوۆردێ نوکە (Current Password)</label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="password" id="ap-cred-saved-pass" readonly dir="ltr" style="flex:1; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:monospace; box-sizing:border-box;">
+                        <button type="button" id="ap-cred-toggle-saved" class="btn-cancel" style="padding:10px 12px;" title="Show / Hide">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div id="ap-cred-pass-note" style="font-size:0.75rem; color:var(--secondary-text); margin-top:4px;"></div>
+                </div>
+
+                <div>
+                    <label for="ap-cred-new-pass" style="display:block; font-size:0.83rem; font-weight:700; margin-bottom:5px;">پاسوۆردێ نوو (بۆ گوهۆڕینێ ل ڤێرە بنڤیسە)</label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <input type="password" id="ap-cred-new-pass" dir="ltr" placeholder="بۆ نەگوهۆڕینێ بەتاڵ بهێلە..." style="flex:1; padding:10px 12px; border-radius:10px; border:1.5px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:monospace; box-sizing:border-box;">
+                        <button type="button" id="ap-cred-toggle-new" class="btn-cancel" style="padding:10px 12px;" title="Show / Hide">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ap-cred-modal-err" style="display:none; color:#dc2626; font-size:0.83rem; font-weight:700; background:rgba(220,38,38,0.1); padding:8px 10px; border-radius:9px;"></div>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
+                    <button type="button" id="ap-cred-cancel-btn" data-ap-i18n="cancelBtn" class="btn-cancel" style="padding:9px 16px;">پەشیمانبوون</button>
+                    <button type="submit" id="ap-cred-save-btn" class="btn-save" style="padding:9px 20px; background:#7c3aed; border-color:#7c3aed;">
+                        <i class="fas fa-save"></i> گوهۆڕینا یوزەر و پاسوۆردی ✅
                     </button>
                 </div>
             </form>
@@ -1029,313 +1396,6 @@ body.admin-body>div:first-of-type #admin-logout-btn{background:#ef4444!important
       }
     }).catch(function(){});
   }catch(e){}
-})();
-</script>
-<script id="cf-users-box">
-(function(){
-  var W='https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
-  function tok(){return localStorage.getItem('parwarda_token')||localStorage.getItem('token')||'';}
-  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  var CF_UI={
-    ku_ba:{
-      heading:'هەژمارێن قوتابی و مامۆستایان (Cloudflare)',
-      sub:'هەمی کەس ڕاستەوخۆ دچنە ژوور و هەمیا دبینن؛ ل ڤێرە ئەو کەسێن دەسەڵاتا بەلاڤکرنێ ب ناڤێ خۆ وەردگرن دیار دکەی.',
-      searchPh:'گەڕان ب ناڤ یان یوزەرنەیم...',
-      revoke:'ڕاگرتنا دەسەڵاتێ',
-      approve:'پەسەندکرن بۆ بەلاڤکرنێ ✅',
-      del:'ژێبرنا هەژماری',
-      canPub:'دشێت بەلاڤ بکەت ✅',
-      viewerOnly:'تەنێ بینەر 👁',
-      msgApprove:'هەژمار هاتە پەسەندکرن ✅',
-      msgRevoke:'دەسەڵات هاتە ڕاگرتن',
-      msgDelete:'هەژمار هاتە ژێبرن',
-      errGeneric:'هەڵەیەک چێبوو.',
-      noTok:'بۆ دیتنا هەژماران، پێدڤییە ب ئەکاونتێ ئەدمینی ژ <a href="index.html" style="color:#2563eb;">لاپەڕێ سەرەکی</a> بچیە ژوور (توکنا Cloudflare نەهاتیە دیتن).',
-      loading:'چاڤەڕێ بە...',
-      teacherFb:'مامۆستا',
-      confirmDel:'ئەڤ هەژمارە ب تەمامی دێ هێتە ژێبرن. پشتڕاستی؟'
-    },
-    ku_so:{
-      heading:'هەژمارەکانی خوێندکار و مامۆستایان (Cloudflare)',
-      sub:'هەموو کەس ڕاستەوخۆ دەچنە ژوورەوە و هەمووان دەبینن؛ لێرە دەسەڵاتی بڵاوکردنەوە دیاری دەکەیت.',
-      searchPh:'گەڕان بە ناو یان یوزەرنەیم...',
-      revoke:'ڕاگرتنی دەسەڵات',
-      approve:'پەسەندکردن بۆ بڵاوکردنەوە ✅',
-      del:'سڕینەوەی هەژمار',
-      canPub:'دەتوانێت بڵاو بکاتەوە ✅',
-      viewerOnly:'تەنها بینەر 👁',
-      msgApprove:'هەژمار پەسەند کرا ✅',
-      msgRevoke:'دەسەڵات ڕاگیرا',
-      msgDelete:'هەژمار سڕایەوە',
-      errGeneric:'هەڵەیەک ڕوویدا.',
-      noTok:'بۆ بینینی هەژمارەکان، پێویستە بە هەژماری ئەدمین لە <a href="index.html" style="color:#2563eb;">پەڕەی سەرەکی</a> بچیتە ژوورەوە.',
-      loading:'تکایە چاوەڕوان بە...',
-      teacherFb:'مامۆستا',
-      confirmDel:'ئەم هەژمارە بە تەواوی دەسڕێتەوە. دڵنیایت؟'
-    },
-    ar:{
-      heading:'حسابات الطلاب والمعلمين (Cloudflare)',
-      sub:'الجميع يسجل الدخول مباشرة ويمكنه التصفح؛ هنا تمنح صلاحية النشر باسم المستخدم للمصرح لهم.',
-      searchPh:'ابحث بالاسم أو اسم المستخدم...',
-      revoke:'إيقاف الصلاحية',
-      approve:'اعتماد للنشر ✅',
-      del:'حذف الحساب',
-      canPub:'يمكنه النشر ✅',
-      viewerOnly:'مشاهد فقط 👁',
-      msgApprove:'تم اعتماد الحساب ✅',
-      msgRevoke:'تم إيقاف الصلاحية',
-      msgDelete:'تم حذف الحساب',
-      errGeneric:'حدث خطأ.',
-      noTok:'لعرض الحسابات، يرجى تسجيل الدخول بحساب المشرف من <a href="index.html" style="color:#2563eb;">الصفحة الرئيسية</a>.',
-      loading:'جاري التحميل...',
-      teacherFb:'معلم',
-      confirmDel:'سيتم حذف هذا الحساب نهائياً. هل أنت متأكد؟'
-    },
-    en:{
-      heading:'Student & Teacher Accounts (Cloudflare)',
-      sub:'Everyone can sign in and browse right away; grant publishing permissions to verified accounts here.',
-      searchPh:'Search by name or username...',
-      revoke:'Revoke Access',
-      approve:'Approve Publisher ✅',
-      del:'Delete Account',
-      canPub:'Can Publish ✅',
-      viewerOnly:'Viewer Only 👁',
-      msgApprove:'Account approved ✅',
-      msgRevoke:'Publishing access revoked',
-      msgDelete:'Account deleted',
-      errGeneric:'An error occurred.',
-      noTok:'Sign in with an Admin account from the <a href="index.html" style="color:#2563eb;">Home Page</a> to manage accounts.',
-      loading:'Loading...',
-      teacherFb:'Teacher',
-      confirmDel:'This account will be permanently deleted. Are you sure?'
-    },
-    syr:{
-      heading:'ܚܘܫܒܢ̈ܐ ܕܝܠܘܦ̈ܐ ܘܡܠܦܢ̈ܐ (Cloudflare)',
-      sub:'ܟܠܢܫ ܥܐܠ ܠܒܪܢܡܐ ܘܚܙܐ؛ ܗܪܟܐ ܝܗܒܬ ܫܘܠܛܢܐ ܕܦܪܣܬܐ ܠܐܝܠܝܢ ܕܡܫܬܪܪܝܢ.',
-      searchPh:'ܒܨܝܐ ܒܫܡܐ ܐܘ ܫܡ ܡܦܠܚܢܐ...',
-      revoke:'ܟܠܝ ܫܘܠܛܢܐ',
-      approve:'ܩܒܠ ܠܦܪܣܬܐ ✅',
-      del:'ܫܝܓ ܚܘܫܒܢܐ',
-      canPub:'ܡܨܐ ܠܡܦܪܣܘ ✅',
-      viewerOnly:'ܚܙܝܐ ܒܠܚܘܕ 👁',
-      msgApprove:'ܚܘܫܒܢܐ ܐܬܩܒܠ ✅',
-      msgRevoke:'ܫܘܠܛܢܐ ܐܬܟܠܝ',
-      msgDelete:'ܚܘܫܒܢܐ ܐܫܬܝܓ',
-      errGeneric:'ܦܘܕܐ ܗܘܐ.',
-      noTok:'ܠܡܚܙܐ ܚܘܫܒܢ̈ܐ، ܥܘܠ ܒܚܘܫܒܢܐ ܕܡܕܒܪܢܐ ܡܢ <a href="index.html" style="color:#2563eb;">ܦܐܬܐ ܪܝܫܝܬܐ</a>.',
-      loading:'ܣܒܪ ܩܠܝܠ...',
-      teacherFb:'ܡܠܦܢܐ',
-      confirmDel:'ܗܢܐ ܚܘܫܒܢܐ ܒܫܝܓ ܠܓܡܪ. ܫܪܝܪܐ؟'
-    }
-  };
-  function cfTxt(key){
-    var al=getActiveCfLang();
-    return (CF_UI[al]&&CF_UI[al][key])||CF_UI.ku_ba[key]||'';
-  }
-  function api(path,opt){
-    opt=opt||{};
-    opt.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tok()},opt.headers||{});
-    return fetch(W+path,opt).then(function(r){
-      return r.text().then(function(t){
-        var d={};try{d=t?JSON.parse(t):{};}catch(e){}
-        if(!r.ok)throw new Error((d&&d.error)||('HTTP '+r.status));
-        return d;
-      });
-    });
-  }
-  var users=[],filter='pending',q='';
-  function showMsg(txt,isErr){
-    var m=document.getElementById('cfu-msg');if(!m)return;
-    m.textContent=txt;
-    m.style.display=txt?'block':'none';
-    m.style.background=isErr?'rgba(220,38,38,0.1)':'rgba(22,163,74,0.1)';
-    m.style.color=isErr?'#dc2626':'#16a34a';
-    clearTimeout(m._t);
-    if(txt)m._t=setTimeout(function(){m.style.display='none';},4000);
-  }
-  function normCfLang(raw, fb) {
-    if (typeof window.normalizeLangCode === 'function') return window.normalizeLangCode(raw, fb === undefined ? 'ku_ba' : fb);
-    var v = String(raw || '').trim().toLowerCase();
-    if (!v) return fb === undefined ? 'ku_ba' : fb;
-    if (v === 'syr' || v === 'syriac' || v.includes('سریانی') || v.includes('ܣܘܪܝܝܐ')) return 'syr';
-    if (v === 'ku_so' || v === 'sorani' || v === 'ckb') return 'ku_so';
-    if (v === 'ar' || v === 'arabic') return 'ar';
-    if (v === 'en' || v === 'english') return 'en';
-    if (v === 'ku_ba' || v === 'badini' || v === 'ku') return 'ku_ba';
-    return fb === undefined ? 'ku_ba' : fb;
-  }
-  function getActiveCfLang() {
-    if (window.EducationalData && typeof window.EducationalData.getActiveLanguage === 'function') {
-      return normCfLang(window.EducationalData.getActiveLanguage(), 'ku_ba');
-    }
-    return normCfLang(localStorage.getItem('userLanguage') || 'ku_ba', 'ku_ba');
-  }
-  function getCfLangBadge(code) {
-    var active = getActiveCfLang();
-    if (typeof window.getLanguageLabelText === 'function') return window.getLanguageLabelText(code, active);
-    return code;
-  }
-  function applyCfBoxTranslations(){
-    var h=document.getElementById('cfu-heading');
-    if(h)h.innerHTML='<i class="fas fa-users-cog" style="color:#7c3aed;"></i> '+esc(cfTxt('heading'));
-    var s=document.getElementById('cfu-sub');
-    if(s)s.textContent=cfTxt('sub');
-    var srch=document.getElementById('cfu-search');
-    if(srch)srch.placeholder=cfTxt('searchPh');
-  }
-  function start(){
-    if(document.getElementById('cf-users-section'))return;
-    var anchor=document.getElementById('pending-teachers-requests-box');
-    var box=document.createElement('section');box.id='cf-users-section';
-    box.style.cssText='background:var(--surface-color);border:1.5px solid var(--border-color);border-radius:16px;padding:18px;margin:14px 0;text-align:start;';
-    box.innerHTML='<h3 id="cfu-heading" style="margin:0 0 4px;font-size:1.15rem;display:flex;align-items:center;gap:8px;"><i class="fas fa-users-cog" style="color:#7c3aed;"></i> '+esc(cfTxt('heading'))+'</h3>'
-     +'<p id="cfu-sub" style="margin:0 0 12px;font-size:0.84rem;color:var(--secondary-text);">'+esc(cfTxt('sub'))+'</p>'
-     +'<div id="cfu-msg" style="display:none;padding:9px 12px;border-radius:10px;font-size:0.84rem;font-weight:700;margin-bottom:10px;"></div>'
-     +'<div id="cfu-filters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>'
-     +'<input id="cfu-search" type="text" placeholder="'+esc(cfTxt('searchPh'))+'" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid var(--border-color);background:var(--surface-color);color:var(--primary-text);font-family:inherit;margin-bottom:10px;box-sizing:border-box;">'
-     +'<div id="cfu-list"></div>';
-    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(box,anchor);else (document.querySelector('.container')||document.body).insertBefore(box,(document.querySelector('.container')||document.body).firstChild);
-    box.querySelector('#cfu-search').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();render();});
-    window.addEventListener('apAdminReady',load);
-    window.addEventListener('languageChanged',function(){applyCfBoxTranslations();render();});
-    applyCfBoxTranslations();
-    load();
-  }
-  function scopedUsers(){
-    var al=getActiveCfLang();
-    return users.filter(function(u){
-      var s={};try{s=typeof u.settings==='string'?JSON.parse(u.settings||'{}'):(u.settings||{});}catch(e){}
-      var ul=normCfLang(u.lang||u.dialect||(s&&s.lang),'ku_ba');
-      return ul===al;
-    });
-  }
-  function counts(){var su=scopedUsers(),c={pending:0,approved:0,all:su.length};su.forEach(function(u){if(u.status==='approved')c.approved++;else c.pending++;});return c;}
-  function syncCfTeachersToStore(list){
-    if(!window.EducationalData||typeof window.EducationalData.getAllTeachers!=='function')return;
-    var ds=window.EducationalData;
-    var existing=ds.getAllTeachers()||[];
-    var changed=false;
-    (list||[]).forEach(function(u){
-      if(!u||u.role!=='teacher')return;
-      var uid=String(u.id||'');
-      var uname=String(u.username||'').trim().toLowerCase();
-      var s={};
-      try{s=typeof u.settings==='string'?JSON.parse(u.settings||'{}'):(u.settings||{});}catch(e){s={};}
-      var found=existing.find(function(t){
-        return (uid&&(String(t.cfUserId||'')===uid||String(t.id||'')===uid))
-          ||(uname&&((t.username&&String(t.username).toLowerCase()===uname)||(t.email&&String(t.email).toLowerCase()===uname)));
-      });
-      var targetStatus=u.status==='approved'?'approved':(u.status==='rejected'?'rejected':'pending');
-      var uLang=normCfLang(u.lang||u.dialect||(s&&s.lang),'ku_ba');
-      if(!found){
-        var newT={
-          id:'t_cf_'+uid,
-          cfUserId:uid,
-          username:u.username||'',
-          name:u.full_name||u.name||u.username||cfTxt('teacherFb'),
-          subject:u.subject||(s&&s.subject)||'کیمیا',
-          lang:uLang,
-          institutionType:(s&&s.institutionType)||((s&&Array.isArray(s.departments)&&s.departments.length>0)?'university':'school'),
-          grades:Array.isArray(s&&s.grades)?s.grades.map(String):[],
-          departments:Array.isArray(s&&s.departments)?s.departments.map(String):[],
-          stages:Array.isArray(s&&s.stages)?s.stages.map(String):[],
-          canAddDeptSubjects:(s&&s.canAddDeptSubjects!==undefined)?Boolean(s.canAddDeptSubjects):true,
-          status:targetStatus,
-          viewsCount:10,
-          createdAt:Date.now()
-        };
-        existing.push(newT);
-        changed=true;
-      }else{
-        if(found.cfUserId!==uid){found.cfUserId=uid;changed=true;}
-        if(u.username&&found.username!==u.username){found.username=u.username;changed=true;}
-        if(!found.lang&&uLang){found.lang=uLang;changed=true;}
-        if(found.status!==targetStatus&&!(found.status==='rejected'&&targetStatus==='pending')){
-          found.status=targetStatus;
-          changed=true;
-        }
-        if(s&&Array.isArray(s.grades)&&(!Array.isArray(found.grades)||found.grades.length===0)){found.grades=s.grades.map(String);changed=true;}
-        if(s&&Array.isArray(s.departments)&&(!Array.isArray(found.departments)||found.departments.length===0)){found.departments=s.departments.map(String);changed=true;}
-        if(s&&Array.isArray(s.stages)&&(!Array.isArray(found.stages)||found.stages.length===0)){found.stages=s.stages.map(String);changed=true;}
-        if(s&&s.institutionType&&!found.institutionType){found.institutionType=s.institutionType;changed=true;}
-        if(s&&s.canAddDeptSubjects!==undefined&&found.canAddDeptSubjects===undefined){found.canAddDeptSubjects=Boolean(s.canAddDeptSubjects);changed=true;}
-      }
-    });
-    if(changed){
-      try{
-        localStorage.setItem(ds.STORAGE_KEY_TEACHERS,JSON.stringify(existing));
-        window.dispatchEvent(new CustomEvent('teachersUpdated',{detail:{teachers:existing}}));
-      }catch(e){}
-    }
-  }
-  function render(){
-    applyCfBoxTranslations();
-    var list=document.getElementById('cfu-list'),fl=document.getElementById('cfu-filters');if(!list)return;
-    var al=getActiveCfLang();
-    var c=counts();
-    var lPending = (typeof window.t==='function'&&window.t('pending_review'))||'Pending';
-    var lApproved = (typeof window.t==='function'&&window.t('publisher_label'))||'Publisher';
-    var lAll = (typeof window.t==='function'&&window.t('all'))||'All';
-    fl.innerHTML=[['pending',lPending+' ('+c.pending+')'],['approved',lApproved+' ('+c.approved+')'],['all',lAll+' ('+c.all+')']].map(function(f){
-      var on=f[0]===filter;return '<button type="button" data-f="'+f[0]+'" style="padding:7px 14px;border-radius:10px;border:1.5px solid '+(on?'#7c3aed':'var(--border-color)')+';background:'+(on?'#7c3aed':'transparent')+';color:'+(on?'#fff':'var(--primary-text)')+';font-family:inherit;font-weight:700;cursor:pointer;">'+f[1]+'</button>';}).join('');
-    fl.querySelectorAll('button').forEach(function(b){b.onclick=function(){filter=b.getAttribute('data-f');render();};});
-    if(!tok()){list.innerHTML='<div style="padding:16px;border-radius:10px;background:rgba(220,38,38,0.08);color:#dc2626;font-weight:700;">'+cfTxt('noTok')+'</div>';return;}
-    var rows=scopedUsers().filter(function(u){
-      if(filter==='pending'&&u.status==='approved')return false;
-      if(filter==='approved'&&u.status!=='approved')return false;
-      if(q&&((u.name||u.full_name||'')+' '+(u.username||'')).toLowerCase().indexOf(q)<0)return false;return true;});
-    if(!rows.length){list.innerHTML='<div style="text-align:center;padding:24px;color:var(--secondary-text);">'+((typeof window.t==='function'&&window.t('no_items_found'))||'0')+'</div>';return;}
-    list.innerHTML=rows.map(function(u){
-      var s={};try{s=typeof u.settings==='string'?JSON.parse(u.settings||'{}'):(u.settings||{});}catch(e){}
-      var uLang=normCfLang(u.lang||u.dialect||(s&&s.lang),'ku_ba');
-      var isAdm=u.role==='admin',ok=u.status==='approved',role=u.role==='teacher'?((typeof window.t==='function'&&window.t('role_teacher'))||cfTxt('teacherFb')):(isAdm?((typeof window.t==='function'&&window.t('role_admin'))||'Admin'):((typeof window.t==='function'&&window.t('role_student'))||'Student'));
-      var uName=u.full_name||u.name||u.username;
-      var subjLabel=u.subject?(typeof window.localizeSubjectName==='function'?window.localizeSubjectName(u.subject,al):u.subject):'';
-      var btns=isAdm?'<span style="font-size:0.78rem;color:var(--secondary-text);">Admin</span>'
-       :(ok?'<button type="button" data-act="revoke" data-id="'+u.id+'" data-role="'+esc(u.role)+'" data-uname="'+esc(u.username)+'" style="padding:7px 12px;border-radius:9px;border:1.5px solid #f59e0b;background:transparent;color:#d97706;font-family:inherit;font-weight:700;cursor:pointer;">'+esc(cfTxt('revoke'))+'</button>'
-           :'<button type="button" data-act="approve" data-id="'+u.id+'" data-role="'+esc(u.role)+'" data-uname="'+esc(u.username)+'" style="padding:7px 12px;border-radius:9px;border:none;background:#16a34a;color:#fff;font-family:inherit;font-weight:700;cursor:pointer;">'+esc(cfTxt('approve'))+'</button>')
-       +'<button type="button" data-act="reject" data-id="'+u.id+'" data-role="'+esc(u.role)+'" data-uname="'+esc(u.username)+'" style="padding:7px 12px;border-radius:9px;border:1.5px solid #dc2626;background:transparent;color:#dc2626;font-family:inherit;font-weight:700;cursor:pointer;">'+esc(cfTxt('del'))+'</button>';
-      return '<div style="border:1px solid var(--border-color);border-inline-start:4px solid '+(ok?'#16a34a':'#f59e0b')+';border-radius:12px;padding:12px 14px;margin-bottom:8px;">'
-       +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
-       +'<div><strong>'+esc(uName)+'</strong> <span style="direction:ltr;display:inline-block;color:var(--secondary-text);font-size:0.82rem;">@'+esc(u.username)+'</span>'
-       +'<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;font-size:0.76rem;font-weight:700;">'
-       +'<span style="background:rgba(124,58,237,0.12);color:#7c3aed;padding:2px 8px;border-radius:8px;">'+role+'</span>'
-       +(subjLabel?'<span style="background:rgba(37,99,235,0.1);color:#2563eb;padding:2px 8px;border-radius:8px;">'+esc(subjLabel)+'</span>':'')
-       +'<span style="background:rgba(14,165,233,0.14);color:#0369a1;padding:2px 8px;border-radius:8px;">'+esc(getCfLangBadge(uLang))+'</span>'
-       +'<span style="background:'+(ok?'rgba(22,163,74,0.12);color:#16a34a':'rgba(245,158,11,0.15);color:#d97706')+';padding:2px 8px;border-radius:8px;">'+(ok?esc(cfTxt('canPub')):esc(cfTxt('viewerOnly')))+'</span></div></div>'
-       +'<div style="display:flex;gap:6px;flex-wrap:wrap;">'+btns+'</div></div></div>';
-    }).join('');
-    list.querySelectorAll('button[data-act]').forEach(function(b){b.onclick=function(){
-      var act=b.getAttribute('data-act'),id=b.getAttribute('data-id'),uname=b.getAttribute('data-uname')||'';
-      var runAction=function(){
-        b.disabled=true;
-        api('/api/admin/approve',{method:'POST',body:JSON.stringify({table:'users',id:Number(id),action:act})}).then(function(){
-          if(window.EducationalData&&typeof window.EducationalData.getAllTeachers==='function'){
-            var ds=window.EducationalData,all=ds.getAllTeachers()||[];
-            var match=all.find(function(t){return String(t.cfUserId||'')===String(id)||String(t.id||'')===String(id)||(uname&&t.username&&t.username.toLowerCase()===uname.toLowerCase());});
-            if(match){
-              if(act==='approve')ds.approveTeacher(match.id);
-              else ds.rejectTeacher(match.id);
-            }
-          }
-          showMsg(act==='approve'?cfTxt('msgApprove'):(act==='revoke'?cfTxt('msgRevoke'):cfTxt('msgDelete')),false);
-          load();
-        }).catch(function(e){showMsg(e.message||cfTxt('errGeneric'),true);b.disabled=false;});
-      };
-      if(act==='reject'){
-        var msg=(typeof window.t==='function'&&window.t('confirm_delete'))||cfTxt('confirmDel');
-        if(typeof window.showAppConfirm==='function'){window.showAppConfirm(msg,runAction);return;}
-      }
-      runAction();};});
-  }
-  function load(){
-    var list=document.getElementById('cfu-list');if(!list)return;
-    if(!tok()){render();return;}
-    list.innerHTML='<div style="text-align:center;padding:20px;color:var(--secondary-text);">'+esc(cfTxt('loading'))+'</div>';
-    api('/api/admin/users').then(function(d){users=d.users||[];syncCfTeachersToStore(users);render();}).catch(function(e){list.innerHTML='<div style="padding:14px;color:#dc2626;">'+esc(e.message)+'</div>';});
-  }
-  window.apReloadCfUsers=load;
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
 </body>

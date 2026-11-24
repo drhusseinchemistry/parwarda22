@@ -73,15 +73,39 @@ document.addEventListener('DOMContentLoaded', () => {
             gateSub: 'بۆ وەرگرتنا مامۆستایان و پێداچوونا پۆستان، ب یوزەر و پاسوۆردێ ئەدمینی بچۆ ژوور',
             gateLoginBtn: 'چوونا ژوور وەک ئەدمین',
             gateBack: 'زڤرین بۆ ماڵپەرێ سەرەکی',
-            tabApprovals: 'پێداچوون و پەسەندکرنا مامۆستایان',
+            tabApprovals: 'جهێ وەرگرتنێ (بابەت)',
+            tabCommunity: 'بەشێ پۆستان',
+            tabTeachers: 'بەشێ مامۆستایان',
+            tabUsers: 'بەشێ قوتابیان',
+            tabCredentials: 'یوزەر و پاسوۆرد',
             tabAiTemplate: 'قالبی پاوەرپۆینت و AI',
-            tabTeachers: 'بەڕێوەبردنی مامۆستایان',
-            tabUsers: 'بەکارهێنەران و بەشداری',
             tabChat: 'چات و پشتەڤانی',
             tabDrive: 'کۆگای Google Drive',
-            tabCommunity: 'پێداچوونا پۆستان',
-            tabStudio: 'فلاش کارت و پرسیار (AI & کۆد)',
+            tabStudio: 'فلاش کارت و پرسیار',
             tabBroadcasts: 'هنارتنا ریسالان',
+            v1Title: 'جهێ وەرگرتنا بابەتێن مامۆستایان',
+            v1Sub: 'لسەر ناڤێ هەر مامۆستایەکی کلیک بکە دا بابەتێن وی ب بەش بەش ببینی (ڤیدیۆ، هەلبژارتن، فلاش کارت، مەلزەمە...).',
+            v2Title: 'بەشێ مامۆستایان (وەرگرتن و تەعدیلکرنا پرۆفایلی)',
+            v2Sub: 'مامۆستایێن نوو وەربگرە و پرۆفایل، وێنە، لینکێن سوشیال میدیایێ، پۆل و بەشێن وانا دیڤ دلێ خۆ تەعدیل بکە.',
+            v3Title: 'بەشێ قوتابیان و تەعدیلکرنا پرۆفایلان',
+            v3Sub: 'هەمی قوتابیێن تۆمارکری ببینە و پرۆفایل، وێنە، پۆل/زانکۆ و دەسەڵاتێن وانا تەعدیل بکە.',
+            vCredTitle: 'بەشێ یوزەرنەیم و پاسوۆردان (هەژمار)',
+            vCredSub: 'مامۆستا و قوتابی ب تەمامی ژێک جودانە — لسەر هەر هەژمارەکی کلیک بکە دا یوزەرنەیم و پاسوۆردێ وی ببینی یان بگوھۆڕی.',
+            credTeachersTab: 'مامۆستا',
+            credStudentsTab: 'قوتابی',
+            searchTeacherPh: 'لێگەڕان ل ناڤێ مامۆستای...',
+            searchStudentPh: 'گەڕان ب ناڤ یان @یوزەرنەیم...',
+            searchCredPh: 'لێگەڕان ب ناڤ یان یوزەرنەیم...',
+            searchPostsPh: 'گەڕان د ناڤ پۆستان دا...',
+            backToTeachers: 'زڤڕین بۆ ناڤێن مامۆستایان',
+            approveAllBtn: 'پەسەندکرنا هەمیێن ل چاڤەڕێیێ ✅',
+            catAll: 'هەمی بەش',
+            catVideos: 'ڤیدیۆ',
+            catQuizzes: 'هەلبژارتن',
+            catFlashcards: 'فلاش کارت',
+            catMalzamas: 'مەلزەمە و فایل',
+            catCustom: 'بەشێن دی و کورتی',
+            itemsWord: 'بابەت',
             pendingFilter: 'ل چاڤەڕێیێ (Pending)',
             allFilter: 'هەمی بابەت',
             noPendingTitle: 'دەستخۆش! هیچ داخوازییەکی وانە/مەلزەمە چاوەڕوان نییە.',
@@ -97,6 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
             branchBoth: 'هەردووک (علمی و وێژەیی)',
             cantDeleteAdmin: 'ناتوانیت هەژماری ئەدمینی سەرەکی بسڕیتەوە.',
             confirmDeleteTeacher: 'ئایا دڵنیایت لە لابردنی ئەم مامۆستایە؟',
+            confirmDeleteStudent: 'ئایا دڵنیایت لە سڕینەوەی ئەم هەژمارە قوتابییە؟',
             confirmResetTpl: 'ئایا دڵنیایت لە گەڕاندنەوەی قالبی سەرەکی بۆ ڕەنگ و شێوازی بنەڕەت؟',
             confirmDriveLogin: 'بۆ پاشەکەوتکردن لە Google Drive پێویستە ب هەژماری Google بچیە ژوورەوە. دەتەوێت پەیوەست بیت؟',
             driveNotReady: 'سیستەمی Google Drive ئامادە نییە.',
@@ -115,15 +140,39 @@ document.addEventListener('DOMContentLoaded', () => {
             gateSub: 'بۆ پەسەندکردنی مامۆستایان و پێداچوونەوەی پۆستەکان بە هەژماری ئەدمین بچۆ ژوورەوە',
             gateLoginBtn: 'چوونەژوورەوە وەک ئەدمین',
             gateBack: 'گەڕانەوە بۆ پەڕەی سەرەکی',
-            tabApprovals: 'پێداچوونەوە و پەسەندکردنی مامۆستایان',
+            tabApprovals: 'پێداچوونەوە و وەرگرتن',
+            tabCommunity: 'بەشی پۆستەکان',
+            tabTeachers: 'بەشی مامۆستایان',
+            tabUsers: 'بەشی خوێندکاران',
+            tabCredentials: 'یوزەر و پاسۆرد',
             tabAiTemplate: 'قاڵبی پاوەرپۆینت و AI',
-            tabTeachers: 'بەڕێوەبردنی مامۆستایان',
-            tabUsers: 'بەکارهێنەران و بەشداری',
             tabChat: 'چات و پشتگیری',
             tabDrive: 'کۆگای Google Drive',
-            tabCommunity: 'پێداچوونەوەی پۆستەکان',
-            tabStudio: 'فلاش کارت و پرسیار (AI & کۆد)',
+            tabStudio: 'فلاش کارت و پرسیار',
             tabBroadcasts: 'ناردنی ڕاگەیاندنەکان',
+            v1Title: 'شوێنی وەرگرتنی بابەتەکانی مامۆستایان',
+            v1Sub: 'کلیک لەسەر ناوی هەر مامۆستایەک بکە بۆ بینینی بابەتەکانی بە بەش بەش (ڤیدیۆ، پرسیار، فلاش کارت، مەلزەمە...).',
+            v2Title: 'بەشی مامۆستایان (وەرگرتن و دەستکاریکردنی پڕۆفایل)',
+            v2Sub: 'مامۆستا نوێیەکان وەربگرە و پڕۆفایل و وێنە و سۆشیال میدیا و پۆلەکانیان بە دڵی خۆت دەستکاری بکە.',
+            v3Title: 'بەشی خوێندکاران و دەستکاریکردنی پڕۆفایل',
+            v3Sub: 'هەموو خوێندکارە تۆمارکراوەکان ببینە و پڕۆفایل و پۆل/زانکۆیان دەستکاری بکە.',
+            vCredTitle: 'بەشی یوزەرنەیم و پاسۆردەکان (هەژمارەکان)',
+            vCredSub: 'مامۆستا و خوێندکار بە تەواوی جیاکراونەتەوە — کلیک لەسەر هەر هەژمارێک بکە بۆ بینین یان گۆڕینی یوزەر و پاسۆرد.',
+            credTeachersTab: 'مامۆستا',
+            credStudentsTab: 'خوێندکار',
+            searchTeacherPh: 'گەڕان بەدوای ناوی مامۆستا...',
+            searchStudentPh: 'گەڕان بە ناو یان @یوزەر...',
+            searchCredPh: 'گەڕان بە ناو یان یوزەرنەیم...',
+            searchPostsPh: 'گەڕان لە ناو پۆستەکاندا...',
+            backToTeachers: 'گەڕانەوە بۆ لیستی مامۆستایان',
+            approveAllBtn: 'پەسەندکردنی هەموو چاوەڕوانەکان ✅',
+            catAll: 'هەموو بەشەکان',
+            catVideos: 'ڤیدیۆ',
+            catQuizzes: 'هەڵبژاردن',
+            catFlashcards: 'فلاش کارت',
+            catMalzamas: 'مەلزەمە و فایل',
+            catCustom: 'بەشەکانی تر و کورتە',
+            itemsWord: 'بابەت',
             pendingFilter: 'لە چاوەڕوانیدا (Pending)',
             allFilter: 'هەموو بابەتەکان',
             noPendingTitle: 'دەستخۆش! هیچ داواکارییەکی وانە/مەلزەمە چاوەڕوان نییە.',
@@ -139,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
             branchBoth: 'هەردووکیان (زانستی و وێژەیی)',
             cantDeleteAdmin: 'ناتوانیت هەژماری ئەدمینی سەرەکی بسڕیتەوە.',
             confirmDeleteTeacher: 'ئایا دڵنیایت لە سڕینەوەی ئەم مامۆستایە؟',
+            confirmDeleteStudent: 'ئایا دڵنیایت لە سڕینەوەی ئەم هەژمارە؟',
             confirmResetTpl: 'ئایا دڵنیایت لە گەڕاندنەوەی قاڵبی سەرەکی بۆ دۆخی بنەڕەت؟',
             confirmDriveLogin: 'بۆ پاشەکەوتکردن لە Google Drive پێویستە بە هەژماری Google بچیتە ژوورەوە. دەتەوێت پەیوەست ببیت؟',
             driveNotReady: 'سیستەمی Google Drive ئامادە نییە.',
@@ -157,15 +207,39 @@ document.addEventListener('DOMContentLoaded', () => {
             gateSub: 'لمراجعة المعلمين والمنشورات، يرجى تسجيل الدخول بحساب المشرف',
             gateLoginBtn: 'دخول كمشرف عام',
             gateBack: 'العودة إلى الرئيسية',
-            tabApprovals: 'مراجعة واعتماد المعلمين',
+            tabApprovals: 'الاعتماد والمراجعة',
+            tabCommunity: 'قسم المنشورات',
+            tabTeachers: 'قسم المعلمين',
+            tabUsers: 'قسم الطلاب',
+            tabCredentials: 'الحسابات وكلمات المرور',
             tabAiTemplate: 'قالب البوربوينت والذكاء الاصطناعي',
-            tabTeachers: 'إدارة المعلمين',
-            tabUsers: 'المستخدمون والاشتراكات',
             tabChat: 'الدردشة والدعم',
             tabDrive: 'نسخ Google Drive الاحتياطية',
-            tabCommunity: 'مراجعة المنشورات',
-            tabStudio: 'البطاقات والاختبارات (AI & كود)',
+            tabStudio: 'البطاقات والاختبارات',
             tabBroadcasts: 'إرسال الإشعارات والرسائل',
+            v1Title: 'مركز اعتماد محتوى المعلمين',
+            v1Sub: 'اضغط على اسم المعلم لعرض محتوياته مصنفة حسب النوع (فيديو، اختبارات، بطاقات، ملازم...).',
+            v2Title: 'قسم المعلمين (القبول وتعديل الملفات)',
+            v2Sub: 'اقبل طلبات المعلمين الجدد وعدّل الصور وروابط التواصل والصفوف والأقسام بحرية.',
+            v3Title: 'قسم الطلاب وتعديل الملفات الشخصية',
+            v3Sub: 'استعرض جميع الطلاب المسجلين وعدّل ملفاتهم وصفوفهم وصلاحياتهم.',
+            vCredTitle: 'قسم أسماء المستخدمين وكلمات المرور',
+            vCredSub: 'حسابات المعلمين مفصولة تماماً عن حسابات الطلاب — اضغط على أي حساب لعرض أو تغيير اسم المستخدم وكلمة المرور.',
+            credTeachersTab: 'المعلمون',
+            credStudentsTab: 'الطلاب',
+            searchTeacherPh: 'بحث عن اسم المعلم...',
+            searchStudentPh: 'بحث بالاسم أو @اسم_المستخدم...',
+            searchCredPh: 'بحث بالاسم أو اسم المستخدم...',
+            searchPostsPh: 'بحث داخل المنشورات...',
+            backToTeachers: 'العودة إلى قائمة المعلمين',
+            approveAllBtn: 'اعتماد جميع المعلقات ✅',
+            catAll: 'الكل',
+            catVideos: 'فيديو',
+            catQuizzes: 'اختبارات',
+            catFlashcards: 'فلاش كارد',
+            catMalzamas: 'ملازم وملفات',
+            catCustom: 'أقسام أخرى وملخصات',
+            itemsWord: 'مادة',
             pendingFilter: 'قيد الانتظار (Pending)',
             allFilter: 'كل العناصر',
             noPendingTitle: 'أحسنت! لا توجد طلبات معلقة في هذه اللغة.',
@@ -181,6 +255,7 @@ document.addEventListener('DOMContentLoaded', () => {
             branchBoth: 'كلا الفرعين (علمي وأدبي)',
             cantDeleteAdmin: 'لا يمكن حذف حساب المشرف العام الرئيسي.',
             confirmDeleteTeacher: 'هل أنت متأكد من إزالة هذا المعلم؟',
+            confirmDeleteStudent: 'هل أنت متأكد من حذف حساب هذا الطالب؟',
             confirmResetTpl: 'هل أنت متأكد من إعادة القالب الرئيسي إلى الإعدادات الافتراضية؟',
             confirmDriveLogin: 'للحفظ في Google Drive يلزم تسجيل الدخول بحساب Google. هل تريد المتابعة؟',
             driveNotReady: 'خدمة Google Drive غير جاهزة حالياً.',
@@ -199,15 +274,39 @@ document.addEventListener('DOMContentLoaded', () => {
             gateSub: 'Sign in with your Super Admin credentials to review teachers and submissions',
             gateLoginBtn: 'Sign In as Admin',
             gateBack: 'Back to Home',
-            tabApprovals: 'Teacher & Content Approvals',
+            tabApprovals: 'Content Approvals',
+            tabCommunity: 'Community Posts',
+            tabTeachers: 'Teachers Directory',
+            tabUsers: 'Students Profiles',
+            tabCredentials: 'Usernames & Passwords',
             tabAiTemplate: 'PowerPoint & AI Template',
-            tabTeachers: 'Teachers Management',
-            tabUsers: 'Users & Subscriptions',
             tabChat: 'Chat & Support',
             tabDrive: 'Google Drive Backups',
-            tabCommunity: 'Community Moderation',
-            tabStudio: 'Flashcards & Quizzes Studio',
-            tabBroadcasts: 'Broadcasts & Push Alerts',
+            tabStudio: 'Flashcards & Quizzes',
+            tabBroadcasts: 'Broadcasts & Alerts',
+            v1Title: 'Teacher Submissions & Approvals',
+            v1Sub: 'Click any teacher card to browse their uploads organized by category (Videos, Quizzes, Flashcards, Files...).',
+            v2Title: 'Teachers Section (Approvals & Full Profile Editor)',
+            v2Sub: 'Approve new teacher applications and customize profiles, avatars, social links, grades & departments.',
+            v3Title: 'Students Section & Profile Editor',
+            v3Sub: 'Browse all registered students and edit their profiles, avatars, grades/universities, and permissions.',
+            vCredTitle: 'Accounts Credentials (Teachers vs Students)',
+            vCredSub: 'Teachers and Students are separated into dedicated tabs — click any account to view or change username & password.',
+            credTeachersTab: 'Teachers',
+            credStudentsTab: 'Students',
+            searchTeacherPh: 'Search teacher name...',
+            searchStudentPh: 'Search student name or @username...',
+            searchCredPh: 'Search name or username...',
+            searchPostsPh: 'Search posts...',
+            backToTeachers: 'Back to Teachers List',
+            approveAllBtn: 'Approve All Pending ✅',
+            catAll: 'All Categories',
+            catVideos: 'Videos',
+            catQuizzes: 'Quizzes',
+            catFlashcards: 'Flashcards',
+            catMalzamas: 'Handouts & Files',
+            catCustom: 'Custom & Summaries',
+            itemsWord: 'items',
             pendingFilter: 'Pending Review',
             allFilter: 'All Items',
             noPendingTitle: 'All caught up! No pending requests in this language.',
@@ -223,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
             branchBoth: 'Both (Scientific & Literary)',
             cantDeleteAdmin: 'Cannot delete the primary Super Admin account.',
             confirmDeleteTeacher: 'Are you sure you want to remove this teacher?',
+            confirmDeleteStudent: 'Are you sure you want to remove this student account?',
             confirmResetTpl: 'Reset the master PowerPoint & AI template to defaults?',
             confirmDriveLogin: 'Sign in with Google to save templates to Google Drive. Continue?',
             driveNotReady: 'Google Drive service is not ready.',
@@ -241,15 +341,39 @@ document.addEventListener('DOMContentLoaded', () => {
             gateSub: 'ܥܘܠ ܒܚܘܫܒܢܐ ܕܡܕܒܪܢܐ ܠܡܒܩܪܘ ܡܠܦܢ̈ܐ ܘܦܘܣܬ̈ܐ',
             gateLoginBtn: 'ܥܘܠ ܐܝܟ ܡܕܒܪܢܐ',
             gateBack: 'ܕܥܪܬܐ ܠܦܐܬܐ ܪܝܫܝܬܐ',
-            tabApprovals: 'ܒܘܩܪܐ ܘܩܒܠܬܐ ܕܡܠܦܢ̈ܐ',
+            tabApprovals: 'ܒܘܩܪܐ ܘܩܒܠܬܐ',
+            tabCommunity: 'ܦܣܘܩܐ ܕܦܘܣܬ̈ܐ',
+            tabTeachers: 'ܦܣܘܩܐ ܕܡܠܦܢ̈ܐ',
+            tabUsers: 'ܦܣܘܩܐ ܕܝܠܘܦ̈ܐ',
+            tabCredentials: 'ܫܡ̈ܐ ܘܡܠ̈ܐ ܕܥܠܠܐ',
             tabAiTemplate: 'ܩܠܒܐ ܕܦܐܘܪܦܘܝܢܬ ܘ AI',
-            tabTeachers: 'ܡܕܒܪܢܘܬܐ ܕܡܠܦܢ̈ܐ',
-            tabUsers: 'ܡܦܠܚܢ̈ܐ ܘܫܘܬܦܘܬܐ',
             tabChat: 'ܡܡܠܠܐ ܘܣܢܝܩܘܬܐ',
             tabDrive: 'ܢܛܝܪܘܬܐ ܕ Google Drive',
-            tabCommunity: 'ܒܘܩܪܐ ܕܦܘܣܬ̈ܐ',
-            tabStudio: 'ܦܠܫ ܟܪܬ ܘܫܘܐܠ̈ܐ (AI)',
+            tabStudio: 'ܦܠܫ ܟܪܬ ܘܫܘܐܠ̈ܐ',
             tabBroadcasts: 'ܫܕܪܬܐ ܕܐܓܪ̈ܬܐ',
+            v1Title: 'ܕܘܟܬܐ ܕܩܒܠܬܐ ܕܡܠܘ̈ܐܐ ܕܡܠܦܢ̈ܐ',
+            v1Sub: 'ܢܩܘܫ ܥܠ ܫܡܐ ܕܡܠܦܢܐ ܠܡܚܙܐ ܡܠܘ̈ܐܐ ܕܝܠܗ ܒܦܣܘܩ̈ܐ.',
+            v2Title: 'ܦܣܘܩܐ ܕܡܠܦܢ̈ܐ (ܩܒܠܬܐ ܘܫܘܚܠܦܐ)',
+            v2Sub: 'ܩܒܠ ܡܠܦܢ̈ܐ ܚܕ̈ܬܐ ܘܫܚܠܦ ܦܪܘܦܝܠܐ ܘܐܝܩܘܢ̈ܐ ܕܝܠܗܘܢ.',
+            v3Title: 'ܦܣܘܩܐ ܕܝܠܘܦ̈ܐ ܘܦܪܘܦܝܠ̈ܐ',
+            v3Sub: 'ܚܙܝ ܟܠܗܘܢ ܝܠܘܦ̈ܐ ܘܫܚܠܦ ܦܪܘܦܝܠܐ ܕܝܠܗܘܢ.',
+            vCredTitle: 'ܫܡ̈ܐ ܕܡܦܠܚܢܐ ܘܡܠ̈ܐ ܕܟܣܝܘܬܐ',
+            vCredSub: 'ܡܠܦܢ̈ܐ ܘܝܠܘܦ̈ܐ ܦܪܝܫܝܢ ܐܢܘܢ — ܢܩܘܫ ܥܠ ܚܘܫܒܢܐ ܠܡܚܙܐ ܐܘ ܫܘܚܠܦܐ.',
+            credTeachersTab: 'ܡܠܦܢ̈ܐ',
+            credStudentsTab: 'ܝܠܘܦ̈ܐ',
+            searchTeacherPh: 'ܒܨܝܐ ܒܫܡܐ ܕܡܠܦܢܐ...',
+            searchStudentPh: 'ܒܨܝܐ ܒܫܡܐ ܐܘ @ܡܦܠܚܢܐ...',
+            searchCredPh: 'ܒܨܝܐ ܒܫܡܐ ܐܘ ܫܡܐ ܕܥܠܠܐ...',
+            searchPostsPh: 'ܒܨܝܐ ܒܦܘܣܬ̈ܐ...',
+            backToTeachers: 'ܕܥܪܬܐ ܠܡܠܦܢ̈ܐ',
+            approveAllBtn: 'ܩܒܠܬܐ ܕܟܠܗܘܢ ✅',
+            catAll: 'ܟܠܗܘܢ',
+            catVideos: 'ܦܝܕܝܘ',
+            catQuizzes: 'ܫܘܐܠ̈ܐ',
+            catFlashcards: 'ܦܠܫ ܟܪܬ',
+            catMalzamas: 'ܡܠܙܡ̈ܐ ܘܦܝܠ̈ܐ',
+            catCustom: 'ܦܣܘܩ̈ܐ ܐܚܪ̈ܢܐ',
+            itemsWord: 'ܡܠܘ̈ܐܐ',
             pendingFilter: 'ܒܣܒܪܐ (Pending)',
             allFilter: 'ܟܠܗܘܢ ܡܠܘ̈ܐܐ',
             noPendingTitle: 'ܫܦܝܪ! ܠܝܬ ܒܥܘܬ̈ܐ ܒܣܒܪܐ ܒܗܢܐ ܠܫܢܐ.',
@@ -265,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             branchBoth: 'ܬܪܝܗܘܢ (علمي ܘ وێژەیی)',
             cantDeleteAdmin: 'ܠܐ ܡܨܝܬ ܠܡܫܝܓ ܚܘܫܒܢܐ ܕܡܕܒܪܢܐ ܪܝܫܝܐ.',
             confirmDeleteTeacher: 'ܫܪܝܪܐܝܬ ܒܥܝܬ ܠܡܫܝܓ ܠܗܢܐ ܡܠܦܢܐ؟',
+            confirmDeleteStudent: 'ܫܪܝܪܐܝܬ ܒܥܝܬ ܠܡܫܝܓ ܠܗܢܐ ܝܠܘܦܐ؟',
             confirmResetTpl: 'ܫܪܝܪܐܝܬ ܒܥܝܬ ܠܡܗܦܟܘ ܩܠܒܐ ܠܫܪܫܐ؟',
             confirmDriveLogin: 'ܠܢܛܪܘܬܐ ܒ Google Drive ܘܠܐ ܕܬܥܘܠ ܒܚܘܫܒܢܐ ܕ Google. ܢܡܫܟ؟',
             driveNotReady: 'Google Drive ܠܐ ܡܛܝܒܐ ܗܫܐ.',
@@ -291,10 +416,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof window.applyGlobalTranslations === 'function') {
             window.applyGlobalTranslations(active);
         }
-        const setHtml = (sel, iconHtml, txt) => {
-            const el = document.querySelector(sel);
-            if (el) el.innerHTML = `${iconHtml} ${txt}`;
-        };
         const ht = document.getElementById('ap-header-title');
         if (ht) ht.textContent = apt('headerTitle');
         const np = document.getElementById('ap-nav-posts');
@@ -317,14 +438,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update nav tabs preserving pill badges
         const tabMap = {
             'approvals-view': ['<i class="fas fa-clipboard-check"></i>', 'tabApprovals', 'pending-badge-count'],
-            'ai-template-view': ['<i class="fas fa-magic" style="color:#00b4d8;"></i>', 'tabAiTemplate', null],
-            'teachers-mgmt-view': ['<i class="fas fa-users-cog"></i>', 'tabTeachers', 'teachers-pending-badge'],
-            'user-management-view': ['<i class="fas fa-user-friends"></i>', 'tabUsers', null],
-            'admin-chat-view': ['<i class="fas fa-comments"></i>', 'tabChat', null],
-            'drive-backups-view': ['<i class="fab fa-google-drive"></i>', 'tabDrive', null],
             'community-posts-view': ['<i class="fas fa-newspaper" style="color:#ea580c;"></i>', 'tabCommunity', 'community-pending-badge'],
+            'teachers-mgmt-view': ['<i class="fas fa-chalkboard-teacher"></i>', 'tabTeachers', 'teachers-pending-badge'],
+            'user-management-view': ['<i class="fas fa-user-graduate" style="color:#16a34a;"></i>', 'tabUsers', 'students-count-badge'],
+            'accounts-credentials-view': ['<i class="fas fa-key" style="color:#7c3aed;"></i>', 'tabCredentials', null],
+            'ai-template-view': ['<i class="fas fa-magic" style="color:#00b4d8;"></i>', 'tabAiTemplate', null],
             'study-studio-view': ['<i class="fas fa-clone"></i>', 'tabStudio', null],
-            'admin-broadcasts-view': ['<i class="fas fa-bullhorn"></i>', 'tabBroadcasts', 'broadcasts-count-badge']
+            'admin-chat-view': ['<i class="fas fa-comments"></i>', 'tabChat', null],
+            'admin-broadcasts-view': ['<i class="fas fa-bullhorn"></i>', 'tabBroadcasts', 'broadcasts-count-badge'],
+            'drive-backups-view': ['<i class="fab fa-google-drive"></i>', 'tabDrive', null]
         };
         Object.keys(tabMap).forEach(view => {
             const btn = document.querySelector(`.admin-tab[data-view="${view}"]`);
@@ -333,6 +455,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const pill = pillId ? document.getElementById(pillId) : null;
             const pillHtml = pill ? pill.outerHTML : '';
             btn.innerHTML = `${iconHtml} ${apt(key)} ${pillHtml}`;
+        });
+
+        document.querySelectorAll('[data-ap-i18n]').forEach(el => {
+            const key = el.getAttribute('data-ap-i18n');
+            if (key && AP_UI[active] && AP_UI[active][key]) {
+                el.textContent = AP_UI[active][key];
+            }
+        });
+        document.querySelectorAll('[data-ap-ph]').forEach(el => {
+            const key = el.getAttribute('data-ap-ph');
+            if (key && AP_UI[active] && AP_UI[active][key]) {
+                el.setAttribute('placeholder', AP_UI[active][key]);
+            }
         });
 
         const fPending = document.querySelector('.filter-approval-btn[data-filter="pending"]');
@@ -395,6 +530,8 @@ document.addEventListener('DOMContentLoaded', () => {
         renderApprovals();
         renderTeachersManagement();
         renderUserAccounts();
+        if (typeof renderAccountsCredentials === 'function') renderAccountsCredentials();
+        if (typeof loadCfUsers === 'function') loadCfUsers(true);
         loadAiTemplateConfig();
         loadAdminCommunityPosts();
         initStudyStudio();
@@ -409,6 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderApprovals();
             renderTeachersManagement();
             renderUserAccounts();
+            if (typeof renderAccountsCredentials === 'function') renderAccountsCredentials();
             loadAdminCommunityPosts();
         }
     });
@@ -460,6 +598,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetViewId = tab.getAttribute('data-view');
             const targetView = document.getElementById(targetViewId);
             if (targetView) targetView.style.display = 'block';
+
+            if (targetViewId === 'approvals-view') {
+                renderApprovals();
+            } else if (targetViewId === 'teachers-mgmt-view') {
+                if (!cfUsersCache.length) loadCfUsers(false);
+                renderTeachersManagement();
+            } else if (targetViewId === 'user-management-view') {
+                if (!cfUsersCache.length) loadCfUsers(false);
+                renderUserAccounts();
+            } else if (targetViewId === 'accounts-credentials-view') {
+                if (!cfUsersCache.length) loadCfUsers(false);
+                if (typeof renderAccountsCredentials === 'function') renderAccountsCredentials();
+            }
         });
     });
 
@@ -498,18 +649,344 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 1. APPROVALS WORKFLOW (SUBMISSIONS REVIEW)
+    // SHARED ADMIN HELPERS (XSS, AVATAR, CF WORKER SYNC)
+    // ==========================================
+    const CF_WORKER_URL = 'https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
+    const SOCIAL_KEYS = ['facebook', 'instagram', 'snapchat', 'whatsapp', 'viber', 'tiktok', 'twitter', 'telegram', 'youtube', 'website'];
+    const DEFAULT_AVATAR_PLACEHOLDER = (window.AvatarPresets && typeof window.AvatarPresets.getDefaultAvatar === 'function')
+        ? window.AvatarPresets.getDefaultAvatar('teacher')
+        : 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%232563eb%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2246%22%20r%3D%2220%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M26%20102c4-20%2022-30%2034-30s30%2010%2034%2030z%22%20fill%3D%22%23dbeafe%22%2F%3E%3C%2Fsvg%3E';
+
+    function escapeApHtml(str) {
+        return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function sanitizeApUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (/^(javascript|vbscript|data:text\/html):/i.test(s)) return '';
+        if (s.startsWith('data:image/') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('/')) {
+            return s;
+        }
+        if (/^[a-z0-9._/-]+$/i.test(s)) return s;
+        return '';
+    }
+
+    function compressAvatarFile(file, maxDim = 240, maxLen = 85000) {
+        return new Promise((resolve, reject) => {
+            if (!file) return reject(new Error('No file'));
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Failed to read image'));
+            reader.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error('Invalid image'));
+                img.onload = () => {
+                    try {
+                        let w = img.width || maxDim;
+                        let h = img.height || maxDim;
+                        if (w > h && w > maxDim) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else if (h >= w && h > maxDim) {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let q = 0.85;
+                        let out = canvas.toDataURL('image/jpeg', q);
+                        while (out.length > maxLen && q > 0.35) {
+                            q -= 0.12;
+                            out = canvas.toDataURL('image/jpeg', q);
+                        }
+                        resolve(out);
+                    } catch (e) {
+                        reject(e);
+                    }
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    let cfUsersCache = [];
+    let cfUsersLoadingPromise = null;
+
+    function mergeCfAndDbUsers(cfList, dbDocs) {
+        const map = new Map();
+        const upsert = (u) => {
+            if (!u) return;
+            const id = String(u.id || u.cfUserId || '');
+            const uname = String(u.username || '').trim().toLowerCase();
+            const key = id ? `id:${id}` : (uname ? `u:${uname}` : '');
+            if (!key) return;
+            const prev = map.get(key) || (uname ? Array.from(map.values()).find(x => String(x.username || '').toLowerCase() === uname) : null);
+            const merged = Object.assign({}, prev || {}, u);
+            if (prev && prev.settings && u.settings) {
+                merged.settings = Object.assign({}, prev.settings, u.settings);
+            }
+            if (id) merged.id = id;
+            if (!merged.full_name) merged.full_name = merged.name || merged.username || '';
+            if (!merged.adminSavedPassword && merged.settings && merged.settings.adminSavedPassword) {
+                merged.adminSavedPassword = merged.settings.adminSavedPassword;
+            }
+            map.set(id ? `id:${id}` : key, merged);
+        };
+        (Array.isArray(dbDocs) ? dbDocs : []).forEach(upsert);
+        (Array.isArray(cfList) ? cfList : []).forEach(upsert);
+        return Array.from(map.values());
+    }
+
+    function syncCfTeachersToStore(usersList) {
+        if (!dataStore || typeof dataStore.getAllTeachers !== 'function') return;
+        const cfTeachers = (Array.isArray(usersList) ? usersList : []).filter(u => u && u.role === 'teacher');
+        if (!cfTeachers.length) return;
+        const localTeachers = dataStore.getAllTeachers();
+        let changed = false;
+
+        cfTeachers.forEach(u => {
+            const uname = String(u.username || '').trim().toLowerCase();
+            const uid = String(u.id || '');
+            const s = (u.settings && typeof u.settings === 'object') ? u.settings : {};
+            const rawGrades = Array.isArray(s.grades) ? s.grades : (Array.isArray(u.grades) ? u.grades : []);
+            const rawDepts = Array.isArray(s.departments) ? s.departments : (Array.isArray(u.departments) ? u.departments : []);
+            const rawStages = Array.isArray(s.stages) ? s.stages : (Array.isArray(u.stages) ? u.stages : []);
+            const normalizedLang = normLang(u.dialect || u.lang || s.lang || s.language || 'ku_ba', 'ku_ba');
+            const normalizedSocial = (typeof dataStore.normalizeSocialLinks === 'function')
+                ? dataStore.normalizeSocialLinks(s.socialLinks || u.socialLinks || {})
+                : (s.socialLinks || u.socialLinks || {});
+
+            const idx = localTeachers.findIndex(t =>
+                (uid && String(t.cfUserId || t.id) === uid) ||
+                (uname && String(t.username || '').trim().toLowerCase() === uname)
+            );
+            if (idx >= 0) {
+                const cur = localTeachers[idx];
+                const merged = Object.assign({}, cur, {
+                    cfUserId: uid || cur.cfUserId,
+                    username: u.username || cur.username,
+                    name: u.full_name || cur.name,
+                    subject: u.subject || cur.subject || 'کیمیا',
+                    lang: normalizedLang || cur.lang,
+                    status: u.status || cur.status || 'approved',
+                    avatar: s.avatar || u.avatar || cur.avatar || DEFAULT_AVATAR_PLACEHOLDER,
+                    bio: (s.bio !== undefined ? s.bio : (u.bio !== undefined ? u.bio : cur.bio)) || '',
+                    phone: (s.phone !== undefined ? s.phone : (u.phone !== undefined ? u.phone : cur.phone)) || '',
+                    email: (s.email !== undefined ? s.email : (u.email !== undefined ? u.email : cur.email)) || '',
+                    socialLinks: Object.keys(normalizedSocial).length ? normalizedSocial : (cur.socialLinks || {}),
+                    grades: rawGrades.length ? rawGrades.map(String) : (cur.grades || []),
+                    departments: rawDepts.length ? rawDepts.map(String) : (cur.departments || []),
+                    stages: rawStages.length ? rawStages.map(String) : (cur.stages || []),
+                    canAddDeptSubjects: s.canAddDeptSubjects !== undefined ? Boolean(s.canAddDeptSubjects) : (cur.canAddDeptSubjects !== false)
+                });
+                if (JSON.stringify(merged) !== JSON.stringify(cur)) {
+                    localTeachers[idx] = merged;
+                    changed = true;
+                }
+            } else {
+                localTeachers.push({
+                    id: uid ? `cf_${uid}` : ('t_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                    cfUserId: uid,
+                    username: u.username || '',
+                    name: u.full_name || u.username || 'مامۆستا',
+                    subject: u.subject || 'کیمیا',
+                    lang: normalizedLang,
+                    status: u.status || 'pending',
+                    avatar: s.avatar || u.avatar || DEFAULT_AVATAR_PLACEHOLDER,
+                    bio: s.bio || u.bio || '',
+                    phone: s.phone || u.phone || '',
+                    email: s.email || u.email || '',
+                    socialLinks: normalizedSocial,
+                    grades: rawGrades.map(String),
+                    departments: rawDepts.map(String),
+                    stages: rawStages.map(String),
+                    institutionType: s.institutionType || (rawDepts.length ? 'university' : 'school'),
+                    canAddDeptSubjects: s.canAddDeptSubjects !== undefined ? Boolean(s.canAddDeptSubjects) : true,
+                    viewsCount: 10,
+                    createdAt: Date.now()
+                });
+                changed = true;
+            }
+        });
+
+        if (changed && dataStore.STORAGE_KEY_TEACHERS) {
+            try { localStorage.setItem(dataStore.STORAGE_KEY_TEACHERS, JSON.stringify(localTeachers)); } catch (e) {}
+        }
+    }
+
+    async function loadCfUsers(force = false) {
+        if (cfUsersLoadingPromise && !force) return cfUsersLoadingPromise;
+        const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+        cfUsersLoadingPromise = (async () => {
+            let apiUsers = [];
+            let dbDocs = [];
+            if (token) {
+                try {
+                    const r = await fetch(`${CF_WORKER_URL}/api/admin/users`, {
+                        cache: 'no-store',
+                        headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
+                    });
+                    if (r.ok) {
+                        const d = await r.json();
+                        if (Array.isArray(d && d.users)) apiUsers = d.users;
+                    }
+                } catch (e) {}
+            }
+            if (window.CloudflareDB) {
+                try {
+                    const snap = await window.CloudflareDB.collection('users').get();
+                    if (snap && Array.isArray(snap.docs)) {
+                        dbDocs = snap.docs.map(doc => Object.assign({ id: doc.id }, doc.data()));
+                    }
+                } catch (e) {}
+            }
+            cfUsersCache = mergeCfAndDbUsers(apiUsers, dbDocs);
+            syncCfTeachersToStore(cfUsersCache);
+
+            const studentsCount = cfUsersCache.filter(u => u && u.role === 'student').length;
+            const stuBadge = document.getElementById('students-count-badge');
+            if (stuBadge) {
+                stuBadge.textContent = studentsCount;
+                stuBadge.style.display = studentsCount > 0 ? 'inline-block' : 'none';
+            }
+
+            renderTeachersManagement();
+            renderUserAccounts();
+            if (typeof renderAccountsCredentials === 'function') renderAccountsCredentials();
+            renderApprovals();
+            return cfUsersCache;
+        })().finally(() => {
+            cfUsersLoadingPromise = null;
+        });
+        return cfUsersLoadingPromise;
+    }
+    window.apReloadCfUsers = loadCfUsers;
+
+    async function updateCfAccountViaAdmin(payload) {
+        const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+        const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        let serverSupported = true;
+        let resData = null;
+
+        if (token && payload && (payload.id || payload.username)) {
+            try {
+                const res = await fetch(`${CF_WORKER_URL}/api/admin/update-user`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                if (res.status === 404) {
+                    serverSupported = false;
+                } else {
+                    resData = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error((resData && resData.error) || 'سەرنەکەفت د نویکرنا داتایێن سێرڤەری دا.');
+                    }
+                }
+            } catch (err) {
+                if (err && err.message && !/Failed to fetch/i.test(err.message)) {
+                    throw err;
+                }
+                serverSupported = false;
+            }
+        } else {
+            serverSupported = false;
+        }
+
+        if (!serverSupported && token && payload.id) {
+            if (payload.newPassword || payload.usernameChanged) {
+                throw new Error('بۆ گوهۆڕینا یوزەرنەیم و پاسوۆردی ل سێرڤەری، پێدڤییە کۆدێ نوو یێ worker.js د ناڤ Cloudflare Worker دا بهێتە چالاککرن (Deploy).');
+            }
+            if (payload.status) {
+                const act = payload.status === 'approved' ? 'approve' : (payload.status === 'rejected' ? 'revoke' : '');
+                if (act) {
+                    await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({ table: 'users', id: Number(payload.id) || payload.id, action: act })
+                    }).catch(() => {});
+                }
+            }
+            const permPayload = {
+                userId: Number(payload.id) || payload.id,
+                username: payload.username,
+                name: payload.name,
+                full_name: payload.name,
+                subject: payload.subject,
+                dialect: payload.lang || payload.dialect,
+                status: payload.status,
+                settings: payload.settings || {}
+            };
+            await fetch(`${CF_WORKER_URL}/api/admin/set-user`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(permPayload)
+            }).catch(() => {});
+        }
+
+        if (window.CloudflareDB && payload.id) {
+            try {
+                const dbDoc = {
+                    full_name: payload.name,
+                    name: payload.name,
+                    username: payload.username,
+                    role: payload.role,
+                    status: payload.status,
+                    dialect: payload.lang || payload.dialect,
+                    lang: payload.lang || payload.dialect,
+                    subject: payload.subject,
+                    settings: payload.settings || {},
+                    updatedAt: Date.now()
+                };
+                if (payload.newPassword) {
+                    dbDoc.adminSavedPassword = payload.newPassword;
+                }
+                await window.CloudflareDB.collection('users').doc(String(payload.id)).set(dbDoc, { merge: true }).catch(() => {});
+            } catch (e) {}
+        }
+        return resData;
+    }
+
+    // ==========================================
+    // 1. APPROVALS WORKFLOW (TEACHER FOLDERS -> CATEGORY TABS DRILL-DOWN)
     // ==========================================
     const approvalsListContainer = document.getElementById('approvals-list-container');
     const pendingBadgeCount = document.getElementById('pending-badge-count');
     const filterApprovalButtons = document.querySelectorAll('.filter-approval-btn');
+    const approvalsTeacherSearchInput = document.getElementById('ap-approvals-teacher-search');
     let currentApprovalFilter = 'pending';
+    let selectedApprovalTeacherKey = '';
+    let selectedApprovalCategory = 'all';
+    let approvalTeacherSearchQuery = '';
+    let extraCustomSectionsCache = [];
+    let extraCustomItemsCache = [];
+    let extraSummariesCache = [];
+    let extraCfPendingCache = [];
+    let extraApprovalsFetched = false;
+    let extraApprovalsFetching = false;
+
+    if (approvalsTeacherSearchInput) {
+        approvalsTeacherSearchInput.addEventListener('input', () => {
+            approvalTeacherSearchQuery = approvalsTeacherSearchInput.value.trim().toLowerCase();
+            renderApprovals();
+        });
+    }
 
     filterApprovalButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             filterApprovalButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            currentApprovalFilter = btn.getAttribute('data-filter');
+            currentApprovalFilter = btn.getAttribute('data-filter') || 'pending';
             renderApprovals();
         });
     });
@@ -530,7 +1007,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const chips = [];
         if (tGrades.length > 0) {
             const labels = tGrades.includes('all') ? ['هەموو پۆلێن قوتابخانێ'] : tGrades.map(g => gradeMap.get(g) || ('پۆلا ' + g));
-            chips.push(`<span style="background:rgba(37,99,235,0.1); color:#2563eb; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-school"></i> قوتابخانە: ${labels.join('، ')}</span>`);
+            chips.push(`<span style="background:rgba(37,99,235,0.1); color:#2563eb; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-school"></i> قوتابخانە: ${escapeApHtml(labels.join('، '))}</span>`);
         }
         if (tDepts.length > 0) {
             let labels;
@@ -542,10 +1019,10 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 labels = tDepts.map(d => deptMap.get(d) || d);
             }
-            chips.push(`<span style="background:rgba(124,58,237,0.12); color:#7c3aed; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-university"></i> بەش: ${labels.join('، ')}</span>`);
+            chips.push(`<span style="background:rgba(124,58,237,0.12); color:#7c3aed; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-university"></i> بەش: ${escapeApHtml(labels.join('، '))}</span>`);
         }
         if (tStages.length > 0 && tDepts.length > 0) {
-            chips.push(`<span style="background:rgba(14,165,233,0.12); color:#0284c7; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-layer-group"></i> مەرحەلە: ${tStages.join('، ')}</span>`);
+            chips.push(`<span style="background:rgba(14,165,233,0.12); color:#0284c7; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-layer-group"></i> مەرحەلە: ${escapeApHtml(tStages.join('، '))}</span>`);
         }
         if (tDepts.length > 0) {
             const canAdd = t.canAddDeptSubjects !== false;
@@ -557,16 +1034,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">${chips.join('')}</div>`;
     }
 
-    function syncTeacherWithCloudflare(teacherObj, action, perms) {
+    function syncTeacherWithCloudflare(teacherObj, action, overrides) {
         if (!teacherObj) return Promise.resolve();
         const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
-        const cfWorkerUrl = 'https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
         if (!token || !teacherObj.cfUserId) return Promise.resolve();
-        return fetch(cfWorkerUrl + '/api/admin/approve', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ table: 'users', id: Number(teacherObj.cfUserId), action: action })
-        }).then(() => {
+        const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+        const reqs = [
+            fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ table: 'users', id: Number(teacherObj.cfUserId), action: action })
+            }).catch(() => {})
+        ];
+        if (overrides) {
+            reqs.push(fetch(`${CF_WORKER_URL}/api/admin/set-user`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    userId: Number(teacherObj.cfUserId),
+                    settings: overrides
+                })
+            }).catch(() => {}));
+        }
+        return Promise.all(reqs).then(() => {
             if (typeof window.apReloadCfUsers === 'function') window.apReloadCfUsers();
         }).catch(() => {});
     }
@@ -601,8 +1091,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         pendingTeachersBox.innerHTML = `
             <div style="background:rgba(245,158,11,0.08); border:1.5px solid rgba(245,158,11,0.35); border-radius:16px; padding:18px; text-align:start;">
-                <h3 style="margin:0 0 12px; font-size:1.15rem; color:#d97706; display:flex; align-items:center; gap:8px;">
-                    <i class="fas fa-user-plus"></i> ${apt('pendingTeachersHead')} (${pendingTeachers.length})
+                <h3 style="margin:0 0 12px; font-size:1.12rem; color:#d97706; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-user-plus"></i> ${escapeApHtml(apt('pendingTeachersHead'))} (${pendingTeachers.length})
                 </h3>
                 ${pendingTeachers.map(t => {
                     const tLang = normLang(t.lang || t.dialect, 'ku_ba');
@@ -610,26 +1100,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     const reqStages = Array.isArray(t.stages) ? t.stages.map(String) : [];
                     const reqCanAddSub = t.canAddDeptSubjects !== false;
                     return `
-                    <div class="approval-card" data-pending-teacher-id="${t.id}" style="margin-bottom:12px; border-inline-start-color:#f59e0b; padding:14px 16px;">
+                    <div class="approval-card" data-pending-teacher-id="${escapeApHtml(t.id)}" style="margin-bottom:12px; border-inline-start-color:#f59e0b; padding:14px 16px;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                             <div style="flex:1; min-width:240px;">
                                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-                                    <strong style="font-size:1.05rem;">${t.name}</strong>
+                                    <strong style="font-size:1.05rem;">${escapeApHtml(t.name)}</strong>
                                     <span style="background:rgba(138,43,226,0.12); color:#7209b7; font-size:0.78rem; padding:2px 8px; border-radius:8px; font-weight:bold;">
-                                        ${t.subject || 'کیمیا'}
+                                        ${escapeApHtml(t.subject || 'کیمیا')}
                                     </span>
                                     <span style="background:rgba(14,165,233,0.14); color:#0369a1; font-size:0.76rem; padding:2px 8px; border-radius:8px; font-weight:bold;">
-                                        ${getLangBadgeText(tLang)}
+                                        ${escapeApHtml(getLangBadgeText(tLang))}
                                     </span>
                                     <span style="background:rgba(245,158,11,0.15); color:#d97706; font-size:0.75rem; padding:2px 8px; border-radius:8px; font-weight:bold;">
                                         ⏳
                                     </span>
                                 </div>
                                 <div style="font-size:0.84rem; color:var(--secondary-text);">
-                                    ${t.username ? `<span style="margin-left:10px; direction:ltr; display:inline-block;">@${t.username}</span>` : ''}
-                                    ${t.phone ? `<span style="margin-left:10px;"><i class="fas fa-phone"></i> <span style="direction:ltr; display:inline-block;">${t.phone}</span></span>` : ''}
-                                    ${t.email ? `<span style="margin-left:10px;"><i class="fas fa-envelope"></i> ${t.email}</span>` : ''}
-                                    ${t.bio ? `<span><i class="fas fa-info-circle"></i> ${t.bio}</span>` : ''}
+                                    ${t.username ? `<span style="margin-left:10px; direction:ltr; display:inline-block;">@${escapeApHtml(t.username)}</span>` : ''}
+                                    ${t.phone ? `<span style="margin-left:10px;"><i class="fas fa-phone"></i> <span style="direction:ltr; display:inline-block;">${escapeApHtml(t.phone)}</span></span>` : ''}
+                                    ${t.email ? `<span style="margin-left:10px;"><i class="fas fa-envelope"></i> ${escapeApHtml(t.email)}</span>` : ''}
+                                    ${t.bio ? `<span><i class="fas fa-info-circle"></i> ${escapeApHtml(t.bio)}</span>` : ''}
                                 </div>
                                 ${formatTeacherScopeHtml(t)}
 
@@ -643,8 +1133,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                                                 ${schoolGradesList.map(g => `
                                                     <label style="display:inline-flex; align-items:center; gap:4px; padding:3px 7px; border-radius:7px; border:1px solid var(--border-color); cursor:pointer;">
-                                                        <input type="checkbox" class="pend-grade-cb" value="${g.id}" ${reqGrades.includes(String(g.id)) ? 'checked' : ''}>
-                                                        <span>${g.name}</span>
+                                                        <input type="checkbox" class="pend-grade-cb" value="${escapeApHtml(g.id)}" ${reqGrades.includes(String(g.id)) ? 'checked' : ''}>
+                                                        <span>${escapeApHtml(g.name)}</span>
                                                     </label>
                                                 `).join('')}
                                             </div>
@@ -676,10 +1166,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </details>
                             </div>
                             <div class="action-btn-group">
-                                <button type="button" class="btn-approve-action btn-approve-teacher-req" data-id="${t.id}">
+                                <button type="button" class="btn-approve-action btn-approve-teacher-req" data-id="${escapeApHtml(t.id)}">
                                     <i class="fas fa-check-circle"></i> وەربگرە وەک مامۆستا ✅
                                 </button>
-                                <button type="button" class="btn-reject-action btn-reject-teacher-req" data-id="${t.id}">
+                                <button type="button" class="btn-reject-action btn-reject-teacher-req" data-id="${escapeApHtml(t.id)}">
                                     <i class="fas fa-times-circle"></i> ڕەتکردنەوە
                                 </button>
                             </div>
@@ -757,213 +1247,523 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function renderApprovals() {
-        renderPendingTeacherRequestsBox();
-        const activeLang = getActiveAppLang();
+    async function ensureExtraApprovalsDataLoaded() {
+        if (extraApprovalsFetched || extraApprovalsFetching) return;
+        extraApprovalsFetching = true;
+        try {
+            const [sRes, iRes] = await Promise.all([
+                fetch('/api/custom-sections').then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch('/api/custom-sections/all/items').then(r => r.ok ? r.json() : null).catch(() => null)
+            ]);
+            if (sRes && Array.isArray(sRes.sections)) extraCustomSectionsCache = sRes.sections;
+            if (iRes && Array.isArray(iRes.items)) extraCustomItemsCache = iRes.items;
 
-        let allPending = dataStore.getPendingSubmissions().filter(it => normLang(it.lang || it.dialect, 'ku_ba') === activeLang);
-        let items = [];
-        if (currentApprovalFilter === 'pending') {
-            items = allPending;
-        } else {
-            const vids = dataStore.getAllVideos(false, null, true).map(v => ({ ...v, type: 'video' }));
-            const qzs = dataStore.getAllQuizzes(false, null, true).map(q => ({ ...q, type: 'quiz' }));
-            const mlzs = dataStore.getAllMalzamas(false, null, true).map(m => ({ ...m, type: 'malzama' }));
-            const fcs = (typeof dataStore.getAllFlashcards === 'function' ? dataStore.getAllFlashcards(false, null, true) : []).map(c => ({ ...c, type: 'flashcard' }));
-            items = [...vids, ...qzs, ...mlzs, ...fcs]
-                .filter(it => normLang(it.lang || it.dialect, 'ku_ba') === activeLang)
-                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (window.CloudflareDB) {
+                const [cfSecs, cfItems, cfSums] = await Promise.all([
+                    window.CloudflareDB.collection('custom_sections').get().catch(() => null),
+                    window.CloudflareDB.collection('custom_section_items').get().catch(() => null),
+                    window.CloudflareDB.collection('subject_summaries').get().catch(() => null)
+                ]);
+                if (cfSecs && Array.isArray(cfSecs.docs)) {
+                    cfSecs.docs.forEach(d => {
+                        const obj = d.data();
+                        if (obj && obj.id && !extraCustomSectionsCache.some(x => String(x.id) === String(obj.id))) {
+                            extraCustomSectionsCache.push(obj);
+                        }
+                    });
+                }
+                if (cfItems && Array.isArray(cfItems.docs)) {
+                    cfItems.docs.forEach(d => {
+                        const obj = d.data();
+                        if (obj && obj.id && !extraCustomItemsCache.some(x => String(x.id) === String(obj.id))) {
+                            extraCustomItemsCache.push(obj);
+                        }
+                    });
+                }
+                if (cfSums && Array.isArray(cfSums.docs)) {
+                    extraSummariesCache = cfSums.docs.map(d => d.data()).filter(Boolean);
+                }
+            }
+
+            const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+            if (token) {
+                const pRes = await fetch(`${CF_WORKER_URL}/api/admin/pending`, {
+                    headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
+                }).then(r => r.ok ? r.json() : null).catch(() => null);
+                if (pRes) {
+                    const nextCf = [];
+                    (pRes.pendingVideos || []).forEach(v => nextCf.push(Object.assign({}, v, { type: 'video', cfTable: 'videos', status: 'pending' })));
+                    (pRes.pendingQuizzes || []).forEach(q => nextCf.push(Object.assign({}, q, { type: 'quiz', cfTable: 'quizzes', status: 'pending' })));
+                    (pRes.pendingFlashcards || []).forEach(f => nextCf.push(Object.assign({}, f, { type: 'flashcard', cfTable: 'flashcards', status: 'pending' })));
+                    (pRes.pendingMalzamat || []).forEach(m => nextCf.push(Object.assign({}, m, { type: 'malzama', cfTable: 'malzamat', status: 'pending' })));
+                    (pRes.pendingAiExplanations || []).forEach(a => nextCf.push(Object.assign({}, a, { type: 'malzama', fileType: 'html', cfTable: 'ai_explanations', status: 'pending' })));
+                    (pRes.pendingExamQuestions || []).forEach(eq => nextCf.push(Object.assign({}, eq, { type: 'malzama', fileType: 'image', cfTable: 'exam_questions', status: 'pending' })));
+                    extraCfPendingCache = nextCf;
+                }
+            }
+            extraApprovalsFetched = true;
+            renderApprovals();
+        } catch (e) {
+        } finally {
+            extraApprovalsFetching = false;
         }
+    }
 
-        const pendingTeachersCount = (dataStore.getPendingTeachers ? dataStore.getPendingTeachers() : [])
-            .filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang).length;
-        const pendingOnlyCount = allPending.length;
-        pendingBadgeCount.textContent = pendingOnlyCount + pendingTeachersCount;
+    function buildUnifiedApprovalItems(activeLang) {
+        const teachers = dataStore.getAllTeachers ? dataStore.getAllTeachers() : [];
+        const resolveTeacherMeta = (rawItem) => {
+            const tid = String(rawItem.teacherId || rawItem.teacher_id || rawItem.authorId || '').trim();
+            const rawName = String(rawItem.teacherName || rawItem.teacher_name || rawItem.authorName || rawItem.author_name || '').trim();
+            const uname = String(rawItem.authorUsername || rawItem.username || '').trim().toLowerCase();
+            const matched = teachers.find(t =>
+                (tid && (String(t.id) === tid || String(t.cfUserId) === tid)) ||
+                (uname && t.username && String(t.username).toLowerCase() === uname) ||
+                (rawName && t.name && String(t.name).trim().toLowerCase() === rawName.toLowerCase())
+            );
+            const canonicalKey = matched
+                ? String(matched.id)
+                : (tid ? `id:${tid}` : (rawName ? `name:${rawName.toLowerCase()}` : 'unknown'));
+            const displayName = (matched && matched.name) || rawName || 'مامۆستا';
+            return { teacherKey: canonicalKey, teacherName: displayName };
+        };
 
-        if (items.length === 0) {
-            approvalsListContainer.innerHTML = `
-                <div style="text-align:center; padding: 50px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
-                    <i class="fas fa-check-double" style="font-size: 3rem; color: #28a745; margin-bottom: 15px;"></i>
-                    <h3>${apt('noPendingTitle')}</h3>
-                    <p>${apt('noPendingSub')}</p>
+        const vids = (dataStore.getAllVideos(false, null, true) || []).map(v => Object.assign({}, v, { type: 'video', cat: 'video' }));
+        const qzs = (dataStore.getAllQuizzes(false, null, true) || []).map(q => Object.assign({}, q, { type: 'quiz', cat: 'quiz' }));
+        const mlzs = (dataStore.getAllMalzamas(false, null, true) || []).map(m => Object.assign({}, m, { type: 'malzama', cat: 'malzama' }));
+        const fcs = (typeof dataStore.getAllFlashcards === 'function' ? (dataStore.getAllFlashcards(false, null, true) || []) : []).map(c => Object.assign({}, c, { type: 'flashcard', cat: 'flashcard' }));
+
+        const localSecs = (() => { try { return JSON.parse(localStorage.getItem('tp_custom_sections_v1') || '[]') || []; } catch (e) { return []; } })();
+        const localSecItemsMap = (() => { try { return JSON.parse(localStorage.getItem('tp_custom_section_items_v1') || '{}') || {}; } catch (e) { return {}; } })();
+        const localSums = (() => { try { return JSON.parse(localStorage.getItem('tp_subject_summaries_v1') || '[]') || []; } catch (e) { return []; } })();
+
+        const secMetaMap = new Map();
+        [...localSecs, ...extraCustomSectionsCache].forEach(s => { if (s && s.id) secMetaMap.set(String(s.id), s); });
+
+        const customList = [];
+        const seenCustom = new Set();
+        Object.keys(localSecItemsMap).forEach(sid => {
+            (localSecItemsMap[sid] || []).forEach(it => {
+                if (!it || !it.id) return;
+                const k = `${sid}::${it.id}`;
+                if (seenCustom.has(k)) return;
+                seenCustom.add(k);
+                const sec = secMetaMap.get(String(sid)) || {};
+                customList.push(Object.assign({}, it, {
+                    sectionId: String(sid),
+                    sectionTitle: sec.title || 'بەشێ دی',
+                    type: 'custom_item',
+                    cat: 'custom',
+                    status: it.status || 'approved'
+                }));
+            });
+        });
+        extraCustomItemsCache.forEach(it => {
+            if (!it || !it.id) return;
+            const sid = String(it.sectionId || '');
+            const k = `${sid}::${it.id}`;
+            if (seenCustom.has(k)) return;
+            seenCustom.add(k);
+            const sec = secMetaMap.get(sid) || {};
+            customList.push(Object.assign({}, it, {
+                sectionId: sid,
+                sectionTitle: sec.title || 'بەشێ دی',
+                type: 'custom_item',
+                cat: 'custom',
+                status: it.status || 'approved'
+            }));
+        });
+
+        const sumList = [];
+        const seenSums = new Set();
+        [...localSums, ...extraSummariesCache].forEach(s => {
+            if (!s || !s.id || seenSums.has(String(s.id))) return;
+            seenSums.add(String(s.id));
+            sumList.push(Object.assign({}, s, {
+                type: 'summary',
+                cat: 'custom',
+                status: s.status || 'approved'
+            }));
+        });
+
+        const baseAll = [...vids, ...qzs, ...mlzs, ...fcs, ...customList, ...sumList];
+        const existingIds = new Set(baseAll.map(x => `${x.type}:${x.id}`));
+        extraCfPendingCache.forEach(cfIt => {
+            const key = `${cfIt.type}:${cfIt.id}`;
+            if (!existingIds.has(key)) {
+                baseAll.push(Object.assign({}, cfIt, {
+                    cat: ['video', 'quiz', 'flashcard', 'malzama'].includes(cfIt.type) ? cfIt.type : 'malzama'
+                }));
+            }
+        });
+
+        return baseAll
+            .filter(it => {
+                const l = normLang(it.lang || it.dialect, 'ku_ba');
+                return !it.lang && !it.dialect ? true : (l === activeLang);
+            })
+            .map(it => {
+                const meta = resolveTeacherMeta(it);
+                return Object.assign({}, it, meta);
+            })
+            .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    }
+
+    function renderApprovalCardHtml(item, activeLang) {
+        const gradeName = (dataStore && typeof dataStore.getLocalizedGradeName === 'function')
+            ? dataStore.getLocalizedGradeName(item.grade, activeLang)
+            : ((gradesConfig.find(g => g.id === String(item.grade)) || {}).name || String(item.grade || ''));
+        const itemLang = normLang(item.lang || item.dialect, activeLang);
+        const langLabel = getLangBadgeText(itemLang);
+        let typeBadge = '';
+        let contentDetailHtml = '';
+
+        if (item.type === 'video') {
+            const vidId = dataStore.getYoutubeId(item.youtubeUrl || item.url);
+            typeBadge = '<span style="color:#ff0000; font-weight:bold;"><i class="fab fa-youtube"></i> وانەی ڤیدیۆیی</span>';
+            contentDetailHtml = `
+                <h3 style="margin:5px 0 8px; font-size:1.1rem;">${escapeApHtml(item.title)}</h3>
+                ${item.chapter ? `<div style="font-size:0.86rem; color:var(--secondary-text); margin-bottom:8px;"><strong>بەند:</strong> ${escapeApHtml(item.chapter)}</div>` : ''}
+                ${vidId ? `
+                    <div style="margin: 10px 0; max-width: 440px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000;">
+                        <div style="position:relative; width:100%; height:220px;">
+                            <iframe src="https://www.youtube.com/embed/${escapeApHtml(vidId)}" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                ` : ''}
+                ${sanitizeApUrl(item.youtubeUrl || item.url) ? `
+                    <div style="margin: 6px 0;">
+                        <a href="${escapeApHtml(sanitizeApUrl(item.youtubeUrl || item.url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-accent); font-size:0.84rem; text-decoration:none;">
+                            <i class="fas fa-external-link-alt"></i> ${escapeApHtml(item.youtubeUrl || item.url)}
+                        </a>
+                    </div>
+                ` : ''}
+            `;
+        } else if (item.type === 'quiz') {
+            typeBadge = '<span style="color:#007bff; font-weight:bold;"><i class="fas fa-question-circle"></i> پرسیارا هەلبژارتن</span>';
+            const optionsHtml = (item.options || []).map((opt, i) => `
+                <div style="padding: 6px 12px; border-radius: 6px; margin: 4px 0; font-size:0.88rem; background: ${i === Number(item.correctIndex) ? 'rgba(40,167,69,0.15); border: 1px solid #28a745; font-weight:bold;' : 'rgba(0,0,0,0.03);'}">
+                    ${i === Number(item.correctIndex) ? '<i class="fas fa-check" style="color:#28a745;"></i> ' : ''}
+                    ${escapeApHtml(opt)} ${i === Number(item.correctIndex) ? '<span style="color:#28a745; font-size:0.78rem;">(بەرسڤا دروست)</span>' : ''}
+                </div>
+            `).join('');
+            contentDetailHtml = `
+                ${item.chapter ? `<div style="font-size:0.84rem; color:#8a2be2; font-weight:bold; margin-bottom:5px;"><i class="fas fa-book"></i> ${escapeApHtml(item.chapter)}</div>` : ''}
+                <h3 style="margin: 0 0 10px; font-size: 1.08rem; line-height: 1.6;">${escapeApHtml(item.question)}</h3>
+                <div style="margin-bottom: 10px;">${optionsHtml}</div>
+                ${item.explanation ? `<div style="font-size:0.84rem; color:var(--secondary-text); background:rgba(0,123,255,0.05); padding:8px 12px; border-radius:6px;"><strong>تێبینی شیکار:</strong> ${escapeApHtml(item.explanation)}</div>` : ''}
+            `;
+        } else if (item.type === 'flashcard') {
+            typeBadge = '<span style="color:#0ea5e9; font-weight:bold;"><i class="fas fa-clone"></i> فلاش کارت</span>';
+            contentDetailHtml = `
+                <div style="font-size:0.84rem; color:#0ea5e9; font-weight:bold; margin-bottom:6px;">
+                    <i class="fas fa-bookmark"></i> ${escapeApHtml(item.chapter || 'فلاش کارت')}
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+                    <div style="padding:10px 12px; border-radius:10px; background:rgba(14,165,233,0.08); border:1px solid rgba(14,165,233,0.25);">
+                        <div style="font-size:0.74rem; color:#0ea5e9; font-weight:700; margin-bottom:4px;">ڕووێ پێشێ:</div>
+                        <div style="font-weight:700; line-height:1.5;">${escapeApHtml(item.front || '')}</div>
+                    </div>
+                    <div style="padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25);">
+                        <div style="font-size:0.74rem; color:#10b981; font-weight:700; margin-bottom:4px;">ڕووێ پشتێ:</div>
+                        <div style="line-height:1.5;">${escapeApHtml(item.back || '')}</div>
+                    </div>
+                </div>
+                ${item.hint ? `<div style="margin-top:8px; font-size:0.82rem; color:var(--secondary-text);"><strong>تێبینی:</strong> ${escapeApHtml(item.hint)}</div>` : ''}
+            `;
+        } else if (item.type === 'custom_item' || item.type === 'summary') {
+            const label = item.type === 'summary' ? 'کورتییا بابەتی' : (item.sectionTitle || 'بەشێ تایبەت');
+            typeBadge = `<span style="color:#7c3aed; font-weight:bold;"><i class="fas fa-layer-group"></i> ${escapeApHtml(label)}</span>`;
+            const bodyPreview = item.content || item.description || item.summary || item.front || item.question || '';
+            const safeLink = sanitizeApUrl(item.fileUrl || item.url || item.youtubeUrl || '');
+            contentDetailHtml = `
+                <h3 style="margin:5px 0 8px; font-size:1.08rem;">${escapeApHtml(item.title || label)}</h3>
+                ${item.chapter ? `<div style="font-size:0.84rem; color:#7c3aed; font-weight:700; margin-bottom:6px;">${escapeApHtml(item.chapter)}</div>` : ''}
+                ${bodyPreview ? `<p style="margin:0 0 8px; color:var(--primary-text); font-size:0.9rem; white-space:pre-line; line-height:1.6;">${escapeApHtml(String(bodyPreview).slice(0, 420))}</p>` : ''}
+                ${safeLink ? `<a href="${escapeApHtml(safeLink)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-accent); font-size:0.84rem; text-decoration:none;"><i class="fas fa-external-link-alt"></i> ڤەکرنا بەستەر / فایلی</a>` : ''}
+            `;
+        } else {
+            const fType = item.fileType || 'pdf';
+            let formatColor = '#28a745';
+            let formatIcon = 'fa-file-pdf';
+            let formatText = 'پەڕاوی PDF';
+            if (fType === 'pptx') {
+                formatColor = '#d83b01';
+                formatIcon = 'fa-file-powerpoint';
+                formatText = 'پاوەرپوینت PowerPoint';
+            } else if (fType === 'html') {
+                formatColor = '#0077b6';
+                formatIcon = 'fa-file-code';
+                formatText = 'پەڕەی ئینتەرئەکتیڤ HTML';
+            } else if (fType === 'image') {
+                formatColor = '#7b2cbf';
+                formatIcon = 'fa-file-image';
+                formatText = 'وێنە Image';
+            }
+            const safeFileUrl = sanitizeApUrl(item.fileUrl);
+            typeBadge = `<span style="color:${formatColor}; font-weight:bold;"><i class="fas ${formatIcon}"></i> ${formatText}</span>`;
+            contentDetailHtml = `
+                ${item.chapter ? `<div style="font-size:0.84rem; color:${formatColor}; font-weight:bold; margin-bottom:5px;"><i class="fas fa-bookmark"></i> ${escapeApHtml(item.chapter)}</div>` : ''}
+                <h3 style="margin: 5px 0 8px; font-size: 1.1rem;">${escapeApHtml(item.title)}</h3>
+                <p style="margin: 0 0 10px; color: var(--secondary-text); font-size: 0.9rem;">${escapeApHtml(item.description || '')}</p>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+                    ${!item.cfTable ? `
+                        <button type="button" class="btn-cancel admin-preview-doc-btn" data-id="${escapeApHtml(item.id)}" style="padding:6px 14px; font-size:0.84rem; color:var(--blue-accent); border-color:var(--blue-accent);">
+                            <i class="fas fa-eye"></i> پێشبینین (Preview)
+                        </button>
+                    ` : ''}
+                    ${item.fileSize ? `<span style="font-size:0.8rem; color:var(--secondary-text);"><i class="fas fa-hdd"></i> ${escapeApHtml(item.fileSize)}</span>` : ''}
+                    ${safeFileUrl && safeFileUrl !== '#' ? `
+                        <a href="${escapeApHtml(safeFileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-accent); font-size:0.84rem; text-decoration:none;"><i class="fas fa-download"></i> داگرتن</a>
+                    ` : ''}
                 </div>
             `;
+        }
+
+        const isApproved = item.status === 'approved';
+        const isLocalCore = ['video', 'quiz', 'flashcard', 'malzama'].includes(item.type) && !item.cfTable;
+        const canApprove = !isApproved && (isLocalCore || !!item.cfTable);
+
+        return `
+            <div class="approval-card ${isApproved ? 'approved-border' : ''}" id="card-${escapeApHtml(item.id)}">
+                <div class="approval-header">
+                    <div class="teacher-meta">
+                        <i class="fas fa-user-circle" style="font-size:1.45rem; color:var(--blue-accent);"></i>
+                        <div>
+                            <strong style="font-size:0.98rem;">${escapeApHtml(item.teacherName || 'مامۆستا')}</strong>
+                            ${gradeName ? `<span style="background:rgba(0,123,255,0.1); color:var(--blue-accent); font-size:0.74rem; padding:2px 8px; border-radius:6px; margin-inline-start:6px;">${escapeApHtml(gradeName)}</span>` : ''}
+                            <span style="background:rgba(138,43,226,0.1); color:#8a2be2; font-size:0.74rem; padding:2px 8px; border-radius:6px; margin-inline-start:4px;">${escapeApHtml(langLabel)}</span>
+                            ${item.subject ? `<span style="background:rgba(0,180,216,0.12); color:#0077b6; font-size:0.74rem; padding:2px 8px; border-radius:6px; margin-inline-start:4px; font-weight:bold;"><i class="fas fa-book"></i> ${escapeApHtml(item.subject)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        ${typeBadge}
+                        <span style="font-size:0.74rem; color:var(--secondary-text);">
+                            ${new Date(item.createdAt || Date.now()).toLocaleDateString(getLocaleForLang(activeLang))}
+                        </span>
+                    </div>
+                </div>
+                <div style="margin-bottom: 14px;">${contentDetailHtml}</div>
+                <div class="action-btn-group">
+                    ${canApprove ? `
+                        <button type="button" class="btn-approve-action" data-id="${escapeApHtml(item.id)}" data-type="${escapeApHtml(item.type)}" data-cf-table="${escapeApHtml(item.cfTable || '')}">
+                            <i class="fas fa-check-circle"></i> پەسەند بکە ✅
+                        </button>
+                    ` : `
+                        <span style="color:#16a34a; font-size:0.84rem; font-weight:bold; display:inline-flex; align-items:center; gap:4px;">
+                            <i class="fas fa-check-double"></i> پەسەندکری
+                        </span>
+                    `}
+                    ${isLocalCore ? `
+                        <button type="button" class="btn-cancel btn-edit-action" data-id="${escapeApHtml(item.id)}" data-type="${escapeApHtml(item.type)}" style="padding:8px 14px; font-size:0.84rem; color:#2563eb; border-color:rgba(37,99,235,0.4);">
+                            <i class="fas fa-edit"></i> تەعدیلکرن
+                        </button>
+                        <button type="button" class="btn-reject-action" data-id="${escapeApHtml(item.id)}" data-type="${escapeApHtml(item.type)}">
+                            <i class="fas fa-ban"></i> ڕەت بکە
+                        </button>
+                    ` : ''}
+                    <button type="button" class="btn-delete-action" data-id="${escapeApHtml(item.id)}" data-type="${escapeApHtml(item.type)}" data-section-id="${escapeApHtml(item.sectionId || '')}" data-cf-table="${escapeApHtml(item.cfTable || '')}">
+                        <i class="fas fa-trash-alt"></i> بسڕەوە
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderApprovals() {
+        renderPendingTeacherRequestsBox();
+        if (!extraApprovalsFetched) ensureExtraApprovalsDataLoaded();
+        if (!approvalsListContainer) return;
+
+        const activeLang = getActiveAppLang();
+        const allItems = buildUnifiedApprovalItems(activeLang);
+        const pendingAllItems = allItems.filter(it => it.status === 'pending');
+        if (pendingBadgeCount) {
+            pendingBadgeCount.textContent = pendingAllItems.length;
+        }
+
+        const visibleItems = currentApprovalFilter === 'pending' ? pendingAllItems : allItems;
+
+        // Group items by canonical teacher
+        const teacherGroupsMap = new Map();
+        visibleItems.forEach(item => {
+            if (!teacherGroupsMap.has(item.teacherKey)) {
+                teacherGroupsMap.set(item.teacherKey, {
+                    key: item.teacherKey,
+                    name: item.teacherName,
+                    items: []
+                });
+            }
+            teacherGroupsMap.get(item.teacherKey).items.push(item);
+        });
+
+        let teacherGroups = Array.from(teacherGroupsMap.values())
+            .sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name));
+
+        // LEVEL 1: CLEAN TEACHER FOLDERS (ONLY TEACHER NAME + NUMERIC COUNT)
+        if (!selectedApprovalTeacherKey) {
+            if (approvalTeacherSearchQuery) {
+                teacherGroups = teacherGroups.filter(g => g.name.toLowerCase().includes(approvalTeacherSearchQuery));
+            }
+            if (teacherGroups.length === 0) {
+                approvalsListContainer.innerHTML = `
+                    <div style="text-align:center; padding: 50px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                        <i class="fas fa-check-double" style="font-size: 3rem; color: #28a745; margin-bottom: 15px;"></i>
+                        <h3>${escapeApHtml(apt('noPendingTitle'))}</h3>
+                        <p>${escapeApHtml(apt('noPendingSub'))}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            approvalsListContainer.innerHTML = `
+                <div class="ap-teacher-folder-grid">
+                    ${teacherGroups.map(g => {
+                        const hasPending = g.items.some(it => it.status === 'pending');
+                        return `
+                            <button type="button" class="ap-teacher-folder-card ${hasPending ? 'has-pending' : ''}" data-teacher-key="${escapeApHtml(g.key)}">
+                                <span class="ap-teacher-folder-name">${escapeApHtml(g.name)}</span>
+                                <span class="ap-teacher-folder-count">${g.items.length}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            approvalsListContainer.querySelectorAll('.ap-teacher-folder-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    selectedApprovalTeacherKey = card.getAttribute('data-teacher-key') || '';
+                    selectedApprovalCategory = 'all';
+                    renderApprovals();
+                });
+            });
             return;
         }
 
-        approvalsListContainer.innerHTML = items.map(item => {
-            const gradeName = (dataStore && typeof dataStore.getLocalizedGradeName === 'function')
-                ? dataStore.getLocalizedGradeName(item.grade, activeLang)
-                : ((gradesConfig.find(g => g.id === String(item.grade)) || {}).name || String(item.grade));
-            const gradeObj = { name: gradeName };
-            const itemLang = normLang(item.lang || item.dialect, 'ku_ba');
-            const langLabel = getLangBadgeText(itemLang);
-            let typeBadge = '';
-            let contentDetailHtml = '';
-
-            if (item.type === 'video') {
-                const vidId = dataStore.getYoutubeId(item.youtubeUrl);
-                typeBadge = '<span style="color:#ff0000; font-weight:bold;"><i class="fab fa-youtube"></i> وانەی ڤیدیۆیی یوتیوب</span>';
-                contentDetailHtml = `
-                    <h3 style="margin:5px 0 8px; font-size:1.15rem;">${item.title}</h3>
-                    <div style="font-size:0.9rem; color:var(--secondary-text); margin-bottom:8px;">
-                        <strong>بەند:</strong> ${item.chapter || ''}
-                    </div>
-                    ${vidId ? `
-                        <div style="margin: 10px 0; max-width: 440px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #000; box-shadow:0 4px 15px rgba(0,0,0,0.15);">
-                            <div style="position:relative; width:100%; height:230px;">
-                                <iframe src="https://www.youtube.com/embed/${vidId}" style="width:100%; height:100%; border:none;" allowfullscreen></iframe>
-                            </div>
-                        </div>
-                    ` : ''}
-                    ${item.youtubeUrl ? `
-                        <div style="margin: 8px 0;">
-                            <a href="${item.youtubeUrl}" target="_blank" style="color:var(--blue-accent); font-size:0.85rem; text-decoration:none;">
-                                <i class="fas fa-external-link-alt"></i> بەستەری یوتیوب: ${item.youtubeUrl}
-                            </a>
-                        </div>
-                    ` : ''}
-                `;
-            } else if (item.type === 'quiz') {
-                typeBadge = '<span style="color:#007bff; font-weight:bold;"><i class="fas fa-question-circle"></i> پرسیاری هەڵبژاردن</span>';
-                const optionsHtml = (item.options || []).map((opt, i) => `
-                    <div style="padding: 6px 12px; border-radius: 6px; margin: 4px 0; font-size:0.9rem; background: ${i === item.correctIndex ? 'rgba(40,167,69,0.15); border: 1px solid #28a745; font-weight:bold;' : 'rgba(0,0,0,0.03);'}">
-                        ${i === item.correctIndex ? '<i class="fas fa-check" style="color:#28a745;"></i> ' : ''}
-                        ${opt} ${i === item.correctIndex ? '<span style="color:#28a745; font-size:0.8rem;">(وەڵامی دروست)</span>' : ''}
-                    </div>
-                `).join('');
-
-                contentDetailHtml = `
-                    <div style="font-size:0.85rem; color:#8a2be2; font-weight:bold; margin-bottom:5px;">
-                        <i class="fas fa-book"></i> ${item.chapter || ''}
-                    </div>
-                    <h3 style="margin: 0 0 10px; font-size: 1.15rem; line-height: 1.6;">${item.question}</h3>
-                    <div style="margin-bottom: 10px;">${optionsHtml}</div>
-                    ${item.explanation ? `<div style="font-size:0.85rem; color:var(--secondary-text); background:rgba(0,123,255,0.05); padding:8px 12px; border-radius:6px;"><strong>تێبینی شیکار:</strong> ${item.explanation}</div>` : ''}
-                `;
-            } else if (item.type === 'flashcard') {
-                typeBadge = '<span style="color:#0ea5e9; font-weight:bold;"><i class="fas fa-clone"></i> فلاش کارت</span>';
-                contentDetailHtml = `
-                    <div style="font-size:0.85rem; color:#0ea5e9; font-weight:bold; margin-bottom:6px;">
-                        <i class="fas fa-bookmark"></i> ${item.chapter || 'فلاش کارت'}
-                    </div>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
-                        <div style="padding:10px 12px; border-radius:10px; background:rgba(14,165,233,0.08); border:1px solid rgba(14,165,233,0.25);">
-                            <div style="font-size:0.75rem; color:#0ea5e9; font-weight:700; margin-bottom:4px;">ڕووێ پێشێ (پرسیار):</div>
-                            <div style="font-weight:700; line-height:1.5;">${item.front || ''}</div>
-                        </div>
-                        <div style="padding:10px 12px; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25);">
-                            <div style="font-size:0.75rem; color:#10b981; font-weight:700; margin-bottom:4px;">ڕووێ پشتێ (بەرسڤ):</div>
-                            <div style="line-height:1.5;">${item.back || ''}</div>
-                        </div>
-                    </div>
-                    ${item.hint ? `<div style="margin-top:8px; font-size:0.82rem; color:var(--secondary-text);"><strong>تێبینی:</strong> ${item.hint}</div>` : ''}
-                `;
-            } else {
-                // Multi-format malzama (PowerPoint, HTML, Image, PDF)
-                const fType = item.fileType || 'pdf';
-                let formatColor = '#28a745';
-                let formatIcon = 'fa-file-pdf';
-                let formatText = 'پەڕاوی PDF';
-
-                if (fType === 'pptx') {
-                    formatColor = '#d83b01';
-                    formatIcon = 'fa-file-powerpoint';
-                    formatText = 'پاوەرپوینت PowerPoint';
-                } else if (fType === 'html') {
-                    formatColor = '#0077b6';
-                    formatIcon = 'fa-file-code';
-                    formatText = 'پەڕەی ئینتەرئەکتیڤ HTML';
-                } else if (fType === 'image') {
-                    formatColor = '#7b2cbf';
-                    formatIcon = 'fa-file-image';
-                    formatText = 'وێنە Image';
-                }
-
-                typeBadge = `<span style="color:${formatColor}; font-weight:bold;"><i class="fas ${formatIcon}"></i> ${formatText}</span>`;
-                contentDetailHtml = `
-                    <div style="font-size:0.85rem; color:${formatColor}; font-weight:bold; margin-bottom:5px;">
-                        <i class="fas fa-bookmark"></i> ${item.chapter || ''}
-                    </div>
-                    <h3 style="margin: 5px 0 8px; font-size: 1.15rem;">${item.title}</h3>
-                    <p style="margin: 0 0 10px; color: var(--secondary-text); font-size: 0.9rem;">${item.description || ''}</p>
-                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:8px;">
-                        <button class="btn-cancel admin-preview-doc-btn" data-id="${item.id}" style="padding:6px 14px; font-size:0.85rem; color:var(--blue-accent); border-color:var(--blue-accent);">
-                            <i class="fas fa-eye"></i> پێشبینینی ڕاستەوخۆ (Preview)
-                        </button>
-                        <span style="font-size:0.8rem; color:var(--secondary-text);"><i class="fas fa-hdd"></i> ${item.fileSize || '1.5 MB'}</span>
-                        ${item.fileUrl && item.fileUrl !== '#' ? `
-                            <a href="${item.fileUrl}" target="_blank" style="color:var(--blue-accent); font-size:0.85rem; text-decoration:none;"><i class="fas fa-download"></i> بەستەری داگرتن</a>
-                        ` : ''}
-                    </div>
-                `;
-            }
-
-            const isApproved = item.status === 'approved';
-            const cardBorderClass = isApproved ? 'approved-border' : '';
-
-            return `
-                <div class="approval-card ${cardBorderClass}" id="card-${item.id}">
-                    <div class="approval-header">
-                        <div class="teacher-meta">
-                            <i class="fas fa-user-circle" style="font-size:1.6rem; color:var(--blue-accent);"></i>
-                            <div>
-                                <strong style="font-size:1rem;">${item.teacherName || 'مامۆستا'}</strong>
-                                <span style="background:rgba(0,123,255,0.1); color:var(--blue-accent); font-size:0.75rem; padding: 2px 8px; border-radius:6px; margin-right:8px;">
-                                    ${gradeObj.name}
-                                </span>
-                                <span style="background:rgba(138,43,226,0.1); color:#8a2be2; font-size:0.75rem; padding: 2px 8px; border-radius:6px; margin-right:4px;">
-                                    ${langLabel}
-                                </span>
-                                ${item.subject ? `
-                                <span style="background:rgba(0,180,216,0.12); color:#0077b6; font-size:0.75rem; padding: 2px 8px; border-radius:6px; margin-right:4px; font-weight:bold;">
-                                    <i class="fas fa-book"></i> ${item.subject}
-                                </span>
-                                ` : ''}
-                            </div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap: 8px;">
-                            ${typeBadge}
-                            <span style="font-size:0.75rem; color:var(--secondary-text);">
-                                ${new Date(item.createdAt || Date.now()).toLocaleDateString(getLocaleForLang(activeLang))}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div style="margin-bottom: 18px;">
-                        ${contentDetailHtml}
-                    </div>
-
-                    <div class="action-btn-group">
-                        ${!isApproved ? `
-                            <button type="button" class="btn-approve-action" data-id="${item.id}" data-type="${item.type}">
-                                <i class="fas fa-check-circle"></i> پەسەند بکە (Approve & Publish)
-                            </button>
-                        ` : `
-                            <span style="color:#28a745; font-size:0.85rem; font-weight:bold; display:inline-flex; align-items:center; gap:4px;">
-                                <i class="fas fa-check-double"></i> پەسەندکراوە و بەردەستە لە پۆلدا
-                            </span>
-                        `}
-                        <button type="button" class="btn-cancel btn-edit-action" data-id="${item.id}" data-type="${item.type}" style="padding:8px 14px; font-size:0.86rem; color:#2563eb; border-color:rgba(37,99,235,0.4);">
-                            <i class="fas fa-edit"></i> تەعدیلکرن (Edit)
-                        </button>
-                        <button type="button" class="btn-reject-action" data-id="${item.id}" data-type="${item.type}">
-                            <i class="fas fa-ban"></i> ڕەت بکە (Reject)
-                        </button>
-                        <button type="button" class="btn-delete-action" data-id="${item.id}" data-type="${item.type}">
-                            <i class="fas fa-trash-alt"></i> بسڕەوە (Delete)
-                        </button>
-                    </div>
+        // LEVEL 2: DRILL-DOWN INTO SELECTED TEACHER BY CATEGORY
+        const selectedGroup = teacherGroupsMap.get(selectedApprovalTeacherKey);
+        if (!selectedGroup) {
+            approvalsListContainer.innerHTML = `
+                <div class="ap-drill-header">
+                    <button type="button" id="ap-drill-back-btn" class="btn-cancel" style="padding:8px 14px;">
+                        <i class="fas fa-arrow-${activeLang === 'en' ? 'left' : 'right'}"></i> ${escapeApHtml(apt('backToTeachers'))}
+                    </button>
+                </div>
+                <div style="text-align:center; padding:45px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    <i class="fas fa-check-double" style="font-size:2.8rem; color:#28a745; margin-bottom:12px;"></i>
+                    <h3>${escapeApHtml(apt('noPendingTitle'))}</h3>
                 </div>
             `;
-        }).join('');
+            const backBtnEmpty = document.getElementById('ap-drill-back-btn');
+            if (backBtnEmpty) {
+                backBtnEmpty.addEventListener('click', () => {
+                    selectedApprovalTeacherKey = '';
+                    renderApprovals();
+                });
+            }
+            return;
+        }
 
-        // Action Handlers
-        document.querySelectorAll('.btn-edit-action').forEach(btn => {
+        const tItems = selectedGroup.items;
+        const catCounts = {
+            all: tItems.length,
+            video: tItems.filter(i => i.cat === 'video').length,
+            quiz: tItems.filter(i => i.cat === 'quiz').length,
+            flashcard: tItems.filter(i => i.cat === 'flashcard').length,
+            malzama: tItems.filter(i => i.cat === 'malzama').length,
+            custom: tItems.filter(i => i.cat === 'custom').length
+        };
+        const tPendingItems = tItems.filter(i => i.status === 'pending');
+
+        const categories = [
+            { id: 'all', icon: 'fa-th-large', label: apt('catAll'), count: catCounts.all },
+            { id: 'video', icon: 'fa-video', label: apt('catVideos'), count: catCounts.video },
+            { id: 'quiz', icon: 'fa-question-circle', label: apt('catQuizzes'), count: catCounts.quiz },
+            { id: 'flashcard', icon: 'fa-clone', label: apt('catFlashcards'), count: catCounts.flashcard },
+            { id: 'malzama', icon: 'fa-file-alt', label: apt('catMalzamas'), count: catCounts.malzama },
+            { id: 'custom', icon: 'fa-layer-group', label: apt('catCustom'), count: catCounts.custom }
+        ];
+
+        const filteredCatItems = selectedApprovalCategory === 'all'
+            ? tItems
+            : tItems.filter(i => i.cat === selectedApprovalCategory);
+
+        approvalsListContainer.innerHTML = `
+            <div class="ap-drill-header">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" id="ap-drill-back-btn" class="btn-cancel" style="padding:7px 13px; font-size:0.84rem;">
+                        <i class="fas fa-arrow-${activeLang === 'en' ? 'left' : 'right'}"></i> ${escapeApHtml(apt('backToTeachers'))}
+                    </button>
+                    <strong style="font-size:1.12rem;">${escapeApHtml(selectedGroup.name)}</strong>
+                    <span class="ap-teacher-folder-count" style="height:30px; min-width:30px; font-size:0.86rem;">${tItems.length}</span>
+                </div>
+                ${tPendingItems.length > 0 ? `
+                    <button type="button" id="ap-drill-approve-all-btn" class="btn-approve-action">
+                        <i class="fas fa-check-double"></i> ${escapeApHtml(apt('approveAllBtn'))} (${tPendingItems.length})
+                    </button>
+                ` : ''}
+            </div>
+
+            <div class="ap-cat-tabs-bar">
+                ${categories.map(c => `
+                    <button type="button" class="ap-cat-tab ${selectedApprovalCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+                        <i class="fas ${c.icon}"></i>
+                        <span>${escapeApHtml(c.label)}</span>
+                        <span class="ap-cat-num">${c.count}</span>
+                    </button>
+                `).join('')}
+            </div>
+
+            ${filteredCatItems.length === 0 ? `
+                <div style="text-align:center; padding:36px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    چ بابەت د ڤی بەشی دا نینن.
+                </div>
+            ` : filteredCatItems.map(item => renderApprovalCardHtml(item, activeLang)).join('')}
+        `;
+
+        const backBtn = document.getElementById('ap-drill-back-btn');
+        if (backBtn) {
+            backBtn.addEventListener('click', () => {
+                selectedApprovalTeacherKey = '';
+                selectedApprovalCategory = 'all';
+                renderApprovals();
+            });
+        }
+
+        const approveAllBtn = document.getElementById('ap-drill-approve-all-btn');
+        if (approveAllBtn) {
+            approveAllBtn.addEventListener('click', async () => {
+                const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+                for (const it of tPendingItems) {
+                    if (it.cfTable && token) {
+                        await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ table: it.cfTable, id: Number(it.id) || it.id, action: 'approve' })
+                        }).catch(() => {});
+                        extraCfPendingCache = extraCfPendingCache.filter(x => !(String(x.id) === String(it.id) && x.cfTable === it.cfTable));
+                    } else if (['video', 'quiz', 'flashcard', 'malzama'].includes(it.type)) {
+                        dataStore.approveItem(it.id, it.type);
+                    }
+                }
+                if (window.CloudflareLessons && typeof window.CloudflareLessons.showToast === 'function') {
+                    window.CloudflareLessons.showToast('هەمی بابەتێن مامۆستای هاتنە پەسەندکرن ✅', 'success');
+                }
+                renderApprovals();
+            });
+        }
+
+        approvalsListContainer.querySelectorAll('.ap-cat-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                selectedApprovalCategory = tab.getAttribute('data-cat') || 'all';
+                renderApprovals();
+            });
+        });
+
+        approvalsListContainer.querySelectorAll('.btn-edit-action').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
                 const type = btn.getAttribute('data-type');
-                const targetItem = items.find(i => String(i.id) === String(id) && i.type === type);
+                const targetItem = filteredCatItems.find(i => String(i.id) === String(id) && i.type === type);
                 if (targetItem && window.CloudflareLessons && typeof window.CloudflareLessons.openUniversalEditModal === 'function') {
                     window.CloudflareLessons.openUniversalEditModal({
                         item: targetItem,
@@ -976,46 +1776,99 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        document.querySelectorAll('.btn-approve-action').forEach(btn => {
-            btn.addEventListener('click', () => {
+        approvalsListContainer.querySelectorAll('.btn-approve-action').forEach(btn => {
+            btn.addEventListener('click', async () => {
                 const id = btn.getAttribute('data-id');
                 const type = btn.getAttribute('data-type');
-                dataStore.approveItem(id, type);
+                const cfTable = btn.getAttribute('data-cf-table');
+                if (cfTable) {
+                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+                    if (token) {
+                        await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ table: cfTable, id: Number(id) || id, action: 'approve' })
+                        }).catch(() => {});
+                        extraCfPendingCache = extraCfPendingCache.filter(x => !(String(x.id) === String(id) && x.cfTable === cfTable));
+                    }
+                } else {
+                    dataStore.approveItem(id, type);
+                }
                 if (window.CloudflareLessons && typeof window.CloudflareLessons.showToast === 'function') {
-                    window.CloudflareLessons.showToast('سەرکەفتی بوو! بابەت پەسەندکرا و ئێکسەر چووە جهێ گشتی بۆ هەموو قوتابیان. ✅', 'success');
+                    window.CloudflareLessons.showToast('سەرکەفتی بوو! بابەت پەسەندکرا ✅', 'success');
                 }
                 renderApprovals();
             });
         });
 
-        document.querySelectorAll('.btn-reject-action').forEach(btn => {
+        approvalsListContainer.querySelectorAll('.btn-reject-action').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
                 const type = btn.getAttribute('data-type');
-                openApConfirm('ئایا دڵنیایت لە ڕەتکردنەوەی ئەم داخوازییە؟ لە بەشی گشتی پیشان نادرێت.', () => {
+                openApConfirm('ئایا دڵنیایت لە ڕەتکردنەوەی ئەم داخوازییە؟', () => {
                     dataStore.rejectItem(id, type);
                     renderApprovals();
                 });
             });
         });
 
-        document.querySelectorAll('.btn-delete-action').forEach(btn => {
+        approvalsListContainer.querySelectorAll('.btn-delete-action').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
                 const type = btn.getAttribute('data-type');
-                openApConfirm('ئایا دڵنیایت لە سڕینەوەی ئەم بابەتە لە سیستەم؟', () => {
-                    dataStore.deleteItem(id, type, null, true);
+                const secId = btn.getAttribute('data-section-id');
+                const cfTable = btn.getAttribute('data-cf-table');
+                openApConfirm('ئایا دڵنیایت لە سڕینەوەی ئەم بابەتە؟', async () => {
+                    if (cfTable) {
+                        const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+                        if (token) {
+                            await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                                body: JSON.stringify({ table: cfTable, id: Number(id) || id, action: 'delete' })
+                            }).catch(() => {});
+                            extraCfPendingCache = extraCfPendingCache.filter(x => !(String(x.id) === String(id) && x.cfTable === cfTable));
+                        }
+                    } else if (type === 'custom_item') {
+                        try {
+                            const map = JSON.parse(localStorage.getItem('tp_custom_section_items_v1') || '{}') || {};
+                            if (secId && Array.isArray(map[secId])) {
+                                map[secId] = map[secId].filter(it => String(it.id) !== String(id));
+                                localStorage.setItem('tp_custom_section_items_v1', JSON.stringify(map));
+                            }
+                            extraCustomItemsCache = extraCustomItemsCache.filter(it => String(it.id) !== String(id));
+                            if (secId) {
+                                await fetch(`/api/custom-sections/${encodeURIComponent(secId)}/items/${encodeURIComponent(id)}?isAdmin=true`, {
+                                    method: 'DELETE',
+                                    headers: getAuthHeaders(false)
+                                }).catch(() => {});
+                            }
+                            if (window.CloudflareDB) {
+                                await window.CloudflareDB.collection('custom_section_items').doc(String(id)).delete().catch(() => {});
+                            }
+                        } catch (e) {}
+                    } else if (type === 'summary') {
+                        try {
+                            const sums = (JSON.parse(localStorage.getItem('tp_subject_summaries_v1') || '[]') || []).filter(s => String(s.id) !== String(id));
+                            localStorage.setItem('tp_subject_summaries_v1', JSON.stringify(sums));
+                            extraSummariesCache = extraSummariesCache.filter(s => String(s.id) !== String(id));
+                            if (window.CloudflareDB) {
+                                await window.CloudflareDB.collection('subject_summaries').doc(String(id)).delete().catch(() => {});
+                            }
+                        } catch (e) {}
+                    } else {
+                        dataStore.deleteItem(id, type, null, true);
+                    }
                     renderApprovals();
                 });
             });
         });
 
-        // Admin Document Preview
-        document.querySelectorAll('.admin-preview-doc-btn').forEach(btn => {
+        approvalsListContainer.querySelectorAll('.admin-preview-doc-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
                 const mlzList = dataStore.getAllMalzamas(false, null, true);
-                const item = mlzList.find(m => m.id === id);
+                const item = mlzList.find(m => String(m.id) === String(id));
                 if (item) {
                     openAdminDocViewer(item);
                 }
@@ -1129,14 +1982,124 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 2. TEACHERS MANAGEMENT VIEW
+    // 2. TEACHERS MANAGEMENT VIEW (APPROVALS + FULL PROFILE EDITOR)
     // ==========================================
     const teachersMgmtList = document.getElementById('teachers-mgmt-list');
     const addNewTeacherBtn = document.getElementById('add-new-teacher-btn');
+    const teacherFilterBtns = document.querySelectorAll('.ap-teacher-filter-btn');
+    const teachersSearchInput = document.getElementById('ap-teachers-search');
+    const teachersBulkBar = document.getElementById('ap-teachers-bulk-bar');
+    const teachersSelectAllCb = document.getElementById('ap-teachers-select-all');
+    const teachersSelectedCountEl = document.getElementById('ap-teachers-selected-count');
+    const teachersBulkDelNumEl = document.getElementById('ap-teachers-bulk-del-num');
+    const teachersBulkDeleteBtn = document.getElementById('ap-teachers-bulk-delete-btn');
     const permModal = document.getElementById('ap-teacher-perm-modal');
     const permForm = document.getElementById('ap-teacher-perm-form');
     const permCloseBtn = document.getElementById('ap-perm-close-btn');
     const permCancelBtn = document.getElementById('ap-perm-cancel-btn');
+
+    let currentTeacherFilter = 'all';
+    let teacherSearchQuery = '';
+    const selectedTeacherIds = new Set();
+    let lastRenderedTeacherIds = [];
+    let permUnivPicker = null;
+    let permInstPicker = null;
+
+    function updateTeachersBulkBar() {
+        const deletableCount = lastRenderedTeacherIds.length;
+        if (teachersBulkBar) {
+            teachersBulkBar.style.display = deletableCount > 0 ? 'flex' : 'none';
+        }
+        const selectedCount = lastRenderedTeacherIds.filter(id => selectedTeacherIds.has(id)).length;
+        if (teachersSelectedCountEl) teachersSelectedCountEl.textContent = `${selectedCount} دیارکری`;
+        if (teachersBulkDelNumEl) teachersBulkDelNumEl.textContent = String(selectedCount);
+        if (teachersBulkDeleteBtn) teachersBulkDeleteBtn.disabled = selectedCount === 0;
+        if (teachersSelectAllCb) {
+            teachersSelectAllCb.checked = deletableCount > 0 && selectedCount === deletableCount;
+            teachersSelectAllCb.indeterminate = selectedCount > 0 && selectedCount < deletableCount;
+        }
+    }
+
+    if (teachersSelectAllCb) {
+        teachersSelectAllCb.addEventListener('change', () => {
+            const checked = Boolean(teachersSelectAllCb.checked);
+            if (checked) {
+                lastRenderedTeacherIds.forEach(id => selectedTeacherIds.add(id));
+            } else {
+                lastRenderedTeacherIds.forEach(id => selectedTeacherIds.delete(id));
+            }
+            if (teachersMgmtList) {
+                teachersMgmtList.querySelectorAll('.ap-teacher-select-cb').forEach(cb => {
+                    cb.checked = checked;
+                    const card = cb.closest('.teacher-item-card');
+                    if (card) card.classList.toggle('ap-card-selected', checked);
+                });
+            }
+            updateTeachersBulkBar();
+        });
+    }
+
+    if (teachersBulkDeleteBtn) {
+        teachersBulkDeleteBtn.addEventListener('click', () => {
+            const idsToDelete = lastRenderedTeacherIds.filter(id => selectedTeacherIds.has(id) && id !== 't_hussein');
+            if (idsToDelete.length === 0) return;
+            openApConfirm(`ئایا پشتڕاستی کو دەتەوێت (${idsToDelete.length}) مامۆستایێن دیارکری هەمیا پێکڤە ژێ ببەی؟`, async () => {
+                teachersBulkDeleteBtn.disabled = true;
+                try {
+                    const idSet = new Set(idsToDelete.map(String));
+                    const targets = idsToDelete.map(id => dataStore.getTeacherById(id)).filter(Boolean);
+                    const remaining = dataStore.getAllTeachers().filter(t => !idSet.has(String(t.id)));
+                    localStorage.setItem(dataStore.STORAGE_KEY_TEACHERS, JSON.stringify(remaining));
+
+                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+                    await Promise.all(idsToDelete.map(async (id) => {
+                        if (window.CloudflareDB) {
+                            await window.CloudflareDB.collection('teachers').doc(String(id)).delete().catch(() => {});
+                        }
+                    }));
+                    await Promise.all(targets.map(async (t) => {
+                        if (!t.cfUserId) return;
+                        if (token) {
+                            await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                                body: JSON.stringify({ table: 'users', id: Number(t.cfUserId), action: 'delete' })
+                            }).catch(() => {});
+                        }
+                        if (window.CloudflareDB) {
+                            await window.CloudflareDB.collection('users').doc(String(t.cfUserId)).delete().catch(() => {});
+                        }
+                    }));
+
+                    selectedTeacherIds.clear();
+                    if (typeof window.apReloadCfUsers === 'function') await window.apReloadCfUsers();
+                    if (typeof window.showAppToast === 'function') {
+                        window.showAppToast(`(${idsToDelete.length}) مامۆستا ب سەرکەفتی هاتنە ژێبرن.`, 'success');
+                    }
+                    renderApprovals();
+                    renderTeachersManagement();
+                } finally {
+                    updateTeachersBulkBar();
+                }
+            });
+        });
+    }
+
+    teacherFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            teacherFilterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentTeacherFilter = btn.getAttribute('data-filter') || 'all';
+            renderTeachersManagement();
+        });
+    });
+
+    if (teachersSearchInput) {
+        teachersSearchInput.addEventListener('input', () => {
+            teacherSearchQuery = teachersSearchInput.value.trim().toLowerCase();
+            renderTeachersManagement();
+        });
+    }
 
     function closeTeacherPermModal() {
         if (permModal) permModal.style.display = 'none';
@@ -1144,24 +2107,104 @@ document.addEventListener('DOMContentLoaded', () => {
     if (permCloseBtn) permCloseBtn.addEventListener('click', closeTeacherPermModal);
     if (permCancelBtn) permCancelBtn.addEventListener('click', closeTeacherPermModal);
 
-    let permUnivPicker = null;
-    let permInstPicker = null;
+    // Wire Teacher Avatar upload + URL + presets inside modal
+    const permAvatarPreview = document.getElementById('ap-perm-avatar-preview');
+    const permAvatarFile = document.getElementById('ap-perm-avatar-file');
+    const permAvatarUrl = document.getElementById('ap-perm-avatar-url');
+    const permAvatarPresetsToggle = document.getElementById('ap-perm-avatar-presets-toggle');
+    const permAvatarPresetsBox = document.getElementById('ap-perm-avatar-presets');
+
+    if (permAvatarFile) {
+        permAvatarFile.addEventListener('change', async () => {
+            const f = permAvatarFile.files && permAvatarFile.files[0];
+            if (!f) return;
+            try {
+                const compressed = await compressAvatarFile(f, 240, 85000);
+                if (permAvatarUrl) permAvatarUrl.value = compressed;
+                if (permAvatarPreview) permAvatarPreview.src = compressed;
+            } catch (e) {
+                if (typeof window.showAppToast === 'function') window.showAppToast('نەشیا وێنەی بخوینیت', 'error');
+            } finally {
+                permAvatarFile.value = '';
+            }
+        });
+    }
+
+    if (permAvatarUrl) {
+        permAvatarUrl.addEventListener('input', () => {
+            const safe = sanitizeApUrl(permAvatarUrl.value) || DEFAULT_AVATAR_PLACEHOLDER;
+            if (permAvatarPreview) permAvatarPreview.src = safe;
+        });
+    }
+
+    if (permAvatarPresetsToggle && permAvatarPresetsBox) {
+        permAvatarPresetsToggle.addEventListener('click', () => {
+            const open = permAvatarPresetsBox.style.display === 'block';
+            permAvatarPresetsBox.style.display = open ? 'none' : 'block';
+            if (!open && window.AvatarPresets && typeof window.AvatarPresets.renderAvatarPicker === 'function') {
+                window.AvatarPresets.renderAvatarPicker(permAvatarPresetsBox, {
+                    role: 'teacher',
+                    compact: true,
+                    showHeader: false,
+                    selectedUrl: (permAvatarUrl && permAvatarUrl.value) || '',
+                    onSelect: (url) => {
+                        if (permAvatarUrl) permAvatarUrl.value = url;
+                        if (permAvatarPreview) permAvatarPreview.src = url;
+                    }
+                });
+            }
+        });
+    }
 
     function openTeacherPermModal(teacher) {
         if (!permModal) return;
         const isEdit = !!(teacher && teacher.id);
-        document.getElementById('ap-perm-modal-title').innerHTML = isEdit
-            ? '<i class="fas fa-user-edit"></i> دەستکاریا پۆل و بەشێن ڕێپێدای بۆ مامۆستای'
-            : '<i class="fas fa-user-plus"></i> زیادکرنا مامۆستایێ نوو و دیارکرنا دەسەڵاتان';
+        const modalTitleEl = document.getElementById('ap-perm-modal-title');
+        if (modalTitleEl) {
+            modalTitleEl.innerHTML = isEdit
+                ? '<i class="fas fa-user-edit"></i> تەعدیلکرنا پرۆفایل و دەسەڵاتێن مامۆستای'
+                : '<i class="fas fa-user-plus"></i> زیادکرنا مامۆستایێ نوو و دیارکرنا دەسەڵاتان';
+        }
         document.getElementById('ap-perm-teacher-id').value = isEdit ? teacher.id : '';
         document.getElementById('ap-perm-name').value = isEdit ? (teacher.name || '') : '';
         document.getElementById('ap-perm-subject').value = isEdit ? (teacher.subject || 'کیمیا') : 'کیمیا';
+
+        const pubLink = document.getElementById('ap-perm-public-link');
+        if (pubLink) {
+            if (isEdit) {
+                pubLink.href = `teacher-profile.html?teacher=${encodeURIComponent(teacher.id)}`;
+                pubLink.style.display = 'inline-flex';
+            } else {
+                pubLink.style.display = 'none';
+            }
+        }
+
+        const curAvatar = (isEdit && sanitizeApUrl(teacher.avatar)) || DEFAULT_AVATAR_PLACEHOLDER;
+        if (permAvatarPreview) permAvatarPreview.src = curAvatar;
+        if (permAvatarUrl) permAvatarUrl.value = (isEdit && teacher.avatar) ? teacher.avatar : '';
+        if (permAvatarPresetsBox) permAvatarPresetsBox.style.display = 'none';
+
+        const statusSel = document.getElementById('ap-perm-status');
+        if (statusSel) statusSel.value = (isEdit && teacher.status) ? teacher.status : 'approved';
+        const phoneInp = document.getElementById('ap-perm-phone');
+        if (phoneInp) phoneInp.value = isEdit ? (teacher.phone || '') : '';
+        const emailInp = document.getElementById('ap-perm-email');
+        if (emailInp) emailInp.value = isEdit ? (teacher.email || '') : '';
+        const bioInp = document.getElementById('ap-perm-bio');
+        if (bioInp) bioInp.value = isEdit ? (teacher.bio || '') : '';
+
+        const social = (isEdit && teacher.socialLinks && typeof teacher.socialLinks === 'object') ? teacher.socialLinks : {};
+        SOCIAL_KEYS.forEach(k => {
+            const el = document.getElementById(`ap-perm-soc-${k}`);
+            if (el) el.value = social[k] || '';
+        });
+
         const permLangSel = document.getElementById('ap-perm-lang');
         if (permLangSel) {
             if (typeof window.renderLanguageSelectOptions === 'function') {
                 permLangSel.innerHTML = window.renderLanguageSelectOptions(isEdit ? normLang(teacher.lang || teacher.dialect, '') : '', true);
             }
-            permLangSel.value = isEdit ? normLang(teacher.lang || teacher.dialect, '') : '';
+            permLangSel.value = isEdit ? normLang(teacher.lang || teacher.dialect, '') : getActiveAppLang();
         }
 
         const activeLang = getActiveAppLang();
@@ -1190,8 +2233,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     : g.name;
                 return `
                 <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; padding:4px 7px; border-radius:7px; border:1px solid var(--border-color); cursor:pointer;">
-                    <input type="checkbox" class="ap-perm-grade-cb" value="${g.id}" ${selGrades.includes(String(g.id)) || selGrades.includes('all') ? 'checked' : ''}>
-                    <span>${gLabel}</span>
+                    <input type="checkbox" class="ap-perm-grade-cb" value="${escapeApHtml(g.id)}" ${selGrades.includes(String(g.id)) || selGrades.includes('all') ? 'checked' : ''}>
+                    <span>${escapeApHtml(gLabel)}</span>
                 </label>
             `;
             }).join('');
@@ -1225,8 +2268,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (permForm) {
-        permForm.addEventListener('submit', (e) => {
+        permForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const submitBtn = document.getElementById('ap-perm-submit-btn');
             const tid = document.getElementById('ap-perm-teacher-id').value.trim();
             const name = document.getElementById('ap-perm-name').value.trim();
             const subject = document.getElementById('ap-perm-subject').value.trim() || 'کیمیا';
@@ -1237,6 +2281,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (langEl) langEl.focus();
                 return;
             }
+            const statusSel = document.getElementById('ap-perm-status');
+            const status = (statusSel && statusSel.value) || 'approved';
+            const phone = (document.getElementById('ap-perm-phone')?.value || '').trim();
+            const email = (document.getElementById('ap-perm-email')?.value || '').trim();
+            const bio = (document.getElementById('ap-perm-bio')?.value || '').trim();
+            const avatarInput = sanitizeApUrl(document.getElementById('ap-perm-avatar-url')?.value || '');
+            const rawSocial = {};
+            SOCIAL_KEYS.forEach(k => {
+                const v = (document.getElementById(`ap-perm-soc-${k}`)?.value || '').trim();
+                if (v) rawSocial[k] = v;
+            });
+            const socialLinks = (typeof dataStore.normalizeSocialLinks === 'function')
+                ? dataStore.normalizeSocialLinks(rawSocial)
+                : rawSocial;
+
             const canAddSubCb = document.getElementById('ap-perm-can-add-subjects');
             const canAddDeptSubjects = canAddSubCb ? Boolean(canAddSubCb.checked) : true;
 
@@ -1256,103 +2315,194 @@ document.addEventListener('DOMContentLoaded', () => {
             const sectorsCount = [hasSchool, hasUniv, hasInst].filter(Boolean).length;
             const institutionType = sectorsCount > 1 ? 'all' : (hasUniv ? 'university' : (hasInst ? 'institute' : 'school'));
 
-            if (tid) {
-                const existing = dataStore.getTeacherById(tid);
-                const updated = dataStore.updateTeacherPermissions(tid, {
-                    institutionType,
-                    grades: finalGrades,
-                    departments: depts,
-                    stages,
-                    subject,
-                    canAddDeptSubjects,
-                    status: 'approved'
-                });
-                if (updated && existing && existing.name !== name) {
-                    dataStore.saveTeacher({ ...updated, name, lang });
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                let savedTeacher = null;
+                if (tid) {
+                    const existing = dataStore.getTeacherById(tid) || {};
+                    savedTeacher = dataStore.saveTeacher({
+                        ...existing,
+                        id: tid,
+                        name,
+                        subject,
+                        lang,
+                        status,
+                        phone,
+                        email,
+                        bio,
+                        avatar: avatarInput || existing.avatar || DEFAULT_AVATAR_PLACEHOLDER,
+                        socialLinks,
+                        institutionType,
+                        grades: finalGrades,
+                        departments: depts,
+                        stages,
+                        canAddDeptSubjects
+                    });
+                } else {
+                    savedTeacher = dataStore.saveTeacher({
+                        name,
+                        subject,
+                        lang,
+                        status,
+                        phone,
+                        email,
+                        bio,
+                        avatar: avatarInput || DEFAULT_AVATAR_PLACEHOLDER,
+                        socialLinks,
+                        institutionType,
+                        grades: finalGrades,
+                        departments: depts,
+                        stages,
+                        canAddDeptSubjects,
+                        viewsCount: 20
+                    });
                 }
-                syncTeacherWithCloudflare(updated || existing, 'approve');
-            } else {
-                dataStore.saveTeacher({
-                    name,
-                    subject,
-                    lang,
-                    institutionType,
-                    grades: finalGrades,
-                    departments: depts,
-                    stages,
-                    canAddDeptSubjects,
-                    status: 'approved',
-                    viewsCount: 20
-                });
+
+                if (savedTeacher && savedTeacher.cfUserId) {
+                    const cfMatch = cfUsersCache.find(u => String(u.id) === String(savedTeacher.cfUserId)) || {};
+                    const prevSettings = (cfMatch.settings && typeof cfMatch.settings === 'object') ? cfMatch.settings : {};
+                    await updateCfAccountViaAdmin({
+                        id: savedTeacher.cfUserId,
+                        name,
+                        username: savedTeacher.username || cfMatch.username || '',
+                        role: 'teacher',
+                        status,
+                        subject,
+                        lang,
+                        dialect: lang,
+                        settings: Object.assign({}, prevSettings, {
+                            avatar: savedTeacher.avatar || '',
+                            bio,
+                            phone,
+                            email,
+                            socialLinks,
+                            institutionType,
+                            grades: finalGrades,
+                            departments: depts,
+                            stages,
+                            canAddDeptSubjects
+                        })
+                    }).catch(() => {});
+                    loadCfUsers(true);
+                }
+
+                if (typeof window.showAppToast === 'function') {
+                    window.showAppToast('پرۆفایلێ مامۆستای ب سەرکەفتی هاتە پاشەکەوتکرن ✅', 'success');
+                }
+                closeTeacherPermModal();
+                renderApprovals();
+                renderTeachersManagement();
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
-            closeTeacherPermModal();
-            renderApprovals();
-            renderTeachersManagement();
         });
     }
 
     function renderTeachersManagement() {
         if (!teachersMgmtList) return;
         const activeLang = getActiveAppLang();
-        const teachers = dataStore.getAllTeachers().filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang);
+        let teachers = dataStore.getAllTeachers().filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang);
+
+        if (currentTeacherFilter !== 'all') {
+            teachers = teachers.filter(t => (t.status || 'approved') === currentTeacherFilter);
+        }
+        if (teacherSearchQuery) {
+            teachers = teachers.filter(t =>
+                String(t.name || '').toLowerCase().includes(teacherSearchQuery) ||
+                String(t.subject || '').toLowerCase().includes(teacherSearchQuery) ||
+                String(t.username || '').toLowerCase().includes(teacherSearchQuery)
+            );
+        }
 
         if (teachers.length === 0) {
-            teachersMgmtList.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:34px; background:var(--surface-color); border:1px solid var(--border-color); border-radius:14px; color:var(--secondary-text);">${apt('noPendingSub')}</div>`;
+            lastRenderedTeacherIds = [];
+            selectedTeacherIds.clear();
+            updateTeachersBulkBar();
+            teachersMgmtList.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:34px; background:var(--surface-color); border:1px solid var(--border-color); border-radius:14px; color:var(--secondary-text);">${escapeApHtml(apt('noPendingSub'))}</div>`;
             return;
         }
 
+        lastRenderedTeacherIds = teachers.filter(t => String(t.id) !== 't_hussein').map(t => String(t.id));
+        const validTeacherSet = new Set(lastRenderedTeacherIds);
+        Array.from(selectedTeacherIds).forEach(id => {
+            if (!validTeacherSet.has(id)) selectedTeacherIds.delete(id);
+        });
+        updateTeachersBulkBar();
+
         teachersMgmtList.innerHTML = teachers.map((teacher, index) => {
-            const isTop1 = index === 0 && teacher.status !== 'pending';
+            const isTop1 = index === 0 && teacher.status === 'approved' && currentTeacherFilter === 'all' && !teacherSearchQuery;
             const tLang = normLang(teacher.lang || teacher.dialect, 'ku_ba');
             const langLabel = getLangBadgeText(tLang);
             const isPending = teacher.status === 'pending';
             const isRejected = teacher.status === 'rejected';
+            const isProtected = String(teacher.id) === 't_hussein';
+            const isSelected = !isProtected && selectedTeacherIds.has(String(teacher.id));
+            const socialCount = teacher.socialLinks ? Object.values(teacher.socialLinks).filter(Boolean).length : 0;
+            const avatarSrc = sanitizeApUrl(teacher.avatar) || DEFAULT_AVATAR_PLACEHOLDER;
 
             return `
-                <div class="teacher-item-card" style="${isPending ? 'border:1.5px solid #f59e0b; background:rgba(245,158,11,0.04);' : ''}">
-                    <div class="teacher-avatar-and-info">
-                        <img src="${teacher.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'}" alt="${teacher.name}">
-                        <div>
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <h3 style="margin:0; font-size:1.15rem;">${teacher.name}</h3>
-                                ${isPending ? '<span style="background:#f59e0b; color:#fff; font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:bold;">⏳</span>' : ''}
-                                ${isRejected ? '<span style="background:#dc3545; color:#fff; font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:bold;">❌</span>' : ''}
-                                ${isTop1 ? `<span style="background:linear-gradient(135deg, #f5af19, #e65c00); color:#fff; font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:bold;"><i class="fas fa-fire"></i> #1</span>` : ''}
-                                <span style="background:rgba(138,43,226,0.12); color:#8a2be2; font-size:0.75rem; padding:2px 8px; border-radius:10px; font-weight:700;">${langLabel}</span>
+                <div class="teacher-item-card ${isSelected ? 'ap-card-selected' : ''}" style="flex-direction:column; align-items:stretch; gap:12px; ${isPending ? 'border:1.5px solid #f59e0b; background:rgba(245,158,11,0.04);' : ''}">
+                    <div class="teacher-avatar-and-info" style="display:flex; gap:12px; align-items:flex-start;">
+                        ${isProtected
+                            ? '<span title="ئەدمینێ سەرەکی" style="width:18px; text-align:center; color:#f59e0b; flex-shrink:0; margin-top:4px;"><i class="fas fa-shield-alt"></i></span>'
+                            : `<input type="checkbox" class="ap-bulk-checkbox ap-teacher-select-cb" data-id="${escapeApHtml(teacher.id)}" ${isSelected ? 'checked' : ''} aria-label="${escapeApHtml(teacher.name)}" style="margin-top:4px;">`
+                        }
+                        <img class="ap-teacher-card-avatar" src="${escapeApHtml(avatarSrc)}" alt="${escapeApHtml(teacher.name)}">
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <h3 style="margin:0; font-size:1.06rem;">${escapeApHtml(teacher.name)}</h3>
+                                ${isPending ? '<span style="background:#f59e0b; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:bold;">⏳</span>' : ''}
+                                ${isRejected ? '<span style="background:#dc3545; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:bold;">❌</span>' : ''}
+                                ${isTop1 ? `<span style="background:linear-gradient(135deg, #f5af19, #e65c00); color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:bold;"><i class="fas fa-fire"></i> #1</span>` : ''}
+                                <span style="background:rgba(138,43,226,0.12); color:#8a2be2; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:700;">${escapeApHtml(langLabel)}</span>
                             </div>
-                            <p style="margin:3px 0; color:var(--blue-accent); font-size:0.9rem;">${teacher.subject || 'کیمیا'}</p>
-                            <p style="margin:0; color:var(--secondary-text); font-size:0.8rem;">
-                                ${teacher.phone || teacher.email || (teacher.username ? '@' + teacher.username : '')}
-                            </p>
-                            ${formatTeacherScopeHtml(teacher)}
+                            <div style="color:var(--blue-accent); font-size:0.86rem; font-weight:700; margin:3px 0;">${escapeApHtml(teacher.subject || 'کیمیا')}</div>
+                            <div style="color:var(--secondary-text); font-size:0.78rem; display:flex; gap:8px; flex-wrap:wrap;">
+                                ${teacher.username ? `<span dir="ltr">@${escapeApHtml(teacher.username)}</span>` : ''}
+                                ${teacher.phone ? `<span dir="ltr"><i class="fas fa-phone"></i> ${escapeApHtml(teacher.phone)}</span>` : ''}
+                                ${socialCount > 0 ? `<span style="color:#0284c7; font-weight:700;"><i class="fas fa-share-alt"></i> ${socialCount} سوشیال</span>` : ''}
+                            </div>
                         </div>
                     </div>
-                    <div style="text-align:end; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-                        <div style="font-size:1.1rem; font-weight:bold; color:var(--blue-accent);">
-                            <i class="fas fa-eye"></i> ${(teacher.viewsCount || 0).toLocaleString()}
-                        </div>
+                    ${formatTeacherScopeHtml(teacher)}
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding-top:8px; border-top:1px dashed var(--border-color);">
                         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button class="btn-cancel mgmt-edit-perm-btn" data-id="${teacher.id}" style="padding:4px 10px; font-size:0.8rem; color:var(--blue-accent); border-color:rgba(37,99,235,0.35);">
-                                <i class="fas fa-sliders-h"></i> دەستکاریا پۆل و بەشان
+                            <button type="button" class="btn-save mgmt-edit-perm-btn" data-id="${escapeApHtml(teacher.id)}" style="padding:5px 11px; font-size:0.8rem;">
+                                <i class="fas fa-user-edit"></i> تەعدیلکرنا پرۆفایلی
                             </button>
+                            <a href="teacher-profile.html?teacher=${encodeURIComponent(teacher.id)}" target="_blank" rel="noopener noreferrer" class="btn-cancel" style="padding:5px 10px; font-size:0.78rem; text-decoration:none;">
+                                <i class="fas fa-external-link-alt"></i> پرۆفایل
+                            </a>
                             ${(isPending || isRejected) ? `
-                                <button class="btn-approve-action mgmt-approve-teacher-btn" data-id="${teacher.id}" style="padding:4px 10px; font-size:0.8rem;">
+                                <button type="button" class="btn-approve-action mgmt-approve-teacher-btn" data-id="${escapeApHtml(teacher.id)}" style="padding:5px 10px; font-size:0.8rem;">
                                     <i class="fas fa-check"></i> وەربگرە
                                 </button>
                             ` : ''}
                             ${isPending ? `
-                                <button class="btn-reject-action mgmt-reject-teacher-btn" data-id="${teacher.id}" style="padding:4px 10px; font-size:0.8rem;">
+                                <button type="button" class="btn-reject-action mgmt-reject-teacher-btn" data-id="${escapeApHtml(teacher.id)}" style="padding:5px 10px; font-size:0.8rem;">
                                     <i class="fas fa-ban"></i> ڕەتکردنەوە
                                 </button>
                             ` : ''}
-                            <button class="btn-cancel delete-teacher-btn" data-id="${teacher.id}" style="padding:4px 10px; font-size:0.8rem; color:#dc3545; border-color:rgba(220,53,69,0.3);">
-                                <i class="fas fa-trash-alt"></i> لابردن
-                            </button>
                         </div>
+                        <button type="button" class="btn-cancel delete-teacher-btn" data-id="${escapeApHtml(teacher.id)}" style="padding:5px 10px; font-size:0.8rem; color:#dc3545; border-color:rgba(220,53,69,0.3);">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
                     </div>
                 </div>
             `;
         }).join('');
+
+        teachersMgmtList.querySelectorAll('.ap-teacher-select-cb').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const tid = String(cb.getAttribute('data-id') || '');
+                if (!tid || tid === 't_hussein') return;
+                if (cb.checked) selectedTeacherIds.add(tid);
+                else selectedTeacherIds.delete(tid);
+                const card = cb.closest('.teacher-item-card');
+                if (card) card.classList.toggle('ap-card-selected', cb.checked);
+                updateTeachersBulkBar();
+            });
+        });
 
         teachersMgmtList.querySelectorAll('.mgmt-edit-perm-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1379,16 +2529,23 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        document.querySelectorAll('.delete-teacher-btn').forEach(btn => {
+        teachersMgmtList.querySelectorAll('.delete-teacher-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
                 if (id === 't_hussein') {
                     if (typeof window.showAppToast === 'function') window.showAppToast(apt('cantDeleteAdmin'), 'error');
                     return;
                 }
-                openApConfirm(apt('confirmDeleteTeacher'), () => {
-                    const remaining = dataStore.getAllTeachers().filter(t => t.id !== id);
+                const targetTeacher = dataStore.getTeacherById(id);
+                openApConfirm(apt('confirmDeleteTeacher'), async () => {
+                    const remaining = dataStore.getAllTeachers().filter(t => String(t.id) !== String(id));
                     localStorage.setItem(dataStore.STORAGE_KEY_TEACHERS, JSON.stringify(remaining));
+                    if (window.CloudflareDB) {
+                        await window.CloudflareDB.collection('teachers').doc(String(id)).delete().catch(() => {});
+                    }
+                    if (targetTeacher && targetTeacher.cfUserId) {
+                        await syncTeacherWithCloudflare(targetTeacher, 'delete');
+                    }
                     renderApprovals();
                     renderTeachersManagement();
                 });
@@ -1403,26 +2560,1031 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================
-    // 3. USER MANAGEMENT & 4. CHAT SUPPORT
+    // 3. DEDICATED STUDENTS MANAGEMENT & PROFILE EDITOR
     // ==========================================
     const userListUl = document.getElementById('admin-user-list');
+    const studentFilterBtns = document.querySelectorAll('.ap-student-filter-btn');
+    const studentsSearchInput = document.getElementById('ap-students-search');
+    const studentsRefreshBtn = document.getElementById('ap-students-refresh-btn');
+    const studentsStatusMsg = document.getElementById('ap-students-status-msg');
+    const studentsBulkBar = document.getElementById('ap-students-bulk-bar');
+    const studentsSelectAllCb = document.getElementById('ap-students-select-all');
+    const studentsSelectedCountEl = document.getElementById('ap-students-selected-count');
+    const studentsBulkDelNumEl = document.getElementById('ap-students-bulk-del-num');
+    const studentsBulkDeleteBtn = document.getElementById('ap-students-bulk-delete-btn');
+    let currentStudentFilter = 'all';
+    let studentSearchQuery = '';
+    const selectedStudentIds = new Set();
+    let lastRenderedStudentIds = [];
+
+    function updateStudentsBulkBar() {
+        const totalCount = lastRenderedStudentIds.length;
+        if (studentsBulkBar) {
+            studentsBulkBar.style.display = totalCount > 0 ? 'flex' : 'none';
+        }
+        const selectedCount = lastRenderedStudentIds.filter(id => selectedStudentIds.has(id)).length;
+        if (studentsSelectedCountEl) studentsSelectedCountEl.textContent = `${selectedCount} دیارکری`;
+        if (studentsBulkDelNumEl) studentsBulkDelNumEl.textContent = String(selectedCount);
+        if (studentsBulkDeleteBtn) studentsBulkDeleteBtn.disabled = selectedCount === 0;
+        if (studentsSelectAllCb) {
+            studentsSelectAllCb.checked = totalCount > 0 && selectedCount === totalCount;
+            studentsSelectAllCb.indeterminate = selectedCount > 0 && selectedCount < totalCount;
+        }
+    }
+
+    if (studentsSelectAllCb) {
+        studentsSelectAllCb.addEventListener('change', () => {
+            const checked = Boolean(studentsSelectAllCb.checked);
+            if (checked) {
+                lastRenderedStudentIds.forEach(id => selectedStudentIds.add(id));
+            } else {
+                lastRenderedStudentIds.forEach(id => selectedStudentIds.delete(id));
+            }
+            if (userListUl) {
+                userListUl.querySelectorAll('.ap-student-select-cb').forEach(cb => {
+                    cb.checked = checked;
+                    const card = cb.closest('.ap-account-card');
+                    if (card) card.classList.toggle('ap-card-selected', checked);
+                });
+            }
+            updateStudentsBulkBar();
+        });
+    }
+
+    if (studentsBulkDeleteBtn) {
+        studentsBulkDeleteBtn.addEventListener('click', () => {
+            const idsToDelete = lastRenderedStudentIds.filter(id => selectedStudentIds.has(id));
+            if (idsToDelete.length === 0) return;
+            openApConfirm(`ئایا پشتڕاستی کو دەتەوێت (${idsToDelete.length}) قوتابیێن دیارکری هەمیا پێکڤە ژێ ببەی؟`, async () => {
+                studentsBulkDeleteBtn.disabled = true;
+                try {
+                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+                    await Promise.all(idsToDelete.map(async (id) => {
+                        if (token && id) {
+                            await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                                body: JSON.stringify({ table: 'users', id: Number(id) || id, action: 'delete' })
+                            }).catch(() => {});
+                        }
+                        if (window.CloudflareDB && id) {
+                            await window.CloudflareDB.collection('users').doc(String(id)).delete().catch(() => {});
+                        }
+                    }));
+                    selectedStudentIds.clear();
+                    showStudentsStatus(`(${idsToDelete.length}) قوتابی ب سەرکەفتی هاتنە ژێبرن.`);
+                    await loadCfUsers(true);
+                } finally {
+                    updateStudentsBulkBar();
+                }
+            });
+        });
+    }
+
+    function showStudentsStatus(msg, type = 'success') {
+        if (!studentsStatusMsg) return;
+        studentsStatusMsg.textContent = msg;
+        studentsStatusMsg.style.display = 'block';
+        studentsStatusMsg.style.background = type === 'success' ? 'rgba(22,163,74,0.14)' : 'rgba(220,38,38,0.14)';
+        studentsStatusMsg.style.color = type === 'success' ? '#15803d' : '#b91c1c';
+        studentsStatusMsg.style.border = `1px solid ${type === 'success' ? '#22c55e' : '#ef4444'}`;
+        setTimeout(() => { if (studentsStatusMsg) studentsStatusMsg.style.display = 'none'; }, 5000);
+    }
+
+    studentFilterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            studentFilterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentStudentFilter = btn.getAttribute('data-filter') || 'all';
+            renderUserAccounts();
+        });
+    });
+
+    if (studentsSearchInput) {
+        studentsSearchInput.addEventListener('input', () => {
+            studentSearchQuery = studentsSearchInput.value.trim().toLowerCase();
+            renderUserAccounts();
+        });
+    }
+
+    if (studentsRefreshBtn) {
+        studentsRefreshBtn.addEventListener('click', async () => {
+            studentsRefreshBtn.disabled = true;
+            try {
+                await loadCfUsers(true);
+                showStudentsStatus('لیستا قوتابیان هاتە نوێکرن ✅');
+            } finally {
+                studentsRefreshBtn.disabled = false;
+            }
+        });
+    }
+
+    const stuModal = document.getElementById('ap-student-edit-modal');
+    const stuForm = document.getElementById('ap-student-edit-form');
+    const stuCloseBtn = document.getElementById('ap-stu-close-btn');
+    const stuCancelBtn = document.getElementById('ap-stu-cancel-btn');
+    const stuAvatarPreview = document.getElementById('ap-stu-avatar-preview');
+    const stuAvatarFile = document.getElementById('ap-stu-avatar-file');
+    const stuAvatarUrl = document.getElementById('ap-stu-avatar-url');
+    const stuAvatarPresetsToggle = document.getElementById('ap-stu-avatar-presets-toggle');
+    const stuAvatarPresetsBox = document.getElementById('ap-stu-avatar-presets');
+    const stuGradesBox = document.getElementById('ap-stu-grades-list');
+    const stuBranchWrap = document.getElementById('ap-stu-branch-wrap');
+    const stuUnivWrap = document.getElementById('ap-stu-univ-wrap');
+    const stuUniSel = document.getElementById('ap-stu-uni-sel');
+    const stuDeptSel = document.getElementById('ap-stu-dept-sel');
+    const stuStageSel = document.getElementById('ap-stu-stage-sel');
+
+    function closeStudentEditModal() {
+        if (stuModal) stuModal.style.display = 'none';
+    }
+    if (stuCloseBtn) stuCloseBtn.addEventListener('click', closeStudentEditModal);
+    if (stuCancelBtn) stuCancelBtn.addEventListener('click', closeStudentEditModal);
+    if (stuModal) stuModal.addEventListener('click', (e) => { if (e.target === stuModal) closeStudentEditModal(); });
+
+    if (stuAvatarFile) {
+        stuAvatarFile.addEventListener('change', async () => {
+            const f = stuAvatarFile.files && stuAvatarFile.files[0];
+            if (!f) return;
+            try {
+                const compressed = await compressAvatarFile(f, 240, 85000);
+                if (stuAvatarUrl) stuAvatarUrl.value = compressed;
+                if (stuAvatarPreview) stuAvatarPreview.src = compressed;
+            } catch (e) {
+                if (typeof window.showAppToast === 'function') window.showAppToast('نەشیا وێنەی بخوینیت', 'error');
+            } finally {
+                stuAvatarFile.value = '';
+            }
+        });
+    }
+
+    if (stuAvatarUrl) {
+        stuAvatarUrl.addEventListener('input', () => {
+            const safe = sanitizeApUrl(stuAvatarUrl.value) || DEFAULT_AVATAR_PLACEHOLDER;
+            if (stuAvatarPreview) stuAvatarPreview.src = safe;
+        });
+    }
+
+    if (stuAvatarPresetsToggle && stuAvatarPresetsBox) {
+        stuAvatarPresetsToggle.addEventListener('click', () => {
+            const open = stuAvatarPresetsBox.style.display === 'block';
+            stuAvatarPresetsBox.style.display = open ? 'none' : 'block';
+            if (!open && window.AvatarPresets && typeof window.AvatarPresets.renderAvatarPicker === 'function') {
+                window.AvatarPresets.renderAvatarPicker(stuAvatarPresetsBox, {
+                    role: 'student',
+                    compact: true,
+                    showHeader: false,
+                    selectedUrl: (stuAvatarUrl && stuAvatarUrl.value) || '',
+                    onSelect: (url) => {
+                        if (stuAvatarUrl) stuAvatarUrl.value = url;
+                        if (stuAvatarPreview) stuAvatarPreview.src = url;
+                    }
+                });
+            }
+        });
+    }
+
+    function populateStudentDeptOptions(uniId, preselectDeptId, preselectStage) {
+        if (!stuDeptSel || !stuStageSel) return;
+        const allDepts = (typeof dataStore.getUniversityDepartments === 'function')
+            ? dataStore.getUniversityDepartments()
+            : (window.UNIVERSITY_DEPARTMENTS || []);
+        const filteredDepts = uniId ? allDepts.filter(d => String(d.universityId || '') === String(uniId)) : allDepts;
+        const deptList = filteredDepts.length ? filteredDepts : allDepts;
+        stuDeptSel.innerHTML = `<option value="">-- بەش هەلبژێرە --</option>` + deptList.map(d =>
+            `<option value="${escapeApHtml(d.id)}">${escapeApHtml(d.nameKu || d.name || d.id)}</option>`
+        ).join('');
+        if (preselectDeptId && deptList.some(d => String(d.id) === String(preselectDeptId))) {
+            stuDeptSel.value = String(preselectDeptId);
+        }
+        const activeDept = allDepts.find(d => String(d.id) === String(stuDeptSel.value));
+        const maxStages = Number(activeDept && activeDept.durationYears) || 6;
+        let stageHtml = `<option value="">-- مەرحەلە --</option>`;
+        for (let i = 1; i <= maxStages; i++) {
+            stageHtml += `<option value="${i}">مەرحەلا ${i}</option>`;
+        }
+        stuStageSel.innerHTML = stageHtml;
+        if (preselectStage) stuStageSel.value = String(preselectStage);
+    }
+
+    if (stuUniSel) {
+        stuUniSel.addEventListener('change', () => {
+            populateStudentDeptOptions(stuUniSel.value, '', '');
+        });
+    }
+    if (stuDeptSel) {
+        stuDeptSel.addEventListener('change', () => {
+            const curStage = stuStageSel ? stuStageSel.value : '';
+            const allDepts = (typeof dataStore.getUniversityDepartments === 'function')
+                ? dataStore.getUniversityDepartments()
+                : (window.UNIVERSITY_DEPARTMENTS || []);
+            const activeDept = allDepts.find(d => String(d.id) === String(stuDeptSel.value));
+            const maxStages = Number(activeDept && activeDept.durationYears) || 6;
+            if (stuStageSel) {
+                let stageHtml = `<option value="">-- مەرحەلە --</option>`;
+                for (let i = 1; i <= maxStages; i++) {
+                    stageHtml += `<option value="${i}">مەرحەلا ${i}</option>`;
+                }
+                stuStageSel.innerHTML = stageHtml;
+                if (curStage && Number(curStage) <= maxStages) stuStageSel.value = curStage;
+            }
+        });
+    }
+
+    function updateStudentGradeDependentSections(existingBranchMap, existingHighBranch) {
+        if (!stuGradesBox) return;
+        const checked = Array.from(stuGradesBox.querySelectorAll('.ap-stu-grade-cb:checked')).map(cb => String(cb.value));
+        const hasUniv = checked.includes('univ');
+        const hsGrades = checked.filter(g => g === '10' || g === '11' || g === '12');
+
+        if (stuUnivWrap) stuUnivWrap.style.display = hasUniv ? 'block' : 'none';
+        if (stuBranchWrap) {
+            if (hsGrades.length > 0) {
+                stuBranchWrap.style.display = 'block';
+                const branchVal = (stuBranchWrap.querySelector('input[name="ap-stu-hs-branch"]:checked')?.value) || existingHighBranch || (existingBranchMap && (existingBranchMap['12'] || existingBranchMap['11'] || existingBranchMap['10'])) || 'scientific';
+                stuBranchWrap.innerHTML = `
+                    <div style="font-size:0.82rem; font-weight:700; margin-bottom:6px; color:var(--primary-text);">لقی ئامادەیی (بۆ پۆلا ١٠-١٢):</div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+                            <input type="radio" name="ap-stu-hs-branch" value="scientific" ${branchVal === 'scientific' ? 'checked' : ''}>
+                            <span>زانستی (Scientific)</span>
+                        </label>
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+                            <input type="radio" name="ap-stu-hs-branch" value="literary" ${branchVal === 'literary' ? 'checked' : ''}>
+                            <span>وێژەیی (Literary)</span>
+                        </label>
+                    </div>
+                `;
+            } else {
+                stuBranchWrap.style.display = 'none';
+                stuBranchWrap.innerHTML = '';
+            }
+        }
+    }
+
+    function openStudentEditModal(student) {
+        if (!stuModal || !student) return;
+        const s = (student.settings && typeof student.settings === 'object') ? student.settings : {};
+        const stuIdEl = document.getElementById('ap-stu-id');
+        const stuUnameEl = document.getElementById('ap-stu-username-val');
+        const stuUnameBadge = document.getElementById('ap-stu-username-badge');
+        const stuErrEl = document.getElementById('ap-stu-err');
+
+        if (stuIdEl) stuIdEl.value = String(student.id || '');
+        if (stuUnameEl) stuUnameEl.value = student.username || '';
+        if (stuUnameBadge) stuUnameBadge.textContent = `@${student.username || 'student'}`;
+        if (stuErrEl) stuErrEl.style.display = 'none';
+
+        const stuDefaultAvatar = (window.AvatarPresets && typeof window.AvatarPresets.getDefaultAvatar === 'function')
+            ? window.AvatarPresets.getDefaultAvatar('student')
+            : DEFAULT_AVATAR_PLACEHOLDER;
+        const avatarRaw = s.avatar || student.avatar || '';
+        const avatarSafe = sanitizeApUrl(avatarRaw) || stuDefaultAvatar;
+        if (stuAvatarPreview) stuAvatarPreview.src = avatarSafe;
+        if (stuAvatarUrl) stuAvatarUrl.value = avatarRaw;
+        if (stuAvatarPresetsBox) stuAvatarPresetsBox.style.display = 'none';
+
+        document.getElementById('ap-stu-name').value = student.full_name || student.name || student.username || '';
+        const langSel = document.getElementById('ap-stu-lang');
+        if (langSel) {
+            if (typeof window.renderLanguageSelectOptions === 'function') {
+                langSel.innerHTML = window.renderLanguageSelectOptions(normLang(student.dialect || student.lang || s.lang, 'ku_ba'), true);
+            }
+            langSel.value = normLang(student.dialect || student.lang || s.lang, 'ku_ba');
+        }
+        document.getElementById('ap-stu-status').value = student.status || 'approved';
+        document.getElementById('ap-stu-phone').value = s.phone || student.phone || '';
+        document.getElementById('ap-stu-email').value = s.email || student.email || '';
+        document.getElementById('ap-stu-bio').value = s.bio || student.bio || '';
+        document.getElementById('ap-stu-can-post-images').checked = Boolean(s.canPostImages || student.canPostImages);
+
+        const selGrades = Array.isArray(s.grades) ? s.grades.map(String)
+            : (Array.isArray(student.grades) ? student.grades.map(String) : []);
+        const activeLang = getActiveAppLang();
+        if (stuGradesBox) {
+            stuGradesBox.innerHTML = (gradesConfig || []).map(g => {
+                const gLabel = (dataStore && typeof dataStore.getLocalizedGradeName === 'function')
+                    ? dataStore.getLocalizedGradeName(g.id, activeLang)
+                    : g.name;
+                return `
+                    <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; padding:4px 7px; border-radius:7px; border:1px solid var(--border-color); cursor:pointer;">
+                        <input type="checkbox" class="ap-stu-grade-cb" value="${escapeApHtml(g.id)}" ${selGrades.includes(String(g.id)) ? 'checked' : ''}>
+                        <span>${escapeApHtml(gLabel)}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const gradeBranches = (s.gradeBranches && typeof s.gradeBranches === 'object') ? s.gradeBranches : {};
+            const highBranch = s.highSchoolBranch || student.highSchoolBranch || '';
+            stuGradesBox.querySelectorAll('.ap-stu-grade-cb').forEach(cb => {
+                cb.addEventListener('change', () => updateStudentGradeDependentSections(gradeBranches, highBranch));
+            });
+            updateStudentGradeDependentSections(gradeBranches, highBranch);
+        }
+
+        if (stuUniSel) {
+            const insts = window.UNIVERSITY_INSTITUTIONS || [];
+            const selUni = s.selectedUniversityId || student.selectedUniversityId || '';
+            stuUniSel.innerHTML = `<option value="">-- زانکۆ / پەیمانگا --</option>` + insts.map(u =>
+                `<option value="${escapeApHtml(u.id)}">${escapeApHtml(u.nameKu || u.name || u.id)}</option>`
+            ).join('');
+            stuUniSel.value = selUni;
+            populateStudentDeptOptions(
+                selUni,
+                s.selectedDepartmentId || student.selectedDepartmentId || '',
+                s.selectedStage || student.selectedStage || ''
+            );
+        }
+
+        stuModal.style.display = 'flex';
+    }
+
+    if (stuForm) {
+        stuForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stuId = document.getElementById('ap-stu-id').value.trim();
+            const stuUsername = document.getElementById('ap-stu-username-val').value.trim();
+            const saveBtn = document.getElementById('ap-stu-save-btn');
+            const errEl = document.getElementById('ap-stu-err');
+            const name = document.getElementById('ap-stu-name').value.trim();
+            const lang = normLang(document.getElementById('ap-stu-lang').value, 'ku_ba');
+            const status = document.getElementById('ap-stu-status').value || 'approved';
+            const phone = document.getElementById('ap-stu-phone').value.trim();
+            const email = document.getElementById('ap-stu-email').value.trim();
+            const bio = document.getElementById('ap-stu-bio').value.trim();
+            const avatarVal = sanitizeApUrl(stuAvatarUrl ? stuAvatarUrl.value : '');
+            const canPostImages = Boolean(document.getElementById('ap-stu-can-post-images').checked);
+
+            if (!name) {
+                if (errEl) {
+                    errEl.textContent = 'تکایە ناڤێ قوتابی بنڤیسە.';
+                    errEl.style.display = 'block';
+                }
+                return;
+            }
+            if (errEl) errEl.style.display = 'none';
+
+            const grades = stuGradesBox
+                ? Array.from(stuGradesBox.querySelectorAll('.ap-stu-grade-cb:checked')).map(cb => String(cb.value))
+                : [];
+            const hsRadio = stuBranchWrap ? stuBranchWrap.querySelector('input[name="ap-stu-hs-branch"]:checked') : null;
+            const highSchoolBranch = hsRadio ? hsRadio.value : '';
+            const gradeBranches = {};
+            if (highSchoolBranch) {
+                grades.filter(g => g === '10' || g === '11' || g === '12').forEach(g => {
+                    gradeBranches[g] = highSchoolBranch;
+                });
+            }
+            const selectedUniversityId = grades.includes('univ') && stuUniSel ? stuUniSel.value : '';
+            const selectedDepartmentId = grades.includes('univ') && stuDeptSel ? stuDeptSel.value : '';
+            const selectedStage = grades.includes('univ') && stuStageSel ? stuStageSel.value : '';
+
+            const existing = cfUsersCache.find(u => String(u.id) === String(stuId)) || {};
+            const prevSettings = (existing.settings && typeof existing.settings === 'object') ? existing.settings : {};
+            const nextSettings = Object.assign({}, prevSettings, {
+                avatar: avatarVal || prevSettings.avatar || '',
+                phone,
+                email,
+                bio,
+                lang,
+                grades,
+                highSchoolBranch,
+                gradeBranches,
+                selectedUniversityId,
+                selectedDepartmentId,
+                selectedStage,
+                canPostImages
+            });
+
+            if (saveBtn) saveBtn.disabled = true;
+            try {
+                await updateCfAccountViaAdmin({
+                    id: stuId,
+                    username: stuUsername,
+                    role: 'student',
+                    name,
+                    status,
+                    lang,
+                    grades,
+                    settings: nextSettings
+                });
+
+                if (stuUsername) {
+                    await fetch('/api/community-posts/permissions', {
+                        method: 'POST',
+                        headers: Object.assign({ 'Accept': 'application/json' }, getAuthHeaders(true)),
+                        body: JSON.stringify({
+                            action: canPostImages ? 'grant' : 'revoke',
+                            username: stuUsername,
+                            user_id: stuId,
+                            singleOnly: false,
+                            isAdmin: true
+                        })
+                    }).catch(() => {});
+                }
+
+                closeStudentEditModal();
+                showStudentsStatus(`پرۆفایلێ قوتابی (${name}) ب سەرکەفتی هاتە نوێکرن ✅`);
+                await loadCfUsers(true);
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = err.message || 'هەڵەیەک چێبوو د پاشەکەوتکرنێ دا.';
+                    errEl.style.display = 'block';
+                }
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
+            }
+        });
+    }
+
+    function formatStudentGradesSummary(u) {
+        const s = (u && u.settings && typeof u.settings === 'object') ? u.settings : {};
+        const grades = Array.isArray(s.grades) ? s.grades : (Array.isArray(u && u.grades) ? u.grades : []);
+        const activeLang = getActiveAppLang();
+        const chips = grades.map(gid => {
+            const lbl = (dataStore && typeof dataStore.getLocalizedGradeName === 'function')
+                ? dataStore.getLocalizedGradeName(String(gid), activeLang)
+                : String(gid);
+            return `<span style="background:rgba(22,163,74,0.1); color:#15803d; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;">${escapeApHtml(lbl)}</span>`;
+        });
+        const deptId = s.selectedDepartmentId || u.selectedDepartmentId || '';
+        const stage = s.selectedStage || u.selectedStage || '';
+        if (deptId) {
+            const allDepts = (typeof dataStore.getUniversityDepartments === 'function') ? dataStore.getUniversityDepartments() : (window.UNIVERSITY_DEPARTMENTS || []);
+            const dept = allDepts.find(d => String(d.id) === String(deptId));
+            const deptName = (dept && (dept.nameKu || dept.name)) || deptId;
+            chips.push(`<span style="background:rgba(124,58,237,0.1); color:#6d28d9; padding:2px 8px; border-radius:8px; font-size:0.74rem; font-weight:700;"><i class="fas fa-university"></i> ${escapeApHtml(deptName)}${stage ? ` (م.${escapeApHtml(stage)})` : ''}</span>`);
+        }
+        return chips.length
+            ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">${chips.join('')}</div>`
+            : `<div style="font-size:0.78rem; color:var(--secondary-text); margin-top:4px;">هێشتا پۆل نەهاتینە دیارکرن</div>`;
+    }
+
     function renderUserAccounts() {
         if (!userListUl) return;
-        const mockUsers = [
-            { email: 'Hussein.zebary.chemistry96@gmail.com', role: 'Super Admin', status: 'چالاک' },
-            { email: 'student12@gmail.com', role: 'قوتابی پۆلا ١٢', status: 'چالاک' },
-            { email: 'sidad.chemistry@gmail.com', role: 'مامۆستا', status: 'چالاک' }
-        ];
-        userListUl.innerHTML = mockUsers.map(u => `
-            <li style="background:var(--surface-color); border:1px solid var(--border-color); border-radius:10px; padding:12px 16px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <strong>${u.email}</strong>
-                    <div style="font-size:0.8rem; color:var(--secondary-text);">${u.role}</div>
+        const students = cfUsersCache.filter(u => u && u.role === 'student');
+        const filtered = students.filter(u => {
+            const st = String(u.status || 'approved').toLowerCase();
+            if (currentStudentFilter === 'approved' && st !== 'approved') return false;
+            if (currentStudentFilter === 'pending' && st !== 'pending') return false;
+            if (studentSearchQuery) {
+                const hay = `${u.full_name || u.name || ''} ${u.username || ''} ${(u.settings && u.settings.phone) || u.phone || ''}`.toLowerCase();
+                if (!hay.includes(studentSearchQuery)) return false;
+            }
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            lastRenderedStudentIds = [];
+            selectedStudentIds.clear();
+            updateStudentsBulkBar();
+            userListUl.innerHTML = `
+                <div style="grid-column:1 / -1; text-align:center; padding:38px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    <i class="fas fa-user-graduate fa-2x" style="opacity:0.45; margin-bottom:10px;"></i>
+                    <div style="font-weight:700;">هیچ قوتابییەک نەهاتە دیتن.</div>
                 </div>
-                <span style="color:#28a745; font-size:0.85rem; font-weight:bold;">${u.status}</span>
-            </li>
-        `).join('');
+            `;
+            return;
+        }
+
+        lastRenderedStudentIds = filtered.map(u => String(u.id));
+        const validStudentSet = new Set(lastRenderedStudentIds);
+        Array.from(selectedStudentIds).forEach(id => {
+            if (!validStudentSet.has(id)) selectedStudentIds.delete(id);
+        });
+        updateStudentsBulkBar();
+
+        const stuDefaultAvatar = (window.AvatarPresets && typeof window.AvatarPresets.getDefaultAvatar === 'function')
+            ? window.AvatarPresets.getDefaultAvatar('student')
+            : DEFAULT_AVATAR_PLACEHOLDER;
+
+        userListUl.innerHTML = filtered.map(u => {
+            const s = (u.settings && typeof u.settings === 'object') ? u.settings : {};
+            const st = String(u.status || 'approved').toLowerCase();
+            const isApproved = st === 'approved';
+            const isPending = st === 'pending';
+            const isSelected = selectedStudentIds.has(String(u.id));
+            const avatarSrc = sanitizeApUrl(s.avatar || u.avatar) || stuDefaultAvatar;
+            const fullName = u.full_name || u.name || u.username || 'قوتابی';
+            const langLabel = getLangBadgeText(normLang(u.dialect || u.lang || s.lang || 'ku_ba', 'ku_ba'));
+            const canPostImg = Boolean(s.canPostImages || u.canPostImages);
+
+            return `
+                <div class="ap-account-card ${isSelected ? 'ap-card-selected' : ''}" style="${isPending ? 'border-color:#f59e0b; background:rgba(245,158,11,0.04);' : ''}">
+                    <div style="display:flex; align-items:flex-start; gap:12px;">
+                        <input type="checkbox" class="ap-bulk-checkbox ap-student-select-cb" data-id="${escapeApHtml(u.id)}" ${isSelected ? 'checked' : ''} aria-label="${escapeApHtml(fullName)}" style="margin-top:4px;">
+                        <img class="ap-teacher-card-avatar" src="${escapeApHtml(avatarSrc)}" alt="${escapeApHtml(fullName)}" style="width:52px; height:52px; border-radius:14px;">
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong style="font-size:1rem;">${escapeApHtml(fullName)}</strong>
+                                <span style="font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:700; background:${isApproved ? 'rgba(22,163,74,0.12)' : (isPending ? 'rgba(245,158,11,0.15)' : 'rgba(220,38,38,0.12)')}; color:${isApproved ? '#15803d' : (isPending ? '#b45309' : '#dc2626')};">
+                                    ${isApproved ? '✅ چالاک' : (isPending ? '⏳ ل چاڤەڕێیێ' : '❌ ڕاگرتی')}
+                                </span>
+                                <span style="font-size:0.72rem; padding:2px 7px; border-radius:8px; background:rgba(14,165,233,0.12); color:#0369a1; font-weight:700;">${escapeApHtml(langLabel)}</span>
+                            </div>
+                            <div style="font-size:0.8rem; color:var(--secondary-text); display:flex; gap:10px; flex-wrap:wrap; margin-top:3px;">
+                                <span dir="ltr">@${escapeApHtml(u.username || '')}</span>
+                                ${(s.phone || u.phone) ? `<span dir="ltr"><i class="fas fa-phone"></i> ${escapeApHtml(s.phone || u.phone)}</span>` : ''}
+                                ${canPostImg ? `<span style="color:#c2410c; font-weight:700;"><i class="fas fa-image"></i> وێنە</span>` : ''}
+                            </div>
+                            ${formatStudentGradesSummary(u)}
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding-top:8px; border-top:1px dashed var(--border-color);">
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn-save ap-stu-edit-btn" data-id="${escapeApHtml(u.id)}" style="padding:5px 11px; font-size:0.79rem; background:#16a34a; border-color:#16a34a;">
+                                <i class="fas fa-user-edit"></i> تەعدیلکرنا پرۆفایلی
+                            </button>
+                            ${!isApproved ? `
+                                <button type="button" class="btn-approve-action ap-stu-approve-btn" data-id="${escapeApHtml(u.id)}" style="padding:5px 10px; font-size:0.79rem;">
+                                    <i class="fas fa-check"></i> پەسەندکرن
+                                </button>
+                            ` : `
+                                <button type="button" class="btn-cancel ap-stu-suspend-btn" data-id="${escapeApHtml(u.id)}" style="padding:5px 10px; font-size:0.79rem; color:#d97706;">
+                                    <i class="fas fa-pause"></i> ڕاگرتن
+                                </button>
+                            `}
+                        </div>
+                        <button type="button" class="btn-cancel ap-stu-delete-btn" data-id="${escapeApHtml(u.id)}" style="padding:5px 10px; font-size:0.79rem; color:#dc2626; border-color:rgba(220,38,38,0.3);">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        userListUl.querySelectorAll('.ap-student-select-cb').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const sid = String(cb.getAttribute('data-id') || '');
+                if (!sid) return;
+                if (cb.checked) selectedStudentIds.add(sid);
+                else selectedStudentIds.delete(sid);
+                const card = cb.closest('.ap-account-card');
+                if (card) card.classList.toggle('ap-card-selected', cb.checked);
+                updateStudentsBulkBar();
+            });
+        });
+
+        userListUl.querySelectorAll('.ap-stu-edit-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const u = cfUsersCache.find(x => String(x.id) === String(btn.getAttribute('data-id')));
+                if (u) openStudentEditModal(u);
+            });
+        });
+
+        userListUl.querySelectorAll('.ap-stu-approve-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const u = cfUsersCache.find(x => String(x.id) === String(btn.getAttribute('data-id')));
+                if (!u) return;
+                try {
+                    await updateCfAccountViaAdmin({ id: u.id, username: u.username, role: 'student', name: u.full_name || u.name, status: 'approved', lang: u.dialect || u.lang, settings: u.settings || {} });
+                    showStudentsStatus(`قوتابی (${u.full_name || u.username}) هاتە چالاککرن ✅`);
+                    await loadCfUsers(true);
+                } catch (e) {
+                    showStudentsStatus(e.message || 'هەڵە', 'error');
+                }
+            });
+        });
+
+        userListUl.querySelectorAll('.ap-stu-suspend-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const u = cfUsersCache.find(x => String(x.id) === String(btn.getAttribute('data-id')));
+                if (!u) return;
+                try {
+                    await updateCfAccountViaAdmin({ id: u.id, username: u.username, role: 'student', name: u.full_name || u.name, status: 'rejected', lang: u.dialect || u.lang, settings: u.settings || {} });
+                    showStudentsStatus(`هەژمارێ (${u.full_name || u.username}) هاتە ڕاگرتن.`);
+                    await loadCfUsers(true);
+                } catch (e) {
+                    showStudentsStatus(e.message || 'هەڵە', 'error');
+                }
+            });
+        });
+
+        userListUl.querySelectorAll('.ap-stu-delete-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const u = cfUsersCache.find(x => String(x.id) === String(btn.getAttribute('data-id')));
+                if (!u) return;
+                openApConfirm(`ئایا پشتڕاستی کو دەتەوێت هەژمارێ قوتابی (@${u.username}) ژێ ببەی؟`, async () => {
+                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+                    if (token && u.id) {
+                        await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                            body: JSON.stringify({ table: 'users', id: Number(u.id) || u.id, action: 'delete' })
+                        }).catch(() => {});
+                    }
+                    if (window.CloudflareDB && u.id) {
+                        await window.CloudflareDB.collection('users').doc(String(u.id)).delete().catch(() => {});
+                    }
+                    showStudentsStatus(`هەژمارێ (@${u.username}) هاتە ژێبرن.`);
+                    await loadCfUsers(true);
+                });
+            });
+        });
     }
+
+    // ==========================================
+    // 3B. DEDICATED ACCOUNTS & CREDENTIALS (TEACHERS vs STUDENTS SEPARATED)
+    // ==========================================
+    const credTabTeacher = document.getElementById('ap-cred-tab-teacher');
+    const credTabStudent = document.getElementById('ap-cred-tab-student');
+    const credTeacherCountEl = document.getElementById('ap-cred-teacher-count');
+    const credStudentCountEl = document.getElementById('ap-cred-student-count');
+    const credSearchInput = document.getElementById('ap-cred-search');
+    const credRefreshBtn = document.getElementById('ap-cred-refresh-btn');
+    const credStatusMsg = document.getElementById('ap-cred-status-msg');
+    const credListEl = document.getElementById('ap-cred-list');
+
+    const credModal = document.getElementById('ap-cred-edit-modal');
+    const credForm = document.getElementById('ap-cred-edit-form');
+    const credCloseBtn = document.getElementById('ap-cred-close-btn');
+    const credCancelBtn = document.getElementById('ap-cred-cancel-btn');
+    const credToggleSavedBtn = document.getElementById('ap-cred-toggle-saved');
+    const credToggleNewBtn = document.getElementById('ap-cred-toggle-new');
+
+    let credRoleFilter = 'teacher'; // 'teacher' | 'student'
+    let credSearchQuery = '';
+    let activeCredEntry = null;
+
+    function showCredStatus(msg, type = 'success') {
+        if (!credStatusMsg) return;
+        credStatusMsg.textContent = msg;
+        credStatusMsg.style.display = 'block';
+        credStatusMsg.style.background = type === 'success' ? 'rgba(124,58,237,0.12)' : 'rgba(220,38,38,0.14)';
+        credStatusMsg.style.color = type === 'success' ? '#6d28d9' : '#b91c1c';
+        credStatusMsg.style.border = `1px solid ${type === 'success' ? '#8b5cf6' : '#ef4444'}`;
+        setTimeout(() => { if (credStatusMsg) credStatusMsg.style.display = 'none'; }, 5500);
+    }
+
+    function wirePassEyeToggle(btn, inputId) {
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const nextType = inp.type === 'password' ? 'text' : 'password';
+            inp.type = nextType;
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = nextType === 'text' ? 'fas fa-eye-slash' : 'fas fa-eye';
+            }
+        });
+    }
+    wirePassEyeToggle(credToggleSavedBtn, 'ap-cred-saved-pass');
+    wirePassEyeToggle(credToggleNewBtn, 'ap-cred-new-pass');
+
+    function closeCredentialsModal() {
+        if (credModal) credModal.style.display = 'none';
+        activeCredEntry = null;
+    }
+    if (credCloseBtn) credCloseBtn.addEventListener('click', closeCredentialsModal);
+    if (credCancelBtn) credCancelBtn.addEventListener('click', closeCredentialsModal);
+    if (credModal) credModal.addEventListener('click', (e) => { if (e.target === credModal) closeCredentialsModal(); });
+
+    if (credTabTeacher) {
+        credTabTeacher.addEventListener('click', () => {
+            credRoleFilter = 'teacher';
+            renderAccountsCredentials();
+        });
+    }
+    if (credTabStudent) {
+        credTabStudent.addEventListener('click', () => {
+            credRoleFilter = 'student';
+            renderAccountsCredentials();
+        });
+    }
+    if (credSearchInput) {
+        credSearchInput.addEventListener('input', () => {
+            credSearchQuery = credSearchInput.value.trim().toLowerCase();
+            renderAccountsCredentials();
+        });
+    }
+    if (credRefreshBtn) {
+        credRefreshBtn.addEventListener('click', async () => {
+            credRefreshBtn.disabled = true;
+            try {
+                await loadCfUsers(true);
+                showCredStatus('داتایێن هەژماران هاتنە نوێکرن ✅');
+            } finally {
+                credRefreshBtn.disabled = false;
+            }
+        });
+    }
+
+    function getSeparatedCredentialLists() {
+        const cfTeachers = cfUsersCache.filter(u => u && u.role === 'teacher');
+        const cfStudents = cfUsersCache.filter(u => u && u.role === 'student');
+        const localTeachers = (dataStore && typeof dataStore.getAllTeachers === 'function')
+            ? dataStore.getAllTeachers()
+            : [];
+
+        const teacherEntries = [];
+        const seenKeys = new Set();
+
+        cfTeachers.forEach(u => {
+            const s = (u.settings && typeof u.settings === 'object') ? u.settings : {};
+            const uid = String(u.id || '');
+            const uname = String(u.username || '').trim();
+            const localMatch = localTeachers.find(t =>
+                (uid && String(t.cfUserId || t.id) === uid) ||
+                (uname && String(t.username || '').trim().toLowerCase() === uname.toLowerCase())
+            );
+            if (uid) seenKeys.add(`id:${uid}`);
+            if (uname) seenKeys.add(`u:${uname.toLowerCase()}`);
+            if (localMatch && localMatch.id) seenKeys.add(`tid:${localMatch.id}`);
+
+            teacherEntries.push({
+                entryKey: `cf:${uid || uname}`,
+                cfUserId: uid,
+                localTeacherId: localMatch ? String(localMatch.id) : '',
+                role: 'teacher',
+                fullName: u.full_name || u.name || (localMatch && localMatch.name) || uname || 'مامۆستا',
+                username: uname,
+                savedPassword: u.adminSavedPassword || s.adminSavedPassword || '',
+                avatar: s.avatar || u.avatar || (localMatch && localMatch.avatar) || DEFAULT_AVATAR_PLACEHOLDER,
+                status: u.status || (localMatch && localMatch.status) || 'approved',
+                subject: u.subject || (localMatch && localMatch.subject) || '',
+                lang: normLang(u.dialect || u.lang || s.lang || (localMatch && localMatch.lang) || 'ku_ba', 'ku_ba'),
+                settings: s
+            });
+        });
+
+        localTeachers.forEach(t => {
+            if (!t || (!t.username && !t.cfUserId)) return;
+            const cid = String(t.cfUserId || '');
+            const uname = String(t.username || '').trim();
+            if ((cid && seenKeys.has(`id:${cid}`)) || (uname && seenKeys.has(`u:${uname.toLowerCase()}`)) || seenKeys.has(`tid:${t.id}`)) {
+                return;
+            }
+            teacherEntries.push({
+                entryKey: `loc:${t.id}`,
+                cfUserId: cid,
+                localTeacherId: String(t.id),
+                role: 'teacher',
+                fullName: t.name || uname || 'مامۆستا',
+                username: uname,
+                savedPassword: '',
+                avatar: t.avatar || DEFAULT_AVATAR_PLACEHOLDER,
+                status: t.status || 'approved',
+                subject: t.subject || '',
+                lang: normLang(t.lang || 'ku_ba', 'ku_ba'),
+                settings: {}
+            });
+        });
+
+        const stuDefaultAvatar = (window.AvatarPresets && typeof window.AvatarPresets.getDefaultAvatar === 'function')
+            ? window.AvatarPresets.getDefaultAvatar('student')
+            : DEFAULT_AVATAR_PLACEHOLDER;
+
+        const studentEntries = cfStudents.map(u => {
+            const s = (u.settings && typeof u.settings === 'object') ? u.settings : {};
+            return {
+                entryKey: `cf:${u.id || u.username}`,
+                cfUserId: String(u.id || ''),
+                localTeacherId: '',
+                role: 'student',
+                fullName: u.full_name || u.name || u.username || 'قوتابی',
+                username: String(u.username || '').trim(),
+                savedPassword: u.adminSavedPassword || s.adminSavedPassword || '',
+                avatar: s.avatar || u.avatar || stuDefaultAvatar,
+                status: u.status || 'approved',
+                subject: '',
+                lang: normLang(u.dialect || u.lang || s.lang || 'ku_ba', 'ku_ba'),
+                settings: s
+            };
+        });
+
+        return { teacherEntries, studentEntries };
+    }
+
+    function openCredentialsModal(entry) {
+        if (!credModal || !entry) return;
+        activeCredEntry = entry;
+        const avatarEl = document.getElementById('ap-cred-avatar');
+        const fullEl = document.getElementById('ap-cred-fullname');
+        const badgeEl = document.getElementById('ap-cred-role-badge');
+        const uidEl = document.getElementById('ap-cred-user-id');
+        const roleEl = document.getElementById('ap-cred-role-val');
+        const unameEl = document.getElementById('ap-cred-username');
+        const savedPassEl = document.getElementById('ap-cred-saved-pass');
+        const noteEl = document.getElementById('ap-cred-pass-note');
+        const newPassEl = document.getElementById('ap-cred-new-pass');
+        const errEl = document.getElementById('ap-cred-modal-err');
+
+        if (uidEl) uidEl.value = entry.cfUserId || entry.localTeacherId || '';
+        if (roleEl) roleEl.value = entry.role;
+        if (avatarEl) avatarEl.src = sanitizeApUrl(entry.avatar) || DEFAULT_AVATAR_PLACEHOLDER;
+        if (fullEl) fullEl.textContent = entry.fullName;
+        if (badgeEl) {
+            const roleTxt = entry.role === 'teacher' ? 'مامۆستا' : 'قوتابی';
+            badgeEl.textContent = `${roleTxt}${entry.subject ? ' • ' + entry.subject : ''} • ${entry.status === 'approved' ? 'چالاک ✅' : entry.status}`;
+        }
+        if (unameEl) unameEl.value = entry.username || '';
+        if (savedPassEl) {
+            savedPassEl.value = entry.savedPassword || '';
+            savedPassEl.type = 'password';
+        }
+        if (credToggleSavedBtn) {
+            const ic = credToggleSavedBtn.querySelector('i');
+            if (ic) ic.className = 'fas fa-eye';
+        }
+        if (newPassEl) {
+            newPassEl.value = '';
+            newPassEl.type = 'password';
+        }
+        if (credToggleNewBtn) {
+            const ic = credToggleNewBtn.querySelector('i');
+            if (ic) ic.className = 'fas fa-eye';
+        }
+        if (noteEl) {
+            if (entry.savedPassword) {
+                noteEl.textContent = 'بۆ بینینا پاسوۆردێ نوکە کلیک لسەر ئایکۆنێ چاڤی بکە.';
+                noteEl.style.color = '#15803d';
+            } else {
+                noteEl.textContent = 'ئەڤ هەژمارە بەری نوکە هاتییە چێکرن (پاسوۆرد ب تنێ وەک Hash هەڵگرتییە). ل خوارێ پاسوۆردەکێ نوو بنڤیسە دا بهێتە گوهۆڕین و هەڵگرتن.';
+                noteEl.style.color = 'var(--secondary-text)';
+            }
+        }
+        if (errEl) errEl.style.display = 'none';
+        credModal.style.display = 'flex';
+    }
+
+    if (credForm) {
+        credForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!activeCredEntry) return;
+            const errEl = document.getElementById('ap-cred-modal-err');
+            const saveBtn = document.getElementById('ap-cred-save-btn');
+            const nextUsername = (document.getElementById('ap-cred-username')?.value || '').trim();
+            const newPassword = (document.getElementById('ap-cred-new-pass')?.value || '').trim();
+            const oldUsername = activeCredEntry.username || '';
+            const usernameChanged = nextUsername.toLowerCase() !== oldUsername.toLowerCase();
+
+            if (!nextUsername || nextUsername.length < 3 || /\s/.test(nextUsername)) {
+                if (errEl) {
+                    errEl.textContent = 'تکایە یوزەرنەیمەکێ دروست بنڤیسە (کێمتر نەبیت ژ ٣ پیتان و بێ بۆشایی).';
+                    errEl.style.display = 'block';
+                }
+                return;
+            }
+            if (newPassword && newPassword.length < 4) {
+                if (errEl) {
+                    errEl.textContent = 'پاسوۆردێ نوو دڤێت کێمتر نەبیت ژ ٤ پیت/ژمارەیان.';
+                    errEl.style.display = 'block';
+                }
+                return;
+            }
+            if (!usernameChanged && !newPassword) {
+                if (errEl) {
+                    errEl.textContent = 'هیچ گوهۆڕینەک د یوزەرنەیم یان پاسوۆردی دا نەهاتییە کرن.';
+                    errEl.style.display = 'block';
+                }
+                return;
+            }
+            if (!activeCredEntry.cfUserId) {
+                if (errEl) {
+                    errEl.textContent = 'ئەڤ هەژمارە هێشتا د سێرڤەری (Cloudflare) دا نەهاتییە تۆمارکرن؛ یوزەرنەیم د ناوخۆ دا هاتە نویکرن.';
+                    errEl.style.display = 'block';
+                }
+                if (activeCredEntry.localTeacherId && dataStore) {
+                    const lt = dataStore.getTeacherById(activeCredEntry.localTeacherId);
+                    if (lt) dataStore.saveTeacher(Object.assign({}, lt, { username: nextUsername }));
+                }
+                await loadCfUsers(true);
+                return;
+            }
+
+            if (errEl) errEl.style.display = 'none';
+            if (saveBtn) saveBtn.disabled = true;
+
+            try {
+                const prevSettings = (activeCredEntry.settings && typeof activeCredEntry.settings === 'object') ? activeCredEntry.settings : {};
+                const nextSettings = Object.assign({}, prevSettings);
+                if (newPassword) nextSettings.adminSavedPassword = newPassword;
+
+                await updateCfAccountViaAdmin({
+                    id: activeCredEntry.cfUserId,
+                    username: nextUsername,
+                    oldUsername,
+                    usernameChanged,
+                    newPassword: newPassword || undefined,
+                    role: activeCredEntry.role,
+                    name: activeCredEntry.fullName,
+                    status: activeCredEntry.status,
+                    subject: activeCredEntry.subject,
+                    lang: activeCredEntry.lang,
+                    settings: nextSettings
+                });
+
+                if (activeCredEntry.role === 'teacher' && activeCredEntry.localTeacherId && dataStore) {
+                    const lt = dataStore.getTeacherById(activeCredEntry.localTeacherId);
+                    if (lt) {
+                        dataStore.saveTeacher(Object.assign({}, lt, { username: nextUsername }));
+                    }
+                }
+
+                const updatedName = activeCredEntry.fullName;
+                closeCredentialsModal();
+                showCredStatus(`یوزەرنەیم و پاسوۆردێ (${updatedName}) ب سەرکەفتی هاتنە گوهۆڕین ✅`);
+                await loadCfUsers(true);
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = err.message || 'نەشیا یوزەر یان پاسوۆردی بگوھۆڕیت.';
+                    errEl.style.display = 'block';
+                }
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
+            }
+        });
+    }
+
+    function renderAccountsCredentials() {
+        const { teacherEntries, studentEntries } = getSeparatedCredentialLists();
+        if (credTeacherCountEl) credTeacherCountEl.textContent = teacherEntries.length;
+        if (credStudentCountEl) credStudentCountEl.textContent = studentEntries.length;
+
+        if (credTabTeacher) credTabTeacher.classList.toggle('active', credRoleFilter === 'teacher');
+        if (credTabStudent) credTabStudent.classList.toggle('active', credRoleFilter === 'student');
+
+        if (!credListEl) return;
+        const sourceList = credRoleFilter === 'teacher' ? teacherEntries : studentEntries;
+        const filtered = sourceList.filter(item => {
+            if (!credSearchQuery) return true;
+            const hay = `${item.fullName} ${item.username} ${item.subject}`.toLowerCase();
+            return hay.includes(credSearchQuery);
+        });
+
+        if (filtered.length === 0) {
+            credListEl.innerHTML = `
+                <div style="grid-column:1 / -1; text-align:center; padding:38px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    <i class="fas fa-key fa-2x" style="opacity:0.45; margin-bottom:10px;"></i>
+                    <div style="font-weight:700;">هیچ هەژمارەک د ڤی بەشی دا نەهاتە دیتن.</div>
+                </div>
+            `;
+            return;
+        }
+
+        credListEl.innerHTML = filtered.map(entry => {
+            const avatarSrc = sanitizeApUrl(entry.avatar) || DEFAULT_AVATAR_PLACEHOLDER;
+            const hasSavedPass = Boolean(entry.savedPassword);
+            const isTeacher = entry.role === 'teacher';
+            const roleColor = isTeacher ? '#2563eb' : '#16a34a';
+            const roleLabel = isTeacher ? 'مامۆستا' : 'قوتابی';
+
+            return `
+                <div class="ap-account-card ap-cred-click-card" data-entry-key="${escapeApHtml(entry.entryKey)}" role="button" tabindex="0">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <img class="ap-teacher-card-avatar" src="${escapeApHtml(avatarSrc)}" alt="${escapeApHtml(entry.fullName)}" style="width:48px; height:48px; border-radius:13px;">
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong style="font-size:0.98rem;">${escapeApHtml(entry.fullName)}</strong>
+                                <span style="font-size:0.7rem; padding:2px 8px; border-radius:99px; font-weight:700; background:${isTeacher ? 'rgba(37,99,235,0.1)' : 'rgba(22,163,74,0.1)'}; color:${roleColor};">
+                                    ${roleLabel}
+                                </span>
+                            </div>
+                            ${entry.subject ? `<div style="font-size:0.78rem; color:var(--secondary-text); margin-top:2px;">${escapeApHtml(entry.subject)}</div>` : ''}
+                        </div>
+                        <i class="fas fa-chevron-left" style="opacity:0.45; font-size:0.85rem;"></i>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:5px; padding:9px 11px; border-radius:10px; background:var(--background-color); border:1px solid var(--border-color); font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="color:var(--secondary-text);">یوزەرنەیم:</span>
+                            <code dir="ltr" style="font-weight:800; color:var(--primary-text);">@${escapeApHtml(entry.username || '---')}</code>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="color:var(--secondary-text);">پاسوۆرد:</span>
+                            <span dir="ltr" style="font-family:monospace; font-weight:700; color:${hasSavedPass ? '#7c3aed' : 'var(--secondary-text)'};">
+                                ${hasSavedPass ? '••••••••  👁️' : 'نەهاتییە هەڵگرتن (بگوھۆڕە)'}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#7c3aed;">
+                            <i class="fas fa-edit"></i> کلیک بکە بۆ بینین و گوهۆڕینێ
+                        </span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        credListEl.querySelectorAll('.ap-cred-click-card').forEach(card => {
+            const key = card.getAttribute('data-entry-key');
+            const openFn = () => {
+                const match = filtered.find(x => x.entryKey === key);
+                if (match) openCredentialsModal(match);
+            };
+            card.addEventListener('click', openFn);
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openFn();
+                }
+            });
+        });
+    }
+
+    // ==========================================
+    // 4. CHAT SUPPORT
+    // ==========================================
 
     // ==========================================
     // 5. AI & POWERPOINT MASTER TEMPLATE LOGIC
@@ -1903,13 +4065,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const grantUsernameInput = document.getElementById('ap-grant-username');
     const grantSingleOnlyInput = document.getElementById('ap-grant-single-only');
     const authorizedUsersList = document.getElementById('ap-authorized-users-list');
+    const postsSearchInput = document.getElementById('ap-posts-search');
     const apConfirmModal = document.getElementById('ap-confirm-modal');
     const apConfirmText = document.getElementById('ap-confirm-text');
     const apConfirmOkBtn = document.getElementById('ap-confirm-ok-btn');
     const apConfirmCancelBtn = document.getElementById('ap-confirm-cancel-btn');
 
     let currentCommunityFilter = 'pending';
+    let postsSearchQuery = '';
+    let cachedCommunityPosts = [];
     let pendingConfirmCallback = null;
+
+    if (postsSearchInput) {
+        postsSearchInput.addEventListener('input', () => {
+            postsSearchQuery = postsSearchInput.value.trim().toLowerCase();
+            if (typeof renderFilteredCommunityPosts === 'function') renderFilteredCommunityPosts();
+        });
+    }
 
     function openApConfirm(message, onOk) {
         if (!apConfirmModal || !apConfirmText) {
@@ -1947,15 +4119,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             if (communityStatusMsg) communityStatusMsg.style.display = 'none';
         }, 5000);
-    }
-
-    function escapeApHtml(str) {
-        return String(str || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
     }
 
     async function safeReadApJson(res) {
@@ -2114,117 +4277,132 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             renderAuthorizedUsersList(authImgUsers || []);
 
-            if (!communityPostsList) return;
-            const filtered = currentCommunityFilter === 'pending' ? pendingPosts : allPosts;
-
-            if (filtered.length === 0) {
-                communityPostsList.innerHTML = `
-                    <div style="text-align:center; padding:45px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
-                        <i class="fas fa-check-double" style="font-size:2.6rem; color:#28a745; margin-bottom:12px;"></i>
-                        <h3 style="margin:0 0 6px;">${apt('noPostsTitle')}</h3>
-                        <p style="margin:0;">${apt('noPostsSub')}</p>
-                    </div>
-                `;
-                return;
-            }
-
-            communityPostsList.innerHTML = filtered.map(post => {
-                const isPending = post.status === 'pending';
-                const isApproved = post.status === 'approved';
-                const isRejected = post.status === 'rejected';
-                const authorName = post.author_name || post.authorName || 'بەکارهێنەر';
-                const authorUsername = post.author_username || post.authorUsername || '';
-                const authorRole = post.author_role || post.authorRole || 'student';
-                const postLang = normApPostLang(post.lang, 'ku_ba');
-                const isGlobalPost = postLang === 'all';
-                const postLangBadgeText = isGlobalPost ? `🌐 ${getApAllLangsLabel()}` : getLangBadgeText(postLang);
-                const statusBadge = isPending
-                    ? '<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">⏳</span>'
-                    : isApproved
-                        ? '<span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">✅</span>'
-                        : '<span style="background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">❌</span>';
-
-                return `
-                    <div class="approval-card ${isApproved ? 'approved-border' : ''}" style="border-inline-start-color:${isPending ? '#f59e0b' : isApproved ? '#28a745' : '#dc3545'};">
-                        <div class="approval-header">
-                            <div class="teacher-meta">
-                                <i class="fas fa-user-circle" style="font-size:1.5rem; color:#ea580c;"></i>
-                                <div>
-                                    <strong>${escapeApHtml(authorName)}</strong>
-                                    ${authorUsername ? `<span style="font-size:0.8rem; color:var(--secondary-text); margin-inline-start:6px;">(@${escapeApHtml(authorUsername)})</span>` : ''}
-                                    <span style="background:rgba(234,88,12,0.1); color:#c2410c; font-size:0.76rem; padding:2px 8px; border-radius:6px; margin-inline-start:6px;">
-                                        ${authorRole === 'admin' ? 'Admin' : authorRole === 'teacher' ? 'Teacher' : 'Student'}
-                                    </span>
-                                    <span style="background:${isGlobalPost ? 'rgba(16,185,129,0.15)' : 'rgba(14,165,233,0.14)'}; color:${isGlobalPost ? '#047857' : '#0369a1'}; font-size:0.76rem; padding:2px 8px; border-radius:6px; margin-inline-start:6px; font-weight:700;">
-                                        ${escapeApHtml(postLangBadgeText)}
-                                    </span>
-                                </div>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                ${statusBadge}
-                                <span style="font-size:0.78rem; color:var(--secondary-text);">
-                                    ${new Date(post.createdAt || Date.now()).toLocaleString(getLocaleForLang(activeLang))}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div style="margin-bottom:14px;">
-                            <h3 style="margin:0 0 8px; font-size:1.12rem;">${escapeApHtml(post.title)}</h3>
-                            <p style="margin:0 0 10px; color:var(--primary-text); white-space:pre-line; line-height:1.7;">${escapeApHtml(post.content)}</p>
-                            ${post.imageUrl ? `<img src="${escapeApHtml(post.imageUrl)}" alt="وێنێ پۆستی" style="max-width:340px; max-height:240px; border-radius:10px; border:1px solid var(--border-color); display:block; margin-top:8px;">` : ''}
-                            ${post.link ? `<div style="margin-top:8px; font-size:0.84rem;"><i class="fas fa-link"></i> <a href="${escapeApHtml(post.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-accent);">${escapeApHtml(post.link)}</a></div>` : ''}
-                            <div style="margin-top:8px; font-size:0.8rem; color:var(--secondary-text);">
-                                <i class="far fa-comments"></i> ${(post.comments || []).length} کۆمێنت
-                            </div>
-                        </div>
-
-                        <div class="action-btn-group">
-                            ${!isApproved ? `
-                                <button type="button" class="btn-approve-action ap-mod-approve-btn" data-id="${escapeApHtml(post.id)}">
-                                    <i class="fas fa-check-circle"></i> وەرگرتن و بەلاڤکرن
-                                </button>
-                            ` : ''}
-                            <button type="button" class="btn-cancel ap-mod-edit-btn" data-id="${escapeApHtml(post.id)}" style="padding:8px 14px; font-size:0.86rem; color:#2563eb; border-color:rgba(37,99,235,0.4);">
-                                <i class="fas fa-edit"></i> تەعدیلکرن
-                            </button>
-                            ${!isRejected ? `
-                                <button type="button" class="btn-reject-action ap-mod-reject-btn" data-id="${escapeApHtml(post.id)}">
-                                    <i class="fas fa-ban"></i> ڕەتکرن
-                                </button>
-                            ` : ''}
-                            <button type="button" class="btn-delete-action ap-mod-delete-btn" data-id="${escapeApHtml(post.id)}">
-                                <i class="fas fa-trash-alt"></i> ژێبرن
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            communityPostsList.querySelectorAll('.ap-mod-approve-btn').forEach(btn => {
-                btn.addEventListener('click', () => moderateCommunityPost(btn.getAttribute('data-id'), 'approved'));
-            });
-            communityPostsList.querySelectorAll('.ap-mod-edit-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const postId = btn.getAttribute('data-id');
-                    const targetPost = filtered.find(p => String(p.id) === String(postId));
-                    if (targetPost) openAdminPostEditModal(targetPost);
-                });
-            });
-            communityPostsList.querySelectorAll('.ap-mod-reject-btn').forEach(btn => {
-                btn.addEventListener('click', () => moderateCommunityPost(btn.getAttribute('data-id'), 'rejected'));
-            });
-            communityPostsList.querySelectorAll('.ap-mod-delete-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const postId = btn.getAttribute('data-id');
-                    openApConfirm('ئایا تۆ پشتڕاستی کو دەتەوێت ڤی پۆستی ب تەمامی ژێ ببەی؟', () => deleteAdminCommunityPost(postId));
-                });
-            });
+            cachedCommunityPosts = allPosts;
+            renderFilteredCommunityPosts();
         } catch (err) {
             console.error(err);
             if (communityPostsList) {
                 communityPostsList.innerHTML = `<div style="color:#dc3545; text-align:center; padding:25px;">${escapeApHtml(err.message)}</div>`;
             }
         }
+    }
+
+    function renderFilteredCommunityPosts() {
+        if (!communityPostsList) return;
+        const activeLang = getActiveAppLang();
+        const statusFiltered = currentCommunityFilter === 'pending'
+            ? cachedCommunityPosts.filter(p => p.status === 'pending')
+            : cachedCommunityPosts;
+        const filtered = statusFiltered.filter(p => {
+            if (!postsSearchQuery) return true;
+            const hay = `${p.title || ''} ${p.content || ''} ${p.author_name || ''} ${p.author_username || ''}`.toLowerCase();
+            return hay.includes(postsSearchQuery);
+        });
+
+        if (filtered.length === 0) {
+            communityPostsList.innerHTML = `
+                <div style="text-align:center; padding:45px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    <i class="fas fa-check-double" style="font-size:2.6rem; color:#28a745; margin-bottom:12px;"></i>
+                    <h3 style="margin:0 0 6px;">${apt('noPostsTitle')}</h3>
+                    <p style="margin:0;">${apt('noPostsSub')}</p>
+                </div>
+            `;
+            return;
+        }
+
+        communityPostsList.innerHTML = filtered.map(post => {
+            const isPending = post.status === 'pending';
+            const isApproved = post.status === 'approved';
+            const isRejected = post.status === 'rejected';
+            const authorName = post.author_name || post.authorName || 'بەکارهێنەر';
+            const authorUsername = post.author_username || post.authorUsername || '';
+            const authorRole = post.author_role || post.authorRole || 'student';
+            const postLang = normApPostLang(post.lang, 'ku_ba');
+            const isGlobalPost = postLang === 'all';
+            const postLangBadgeText = isGlobalPost ? `🌐 ${getApAllLangsLabel()}` : getLangBadgeText(postLang);
+            const safeImgUrl = sanitizeApUrl(post.imageUrl);
+            const safeLinkUrl = sanitizeApUrl(post.link);
+            const statusBadge = isPending
+                ? '<span style="background:#fef3c7; color:#b45309; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">⏳</span>'
+                : isApproved
+                    ? '<span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">✅</span>'
+                    : '<span style="background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">❌</span>';
+
+            return `
+                <div class="approval-card ${isApproved ? 'approved-border' : ''}" style="border-inline-start-color:${isPending ? '#f59e0b' : isApproved ? '#28a745' : '#dc3545'};">
+                    <div class="approval-header">
+                        <div class="teacher-meta">
+                            <i class="fas fa-user-circle" style="font-size:1.5rem; color:#ea580c;"></i>
+                            <div>
+                                <strong>${escapeApHtml(authorName)}</strong>
+                                ${authorUsername ? `<span style="font-size:0.8rem; color:var(--secondary-text); margin-inline-start:6px;">(@${escapeApHtml(authorUsername)})</span>` : ''}
+                                <span style="background:rgba(234,88,12,0.1); color:#c2410c; font-size:0.76rem; padding:2px 8px; border-radius:6px; margin-inline-start:6px;">
+                                    ${authorRole === 'admin' ? 'Admin' : authorRole === 'teacher' ? 'Teacher' : 'Student'}
+                                </span>
+                                <span style="background:${isGlobalPost ? 'rgba(16,185,129,0.15)' : 'rgba(14,165,233,0.14)'}; color:${isGlobalPost ? '#047857' : '#0369a1'}; font-size:0.76rem; padding:2px 8px; border-radius:6px; margin-inline-start:6px; font-weight:700;">
+                                    ${escapeApHtml(postLangBadgeText)}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            ${statusBadge}
+                            <span style="font-size:0.78rem; color:var(--secondary-text);">
+                                ${new Date(post.createdAt || Date.now()).toLocaleString(getLocaleForLang(activeLang))}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:14px;">
+                        <h3 style="margin:0 0 8px; font-size:1.08rem;">${escapeApHtml(post.title)}</h3>
+                        <p style="margin:0 0 10px; color:var(--primary-text); white-space:pre-line; line-height:1.7;">${escapeApHtml(post.content)}</p>
+                        ${safeImgUrl ? `<img src="${escapeApHtml(safeImgUrl)}" alt="وێنێ پۆستی" style="max-width:340px; max-height:240px; border-radius:10px; border:1px solid var(--border-color); display:block; margin-top:8px;">` : ''}
+                        ${safeLinkUrl ? `<div style="margin-top:8px; font-size:0.84rem;"><i class="fas fa-link"></i> <a href="${escapeApHtml(safeLinkUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-accent);">${escapeApHtml(safeLinkUrl)}</a></div>` : ''}
+                        <div style="margin-top:8px; font-size:0.8rem; color:var(--secondary-text);">
+                            <i class="far fa-comments"></i> ${(post.comments || []).length} کۆمێنت
+                        </div>
+                    </div>
+
+                    <div class="action-btn-group">
+                        ${!isApproved ? `
+                            <button type="button" class="btn-approve-action ap-mod-approve-btn" data-id="${escapeApHtml(post.id)}">
+                                <i class="fas fa-check-circle"></i> وەرگرتن و بەلاڤکرن
+                            </button>
+                        ` : ''}
+                        <button type="button" class="btn-cancel ap-mod-edit-btn" data-id="${escapeApHtml(post.id)}" style="padding:8px 14px; font-size:0.86rem; color:#2563eb; border-color:rgba(37,99,235,0.4);">
+                            <i class="fas fa-edit"></i> تەعدیلکرن
+                        </button>
+                        ${!isRejected ? `
+                            <button type="button" class="btn-reject-action ap-mod-reject-btn" data-id="${escapeApHtml(post.id)}">
+                                <i class="fas fa-ban"></i> ڕەتکرن
+                            </button>
+                        ` : ''}
+                        <button type="button" class="btn-delete-action ap-mod-delete-btn" data-id="${escapeApHtml(post.id)}">
+                            <i class="fas fa-trash-alt"></i> ژێبرن
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        communityPostsList.querySelectorAll('.ap-mod-approve-btn').forEach(btn => {
+            btn.addEventListener('click', () => moderateCommunityPost(btn.getAttribute('data-id'), 'approved'));
+        });
+        communityPostsList.querySelectorAll('.ap-mod-edit-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const postId = btn.getAttribute('data-id');
+                const targetPost = filtered.find(p => String(p.id) === String(postId));
+                if (targetPost) openAdminPostEditModal(targetPost);
+            });
+        });
+        communityPostsList.querySelectorAll('.ap-mod-reject-btn').forEach(btn => {
+            btn.addEventListener('click', () => moderateCommunityPost(btn.getAttribute('data-id'), 'rejected'));
+        });
+        communityPostsList.querySelectorAll('.ap-mod-delete-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const postId = btn.getAttribute('data-id');
+                openApConfirm('ئایا تۆ پشتڕاستی کو دەتەوێت ڤی پۆستی ب تەمامی ژێ ببەی؟', () => deleteAdminCommunityPost(postId));
+            });
+        });
     }
 
     function openAdminPostEditModal(post) {
