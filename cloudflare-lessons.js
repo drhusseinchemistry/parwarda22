@@ -1888,6 +1888,10 @@
             if (e.target === modal) closeModal();
         });
 
+        if (global.FileViewerTools && typeof global.FileViewerTools.scanAndAttachAll === 'function') {
+            global.FileViewerTools.scanAndAttachAll();
+        }
+
         return modal;
     }
 

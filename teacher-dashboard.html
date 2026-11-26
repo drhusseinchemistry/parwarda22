@@ -207,6 +207,151 @@
             gap: 10px;
             text-align: start;
         }
+        .td-compact-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 9px 14px;
+            border-radius: 13px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+        }
+        .td-compact-identity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .td-compact-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--blue-accent);
+            flex-shrink: 0;
+        }
+        .td-section-switcher {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding: 6px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 600px) {
+            .td-section-switcher {
+                grid-template-columns: 1fr;
+            }
+        }
+        .td-sec-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.16s;
+        }
+        .td-sec-btn:hover {
+            background: var(--background-color);
+            border-color: var(--border-color);
+        }
+        .td-sec-btn.active {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+        }
+        .td-sec-btn.active i {
+            color: #ffffff !important;
+        }
+        .td-sec-count {
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            background: rgba(15, 23, 42, 0.08);
+            color: var(--primary-text);
+        }
+        .td-sec-btn.active .td-sec-count {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+        .td-section-pane {
+            display: none;
+        }
+        .td-section-pane.active {
+            display: block;
+        }
+        .td-account-quick-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            text-align: start;
+        }
+        .td-prof-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 5px;
+            background: var(--background-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+        .td-prof-tab-btn {
+            flex: 1;
+            min-width: 110px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            color: var(--secondary-text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .td-prof-tab-btn.active {
+            background: var(--surface-color);
+            color: var(--blue-accent);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+        }
+        .td-prof-panel {
+            display: none;
+        }
+        .td-prof-panel.active {
+            display: block;
+        }
+        .stat-card .number {
+            font-variant-numeric: tabular-nums;
+        }
         @media (max-width: 600px) {
             .dashboard-container {
                 padding: 10px 8px 26px;
@@ -466,91 +611,57 @@
             </div>
         </div>
 
-        <!-- Teacher Profile Card -->
-        <div class="teacher-badge">
-            <div class="teacher-info">
-                <img id="t-avatar-img" class="teacher-avatar-circle" src="" alt="Avatar">
-                <div style="min-width:0;">
-                    <div class="teacher-meta-row">
-                        <h2 id="t-display-name" style="margin: 0; font-size: 1.2rem;"></h2>
-                        <span id="super-admin-tag" style="background:#ef4444; color:#fff; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:10px; display:none;">Super Admin</span>
-                        <span id="t-lang-tag" style="background:rgba(37,99,235,0.1); color:var(--blue-accent); font-size:0.72rem; font-weight:600; padding:2px 8px; border-radius:10px;"></span>
-                    </div>
-                    <p id="t-display-subject" style="margin: 3px 0 0; color: var(--blue-accent); font-size: 0.88rem; font-weight: 600;"></p>
-                    <p id="t-display-grades" style="margin: 2px 0 0; color: var(--secondary-text); font-size: 0.8rem;"></p>
-                    <div id="t-social-icons-preview" style="display:none; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        <!-- Compact Identity Strip (keeps workspace light & focused) -->
+        <div class="td-compact-strip">
+            <div class="td-compact-identity">
+                <img id="td-strip-avatar" class="td-compact-avatar" src="" alt="Avatar">
+                <div style="min-width:0; text-align:start;">
+                    <div id="td-strip-name" style="font-weight:800; font-size:0.92rem; color:var(--primary-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+                    <div id="td-strip-subject" style="font-size:0.76rem; color:var(--blue-accent); font-weight:600;"></div>
                 </div>
             </div>
-            <div class="teacher-badge-action">
-                <a id="open-public-profile-btn" href="teacher-profile.html" target="_blank" rel="noopener noreferrer" class="topbar-btn" style="padding: 8px 13px; font-size: 0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-                    <i class="fas fa-id-card" style="color:var(--blue-accent);"></i> <span>ڤەکرنا پڕۆفایلی</span>
-                </a>
-                <button type="button" id="copy-teacher-profile-link-btn" class="topbar-btn" style="padding: 8px 13px; font-size: 0.84rem; display:inline-flex; align-items:center; gap:6px;">
-                    <i class="fas fa-link" style="color:#10b981;"></i> <span>کۆپیکرنا لینکی</span>
+            <button type="button" id="td-strip-acc-btn" class="topbar-btn" style="height:34px; font-size:0.8rem;">
+                <i class="fas fa-user-cog" style="color:var(--blue-accent);"></i> <span id="td-strip-acc-lbl">ئەکاونت و پڕۆفایل</span>
+            </button>
+        </div>
+
+        <!-- Primary 3-Section Switcher: Create / My Content & Drive / Account -->
+        <div class="td-section-switcher" id="td-section-switcher" role="tablist">
+            <button type="button" class="td-sec-btn active" data-tdsec="section-create" role="tab">
+                <i class="fas fa-magic" style="color:#0284c7;"></i>
+                <span id="td-sec-lbl-create">بەشێ کار و دروستکرنێ</span>
+            </button>
+            <button type="button" class="td-sec-btn" data-tdsec="section-content" role="tab">
+                <i class="fas fa-folder-open" style="color:#f97316;"></i>
+                <span id="td-sec-lbl-content">بابەت و فایڵێن من</span>
+                <span class="td-sec-count" id="td-sec-content-count">0</span>
+            </button>
+            <button type="button" class="td-sec-btn" data-tdsec="section-account" role="tab">
+                <i class="fas fa-user-shield" style="color:#7c3aed;"></i>
+                <span id="td-sec-lbl-account">ئەکاونت و پڕۆفایل</span>
+            </button>
+        </div>
+
+        <!-- SECTION 1: CREATE & PUBLISH WORKSPACE -->
+        <div id="td-section-create" class="td-section-pane active">
+            <!-- Creation Sub-Tabs -->
+            <div class="dashboard-tabs">
+                <button class="d-tab active" data-tab="tab-ai-generator">
+                    <i class="fas fa-magic" style="color:#0284c7;"></i> هاریکارێ زیرەکێ Gemini
                 </button>
-                <button id="edit-teacher-profile-btn" class="btn-save" style="padding: 9px 16px; font-size: 0.86rem; display:inline-flex; align-items:center; gap:6px;">
-                    <i class="fas fa-user-edit"></i> <span data-translate-key="edit_profile_title">گوهۆرینا پڕۆفایل</span>
+                <button class="d-tab" data-tab="tab-add-malzama">
+                    <i class="fas fa-file-upload" style="color:#16a34a;"></i> مەلزەمە / PPTX / HTML
+                </button>
+                <button class="d-tab" data-tab="tab-add-video">
+                    <i class="fab fa-youtube" style="color:#ef4444;"></i> ڤیدیۆیا یوتیوبێ
+                </button>
+                <button class="d-tab" data-tab="tab-add-quiz">
+                    <i class="fas fa-question-circle" style="color:#2563eb;"></i> پرسیارێن هەڵبژارتن
+                </button>
+                <button class="d-tab" data-tab="tab-flashcards">
+                    <i class="fas fa-clone" style="color:#0ea5e9;"></i> فلاش کارت
                 </button>
             </div>
-        </div>
-
-        <!-- Stats Grid -->
-        <div class="stats-grid">
-            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-my-items')" data-translate-title="td_stat_views_title" title="بینینی هەموو بابەتەکان">
-                <i class="fas fa-eye" style="color: #2563eb; font-size: 1.15rem;"></i>
-                <div class="number" id="stat-views">0</div>
-                <div class="label">تێکڕایا بینینێن قوتابیان</div>
-            </div>
-            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-video')" data-translate-title="td_stat_videos_title" title="زیادکردنی ڤیدیۆی نوێ">
-                <i class="fas fa-video" style="color: #10b981; font-size: 1.15rem;"></i>
-                <div class="number" id="stat-videos">0</div>
-                <div class="label">ڤیدیۆیێن یوتیوبێ</div>
-            </div>
-            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-quiz')" data-translate-title="td_stat_quizzes_title" title="چێکرنا پرسیارێن هەڵبژارتن">
-                <i class="fas fa-check-circle" style="color: #7c3aed; font-size: 1.15rem;"></i>
-                <div class="number" id="stat-quizzes">0</div>
-                <div class="label">پرسیارێن هەڵبژارتن</div>
-            </div>
-            <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-malzama')" data-translate-title="td_stat_malzamas_title" title="زیادکردنی مەلزەمە و پاوەرپوینت و HTML">
-                <i class="fas fa-book" style="color: #f97316; font-size: 1.15rem;"></i>
-                <div class="number" id="stat-malzamas">0</div>
-                <div class="label">مەلزەمە و کورتە</div>
-            </div>
-        </div>
-
-        <!-- Notice Banner -->
-        <div class="notice-banner">
-            <i class="fas fa-info-circle" style="font-size: 1.1rem; color: #f59e0b; margin-top: 2px; flex-shrink: 0;"></i>
-            <div>
-                <strong>سیستەمێ پەسەندکرنا ئەدمینی:</strong>
-                هەر ڤیدیۆ، پرسیار، یان مەلزەمەیەک کو تۆ ئەپلود دکەی، ڕاستەوخۆ دچیتە ل هیڤیا پەسەندکرنا ئەدمینی گشتی (م. حسێن). تەنێ پشتی پەسەندکرنێ دێ چیتە بەشێ گشتی یێ قوتابیان.
-            </div>
-        </div>
-
-        <!-- Dashboard Action Tabs -->
-        <div class="dashboard-tabs">
-            <button class="d-tab active" data-tab="tab-ai-generator">
-                <i class="fas fa-magic" style="color:#0284c7;"></i> هاریکارێ زیرەکێ Gemini
-            </button>
-            <button class="d-tab" data-tab="tab-add-malzama">
-                <i class="fas fa-file-upload" style="color:#16a34a;"></i> مەلزەمە / PPTX / HTML
-            </button>
-            <button class="d-tab" data-tab="tab-add-video">
-                <i class="fab fa-youtube" style="color:#ef4444;"></i> ڤیدیۆیا یوتیوبێ
-            </button>
-            <button class="d-tab" data-tab="tab-add-quiz">
-                <i class="fas fa-question-circle" style="color:#2563eb;"></i> پرسیارێن هەڵبژارتن
-            </button>
-            <button class="d-tab" data-tab="tab-flashcards">
-                <i class="fas fa-clone" style="color:#0ea5e9;"></i> فلاش کارت
-            </button>
-            <button class="d-tab" data-tab="tab-my-items">
-                <i class="fas fa-folder-open" style="color:#f97316;"></i> بابەتێن من (<span id="total-my-items">0</span>)
-            </button>
-            <button class="d-tab" data-tab="tab-gdrive">
-                <i class="fab fa-google-drive" style="color:#4285F4;"></i> گووگڵ درایڤ
-            </button>
-        </div>
 
         <!-- TAB 0: GEMINI AI STUDIO (POWERPOINT SLIDES & MODERN QUIZZES GENERATOR) -->
         <div id="tab-ai-generator" class="tab-pane active">
@@ -1378,6 +1489,28 @@
             </form>
         </div>
 
+        </div><!-- /#td-section-create -->
+
+        <!-- SECTION 2: MY CONTENT & GOOGLE DRIVE -->
+        <div id="td-section-content" class="td-section-pane">
+            <!-- Notice Banner -->
+            <div class="notice-banner">
+                <i class="fas fa-info-circle" style="font-size: 1.1rem; color: #f59e0b; margin-top: 2px; flex-shrink: 0;"></i>
+                <div>
+                    <strong>سیستەمێ پەسەندکرنا ئەدمینی:</strong>
+                    هەر ڤیدیۆ، پرسیار، یان مەلزەمەیەک کو تۆ ئەپلود دکەی، ڕاستەوخۆ دچیتە ل هیڤیا پەسەندکرنا ئەدمینی گشتی (م. حسێن). تەنێ پشتی پەسەندکرنێ دێ چیتە بەشێ گشتی یێ قوتابیان.
+                </div>
+            </div>
+
+            <div class="dashboard-tabs">
+                <button class="d-tab" data-tab="tab-my-items">
+                    <i class="fas fa-folder-open" style="color:#f97316;"></i> بابەتێن من (<span id="total-my-items">0</span>)
+                </button>
+                <button class="d-tab" data-tab="tab-gdrive">
+                    <i class="fab fa-google-drive" style="color:#4285F4;"></i> گووگڵ درایڤ
+                </button>
+            </div>
+
         <!-- TAB 4: MY ITEMS LIST -->
         <div id="tab-my-items" class="tab-pane">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
@@ -1493,6 +1626,83 @@
                 </div>
             </div>
         </div>
+        </div><!-- /#td-section-content -->
+
+        <!-- SECTION 3: ACCOUNT, PROFILE, STATS & AI SETTINGS -->
+        <div id="td-section-account" class="td-section-pane">
+            <!-- Teacher Profile Card -->
+            <div class="teacher-badge">
+                <div class="teacher-info">
+                    <img id="t-avatar-img" class="teacher-avatar-circle" src="" alt="Avatar">
+                    <div style="min-width:0;">
+                        <div class="teacher-meta-row">
+                            <h2 id="t-display-name" style="margin: 0; font-size: 1.2rem;"></h2>
+                            <span id="super-admin-tag" style="background:#ef4444; color:#fff; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:10px; display:none;">Super Admin</span>
+                            <span id="t-lang-tag" style="background:rgba(37,99,235,0.1); color:var(--blue-accent); font-size:0.72rem; font-weight:600; padding:2px 8px; border-radius:10px;"></span>
+                        </div>
+                        <p id="t-display-subject" style="margin: 3px 0 0; color: var(--blue-accent); font-size: 0.88rem; font-weight: 600;"></p>
+                        <p id="t-display-grades" style="margin: 2px 0 0; color: var(--secondary-text); font-size: 0.8rem;"></p>
+                        <div id="t-social-icons-preview" style="display:none; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                    </div>
+                </div>
+                <div class="teacher-badge-action">
+                    <a id="open-public-profile-btn" href="teacher-profile.html" target="_blank" rel="noopener noreferrer" class="topbar-btn" style="padding: 8px 13px; font-size: 0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fas fa-id-card" style="color:var(--blue-accent);"></i> <span>ڤەکرنا پڕۆفایلی</span>
+                    </a>
+                    <button type="button" id="copy-teacher-profile-link-btn" class="topbar-btn" style="padding: 8px 13px; font-size: 0.84rem; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fas fa-link" style="color:#10b981;"></i> <span>کۆپیکرنا لینکی</span>
+                    </button>
+                    <button id="edit-teacher-profile-btn" class="btn-save" style="padding: 9px 16px; font-size: 0.86rem; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fas fa-user-edit"></i> <span data-translate-key="edit_profile_title">گوهۆرینا پڕۆفایل</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-my-items')" data-translate-title="td_stat_views_title" title="بینینی هەموو بابەتەکان">
+                    <i class="fas fa-eye" style="color: #2563eb; font-size: 1.15rem;"></i>
+                    <div class="number" id="stat-views">0</div>
+                    <div class="label">تێکڕایا بینینێن قوتابیان</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-video')" data-translate-title="td_stat_videos_title" title="زیادکردنی ڤیدیۆی نوێ">
+                    <i class="fas fa-video" style="color: #10b981; font-size: 1.15rem;"></i>
+                    <div class="number" id="stat-videos">0</div>
+                    <div class="label">ڤیدیۆیێن یوتیوبێ</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-quiz')" data-translate-title="td_stat_quizzes_title" title="چێکرنا پرسیارێن هەڵبژارتن">
+                    <i class="fas fa-check-circle" style="color: #7c3aed; font-size: 1.15rem;"></i>
+                    <div class="number" id="stat-quizzes">0</div>
+                    <div class="label">پرسیارێن هەڵبژارتن</div>
+                </div>
+                <div class="stat-card" style="cursor:pointer;" onclick="switchDashboardTab('tab-add-malzama')" data-translate-title="td_stat_malzamas_title" title="زیادکردنی مەلزەمە و پاوەرپوینت و HTML">
+                    <i class="fas fa-book" style="color: #f97316; font-size: 1.15rem;"></i>
+                    <div class="number" id="stat-malzamas">0</div>
+                    <div class="label">مەلزەمە و کورتە</div>
+                </div>
+            </div>
+
+            <!-- Dedicated Account Settings & AI Quick Card -->
+            <div class="td-account-quick-card" id="td-account-settings-card">
+                <div>
+                    <div style="font-weight:800; font-size:0.98rem; color:var(--primary-text); display:flex; align-items:center; gap:8px;">
+                        <i class="fas fa-sliders-h" style="color:#7c3aed;"></i>
+                        <span id="td-acc-card-title">ڕێکخستنا ئەکاونتی، سۆشیال و Gemini AI</span>
+                    </div>
+                    <div style="font-size:0.82rem; color:var(--secondary-text); margin-top:4px;">
+                        <span class="js-ai-model-badge-text">Gemini 2.5 Flash</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="topbar-btn js-open-prof-tab" data-proftab="social" style="height:36px;">
+                        <i class="fas fa-share-alt" style="color:#2563eb;"></i> <span id="td-acc-btn-social">سۆشیال میدیا</span>
+                    </button>
+                    <button type="button" class="topbar-btn js-open-prof-tab" data-proftab="ai" style="height:36px;">
+                        <i class="fas fa-key" style="color:#0284c7;"></i> <span id="td-acc-btn-ai">کلیلێ API و مۆدێل</span>
+                    </button>
+                </div>
+            </div>
+        </div><!-- /#td-section-account -->
     </div>
 
     <!-- Teacher Profile Edit Modal -->
@@ -1500,141 +1710,161 @@
         <div class="modal-content" style="max-width:540px; max-height:90vh; overflow-y:auto;">
             <h2 class="modal-header" data-translate-key="td_prof_title">گوهۆرینا پڕۆفایلێ مامۆستایی</h2>
             <form id="teacher-profile-form">
-                <!-- Shareable Profile Link Preview -->
-                <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.22); border-radius:12px; padding:10px 12px; margin-bottom:14px; text-align:start;">
-                    <div id="prof-share-box-title" style="font-weight:700; font-size:0.82rem; color:var(--blue-accent); margin-bottom:6px; display:flex; align-items:center; gap:6px;">
-                        <i class="fas fa-share-alt"></i> <span>لینکێ پڕۆفایلێ تە یێ تایبەت بۆ بەلاڤکرنێ</span>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <input type="text" id="prof-share-url-preview" readonly dir="ltr" style="flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--secondary-text); font-size:0.78rem; font-family:monospace;">
-                        <button type="button" id="prof-copy-link-btn" class="btn-save" style="padding:7px 12px; font-size:0.78rem; white-space:nowrap;">
-                            <i class="fas fa-copy"></i> <span>کۆپی</span>
-                        </button>
-                    </div>
+                <div class="td-prof-tabs" id="td-prof-modal-tabs">
+                    <button type="button" class="td-prof-tab-btn active" data-proftab="basic">
+                        <i class="fas fa-user-circle"></i> <span id="td-prof-tab-basic">زانیاری و پڕۆفایل</span>
+                    </button>
+                    <button type="button" class="td-prof-tab-btn" data-proftab="social">
+                        <i class="fas fa-share-alt"></i> <span id="td-prof-tab-social">سۆشیال میدیا</span>
+                    </button>
+                    <button type="button" class="td-prof-tab-btn" data-proftab="ai">
+                        <i class="fas fa-cog"></i> <span id="td-prof-tab-ai">ڕێکخستنێن AI</span>
+                    </button>
                 </div>
 
-                <div class="form-group" style="text-align:start; background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
-                        <div style="display:flex; align-items:center; gap:10px;">
-                            <img id="prof-avatar-preview" src="" alt="Avatar" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--blue-accent); background:var(--surface-color);">
-                            <span style="font-weight:700; font-size:0.86rem; color:var(--primary-text);" data-translate-key="td_prof_avatar_lbl">وێنە و لوگۆیێ مامۆستایی</span>
+                <!-- MODAL PANEL 1: BASIC INFO & SHARE LINK -->
+                <div id="td-prof-panel-basic" class="td-prof-panel active">
+                    <!-- Shareable Profile Link Preview -->
+                    <div style="background:rgba(37,99,235,0.06); border:1px solid rgba(37,99,235,0.22); border-radius:12px; padding:10px 12px; margin-bottom:14px; text-align:start;">
+                        <div id="prof-share-box-title" style="font-weight:700; font-size:0.82rem; color:var(--blue-accent); margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+                            <i class="fas fa-share-alt"></i> <span>لینکێ پڕۆفایلێ تە یێ تایبەت بۆ بەلاڤکرنێ</span>
                         </div>
-                        <label for="prof-avatar-upload" class="btn-cancel" style="padding:5px 10px; font-size:0.76rem; margin:0; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
-                            <i class="fas fa-upload" style="color:var(--blue-accent);"></i> <span data-translate-key="td_prof_upload">ئەپلۆد</span>
-                        </label>
-                        <input type="file" id="prof-avatar-upload" accept="image/*" style="display:none;">
-                    </div>
-                    <div id="prof-avatar-gallery"></div>
-                </div>
-                <div class="form-group" style="text-align:start;">
-                    <label data-translate-key="td_prof_name_lbl">ناڤێ سێ قۆڵی یێ مامۆستایی</label>
-                    <input type="text" id="prof-name" required>
-                </div>
-                <div class="form-group" style="text-align:start;">
-                    <label data-translate-key="td_prof_subject_lbl">بابەت (وانە)</label>
-                    <input type="text" id="prof-subject" data-translate-placeholder="td_prof_subject_ph" placeholder="..." required>
-                </div>
-                <div class="form-group" style="text-align:start;">
-                    <label data-translate-key="td_prof_lang_lbl">زمانێ وانەگۆتنێ</label>
-                    <select id="prof-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
-                        <option value="">--</option>
-                        <option value="ku_ba">کوردی (بادینی)</option>
-                        <option value="ku_so">کوردی (سۆرانی)</option>
-                        <option value="ar">العربية</option>
-                        <option value="en">English</option>
-                        <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
-                    </select>
-                </div>
-                <div class="form-group" style="text-align:start;">
-                    <label data-translate-key="td_prof_phone_lbl">ژمارا مۆبایلێ</label>
-                    <input type="tel" id="prof-phone">
-                </div>
-                <div class="form-group" style="text-align:start;">
-                    <label data-translate-key="td_prof_bio_lbl">کورتەیەک دەربارەی خۆ (بایۆ)</label>
-                    <textarea id="prof-bio" rows="2" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
-                </div>
-
-                <!-- Social Media Links (Icon-only to visitors) -->
-                <div id="prof-social-card" style="background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px; text-align:start;">
-                    <div id="prof-social-heading" style="font-weight:700; font-size:0.86rem; color:var(--primary-text); margin-bottom:4px; display:flex; align-items:center; gap:7px;">
-                        <i class="fas fa-globe" style="color:var(--blue-accent);"></i> <span>لینکێن سۆشیال میدیایێ (تنێ ئایکۆن دیار دبن)</span>
-                    </div>
-                    <p id="prof-social-hint" style="margin:0 0 10px; font-size:0.76rem; color:var(--secondary-text);">لینک یان ناڤێ هەژمارا خۆ بنڤیسە؛ بۆ خەلکی تنێ ئایکۆنێن سۆشیالێ دیار دبن.</p>
-                    <div class="prof-social-grid">
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#1877F2; color:#fff;"><i class="fab fa-facebook-f"></i></span>
-                            <input type="text" id="prof-social-facebook" placeholder="Facebook URL / username" aria-label="Facebook">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); color:#fff;"><i class="fab fa-instagram"></i></span>
-                            <input type="text" id="prof-social-instagram" placeholder="Instagram URL / @username" aria-label="Instagram">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#FFFC00; color:#111827;"><i class="fab fa-snapchat"></i></span>
-                            <input type="text" id="prof-social-snapchat" placeholder="Snapchat URL / username" aria-label="Snapchat">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#25D366; color:#fff;"><i class="fab fa-whatsapp"></i></span>
-                            <input type="text" id="prof-social-whatsapp" placeholder="WhatsApp 0750... / wa.me/..." aria-label="WhatsApp">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#7360F2; color:#fff;"><i class="fab fa-viber"></i></span>
-                            <input type="text" id="prof-social-viber" placeholder="Viber 0750... / invite link" aria-label="Viber">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#0f172a; color:#fff;"><i class="fab fa-tiktok"></i></span>
-                            <input type="text" id="prof-social-tiktok" placeholder="TikTok URL / @username" aria-label="TikTok">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#1DA1F2; color:#fff;"><i class="fab fa-twitter"></i></span>
-                            <input type="text" id="prof-social-twitter" placeholder="X / Twitter URL / @handle" aria-label="Twitter">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#26A5E4; color:#fff;"><i class="fab fa-telegram-plane"></i></span>
-                            <input type="text" id="prof-social-telegram" placeholder="Telegram t.me/... / @user" aria-label="Telegram">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#FF0000; color:#fff;"><i class="fab fa-youtube"></i></span>
-                            <input type="text" id="prof-social-youtube" placeholder="YouTube channel / @handle" aria-label="YouTube">
-                        </div>
-                        <div class="prof-social-row">
-                            <span class="prof-social-badge" style="background:#2563eb; color:#fff;"><i class="fas fa-globe"></i></span>
-                            <input type="text" id="prof-social-website" placeholder="https://..." aria-label="Website">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Custom Gemini API Key & Model Settings inside Teacher Profile -->
-                <div id="prof-ai-settings-card" style="background:rgba(0,180,216,0.05); border:1px solid rgba(0,180,216,0.32); border-radius:12px; padding:12px; margin-bottom:14px; text-align:start;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-                        <span style="font-weight:700; color:var(--blue-accent); font-size:0.86rem; display:flex; align-items:center; gap:6px;">
-                            <i class="fas fa-cog"></i> <span data-translate-key="ai_cfg_title">ڕێکخستنێن تایبەت (API / Gemini)</span>
-                        </span>
-                        <div style="display:inline-flex; align-items:center; gap:6px;">
-                            <span id="prof-gemini-status" style="font-size:0.74rem; color:var(--secondary-text);" data-translate-key="ai_cfg_for_all">بۆ هەموو بەشێن AI</span>
-                            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" data-translate-title="ai_cfg_get_key_title" title="Get Gemini API Key" aria-label="Get Gemini API Key" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(2,132,199,0.14); color:#0284c7; border:1px solid rgba(2,132,199,0.3); text-decoration:none; font-size:0.76rem; flex-shrink:0;">
-                                <i class="fas fa-external-link-alt"></i>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="form-group" style="text-align:start; margin-bottom:10px;">
-                        <label style="font-size:0.82rem; font-weight:700;" data-translate-key="ai_cfg_key_lbl">کلیلێ تایبەتێ API:</label>
-                        <div style="display:flex; gap:6px; align-items:center;">
-                            <input type="password" id="prof-gemini-key-input" data-translate-placeholder="ai_cfg_key_ph" placeholder="AIzaSy..." autocomplete="off" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem; direction:ltr; text-align:left;">
-                            <button type="button" id="prof-gemini-key-toggle" class="btn-cancel" style="padding:8px 10px; font-size:0.82rem; min-width:38px;" data-translate-title="ai_cfg_toggle_title" title="Show/Hide">
-                                <i class="fas fa-eye"></i>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <input type="text" id="prof-share-url-preview" readonly dir="ltr" style="flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--secondary-text); font-size:0.78rem; font-family:monospace;">
+                            <button type="button" id="prof-copy-link-btn" class="btn-save" style="padding:7px 12px; font-size:0.78rem; white-space:nowrap;">
+                                <i class="fas fa-copy"></i> <span>کۆپی</span>
                             </button>
                         </div>
                     </div>
-                    <div class="form-group" style="text-align:start; margin-bottom:0;">
-                        <label style="font-size:0.82rem; font-weight:700;" data-translate-key="ai_cfg_model_lbl">مۆدێلی ژیریی دەستکرد:</label>
-                        <select id="prof-gemini-model-select" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
-                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Default & Fast)</option>
-                            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Smart Fallback)</option>
-                            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (Ultra Fast)</option>
-                            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Advanced Reasoning)</option>
-                            <option value="gemini-4-argon">Gemini 4 Argon (Deep Analysis)</option>
+
+                    <div class="form-group" style="text-align:start; background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img id="prof-avatar-preview" src="" alt="Avatar" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:2px solid var(--blue-accent); background:var(--surface-color);">
+                                <span style="font-weight:700; font-size:0.86rem; color:var(--primary-text);" data-translate-key="td_prof_avatar_lbl">وێنە و لوگۆیێ مامۆستایی</span>
+                            </div>
+                            <label for="prof-avatar-upload" class="btn-cancel" style="padding:5px 10px; font-size:0.76rem; margin:0; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                                <i class="fas fa-upload" style="color:var(--blue-accent);"></i> <span data-translate-key="td_prof_upload">ئەپلۆد</span>
+                            </label>
+                            <input type="file" id="prof-avatar-upload" accept="image/*" style="display:none;">
+                        </div>
+                        <div id="prof-avatar-gallery"></div>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_prof_name_lbl">ناڤێ سێ قۆڵی یێ مامۆستایی</label>
+                        <input type="text" id="prof-name" required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_prof_subject_lbl">بابەت (وانە)</label>
+                        <input type="text" id="prof-subject" data-translate-placeholder="td_prof_subject_ph" placeholder="..." required>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_prof_lang_lbl">زمانێ وانەگۆتنێ</label>
+                        <select id="prof-lang" required data-lang-select="true" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;">
+                            <option value="">--</option>
+                            <option value="ku_ba">کوردی (بادینی)</option>
+                            <option value="ku_so">کوردی (سۆرانی)</option>
+                            <option value="ar">العربية</option>
+                            <option value="en">English</option>
+                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
                         </select>
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_prof_phone_lbl">ژمارا مۆبایلێ</label>
+                        <input type="tel" id="prof-phone">
+                    </div>
+                    <div class="form-group" style="text-align:start;">
+                        <label data-translate-key="td_prof_bio_lbl">کورتەیەک دەربارەی خۆ (بایۆ)</label>
+                        <textarea id="prof-bio" rows="2" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit;"></textarea>
+                    </div>
+                </div>
+
+                <!-- MODAL PANEL 2: SOCIAL MEDIA LINKS -->
+                <div id="td-prof-panel-social" class="td-prof-panel">
+                    <!-- Social Media Links (Icon-only to visitors) -->
+                    <div id="prof-social-card" style="background:var(--background-color); border:1px solid var(--border-color); border-radius:12px; padding:12px; margin-bottom:14px; text-align:start;">
+                        <div id="prof-social-heading" style="font-weight:700; font-size:0.86rem; color:var(--primary-text); margin-bottom:4px; display:flex; align-items:center; gap:7px;">
+                            <i class="fas fa-globe" style="color:var(--blue-accent);"></i> <span>لینکێن سۆشیال میدیایێ (تنێ ئایکۆن دیار دبن)</span>
+                        </div>
+                        <p id="prof-social-hint" style="margin:0 0 10px; font-size:0.76rem; color:var(--secondary-text);">لینک یان ناڤێ هەژمارا خۆ بنڤیسە؛ بۆ خەلکی تنێ ئایکۆنێن سۆشیالێ دیار دبن.</p>
+                        <div class="prof-social-grid">
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#1877F2; color:#fff;"><i class="fab fa-facebook-f"></i></span>
+                                <input type="text" id="prof-social-facebook" placeholder="Facebook URL / username" aria-label="Facebook">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af); color:#fff;"><i class="fab fa-instagram"></i></span>
+                                <input type="text" id="prof-social-instagram" placeholder="Instagram URL / @username" aria-label="Instagram">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#FFFC00; color:#111827;"><i class="fab fa-snapchat"></i></span>
+                                <input type="text" id="prof-social-snapchat" placeholder="Snapchat URL / username" aria-label="Snapchat">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#25D366; color:#fff;"><i class="fab fa-whatsapp"></i></span>
+                                <input type="text" id="prof-social-whatsapp" placeholder="WhatsApp 0750... / wa.me/..." aria-label="WhatsApp">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#7360F2; color:#fff;"><i class="fab fa-viber"></i></span>
+                                <input type="text" id="prof-social-viber" placeholder="Viber 0750... / invite link" aria-label="Viber">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#0f172a; color:#fff;"><i class="fab fa-tiktok"></i></span>
+                                <input type="text" id="prof-social-tiktok" placeholder="TikTok URL / @username" aria-label="TikTok">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#1DA1F2; color:#fff;"><i class="fab fa-twitter"></i></span>
+                                <input type="text" id="prof-social-twitter" placeholder="X / Twitter URL / @handle" aria-label="Twitter">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#26A5E4; color:#fff;"><i class="fab fa-telegram-plane"></i></span>
+                                <input type="text" id="prof-social-telegram" placeholder="Telegram t.me/... / @user" aria-label="Telegram">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#FF0000; color:#fff;"><i class="fab fa-youtube"></i></span>
+                                <input type="text" id="prof-social-youtube" placeholder="YouTube channel / @handle" aria-label="YouTube">
+                            </div>
+                            <div class="prof-social-row">
+                                <span class="prof-social-badge" style="background:#2563eb; color:#fff;"><i class="fas fa-globe"></i></span>
+                                <input type="text" id="prof-social-website" placeholder="https://..." aria-label="Website">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL PANEL 3: CUSTOM GEMINI API KEY & MODEL SETTINGS -->
+                <div id="td-prof-panel-ai" class="td-prof-panel">
+                    <div id="prof-ai-settings-card" style="background:rgba(0,180,216,0.05); border:1px solid rgba(0,180,216,0.32); border-radius:12px; padding:12px; margin-bottom:14px; text-align:start;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                            <span style="font-weight:700; color:var(--blue-accent); font-size:0.86rem; display:flex; align-items:center; gap:6px;">
+                                <i class="fas fa-cog"></i> <span data-translate-key="ai_cfg_title">ڕێکخستنێن تایبەت (API / Gemini)</span>
+                            </span>
+                            <div style="display:inline-flex; align-items:center; gap:6px;">
+                                <span id="prof-gemini-status" style="font-size:0.74rem; color:var(--secondary-text);" data-translate-key="ai_cfg_for_all">بۆ هەموو بەشێن AI</span>
+                                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" data-translate-title="ai_cfg_get_key_title" title="Get Gemini API Key" aria-label="Get Gemini API Key" style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; background:rgba(2,132,199,0.14); color:#0284c7; border:1px solid rgba(2,132,199,0.3); text-decoration:none; font-size:0.76rem; flex-shrink:0;">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="form-group" style="text-align:start; margin-bottom:10px;">
+                            <label style="font-size:0.82rem; font-weight:700;" data-translate-key="ai_cfg_key_lbl">کلیلێ تایبەتێ API:</label>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="password" id="prof-gemini-key-input" data-translate-placeholder="ai_cfg_key_ph" placeholder="AIzaSy..." autocomplete="off" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem; direction:ltr; text-align:left;">
+                                <button type="button" id="prof-gemini-key-toggle" class="btn-cancel" style="padding:8px 10px; font-size:0.82rem; min-width:38px;" data-translate-title="ai_cfg_toggle_title" title="Show/Hide">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="text-align:start; margin-bottom:0;">
+                            <label style="font-size:0.82rem; font-weight:700;" data-translate-key="ai_cfg_model_lbl">مۆدێلی ژیریی دەستکرد:</label>
+                            <select id="prof-gemini-model-select" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-family:inherit; font-size:0.84rem;">
+                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (Default & Fast)</option>
+                                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Smart Fallback)</option>
+                                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (Ultra Fast)</option>
+                                <option value="gemini-2.5-pro">Gemini 2.5 Pro (Advanced Reasoning)</option>
+                                <option value="gemini-4-argon">Gemini 4 Argon (Deep Analysis)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -1678,6 +1908,7 @@
     <script src="google-drive-integration.js"></script>
     <script src="slide-template-engine.js"></script>
     <script src="cloudflare-lessons.js"></script>
+    <script src="file-viewer-tools.js"></script>
     <script src="multi-lang-study-studio.js"></script>
     <script src="ai-multi-media-helper.js"></script>
     <script src="teacher-dashboard.js"></script>

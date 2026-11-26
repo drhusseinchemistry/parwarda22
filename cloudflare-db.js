@@ -294,7 +294,7 @@
                                     const loc = targetCol[docId];
                                     if (loc && !loc.deleted && !remCol[docId] && (now - (loc.updatedAt || 0)) > 15000) {
                                         // Only prune if server didn't return it and it wasn't just written locally
-                                        if (!col.startsWith('chats') && col !== 'cf_backups' && col !== 'users') {
+                                        if (!col.startsWith('chats') && col !== 'cf_backups' && (col !== 'users' || CloudflareAuth.isAdmin())) {
                                             delete targetCol[docId];
                                         }
                                     }
@@ -840,6 +840,16 @@
         },
         sync: function (force) {
             return syncFromCloudflare(Boolean(force));
+        },
+        purgeLocalDoc: function (colPath, docId) {
+            try {
+                const cleanCol = String(colPath || '').replace(/^\/+|\/+$/g, '');
+                const cleanId = String(docId || '').trim();
+                if (!cleanCol || !cleanId || !memStore[cleanCol]) return;
+                delete memStore[cleanCol][cleanId];
+                saveLocalCache();
+                notifyColListeners(cleanCol);
+            } catch (e) {}
         },
         FieldValue: {
             arrayUnion: function () {

@@ -1281,9 +1281,24 @@ Object.keys(SUBJECT_PACK_ALIASES).forEach(aliasKey => {
     }
 });
 
-// Initial pre-seeded teachers categorized by language & subjects
+const DEMO_TEACHER_IDS = new Set([
+    't_sidad', 't_dilshad', 't_newzad_phys', 't_dilvin_bio', 't_rebwar_ku',
+    't_salah_ar', 't_mala_ahmad', 't_rebin_comp', 't_hevi_ba', 't_kawa_social',
+    't_aras', 't_karwan', 't_sozan', 't_bryar_math', 't_pakhshan_ku',
+    't_shaho_comp', 't_ahmad_islam', 't_rebaz_social', 't_tara_en', 't_dara_ar',
+    't_ahmed', 't_omar', 't_tariq_math', 't_marwan_bio', 't_haider_comp',
+    't_zeid_islam', 't_samira_en', 't_falah_social',
+    't_hevi', 't_david', 't_john_phys', 't_alex_comp', 't_sarah_bio', 't_robert_math',
+    't_yousif_syr', 't_mariam_syr_chem', 't_emmanuel_syr_math'
+]);
+
+const DEMO_VIDEO_IDS = new Set([
+    'v_101', 'v_102', 'v_103', 'v_104', 'v_105', 'v_106', 'v_107', 'v_108', 'v_109', 'v_110',
+    'v_201', 'v_202', 'v_203', 'v_204', 'v_301', 'v_302', 'v_303', 'v_401', 'v_402', 'v_403', 'v_404'
+]);
+
+// Only keep the primary admin teacher profile by default; all other teachers come from real accounts
 const DEFAULT_TEACHERS = [
-    // --- BAHDINI TEACHERS (ku_ba) ---
     {
         id: 't_hussein',
         name: 'م. حسێن ئەکرەم زێباری',
@@ -1297,847 +1312,11 @@ const DEFAULT_TEACHERS = [
         lang: 'ku_ba',
         status: 'approved',
         createdAt: 1700000000000
-    },
-    {
-        id: 't_sidad',
-        name: 'م. سياد عبدالقادر',
-        subject: 'کیمیا (Chemistry)',
-        email: 'sidad.chemistry@gmail.com',
-        phone: '0750 111 2233',
-        bio: 'مامۆستایێ بابەتا کیمیایێ بۆ پۆلێن ١٠، ١١، ١٢ ب زمانی کوردی (باهدینی)',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3510,
-        grades: ['10', '11', '12'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000001000
-    },
-    {
-        id: 't_dilshad',
-        name: 'م. دلشاد احمد بارزانی',
-        subject: 'بیرکاری (Mathematics)',
-        email: 'dilshad.math@gmail.com',
-        phone: '0750 333 4455',
-        bio: 'مامۆستایێ بیرکاریێ بۆ قۆناغا ئامادەیی و بنەڕەتی ب شێوەزاری باهدینی',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2840,
-        grades: ['7', '8', '9', '10', '11', '12'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002000
-    },
-    {
-        id: 't_newzad_phys',
-        name: 'م. نەوزاد بێکەس دهۆکی',
-        subject: 'فیزیا (Physics)',
-        email: 'newzad.physics@gmail.com',
-        phone: '0750 222 9988',
-        bio: 'مامۆستایێ فیزیا بۆ پۆلێن ئامادەیی، ڕوونکردنەوەیا یاسایێن جوولە و کارەبا ب باهدینی',
-        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3100,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002100
-    },
-    {
-        id: 't_dilvin_bio',
-        name: 'م. دڵڤین شێروانی',
-        subject: 'زیندەوەر (Biology)',
-        email: 'dilvin.biology@gmail.com',
-        phone: '0750 444 1122',
-        bio: 'مامۆستایا زیندەوەرزانی و زانست بۆ پۆلێن ئامادەیی ب شێوازەکێ ئەکادیمی',
-        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2950,
-        grades: ['10', '11', '12', '9', '8'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002200
-    },
-    {
-        id: 't_rebwar_ku',
-        name: 'م. ڕێبوار ئامێدی',
-        subject: 'کوردی (Kurdish)',
-        email: 'rebwar.kurdish@gmail.com',
-        phone: '0750 777 3344',
-        bio: 'مامۆستایێ ئەدەب و ڕێزمانی کوردی بۆ پۆلێن ١٠، ١١، ١٢',
-        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2750,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002300
-    },
-    {
-        id: 't_salah_ar',
-        name: 'م. سەڵاحەدین دهۆکی',
-        subject: 'عەرەبی (Arabic)',
-        email: 'salah.arabic@gmail.com',
-        phone: '0750 888 5566',
-        bio: 'مامۆستایێ زمانی عەرەبی (قواعد، نصوص، بلاغة) بۆ پۆلێن ئامادەیی',
-        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2600,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002400
-    },
-    {
-        id: 't_mala_ahmad',
-        name: 'مامۆستا مەلا ئەحمەد زێباری',
-        subject: 'ئاین (Islamic Education)',
-        email: 'mala.ahmad@gmail.com',
-        phone: '0750 999 1100',
-        bio: 'مامۆستایێ پەروەردەیا ئیسلامی و تەفسیر و ئەحکام بۆ قۆناغێن خواندنێ',
-        avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2480,
-        grades: ['10', '11', '12', '9', '8', '7'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002500
-    },
-    {
-        id: 't_rebin_comp',
-        name: 'م. ڕێبین ئاکرەیی',
-        subject: 'کۆمپیوتەر (Computer Science)',
-        email: 'rebin.computer@gmail.com',
-        phone: '0750 555 4433',
-        bio: 'مامۆستایێ کۆمپیوتەر و زانستی تەکنەلۆژیا بۆ قوتابیێن پۆلێن ٧ تا ١٢',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2310,
-        grades: ['10', '11', '12', '9', '8', '7'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002600
-    },
-    {
-        id: 't_hevi_ba',
-        name: 'م. هێڤی زاخۆیی (English Sunrise)',
-        subject: 'ئینگلێزی (English Language)',
-        email: 'hevi.english@gmail.com',
-        phone: '0750 444 5566',
-        bio: 'ڕێزمانی ئینگلیزی و پرۆگرامی Sunrise بۆ پۆلێن ئامادەیی و بنەڕەتی',
-        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3950,
-        grades: ['kg', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002700
-    },
-    {
-        id: 't_kawa_social',
-        name: 'م. کاوە زێباری',
-        subject: 'کۆمەڵایەتی (Social Studies)',
-        email: 'kawa.social@gmail.com',
-        phone: '0750 678 1234',
-        bio: 'مامۆستایێ مێژوو و جوگرافیا و کۆمەڵایەتی بۆ قۆناغێن بنەڕەتی و ئامادەیی ب باهدینی',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2210,
-        grades: ['4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700000002800
-    },
-
-    // --- SORANI TEACHERS (ku_so) ---
-    {
-        id: 't_aras',
-        name: 'م. ئاراس کەرکووکی',
-        subject: 'فیزیا (Physics)',
-        email: 'aras.physics@gmail.com',
-        phone: '0750 555 6677',
-        bio: 'مامۆستای فیزیای پۆلەکانی ١٠، ١١، ١٢ بە شێوەزاری سۆرانی پاراو',
-        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3890,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000004000
-    },
-    {
-        id: 't_karwan',
-        name: 'م. کاروان سلێمانی',
-        subject: 'کیمیا (Chemistry)',
-        email: 'karwan.chem@gmail.com',
-        phone: '0770 123 4567',
-        bio: 'مامۆستای کیمیای پۆلی ١٢ ی ئامادەیی و شیکاری پرسیارە وزارییەکان بە سۆرانی',
-        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3120,
-        grades: ['10', '11', '12'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000005000
-    },
-    {
-        id: 't_sozan',
-        name: 'م. سۆزان مەحمود',
-        subject: 'زیندەوەر (Biology)',
-        email: 'sozan.bio@gmail.com',
-        phone: '0750 666 7788',
-        bio: 'مامۆستای زیندەوەرزانی و زانست بۆ پۆلەکانی بنەڕەتی و ئامادەیی بە سۆرانی',
-        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2680,
-        grades: ['5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006000
-    },
-    {
-        id: 't_bryar_math',
-        name: 'م. بڕیار عەلی چەمچەماڵی',
-        subject: 'بیرکاری (Mathematics)',
-        email: 'bryar.math@gmail.com',
-        phone: '0770 555 1122',
-        bio: 'مامۆستای بیرکاری پۆلی ١٢ ی زانستی و وێژەیی بە شێوازی سەردەمیانە',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2980,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006100
-    },
-    {
-        id: 't_pakhshan_ku',
-        name: 'م. پەخشان شێخانی',
-        subject: 'کوردی (Kurdish)',
-        email: 'pakhshan.kurdish@gmail.com',
-        phone: '0750 333 8899',
-        bio: 'مامۆستای زمانی کوردی و ئەدەبیاتی کوردی پۆلەکانی دواناوەندی بە سۆرانی',
-        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2450,
-        grades: ['10', '11', '12'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006200
-    },
-    {
-        id: 't_shaho_comp',
-        name: 'م. شاهۆ ئەحمەد هەڵەبجەیی',
-        subject: 'کۆمپیوتەر (Computer Science)',
-        email: 'shaho.comp@gmail.com',
-        phone: '0770 999 4433',
-        bio: 'مامۆستای زانستی کۆمپیوتەر و پڕۆگرامسازی بۆ پۆلەکانی ٧ بۆ ١٢ بە سۆرانی',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2120,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006300
-    },
-    {
-        id: 't_ahmad_islam',
-        name: 'م. مەلا کامەران سلێمانی',
-        subject: 'ئاین (Islamic Education)',
-        email: 'kameran.islam@gmail.com',
-        phone: '0770 333 8811',
-        bio: 'مامۆستای پەروەردەی ئیسلامی و تەفسیری قورئان بە زمانی کوردی سۆرانی',
-        avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2350,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006400
-    },
-    {
-        id: 't_rebaz_social',
-        name: 'م. ڕێباز گەرمیانی',
-        subject: 'کۆمەڵایەتی (Social Studies)',
-        email: 'rebaz.social@gmail.com',
-        phone: '0770 444 9900',
-        bio: 'مامۆستای کۆمەڵایەتی، مێژوو و جوگرافیای کوردستان و جیهان بە سۆرانی',
-        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2190,
-        grades: ['7', '8', '9', '10', '11', '12'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006500
-    },
-    {
-        id: 't_tara_en',
-        name: 'م. تارا عەزیز',
-        subject: 'ئینگلێزی (English Language)',
-        email: 'tara.english@gmail.com',
-        phone: '0770 666 2233',
-        bio: 'مامۆستای زمانی ئینگلیزی پرۆگرامی Sunrise بە شێوازی تێگەیشتنی خێرا',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2840,
-        grades: ['kg', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006600
-    },
-    {
-        id: 't_dara_ar',
-        name: 'م. دارا مەحوی',
-        subject: 'عەرەبی (Arabic)',
-        email: 'dara.arabic@gmail.com',
-        phone: '0770 888 1122',
-        bio: 'مامۆستای زمانی عەرەبی (قواعد و ڕێزمان و خوێندنەوە) بۆ قۆناغی دواناوەندی',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2510,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700000006700
-    },
-
-    // --- ARABIC TEACHERS (ar) ---
-    {
-        id: 't_ahmed',
-        name: 'د. أحمد خالد العبيدي',
-        subject: 'الكيمياء (Chemistry)',
-        email: 'ahmed.chem.ar@gmail.com',
-        phone: '0770 987 6543',
-        bio: 'مدرس مادة الكيمياء للمراحل الثانوية والإعدادية باللغة العربية مع حلول الأسئلة الوزارية',
-        avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3340,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000007000
-    },
-    {
-        id: 't_omar',
-        name: 'أ. عمر فاضل السامرائي',
-        subject: 'الفيزياء (Physics)',
-        email: 'omar.math.ar@gmail.com',
-        phone: '0780 112 2334',
-        bio: 'شروحات مبسطة لمنهاج الفيزياء للمراحل الإعدادية والثانوية باللغة العربية',
-        avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2540,
-        grades: ['7', '8', '9', '10', '11', '12'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008000
-    },
-    {
-        id: 't_tariq_math',
-        name: 'أ. طارق التميمي',
-        subject: 'الرياضيات (Mathematics)',
-        email: 'tariq.math@gmail.com',
-        phone: '0780 334 5566',
-        bio: 'مدرس الرياضيات المتقدمة للصف الثاني عشر والشهادة الوزارية',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2890,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008100
-    },
-    {
-        id: 't_marwan_bio',
-        name: 'أ. مروان الحديثي',
-        subject: 'الأحياء (Biology)',
-        email: 'marwan.bio@gmail.com',
-        phone: '0770 445 6677',
-        bio: 'مدرس علم الأحياء والوراثة للمرحلة الإعدادية والوزارية',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2620,
-        grades: ['10', '11', '12'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008200
-    },
-    {
-        id: 't_haider_comp',
-        name: 'أ. حيدر التقني',
-        subject: 'الحاسوب والبرمجة (Computer)',
-        email: 'haider.comp@gmail.com',
-        phone: '0780 778 9900',
-        bio: 'مدرس مادة الحاسوب ونظم المعلومات والبرمجة باللغة العربية',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2190,
-        grades: ['10', '11', '12', '9'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008300
-    },
-    {
-        id: 't_zeid_islam',
-        name: 'الشيخ زيد الدليمي',
-        subject: 'التربية الإسلامية (Islamic)',
-        email: 'zeid.islam@gmail.com',
-        phone: '0780 223 3445',
-        bio: 'مدرس التربية الإسلامية وأحكام التلاوة للمرحلة المتوسطة والإعدادية',
-        avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2410,
-        grades: ['7', '8', '9', '10', '11', '12'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008400
-    },
-    {
-        id: 't_samira_en',
-        name: 'أ. سميرة البغدادي',
-        subject: 'اللغة الإنجليزية (English)',
-        email: 'samira.english@gmail.com',
-        phone: '0770 119 8877',
-        bio: 'مدرسة اللغة الإنجليزية وقواعد اللغة للمراحل الوزارية',
-        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2780,
-        grades: ['10', '11', '12'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008500
-    },
-    {
-        id: 't_falah_social',
-        name: 'أ. فلاح الشمري',
-        subject: 'الاجتماعيات (Social Studies)',
-        email: 'falah.social@gmail.com',
-        phone: '0780 998 7766',
-        bio: 'مدرس مواد التاريخ والجغرافيا والتربية الوطنية باللغة العربية',
-        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2130,
-        grades: ['4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700000008600
-    },
-
-    // --- ENGLISH TEACHERS (en) ---
-    {
-        id: 't_hevi',
-        name: 'م. هێڤی زاخۆیی (English Sunrise)',
-        subject: 'English Language',
-        email: 'hevi.english@gmail.com',
-        phone: '0750 444 5566',
-        bio: 'English Sunrise curriculum instructor for all primary and secondary grades in English',
-        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 3950,
-        grades: ['kg', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700000003000
-    },
-    {
-        id: 't_david',
-        name: 'Mr. David Miller',
-        subject: 'Chemistry',
-        email: 'david.science@gmail.com',
-        phone: '0750 999 8877',
-        bio: 'Certified International Science & Chemistry Teacher for High School Curriculum in English',
-        avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2280,
-        grades: ['10', '11', '12', '9'],
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700000009000
-    },
-    {
-        id: 't_john_phys',
-        name: 'Mr. John Edwards',
-        subject: 'Physics',
-        email: 'john.physics@gmail.com',
-        phone: '0750 123 7890',
-        bio: 'Senior Physics educator covering mechanics, electromagnetism and modern physics in English',
-        avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2420,
-        grades: ['10', '11', '12'],
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700000009100
-    },
-    {
-        id: 't_alex_comp',
-        name: 'Mr. Alex Cooper',
-        subject: 'Computer Science',
-        email: 'alex.computer@gmail.com',
-        phone: '0750 456 1234',
-        bio: 'Computer Science & Software Engineering Instructor for Secondary and High School levels',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2150,
-        grades: ['10', '11', '12', '9'],
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700000009200
-    },
-    {
-        id: 't_sarah_bio',
-        name: 'Dr. Sarah Jenkins',
-        subject: 'Biology',
-        email: 'sarah.biology@gmail.com',
-        phone: '0750 678 4321',
-        bio: 'Doctorate in Molecular Biology, lecturing 12th Grade Advanced Biology in English',
-        avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2340,
-        grades: ['10', '11', '12'],
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700000009300
-    },
-    {
-        id: 't_robert_math',
-        name: 'Prof. Robert Vance',
-        subject: 'Mathematics',
-        email: 'robert.math@gmail.com',
-        phone: '0750 890 1234',
-        bio: 'Calculus, Trigonometry and Algebra educator for Cambridge and National curricula',
-        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2610,
-        grades: ['10', '11', '12', '9'],
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700000009400
-    },
-
-    // --- SYRIAC TEACHERS (syr) ---
-    {
-        id: 't_yousif_syr',
-        name: 'ܡܠܦܢܐ ܝܘܣܦ ܒܢܝܡܝܢ (م. یوسف)',
-        subject: 'ܠܫܢܐ ܣܘܪܝܝܐ (سریانی)',
-        email: 'yousif.syriac@gmail.com',
-        phone: '0750 711 2200',
-        bio: 'ܡܠܦܢܐ ܕܠܫܢܐ ܣܘܪܝܝܐ ܘܣܦܪܝܘܬܐ • مامۆستایێ زمانی و ئەدەبیاتا سریانی بۆ قوتابخانەیێن سریانی',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2410,
-        grades: ['kg', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
-        lang: 'syr',
-        status: 'approved',
-        createdAt: 1700000009500
-    },
-    {
-        id: 't_mariam_syr_chem',
-        name: 'ܡܠܦܢܝܬܐ ܡܪܝܡ ܓܘܪܓܝܣ',
-        subject: 'ܟܝܡܝܐ (Chemistry)',
-        email: 'mariam.syr.chem@gmail.com',
-        phone: '0750 722 3311',
-        bio: 'ܡܠܦܢܝܬܐ ܕܟܝܡܝܐ ܠܣܕܪ̈ܐ ܥܠܝܐ • مامۆستایا کیمیا بۆ پۆلێن خواندنا سریانی',
-        avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 2150,
-        grades: ['9', '10', '11', '12'],
-        lang: 'syr',
-        status: 'approved',
-        createdAt: 1700000009600
-    },
-    {
-        id: 't_emmanuel_syr_math',
-        name: 'ܡܠܦܢܐ ܥܡܢܘܐܝܠ ܐܝܫܘ',
-        subject: 'ܡܢܝܘܬܐ (Mathematics)',
-        email: 'emmanuel.syr.math@gmail.com',
-        phone: '0750 733 4422',
-        bio: 'ܡܠܦܢܐ ܕܡܢܝܘܬܐ ܘܦܝܙܝܩܐ ܒܠܫܢܐ ܣܘܪܝܝܐ • بیرکاری و فیزیا ب زمانی سریانی',
-        avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=300&q=80',
-        viewsCount: 1980,
-        grades: ['7', '8', '9', '10', '11', '12'],
-        lang: 'syr',
-        status: 'approved',
-        createdAt: 1700000009700
     }
 ];
 
-// Initial Videos with Subject & Language property
-const DEFAULT_VIDEOS = [
-    // Badini - Chemistry
-    {
-        id: 'v_101',
-        teacherId: 't_hussein',
-        teacherName: 'م. حسێن ئەکرەم زێباری',
-        grade: '12',
-        subject: 'کیمیا',
-        chapter: 'بەندی ١: تێکڕای کارلێکێن کیمیایی',
-        title: 'وانا ١: دەستپێک لسەر بەندی ئێکێ و خێراییا کارلێکی',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1650,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700001000000
-    },
-    {
-        id: 'v_102',
-        teacherId: 't_sidad',
-        teacherName: 'م. سياد عبدالقادر',
-        grade: '12',
-        subject: 'کیمیا',
-        chapter: 'بەندی ٣: ترش و تفت',
-        title: 'شیکارکرنا پسیارێن وزاری یێن ترش و تەفتان ب کوردی باهدینی',
-        youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-        views: 1240,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700002000000
-    },
-    // Badini - Math
-    {
-        id: 'v_103',
-        teacherId: 't_dilshad',
-        teacherName: 'م. دلشاد احمد بارزانی',
-        grade: '12',
-        subject: 'بیرکاری',
-        chapter: 'بەندی ١: نەخشە و وێنەکرن',
-        title: 'شیکارییا نەخشەیێن بنەڕەتی و چەمان بۆ پۆلا دوازدێ',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        views: 920,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003000000
-    },
-    // Badini - Physics
-    {
-        id: 'v_104',
-        teacherId: 't_newzad_phys',
-        teacherName: 'م. نەوزاد بێکەس دهۆکی',
-        grade: '12',
-        subject: 'فیزیا',
-        chapter: 'بەندی ١: تەزوویێ کارەبایی و موگناتیسی',
-        title: 'وانا فیزیا پۆلا دوازدێ: یاسایێن کیرشۆف و ئەپڵیکەیشنێن کارەبا',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1180,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003100000
-    },
-    // Badini - Biology
-    {
-        id: 'v_105',
-        teacherId: 't_dilvin_bio',
-        teacherName: 'م. دڵڤین شێروانی',
-        grade: '12',
-        subject: 'زیندەوەر',
-        chapter: 'بەندی ٢: مایتۆسیس و مایۆسیس و کەرتبوونا خانێ',
-        title: 'وانا زیندەوەر پۆلا دوازدێ: دابەشبوونا خانەیان و پەیڕەوا DNA',
-        youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-        views: 1040,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003200000
-    },
-    // Badini - Kurdish
-    {
-        id: 'v_106',
-        teacherId: 't_rebwar_ku',
-        teacherName: 'م. ڕێبوار ئامێدی',
-        grade: '12',
-        subject: 'کوردی',
-        chapter: 'بەندی ١: ئەدەبیاتی کوردی و شاعیرێن کلاسیک',
-        title: 'وانا ئەدەبێ کوردی: مەلایێ جزیری و شێوازی هۆنراوەیا کلاسیک',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        views: 890,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003300000
-    },
-    // Badini - Arabic
-    {
-        id: 'v_107',
-        teacherId: 't_salah_ar',
-        teacherName: 'م. سەڵاحەدین دهۆکی',
-        grade: '12',
-        subject: 'عەرەبی',
-        chapter: 'بەندی ١: اسلوب الاستفهام والاعراب',
-        title: 'شیکاری یاسایێن اعرابا ناڤێن پرسیارێ ب شێوازەکێ زۆر ساناهی',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 940,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003400000
-    },
-    // Badini - Religion / Islam
-    {
-        id: 'v_108',
-        teacherId: 't_mala_ahmad',
-        teacherName: 'مامۆستا مەلا ئەحمەد زێباری',
-        grade: '12',
-        subject: 'ئاین',
-        chapter: 'بەندی ١: عەقیدە و باوەرییا ئیسلامی',
-        title: 'وانا پەروەردەیا ئیسلامی: ڕەوشت و مامەلە د قورئانا پیرۆز دا',
-        youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-        views: 1120,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003500000
-    },
-    // Badini - Computer
-    {
-        id: 'v_109',
-        teacherId: 't_rebin_comp',
-        teacherName: 'م. ڕێبین ئاکرەیی',
-        grade: '12',
-        subject: 'کۆمپیوتەر',
-        chapter: 'بەندی ١: داتابەیس و مایکرۆسۆفت ئەکسێس',
-        title: 'وانا کۆمپیوتەرێ پۆلا دوازدێ: چێکرنا خشتە و پەیوەندییێن Database',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        views: 870,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003600000
-    },
-    // Badini - English
-    {
-        id: 'v_110',
-        teacherId: 't_hevi_ba',
-        teacherName: 'م. هێڤی زاخۆیی (English Sunrise)',
-        grade: '12',
-        subject: 'ئینگلێزی',
-        chapter: 'Unit 1: Passive Voice & Conditionals',
-        title: 'وانا ئینگلیزی پۆلا ١٢: یاسایێن ڕێزمانی و شیکاریا پرسیارێن وزاری',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1540,
-        lang: 'ku_ba',
-        status: 'approved',
-        createdAt: 1700003700000
-    },
-
-    // Sorani
-    {
-        id: 'v_201',
-        teacherId: 't_aras',
-        teacherName: 'م. ئاراس کەرکووکی',
-        grade: '12',
-        subject: 'فیزیا',
-        chapter: 'بەندی ١: هێزی کارەبایی و بواری کارەبا',
-        title: 'وانەی یەکەم: یاسای کۆڵۆم و پۆتەنشیاڵی کارەبایی (سۆرانی)',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1820,
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700004000000
-    },
-    {
-        id: 'v_202',
-        teacherId: 't_karwan',
-        teacherName: 'م. کاروان سلێمانی',
-        grade: '12',
-        subject: 'کیمیا',
-        chapter: 'بەندی ٢: هاوسەنگی کیمیایی',
-        title: 'وانەی دووەم: بنەمای لۆشاتلییە و شیکاری پرسیاری وزاری پۆلی ١٢',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        views: 1490,
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700005000000
-    },
-    {
-        id: 'v_203',
-        teacherId: 't_bryar_math',
-        teacherName: 'م. بڕیار عەلی چەمچەماڵی',
-        grade: '12',
-        subject: 'بیرکاری',
-        chapter: 'بەندی ١: تەواوکاری و داتاشین',
-        title: 'شیکاری پرسیاری وزاری تەواوکاری و داتاشینی پۆلی ١٢ بە سۆرانی',
-        youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-        views: 1380,
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700005100000
-    },
-    {
-        id: 'v_204',
-        teacherId: 't_sozan',
-        teacherName: 'م. سۆزان مەحمود',
-        grade: '12',
-        subject: 'زیندەوەر',
-        chapter: 'بەندی ١: خانە و هەناسەدانی خانەیی',
-        title: 'وانەی زیندەوەرزانی پۆلی دوازدەهەمی زانستی بە سۆرانی پاراو',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1250,
-        lang: 'ku_so',
-        status: 'approved',
-        createdAt: 1700005200000
-    },
-
-    // Arabic
-    {
-        id: 'v_301',
-        teacherId: 't_ahmed',
-        teacherName: 'د. أحمد خالد العبيدي',
-        grade: '12',
-        subject: 'الكيمياء',
-        chapter: 'الفصل الأول: سرعة التفاعل والاتزان الكيميائي',
-        title: 'الدرس الأول: مفهوم سرعة التفاعل والعوامل المؤثرة (شرح عربي)',
-        youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-        views: 1350,
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700006000000
-    },
-    {
-        id: 'v_302',
-        teacherId: 't_omar',
-        teacherName: 'أ. عمر فاضل السامرائي',
-        grade: '12',
-        subject: 'الفيزياء',
-        chapter: 'الفصل الأول: المتسعات والدوائر الكهربائية',
-        title: 'شرح شامل لقوانين ربط المتسعات على التوالي والتوازي للمرحلة الإعدادية',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1290,
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700006100000
-    },
-    {
-        id: 'v_303',
-        teacherId: 't_tariq_math',
-        teacherName: 'أ. طارق التميمي',
-        grade: '12',
-        subject: 'الرياضيات',
-        chapter: 'الفصل الثالث: تطبيقات التفاضل والتكامل',
-        title: 'حل المسائل الوزارية لمادة الرياضيات للصف الثاني عشر العلمي',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        views: 1410,
-        lang: 'ar',
-        status: 'approved',
-        createdAt: 1700006200000
-    },
-
-    // English
-    {
-        id: 'v_401',
-        teacherId: 't_hevi',
-        teacherName: 'م. هێڤی زاخۆیی (English Sunrise)',
-        grade: '12',
-        subject: 'English',
-        chapter: 'Unit 1: Language and Communication',
-        title: 'Grade 12 English Sunrise: Grammar Mastery & Reading Passages',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 1980,
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700007000000
-    },
-    {
-        id: 'v_402',
-        teacherId: 't_david',
-        teacherName: 'Mr. David Miller',
-        grade: '12',
-        subject: 'Chemistry',
-        chapter: 'Chapter 1: Chemical Kinetics',
-        title: 'Reaction Rates, Collision Theory & Activation Energy in English',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        views: 1110,
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700008000000
-    },
-    {
-        id: 'v_403',
-        teacherId: 't_john_phys',
-        teacherName: 'Mr. John Edwards',
-        grade: '12',
-        subject: 'Physics',
-        chapter: 'Unit 2: Electromagnetic Fields',
-        title: 'Electric Potential, Gauss Law and Capacitance Step-by-Step Tutorial',
-        youtubeUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw',
-        views: 1220,
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700008100000
-    },
-    {
-        id: 'v_404',
-        teacherId: 't_alex_comp',
-        teacherName: 'Mr. Alex Cooper',
-        grade: '12',
-        subject: 'Computer Science',
-        chapter: 'Module 1: Relational Database Systems',
-        title: 'SQL Fundamentals, Relational Architecture and Database Normalization',
-        youtubeUrl: 'https://www.youtube.com/watch?v=kYJ5sXN6b-Y',
-        views: 990,
-        lang: 'en',
-        status: 'approved',
-        createdAt: 1700008200000
-    }
-];
+// Initial Videos (real user-uploaded videos only)
+const DEFAULT_VIDEOS = [];
 
 // Initial Quizzes with Subject & Language property
 const DEFAULT_QUIZZES = [];
@@ -2170,11 +1349,59 @@ class EducationalDataStore {
         this.STORAGE_KEY_UNIV_STAGES = 'app_univ_dept_stages_v1';
         this.STORAGE_KEY_STAGE_SUBJECTS = 'app_univ_stage_subjects_v1';
         this.STORAGE_KEY_HIDDEN_STARTERS = 'app_univ_hidden_starters_v1';
+        this.STORAGE_KEY_DELETED_TEACHERS = 'app_learn_deleted_teachers_v1';
 
         this.initLocalData();
         this.applyStoredStageCountsToDepartments();
         this.initCloudflareSync();
         this.syncServerData();
+    }
+
+    getDeletedTeacherIds() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(this.STORAGE_KEY_DELETED_TEACHERS) || '[]');
+            return new Set(Array.isArray(raw) ? raw.map(x => String(x).trim()).filter(Boolean) : []);
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    markTeacherDeleted(teacherOrId) {
+        try {
+            const set = this.getDeletedTeacherIds();
+            if (teacherOrId && typeof teacherOrId === 'object') {
+                if (teacherOrId.id) set.add(String(teacherOrId.id).trim());
+                if (teacherOrId.cfUserId) {
+                    const cleanCf = String(teacherOrId.cfUserId).replace(/^cf_/, '').trim();
+                    if (cleanCf) {
+                        set.add(cleanCf);
+                        set.add(`cf_${cleanCf}`);
+                    }
+                }
+            } else {
+                const sid = String(teacherOrId || '').trim();
+                if (sid && sid !== 't_hussein') {
+                    set.add(sid);
+                    if (sid.startsWith('cf_')) set.add(sid.slice(3));
+                }
+            }
+            set.delete('t_hussein');
+            localStorage.setItem(this.STORAGE_KEY_DELETED_TEACHERS, JSON.stringify(Array.from(set)));
+        } catch (e) {}
+    }
+
+    isPurgedDemoOrDeletedTeacher(teacher) {
+        if (!teacher || typeof teacher !== 'object') return false;
+        const id = String(teacher.id || '').trim();
+        if (id === 't_hussein') return false;
+        if (DEMO_TEACHER_IDS.has(id)) return true;
+        const deleted = this.getDeletedTeacherIds();
+        if (id && deleted.has(id)) return true;
+        if (teacher.cfUserId) {
+            const cfClean = String(teacher.cfUserId).replace(/^cf_/, '').trim();
+            if (deleted.has(cfClean) || deleted.has(`cf_${cfClean}`)) return true;
+        }
+        return false;
     }
 
     safeSetItem(key, value) {
@@ -2512,47 +1739,76 @@ class EducationalDataStore {
     }
 
     initLocalData() {
-        const seedStorage = (key, defaultArray) => {
-            let current = [];
+        // Purge legacy hardcoded demo/design teachers and placeholder videos from localStorage
+        try {
+            const rawTeachers = localStorage.getItem(this.STORAGE_KEY_TEACHERS);
+            if (rawTeachers !== null) {
+                let parsedTeachers = [];
+                try { parsedTeachers = JSON.parse(rawTeachers); } catch (e) { parsedTeachers = []; }
+                if (Array.isArray(parsedTeachers)) {
+                    const cleanedTeachers = parsedTeachers.filter(t => !this.isPurgedDemoOrDeletedTeacher(t));
+                    if (!cleanedTeachers.some(t => t && t.id === 't_hussein')) {
+                        cleanedTeachers.unshift(DEFAULT_TEACHERS[0]);
+                    }
+                    if (cleanedTeachers.length !== parsedTeachers.length) {
+                        this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(cleanedTeachers));
+                    }
+                }
+            } else {
+                this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(DEFAULT_TEACHERS));
+            }
+        } catch (e) {}
+
+        try {
+            const rawVideos = localStorage.getItem(this.STORAGE_KEY_VIDEOS);
+            if (rawVideos !== null) {
+                let parsedVideos = [];
+                try { parsedVideos = JSON.parse(rawVideos); } catch (e) { parsedVideos = []; }
+                if (Array.isArray(parsedVideos)) {
+                    const cleanedVideos = parsedVideos.filter(v => v && !DEMO_VIDEO_IDS.has(String(v.id || '')) && !DEMO_TEACHER_IDS.has(String(v.teacherId || '')));
+                    if (cleanedVideos.length !== parsedVideos.length) {
+                        this.safeSetItem(this.STORAGE_KEY_VIDEOS, JSON.stringify(cleanedVideos));
+                    }
+                }
+            } else {
+                this.safeSetItem(this.STORAGE_KEY_VIDEOS, JSON.stringify([]));
+            }
+        } catch (e) {}
+
+        const ensureArrayKey = (key, defaultArray) => {
             try {
                 const stored = localStorage.getItem(key);
-                if (stored) current = JSON.parse(stored);
-            } catch (e) {
-                current = [];
-            }
-            if (!Array.isArray(current) || current.length === 0) {
-                localStorage.setItem(key, JSON.stringify(defaultArray));
-                return;
-            }
-            // Auto-merge any missing defaults
-            const currentIds = new Set(current.map(item => item.id));
-            let merged = false;
-            defaultArray.forEach(defItem => {
-                if (!currentIds.has(defItem.id)) {
-                    current.push(defItem);
-                    merged = true;
+                if (stored === null) {
+                    localStorage.setItem(key, JSON.stringify(defaultArray));
                 }
-            });
-            if (merged) {
-                localStorage.setItem(key, JSON.stringify(current));
-            }
+            } catch (e) {}
         };
 
-        seedStorage(this.STORAGE_KEY_TEACHERS, DEFAULT_TEACHERS);
-        seedStorage(this.STORAGE_KEY_VIDEOS, DEFAULT_VIDEOS);
-        seedStorage(this.STORAGE_KEY_QUIZZES, DEFAULT_QUIZZES);
-        seedStorage(this.STORAGE_KEY_MALZAMAS, DEFAULT_MALZAMAS);
-        seedStorage(this.STORAGE_KEY_FLASHCARDS, DEFAULT_FLASHCARDS);
+        ensureArrayKey(this.STORAGE_KEY_QUIZZES, DEFAULT_QUIZZES);
+        ensureArrayKey(this.STORAGE_KEY_MALZAMAS, DEFAULT_MALZAMAS);
+        ensureArrayKey(this.STORAGE_KEY_FLASHCARDS, DEFAULT_FLASHCARDS);
     }
 
     async initCloudflareSync() {
         const cfDb = (typeof window !== 'undefined' && window.CloudflareDB) ? window.CloudflareDB : null;
         if (!cfDb) return;
         try {
-            // Sync Teachers from Cloudflare D1
+            // Sync Teachers from Cloudflare D1 (filtering out purged demo/deleted accounts)
             cfDb.collection('teachers').onSnapshot(snap => {
                 if (snap && !snap.empty) {
-                    const cfTeachers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    const rawDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    const demoDocs = rawDocs.filter(t => DEMO_TEACHER_IDS.has(String(t.id || '')));
+                    if (demoDocs.length > 0 && this.cloudToken()) {
+                        try {
+                            const cfUser = JSON.parse(localStorage.getItem('parwarda_cf_user') || localStorage.getItem('parwarda_user') || '{}') || {};
+                            if (cfUser && cfUser.role === 'admin') {
+                                demoDocs.forEach(d => {
+                                    cfDb.collection('teachers').doc(String(d.id)).delete().catch(() => {});
+                                });
+                            }
+                        } catch (e) {}
+                    }
+                    const cfTeachers = rawDocs.filter(t => !this.isPurgedDemoOrDeletedTeacher(t));
                     this.mergeLocalWithRemote(this.STORAGE_KEY_TEACHERS, cfTeachers);
                     window.dispatchEvent(new CustomEvent('teachersUpdated', { detail: { teachers: cfTeachers } }));
                 }
@@ -2609,8 +1865,14 @@ class EducationalDataStore {
         try {
             const local = JSON.parse(localStorage.getItem(storageKey) || '[]');
             const map = new Map();
-            local.forEach(i => map.set(i.id, i));
-            remoteItems.forEach(i => map.set(i.id, i));
+            const isValid = (item) => {
+                if (!item || typeof item !== 'object') return false;
+                if (storageKey === this.STORAGE_KEY_TEACHERS && this.isPurgedDemoOrDeletedTeacher(item)) return false;
+                if (storageKey === this.STORAGE_KEY_VIDEOS && (DEMO_VIDEO_IDS.has(String(item.id || '')) || DEMO_TEACHER_IDS.has(String(item.teacherId || '')))) return false;
+                return true;
+            };
+            (Array.isArray(local) ? local : []).forEach(i => { if (isValid(i)) map.set(i.id, i); });
+            (Array.isArray(remoteItems) ? remoteItems : []).forEach(i => { if (isValid(i)) map.set(i.id, i); });
             localStorage.setItem(storageKey, JSON.stringify(Array.from(map.values())));
         } catch (e) {}
     }
@@ -3660,14 +2922,18 @@ class EducationalDataStore {
     }
 
     canAutoApprove() {
-        // مامۆستایێ ب ئەکاونتێ Cloudflare چووییە ژوور = ناڤەرۆک ڕاستەوخۆ پەسەند دبیت (بێ چاڤەڕێکرنا ئەدمینی)
+        // تەنێ ئەدمین یان ئەو مامۆستایێن کو ئەدمینی ڕێپێدانا بەلاڤکرنا ڕاستەوخۆ (autoPublish) دایێ
         try {
             if (this.isCurrentUserSuperAdmin()) return true;
-            const tok = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
             const cfUser = JSON.parse(localStorage.getItem('parwarda_user') || localStorage.getItem('parwarda_cf_user') || 'null');
-            if (tok && cfUser && (cfUser.role === 'admin' || cfUser.status === 'approved')) return true;
-            const t = (typeof this.getCurrentTeacher === 'function') ? this.getCurrentTeacher() : null;
-            if (t && t.status === 'approved') return true;
+            if (cfUser && cfUser.role === 'admin') return true;
+            const cur = (typeof this.getCurrentTeacher === 'function') ? this.getCurrentTeacher() : null;
+            const fresh = (cur && cur.id && typeof this.getTeacherById === 'function') ? this.getTeacherById(cur.id) : null;
+            const t = fresh || cur;
+            if (cfUser && (cfUser.autoPublish === true || (cfUser.settings && cfUser.settings.autoPublish === true))) {
+                return true;
+            }
+            if (t && t.status === 'approved' && t.autoPublish === true) return true;
         } catch (e) {}
         return false;
     }
@@ -4397,8 +3663,9 @@ class EducationalDataStore {
         try {
             let list = JSON.parse(localStorage.getItem(this.STORAGE_KEY_TEACHERS) || '[]');
             if (!Array.isArray(list) || list.length === 0) {
-                list = DEFAULT_TEACHERS;
+                list = DEFAULT_TEACHERS.slice();
             }
+            list = list.filter(t => !this.isPurgedDemoOrDeletedTeacher(t));
             list = this.mergeTeacherAliases(list);
             if (filterLang) {
                 const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
@@ -4406,7 +3673,7 @@ class EducationalDataStore {
             }
             return this.sortTeachersWithPins(list);
         } catch (e) {
-            return DEFAULT_TEACHERS;
+            return DEFAULT_TEACHERS.slice();
         }
     }
 
@@ -4437,9 +3704,13 @@ class EducationalDataStore {
                 if (Array.isArray(overrides.departments)) teachers[idx].departments = overrides.departments.map(String);
                 if (Array.isArray(overrides.stages)) teachers[idx].stages = overrides.stages.map(String);
                 if (overrides.canAddDeptSubjects !== undefined) teachers[idx].canAddDeptSubjects = Boolean(overrides.canAddDeptSubjects);
+                if (overrides.autoPublish !== undefined) teachers[idx].autoPublish = Boolean(overrides.autoPublish);
             }
             if (teachers[idx].canAddDeptSubjects === undefined) {
                 teachers[idx].canAddDeptSubjects = true;
+            }
+            if (teachers[idx].autoPublish === undefined) {
+                teachers[idx].autoPublish = false;
             }
             this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
             const cur = this.getCurrentTeacher();
@@ -4455,7 +3726,8 @@ class EducationalDataStore {
                         grades: teachers[idx].grades || [],
                         departments: teachers[idx].departments || [],
                         stages: teachers[idx].stages || [],
-                        canAddDeptSubjects: teachers[idx].canAddDeptSubjects !== false
+                        canAddDeptSubjects: teachers[idx].canAddDeptSubjects !== false,
+                        autoPublish: Boolean(teachers[idx].autoPublish)
                     };
                     window.CloudflareDB.collection('teachers').doc(teacherId).set(patch, { merge: true }).catch(() => {});
                 } catch (e) {}
@@ -4475,6 +3747,7 @@ class EducationalDataStore {
             if (Array.isArray(permData.departments)) teachers[idx].departments = permData.departments.map(String);
             if (Array.isArray(permData.stages)) teachers[idx].stages = permData.stages.map(String);
             if (permData.canAddDeptSubjects !== undefined) teachers[idx].canAddDeptSubjects = Boolean(permData.canAddDeptSubjects);
+            if (permData.autoPublish !== undefined) teachers[idx].autoPublish = Boolean(permData.autoPublish);
             if (permData.status) teachers[idx].status = permData.status;
             if (permData.subject !== undefined) teachers[idx].subject = permData.subject;
             teachers[idx].updatedAt = Date.now();
@@ -4491,6 +3764,7 @@ class EducationalDataStore {
                         departments: teachers[idx].departments || [],
                         stages: teachers[idx].stages || [],
                         canAddDeptSubjects: teachers[idx].canAddDeptSubjects !== false,
+                        autoPublish: Boolean(teachers[idx].autoPublish),
                         status: teachers[idx].status || 'approved',
                         subject: teachers[idx].subject || '',
                         updatedAt: Date.now()
@@ -4549,7 +3823,9 @@ class EducationalDataStore {
             } else {
                 savedTeacher.socialLinks = this.normalizeSocialLinks(teachers[existingIndex].socialLinks);
             }
-            if (!savedTeacher.cfUserId && cfNow && cfNow.id && (cfNow.role === 'teacher' || cfNow.role === 'admin')) {
+            savedTeacher.autoPublish = teacherData.autoPublish !== undefined ? Boolean(teacherData.autoPublish) : Boolean(teachers[existingIndex].autoPublish);
+            const isSelfCfMatch = cfNow && cfNow.id && cfNow.role === 'teacher' && (!savedTeacher.username || !cfNow.username || String(savedTeacher.username).toLowerCase() === String(cfNow.username).toLowerCase());
+            if (!savedTeacher.cfUserId && isSelfCfMatch) {
                 savedTeacher.cfUserId = String(cfNow.id);
             }
             savedTeacher.updatedAt = Date.now();
@@ -4560,10 +3836,11 @@ class EducationalDataStore {
                 : 'data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2260%22%20fill%3D%22%234338ca%22%2F%3E%3Cpolygon%20points%3D%2230%2C48%2060%2C34%2090%2C48%2060%2C62%22%20fill%3D%22%23ffffff%22%2F%3E%3Cpath%20d%3D%22M42%2056v16c0%207%2036%207%2036%200V56L60%2065z%22%20fill%3D%22%23e0e7ff%22%2F%3E%3C%2Fsvg%3E';
             const initDepts = normArr(teacherData.departments, []);
             const initGrades = normArr(teacherData.grades, initDepts.length > 0 ? ['univ'] : ['10', '11', '12']);
+            const attachOwnCf = Boolean(cfNow && cfNow.role === 'teacher' && cfNow.id && !teacherData.id);
             savedTeacher = {
-                id: teacherData.id || (cfNow && cfNow.role === 'teacher' && cfNow.id ? String(cfNow.id) : ('t_' + Date.now())),
-                cfUserId: teacherData.cfUserId || (cfNow && cfNow.id ? String(cfNow.id) : ''),
-                username: teacherData.username || (cfNow && cfNow.username ? String(cfNow.username) : ''),
+                id: teacherData.id || (attachOwnCf ? String(cfNow.id) : ('t_' + Date.now())),
+                cfUserId: teacherData.cfUserId || (attachOwnCf ? String(cfNow.id) : ''),
+                username: teacherData.username || (attachOwnCf && cfNow.username ? String(cfNow.username) : ''),
                 name: teacherData.name,
                 subject: teacherData.subject || 'کیمیا',
                 email: teacherData.email || '',
@@ -4577,6 +3854,7 @@ class EducationalDataStore {
                 departments: initDepts,
                 stages: normArr(teacherData.stages, []),
                 canAddDeptSubjects: teacherData.canAddDeptSubjects !== undefined ? Boolean(teacherData.canAddDeptSubjects) : true,
+                autoPublish: Boolean(teacherData.autoPublish),
                 lang: teacherData.lang || this.getActiveLanguage(),
                 status: teacherData.status || 'approved',
                 createdAt: Date.now(),
@@ -4586,7 +3864,10 @@ class EducationalDataStore {
         }
 
         this.safeSetItem(this.STORAGE_KEY_TEACHERS, JSON.stringify(teachers));
-        this.setCurrentTeacher(savedTeacher);
+        const activeCur = this.getCurrentTeacher();
+        if (!cfNow || cfNow.role !== 'admin' || savedTeacher.id === 't_hussein' || (activeCur && activeCur.id === savedTeacher.id)) {
+            this.setCurrentTeacher(savedTeacher);
+        }
 
         if (typeof window !== 'undefined' && window.CloudflareDB && this.cloudToken()) {
             try {
@@ -5188,7 +4469,7 @@ class EducationalDataStore {
         return p.length;
     }
 
-    approveSubmission(id, type) {
+    approveSubmission(id, type, approverLabel = null, aiModeration = null) {
         let storageKey = null;
         if (type === 'video') storageKey = this.STORAGE_KEY_VIDEOS;
         else if (type === 'quiz') storageKey = this.STORAGE_KEY_QUIZZES;
@@ -5202,16 +4483,21 @@ class EducationalDataStore {
         if (idx >= 0) {
             list[idx].status = 'approved';
             list[idx].approvedAt = Date.now();
-            list[idx].approvedBy = SUPER_ADMIN_EMAIL;
+            list[idx].approvedBy = approverLabel || SUPER_ADMIN_EMAIL;
+            if (aiModeration && typeof aiModeration === 'object') {
+                list[idx].aiModeration = aiModeration;
+            }
             localStorage.setItem(storageKey, JSON.stringify(list));
 
             if (typeof window !== 'undefined' && window.CloudflareDB && this.cloudToken()) {
                 try {
-                    window.CloudflareDB.collection('educational_content').doc(id).set({
+                    const patch = {
                         status: 'approved',
                         approvedAt: Date.now(),
-                        approvedBy: SUPER_ADMIN_EMAIL
-                    }, { merge: true }).catch(() => {});
+                        approvedBy: list[idx].approvedBy
+                    };
+                    if (aiModeration && typeof aiModeration === 'object') patch.aiModeration = aiModeration;
+                    window.CloudflareDB.collection('educational_content').doc(id).set(patch, { merge: true }).catch(() => {});
                 } catch (e) {}
             }
 
@@ -5226,8 +4512,31 @@ class EducationalDataStore {
         return false;
     }
 
-    approveItem(id, type) {
-        return this.approveSubmission(id, type);
+    updateSubmissionAiModeration(id, type, aiModeration) {
+        let storageKey = null;
+        if (type === 'video') storageKey = this.STORAGE_KEY_VIDEOS;
+        else if (type === 'quiz') storageKey = this.STORAGE_KEY_QUIZZES;
+        else if (type === 'malzama') storageKey = this.STORAGE_KEY_MALZAMAS;
+        else if (type === 'flashcard') storageKey = this.STORAGE_KEY_FLASHCARDS;
+
+        if (!storageKey || !aiModeration) return false;
+        const list = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        const idx = list.findIndex(item => item.id === id);
+        if (idx >= 0) {
+            list[idx].aiModeration = aiModeration;
+            localStorage.setItem(storageKey, JSON.stringify(list));
+            if (typeof window !== 'undefined' && window.CloudflareDB && this.cloudToken()) {
+                try {
+                    window.CloudflareDB.collection('educational_content').doc(id).set({ aiModeration }, { merge: true }).catch(() => {});
+                } catch (e) {}
+            }
+            return true;
+        }
+        return false;
+    }
+
+    approveItem(id, type, approverLabel = null, aiModeration = null) {
+        return this.approveSubmission(id, type, approverLabel, aiModeration);
     }
 
     rejectSubmission(id, type) {

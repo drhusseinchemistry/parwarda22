@@ -138,6 +138,9 @@ document.addEventListener('DOMContentLoaded', function () {
             overlay.innerHTML = '<img style="max-width:95vw;max-height:92vh;border-radius:12px;object-fit:contain;box-shadow:0 12px 40px rgba(0,0,0,0.6);">';
             overlay.addEventListener('click', () => { overlay.style.display = 'none'; });
             document.body.appendChild(overlay);
+            if (window.FileViewerTools && typeof window.FileViewerTools.scanAndAttachAll === 'function') {
+                window.FileViewerTools.scanAndAttachAll();
+            }
         }
         overlay.querySelector('img').src = url;
         overlay.style.display = 'flex';

@@ -1267,6 +1267,156 @@ Return STRICT JSON matching the schema.
   });
 
   // =========================================================================
+  // AI CONTENT MODERATION ROBOT FOR ADMIN APPROVALS & COMMUNITY POSTS
+  // =========================================================================
+  app.post('/api/ai/moderate-submission', async (req, res) => {
+    try {
+      const item = req.body?.item && typeof req.body.item === 'object' ? req.body.item : req.body || {};
+      const itemType = String(item.type || item.cat || 'content').trim().toLowerCase();
+      const title = String(item.title || '').trim();
+      const question = String(item.question || '').trim();
+      const options = Array.isArray(item.options) ? item.options.map((o: any) => String(o ?? '').trim()) : [];
+      const correctIndex = item.correctIndex !== undefined ? Number(item.correctIndex) : -1;
+      const explanation = String(item.explanation || '').trim();
+      const front = String(item.front || '').trim();
+      const back = String(item.back || '').trim();
+      const hint = String(item.hint || '').trim();
+      const description = String(item.description || '').trim();
+      const content = String(item.content || item.summary || '').trim();
+      const subject = String(item.subject || '').trim();
+      const grade = String(item.grade || '').trim();
+      const chapter = String(item.chapter || '').trim();
+      const fileType = String(item.fileType || '').trim();
+      const urlVal = String(item.youtubeUrl || item.fileUrl || item.url || item.link || '').trim();
+      const lang = String(item.lang || item.dialect || 'ku_ba').trim();
+      const htmlSnippet = String(item.htmlContent || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1200);
+
+      const meaningfulText = [title, question, ...options, explanation, front, back, hint, description, content, htmlSnippet]
+        .filter((s) => s && s !== '#')
+        .join(' ')
+        .trim();
+
+      if (!meaningfulText && (!urlVal || urlVal === '#')) {
+        return res.json({
+          success: true,
+          approved: false,
+          category: 'incomplete',
+          reasonKu: 'بابەت بەتاڵە یان چ ناڤەڕۆک و لینکێ دروست تێدا نینە، پێدڤییە ئەدمین پشکنینێ بۆ بکەتن.'
+        });
+      }
+
+      if (itemType === 'quiz' && (!question || options.filter(Boolean).length < 2)) {
+        return res.json({
+          success: true,
+          approved: false,
+          category: 'incomplete',
+          reasonKu: 'پرسیارا هەلبژارتنێ یان هەلبژاردنێن وێ ناتەمامن (کێمتر ژ ٢ هەلبژاردنان).'
+        });
+      }
+
+      if (itemType === 'flashcard' && (!front || !back)) {
+        return res.json({
+          success: true,
+          approved: false,
+          category: 'incomplete',
+          reasonKu: 'ڕووێ پێشێ یان ڕووێ پشتێ یێ فلاش کارتی بەتاڵە.'
+        });
+      }
+
+      const ai = getServerAiClient(req.headers);
+      const activeApiKey = resolveRequestGeminiApiKey(req.headers);
+      const requestedModel = String(req.headers['x-gemini-model'] || req.body?.model || 'gemini-4-hydrogen');
+      const resolvedModel = resolveServerModel(requestedModel);
+
+      const responseSchema = {
+        type: Type.OBJECT,
+        properties: {
+          approved: { type: Type.BOOLEAN },
+          category: { type: Type.STRING },
+          reasonKu: { type: Type.STRING }
+        },
+        required: ['approved', 'category', 'reasonKu']
+      };
+
+      const inspectionPayload = {
+        type: itemType,
+        lang,
+        subject,
+        grade,
+        chapter,
+        fileType,
+        title: title.slice(0, 300),
+        question: question.slice(0, 600),
+        options: options.slice(0, 6),
+        correctIndex,
+        explanation: explanation.slice(0, 600),
+        front: front.slice(0, 400),
+        back: back.slice(0, 600),
+        hint: hint.slice(0, 300),
+        description: description.slice(0, 800),
+        content: content.slice(0, 2000),
+        htmlPreviewText: htmlSnippet,
+        url: urlVal === '#' ? '' : urlVal.slice(0, 400)
+      };
+
+      const promptText = `Review this educational platform submission carefully as an automated Kurdish Badini educational moderator robot.
+
+Submission data (JSON):
+${JSON.stringify(inspectionPayload, null, 2)}
+
+Moderation Criteria:
+1. Approve (approved: true, category: "clean") ONLY when the item is genuinely educational, appropriate for school/university students, coherent (not random keyboard gibberish like "asdfgh" or "test123"), free of profanity/hate/harassment/explicit/spam/scam links, and structurally valid for its type:
+   - For "quiz": question is clear, options are meaningful, and if correctIndex >= 0 the marked answer is scientifically/academically plausible (flag if blatantly wrong answer key or nonsensical question).
+   - For "flashcard": both front and back have clear, accurate educational content.
+   - For "video": title is meaningful and if a URL is present it looks like a valid YouTube/video URL.
+   - For "malzama" / "summary" / "custom_item" / "post": clear educational or helpful student announcement/material, safe links, no toxic or spam text. Note: if a PDF/image/PPTX file has a meaningful title & description and a valid fileType/url/upload reference, allow it unless the text itself has an issue.
+2. Reject/Hold for admin (approved: false) whenever ANY issue exists:
+   - category values: "incomplete", "inaccurate", "inappropriate", "spam", "broken_link"
+   - Always write reasonKu in clear Kurdish Badini (کوردی بادینی) explaining in 1 concise sentence why it was approved or why it needs manual admin review.`;
+
+      const response = await generateContentWithFallback(
+        ai,
+        resolvedModel,
+        {
+          contents: [{ role: 'user', parts: [{ text: promptText }] }],
+          config: {
+            systemInstruction:
+              'You are a strict yet fair automated educational content moderation robot for a Kurdistan e-learning platform. Respond strictly in JSON matching the schema. Write reasonKu in natural Kurdish Badini (Arabic script).',
+            responseMimeType: 'application/json',
+            responseSchema
+          }
+        },
+        true,
+        activeApiKey
+      );
+
+      const parsed = parseGeminiJson(response.text || '{}');
+      const approved = Boolean(parsed?.approved);
+      const allowedCategories = new Set(['clean', 'incomplete', 'inaccurate', 'inappropriate', 'spam', 'broken_link']);
+      const rawCat = String(parsed?.category || (approved ? 'clean' : 'incomplete')).trim().toLowerCase();
+      const category = allowedCategories.has(rawCat) ? rawCat : (approved ? 'clean' : 'incomplete');
+      const reasonKu = String(parsed?.reasonKu || '').trim() ||
+        (approved
+          ? 'بابەت یێ دروست و گونجایە و چ کێشە تێدا نینن.'
+          : 'پێدڤییە ئەدمین پێداچوونێ ل ڤی بابەتی بکەتن.');
+
+      return res.json({
+        success: true,
+        approved,
+        category,
+        reasonKu
+      });
+    } catch (err: any) {
+      console.error('Error in /api/ai/moderate-submission:', err);
+      const status = typeof err?.status === 'number' ? err.status : 500;
+      return res.status(status >= 400 && status < 600 ? status : 500).json({
+        success: false,
+        error: err?.message || 'نەشیا پێداچوونا AI ئەنجام بدەت.'
+      });
+    }
+  });
+
+  // =========================================================================
   // UNIVERSAL FILE TEXT EXTRACTOR FOR SUBJECT AI CHAT (DOCX/PPTX/XLSX/ODT/TEXT)
   // =========================================================================
   function extractTextFromZipBuffer(buf: Buffer): string {

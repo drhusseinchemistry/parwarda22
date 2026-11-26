@@ -201,6 +201,24 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
 .ap-bulk-count-badge{background:rgba(37,99,235,.12);color:#2563eb;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:800;font-variant-numeric:tabular-nums}
 .ap-bulk-delete-btn:disabled{opacity:.45;cursor:not-allowed}
 .ap-card-selected{border-color:#dc2626!important;box-shadow:0 0 0 2px rgba(220,38,38,.18)!important;background:rgba(220,38,38,.03)!important}
+.ap-sub-nav{display:flex;gap:8px;flex-wrap:wrap;padding:6px;background:var(--surface-color);border:1px solid var(--border-color);border-radius:14px;margin-bottom:16px}
+.ap-sub-tab{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--primary-text);font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .16s}
+.ap-sub-tab:hover{background:var(--background-color);border-color:var(--border-color)}
+.ap-sub-tab.active{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+.ap-sub-tab.active i{color:#fff!important}
+.ap-sub-count{padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:800;font-variant-numeric:tabular-nums;background:rgba(15,23,42,.08);color:var(--primary-text)}
+.ap-sub-tab.active .ap-sub-count{background:rgba(255,255,255,.22);color:#fff}
+.ap-sub-count.is-warn{background:rgba(245,158,11,.16);color:#d97706}
+.ap-sub-tab.active .ap-sub-count.is-warn{background:#fff;color:#d97706}
+.ap-sub-panel{display:none}
+.ap-sub-panel.active{display:block}
+.ap-perm-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:5px;background:var(--background-color);border:1px solid var(--border-color);border-radius:12px;margin-bottom:12px}
+.ap-perm-tab-btn{flex:1;min-width:120px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:9px;border:none;background:transparent;color:var(--secondary-text);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.ap-perm-tab-btn.active{background:var(--surface-color);color:#2563eb;border:1px solid rgba(37,99,235,.25);box-shadow:0 2px 6px rgba(15,23,42,.06)}
+.ap-perm-panel{display:none;flex-direction:column;gap:12px}
+.ap-perm-panel.active{display:flex}
+.ap-perm-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ap-perm-row-card{background:var(--surface-color);border:1px solid var(--border-color);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;text-align:start}
 </style>
 </head>
 <body class="admin-body">
@@ -325,13 +343,38 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
                 </div>
             </div>
 
+            <!-- AI Moderation Robot Control Strip -->
+            <div id="ap-ai-robot-panel" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 15px; margin-bottom:14px; border-radius:14px; border:1.5px solid rgba(14,165,233,0.32); background:linear-gradient(135deg, rgba(14,165,233,0.08), rgba(124,58,237,0.06));">
+                <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:240px;">
+                    <span style="width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg, #0ea5e9, #6366f1); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0;">
+                        <i class="fas fa-robot"></i>
+                    </span>
+                    <div>
+                        <div style="font-weight:800; font-size:0.93rem; color:var(--primary-text);">ڕۆبۆتێ پێداچوونێ (AI Moderation Robot)</div>
+                        <div id="ap-ai-robot-status" style="font-size:0.8rem; color:var(--secondary-text);">بابەتێن چاڤەڕێ دپشکنیت: ئەگەر دروست بن ئێکسەر بەلاڤ دبن، ئەگەر کێشە هەبیت دمیننە بۆ ئەدمینی.</div>
+                    </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer; padding:6px 10px; border-radius:9px; background:var(--surface-color); border:1px solid var(--border-color);">
+                        <input type="checkbox" id="ap-ai-robot-auto-toggle" checked>
+                        <span>پشکنینا ئۆتۆماتیک</span>
+                    </label>
+                    <button type="button" id="ap-ai-robot-scan-btn" class="btn-save" style="padding:7px 14px; font-size:0.83rem; background:linear-gradient(135deg, #0ea5e9, #6366f1); border-color:transparent;">
+                        <i class="fas fa-robot"></i> پێداچوونا ڕۆبۆتی بۆ هەمیێن چاڤەڕێ
+                    </button>
+                    <button type="button" id="ap-ai-robot-rescan-btn" class="btn-cancel" style="padding:7px 11px; font-size:0.81rem;" title="دووبارە پشکنینا بابەتێن هێشتا نەپەسەندکری">
+                        <i class="fas fa-sync-alt"></i> دووبارە پشکنین
+                    </button>
+                </div>
+            </div>
+
             <!-- Teacher Drill-Down & Content Container -->
             <div id="approvals-list-container">
                 <!-- Dynamically loaded -->
             </div>
         </div>
 
-        <!-- VIEW 2: DEDICATED TEACHERS MANAGEMENT (APPROVAL REQUESTS + FULL PROFILE EDITOR) -->
+        <!-- VIEW 2: DEDICATED TEACHERS MANAGEMENT (SEPARATED SUB-SECTIONS: PROFILES / ACCOUNTS / REQUESTS / PERMISSIONS) -->
         <div id="teachers-mgmt-view" class="content-view" style="display: none;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                 <div>
@@ -347,32 +390,91 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
                 </button>
             </div>
 
-            <!-- Pending New Teacher Applications Container (Moved cleanly inside Teachers section) -->
-            <div id="pending-teachers-requests-box" style="margin-bottom:16px;"></div>
-
-            <div class="ap-toolbar">
-                <div class="ap-pill-group">
-                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn active" data-filter="all">هەمی</button>
-                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="pending">ل چاڤەڕێیێ</button>
-                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="approved">پەسەندکری</button>
-                    <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="rejected">ڕەتکری</button>
-                </div>
-                <input type="search" id="ap-teachers-search" data-ap-ph="searchTeacherPh" placeholder="گەڕان ب ناڤ، بابەت، یان @یوزەر..." class="ap-search-input">
-            </div>
-
-            <div id="ap-teachers-bulk-bar" class="ap-bulk-bar" style="display:none;">
-                <label class="ap-select-all-label">
-                    <input type="checkbox" id="ap-teachers-select-all" class="ap-bulk-checkbox">
-                    <span>هەمی مامۆستایان دیار بکە</span>
-                    <span id="ap-teachers-selected-count" class="ap-bulk-count-badge">0 دیارکری</span>
-                </label>
-                <button type="button" id="ap-teachers-bulk-delete-btn" class="btn-delete-action ap-bulk-delete-btn" disabled>
-                    <i class="fas fa-trash-alt"></i> <span>ژێبرنا دیارکریان (<span id="ap-teachers-bulk-del-num">0</span>)</span>
+            <!-- Sub-section Navigation inside Teachers Section -->
+            <div class="ap-sub-nav" id="ap-teachers-sub-nav" role="tablist">
+                <button type="button" class="ap-sub-tab active" data-tsection="profiles" role="tab">
+                    <i class="fas fa-id-badge" style="color:#2563eb;"></i>
+                    <span data-ap-i18n="tSubProfiles">پڕۆفایل و مامۆستایان</span>
+                    <span class="ap-sub-count" id="ap-teachers-prof-count">0</span>
+                </button>
+                <button type="button" class="ap-sub-tab" data-tsection="accounts" role="tab">
+                    <i class="fas fa-key" style="color:#7c3aed;"></i>
+                    <span data-ap-i18n="tSubAccounts">ئەکاونت (یوزەر و پاسوۆرد)</span>
+                    <span class="ap-sub-count" id="ap-teachers-acc-count">0</span>
+                </button>
+                <button type="button" class="ap-sub-tab" data-tsection="requests" role="tab">
+                    <i class="fas fa-user-clock" style="color:#d97706;"></i>
+                    <span data-ap-i18n="tSubRequests">داخوازیێن نوو</span>
+                    <span class="ap-sub-count is-warn" id="ap-teachers-req-count" style="display:none;">0</span>
+                </button>
+                <button type="button" class="ap-sub-tab" data-tsection="permissions" role="tab">
+                    <i class="fas fa-shield-alt" style="color:#059669;"></i>
+                    <span data-ap-i18n="tSubPermissions">دەسەڵات و بەلاڤکرنا ڕاستەوخۆ</span>
                 </button>
             </div>
 
-            <div id="teachers-mgmt-list">
-                <!-- Dynamically loaded -->
+            <!-- SUB-SECTION A: PROFILES & DIRECTORY -->
+            <div id="ap-tsec-profiles" class="ap-sub-panel active">
+                <div class="ap-toolbar">
+                    <div class="ap-pill-group">
+                        <button type="button" class="ap-pill-btn ap-teacher-filter-btn active" data-filter="all">هەمی</button>
+                        <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="approved">پەسەندکری</button>
+                        <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="pending">ل چاڤەڕێیێ</button>
+                        <button type="button" class="ap-pill-btn ap-teacher-filter-btn" data-filter="rejected">ڕەتکری</button>
+                    </div>
+                    <input type="search" id="ap-teachers-search" data-ap-ph="searchTeacherPh" placeholder="گەڕان ب ناڤ، بابەت، یان @یوزەر..." class="ap-search-input">
+                </div>
+
+                <div id="ap-teachers-bulk-bar" class="ap-bulk-bar" style="display:none;">
+                    <label class="ap-select-all-label">
+                        <input type="checkbox" id="ap-teachers-select-all" class="ap-bulk-checkbox">
+                        <span>هەمی مامۆستایان دیار بکە</span>
+                        <span id="ap-teachers-selected-count" class="ap-bulk-count-badge">0 دیارکری</span>
+                    </label>
+                    <button type="button" id="ap-teachers-bulk-delete-btn" class="btn-delete-action ap-bulk-delete-btn" disabled>
+                        <i class="fas fa-trash-alt"></i> <span>ژێبرنا دیارکریان (<span id="ap-teachers-bulk-del-num">0</span>)</span>
+                    </button>
+                </div>
+
+                <div id="teachers-mgmt-list">
+                    <!-- Dynamically loaded -->
+                </div>
+            </div>
+
+            <!-- SUB-SECTION B: TEACHER ACCOUNTS (USERNAME & PASSWORD) -->
+            <div id="ap-tsec-accounts" class="ap-sub-panel">
+                <div class="ap-toolbar">
+                    <div style="font-size:0.86rem; color:var(--secondary-text); font-weight:600;" data-ap-i18n="tAccHint">
+                        هەمی ئەکاونتێن مامۆستایان (یوزەرنەیم و پاسوۆرد) — کلیک بکە دا ببینی یان بگوھۆڕی.
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <input type="search" id="ap-teachers-acc-search" data-ap-ph="searchCredPh" placeholder="گەڕان ب ناڤ یان یوزەرنەیم..." class="ap-search-input" style="min-width:210px;">
+                        <button type="button" id="ap-teachers-acc-refresh-btn" class="btn-cancel" style="padding:8px 13px; font-size:0.84rem;">
+                            <i class="fas fa-sync-alt"></i> <span data-ap-i18n="refreshBtn">نوێکردنەوە</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="ap-teachers-accounts-list" class="ap-cred-grid"></div>
+            </div>
+
+            <!-- SUB-SECTION C: PENDING TEACHER APPLICATIONS -->
+            <div id="ap-tsec-requests" class="ap-sub-panel">
+                <div id="pending-teachers-requests-box" style="margin-bottom:16px;"></div>
+                <div id="ap-teachers-requests-empty" style="display:none; text-align:center; padding:38px 20px; background:var(--surface-color); border:1px solid var(--border-color); border-radius:16px; color:var(--secondary-text);">
+                    <i class="fas fa-check-circle fa-2x" style="color:#16a34a; opacity:0.75; margin-bottom:10px;"></i>
+                    <div style="font-weight:700; color:var(--primary-text);" data-ap-i18n="tReqEmptyTitle">چ داخوازیێن نوو یێن مامۆستایان نینن</div>
+                </div>
+            </div>
+
+            <!-- SUB-SECTION D: PERMISSIONS & AUTO-PUBLISH -->
+            <div id="ap-tsec-permissions" class="ap-sub-panel">
+                <div class="ap-toolbar">
+                    <div style="font-size:0.86rem; color:var(--secondary-text); font-weight:600;" data-ap-i18n="tPermHint">
+                        کۆنترۆڵکرنا بەلاڤکرنا ڕاستەوخۆ (⚡)، زێدەکرنا بابەتان، و پۆل و بەشێن ڕێپێدای بۆ هەر مامۆستایەکی.
+                    </div>
+                    <input type="search" id="ap-teachers-perm-search" data-ap-ph="searchTeacherPh" placeholder="لێگەڕان ل ناڤێ مامۆستای..." class="ap-search-input">
+                </div>
+                <div id="ap-teachers-perm-list" class="ap-perm-list-grid"></div>
             </div>
         </div>
 
@@ -628,6 +730,9 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
                     </p>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" id="ap-comm-ai-robot-btn" class="btn-save" style="background:linear-gradient(135deg, #0ea5e9, #6366f1); border-color:transparent; color:#fff; padding:7px 13px; font-size:0.83rem; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fas fa-robot"></i> پێداچوونا ڕۆبۆتی (AI)
+                    </button>
                     <a href="posts.html" class="btn-save" style="background:#ea580c; border-color:#ea580c; color:#fff; padding:7px 14px; font-size:0.84rem; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
                         <i class="fas fa-plus-circle"></i> <span data-ap-i18n="v7PublishPost">بەلاڤکرنا پۆستێ نوو</span>
                     </a>
@@ -636,6 +741,7 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
                     </button>
                 </div>
             </div>
+            <div id="ap-comm-ai-robot-status" style="display:none; padding:10px 14px; border-radius:10px; margin-bottom:12px; font-size:0.85rem; font-weight:700;"></div>
 
             <div class="ap-toolbar">
                 <div class="ap-pill-group">
@@ -984,119 +1090,145 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
             <form id="ap-teacher-perm-form" style="display:flex; flex-direction:column; gap:14px;">
                 <input type="hidden" id="ap-perm-teacher-id">
 
-                <!-- Avatar + Basic Info -->
-                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:12px; border-radius:14px; border:1px solid var(--border-color); background:var(--background-color);">
-                    <img id="ap-perm-avatar-preview" src="" alt="Avatar" style="width:74px; height:74px; border-radius:16px; object-fit:cover; border:2px solid rgba(37,99,235,0.35); background:var(--surface-color); flex-shrink:0;">
-                    <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                            <label for="ap-perm-avatar-file" class="btn-save" style="padding:6px 12px; font-size:0.8rem; cursor:pointer; margin:0; display:inline-flex; align-items:center; gap:5px;">
-                                <i class="fas fa-upload"></i> ئەپلۆدکرنا وێنەی
-                            </label>
-                            <input type="file" id="ap-perm-avatar-file" accept="image/*" style="display:none;">
-                            <button type="button" id="ap-perm-avatar-presets-toggle" class="btn-cancel" style="padding:6px 12px; font-size:0.8rem;">
-                                <i class="fas fa-icons"></i> ئاڤاتارێن حازر
-                            </button>
+                <div class="ap-perm-tabs" id="ap-perm-modal-tabs">
+                    <button type="button" class="ap-perm-tab-btn active" data-permtab="basic">
+                        <i class="fas fa-user-circle"></i> <span data-ap-i18n="permTabBasic">زانیاری و وێنە</span>
+                    </button>
+                    <button type="button" class="ap-perm-tab-btn" data-permtab="social">
+                        <i class="fas fa-share-alt"></i> <span data-ap-i18n="permTabSocial">سۆشیال میدیا</span>
+                    </button>
+                    <button type="button" class="ap-perm-tab-btn" data-permtab="scope">
+                        <i class="fas fa-sliders-h"></i> <span data-ap-i18n="permTabScope">پۆل، بەش و دەسەڵات</span>
+                    </button>
+                </div>
+
+                <!-- MODAL PANEL 1: BASIC INFO & AVATAR -->
+                <div id="ap-perm-panel-basic" class="ap-perm-panel active">
+                    <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:12px; border-radius:14px; border:1px solid var(--border-color); background:var(--background-color);">
+                        <img id="ap-perm-avatar-preview" src="" alt="Avatar" style="width:74px; height:74px; border-radius:16px; object-fit:cover; border:2px solid rgba(37,99,235,0.35); background:var(--surface-color); flex-shrink:0;">
+                        <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <label for="ap-perm-avatar-file" class="btn-save" style="padding:6px 12px; font-size:0.8rem; cursor:pointer; margin:0; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-upload"></i> ئەپلۆدکرنا وێنەی
+                                </label>
+                                <input type="file" id="ap-perm-avatar-file" accept="image/*" style="display:none;">
+                                <button type="button" id="ap-perm-avatar-presets-toggle" class="btn-cancel" style="padding:6px 12px; font-size:0.8rem;">
+                                    <i class="fas fa-icons"></i> ئاڤاتارێن حازر
+                                </button>
+                            </div>
+                            <input type="text" id="ap-perm-avatar-url" dir="ltr" placeholder="لینکێ وێنەی (URL) یان ژ سەرێ ئەپلۆد بکە..." style="width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem; box-sizing:border-box;">
                         </div>
-                        <input type="text" id="ap-perm-avatar-url" dir="ltr" placeholder="لینکێ وێنەی (URL) یان ژ سەرێ ئەپلۆد بکە..." style="width:100%; padding:7px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem; box-sizing:border-box;">
+                        <div id="ap-perm-avatar-presets" style="display:none; width:100%; margin-top:4px; padding-top:8px; border-top:1px dashed var(--border-color);"></div>
                     </div>
-                    <div id="ap-perm-avatar-presets" style="display:none; width:100%; margin-top:4px; padding-top:8px; border-top:1px dashed var(--border-color);"></div>
-                </div>
 
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px;">
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px;">
+                        <div>
+                            <label data-ap-i18n="permNameLbl" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ناڤێ مامۆستای</label>
+                            <input type="text" id="ap-perm-name" data-ap-ph="permNamePh" required placeholder="ناڤێ تەمام..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label data-ap-i18n="v8SubjLbl" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">بابەت (Subject)</label>
+                            <input type="text" id="ap-perm-subject" data-ap-ph="permSubPh" required placeholder="بۆ نموونە: کیمیا" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><span data-ap-i18n="v8LangLbl">شێوەزار / زمان</span> <span style="color:#ef4444;">*</span></label>
+                            <select id="ap-perm-lang" required data-lang-select="true" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                                <option value="" data-ap-i18n="selectLangOpt">-- زمانێ بەلاڤکرنێ هەلبژێرە --</option>
+                                <option value="ku_ba">کوردی بادینی</option>
+                                <option value="ku_so">کوردی سۆرانی</option>
+                                <option value="ar">العربية</option>
+                                <option value="en">English</option>
+                                <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ڕەوش (Status)</label>
+                            <select id="ap-perm-status" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
+                                <option value="approved">پەسەندکری (Approved) ✅</option>
+                                <option value="pending">ل چاڤەڕێیێ (Pending) ⏳</option>
+                                <option value="rejected">ڕەتکری (Rejected) ❌</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Contact & Bio -->
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+                        <div>
+                            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-phone"></i> ژمارا مۆبایلێ (Phone)</label>
+                            <input type="text" id="ap-perm-phone" dir="ltr" placeholder="0750..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-envelope"></i> ئیمەیل (Email)</label>
+                            <input type="email" id="ap-perm-email" dir="ltr" placeholder="teacher@example.com" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                        </div>
+                    </div>
                     <div>
-                        <label data-ap-i18n="permNameLbl" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ناڤێ مامۆستای</label>
-                        <input type="text" id="ap-perm-name" data-ap-ph="permNamePh" required placeholder="ناڤێ تەمام..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label data-ap-i18n="v8SubjLbl" style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">بابەت (Subject)</label>
-                        <input type="text" id="ap-perm-subject" data-ap-ph="permSubPh" required placeholder="بۆ نموونە: کیمیا" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><span data-ap-i18n="v8LangLbl">شێوەزار / زمان</span> <span style="color:#ef4444;">*</span></label>
-                        <select id="ap-perm-lang" required data-lang-select="true" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
-                            <option value="" data-ap-i18n="selectLangOpt">-- زمانێ بەلاڤکرنێ هەلبژێرە --</option>
-                            <option value="ku_ba">کوردی بادینی</option>
-                            <option value="ku_so">کوردی سۆرانی</option>
-                            <option value="ar">العربية</option>
-                            <option value="en">English</option>
-                            <option value="syr">ܣܘܪܝܝܐ (سریانی)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;">ڕەوش (Status)</label>
-                        <select id="ap-perm-status" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box;">
-                            <option value="approved">پەسەندکری (Approved) ✅</option>
-                            <option value="pending">ل چاڤەڕێیێ (Pending) ⏳</option>
-                            <option value="rejected">ڕەتکری (Rejected) ❌</option>
-                        </select>
+                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-pen"></i> تێبینی و کورتەیا پرۆفایلی (Bio)</label>
+                        <textarea id="ap-perm-bio" rows="2" placeholder="زانیاری دەربارەی مامۆستای و ئەزموونا وی..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box; resize:vertical;"></textarea>
                     </div>
                 </div>
 
-                <!-- Contact & Bio -->
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-                    <div>
-                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-phone"></i> ژمارا مۆبایلێ (Phone)</label>
-                        <input type="text" id="ap-perm-phone" dir="ltr" placeholder="0750..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-envelope"></i> ئیمەیل (Email)</label>
-                        <input type="email" id="ap-perm-email" dir="ltr" placeholder="teacher@example.com" style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); box-sizing:border-box;">
+                <!-- MODAL PANEL 2: SOCIAL MEDIA LINKS -->
+                <div id="ap-perm-panel-social" class="ap-perm-panel">
+                    <div style="padding:14px; border-radius:12px; border:1px solid rgba(37,99,235,0.28); background:rgba(37,99,235,0.03);">
+                        <div style="font-weight:800; font-size:0.88rem; color:#2563eb; margin-bottom:10px; display:flex; align-items:center; gap:7px;">
+                            <i class="fas fa-share-alt"></i> <span data-ap-i18n="permTabSocialHead">لینکێن سوشیال میدیایێ (Facebook, Instagram, TikTok, WhatsApp...)</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:9px;">
+                            <input type="text" id="ap-perm-soc-facebook" dir="ltr" placeholder="Facebook URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-instagram" dir="ltr" placeholder="Instagram URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-snapchat" dir="ltr" placeholder="Snapchat URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-whatsapp" dir="ltr" placeholder="WhatsApp (link or 0750...)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-viber" dir="ltr" placeholder="Viber (link or 0750...)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-tiktok" dir="ltr" placeholder="TikTok URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-twitter" dir="ltr" placeholder="X / Twitter URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-telegram" dir="ltr" placeholder="Telegram URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-youtube" dir="ltr" placeholder="YouTube URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                            <input type="text" id="ap-perm-soc-website" dir="ltr" placeholder="Website URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <label style="display:block; font-size:0.82rem; font-weight:700; margin-bottom:4px;"><i class="fas fa-pen"></i> تێبینی و کورتەیا پرۆفایلی (Bio)</label>
-                    <textarea id="ap-perm-bio" rows="2" placeholder="زانیاری دەربارەی مامۆستای و ئەزموونا وی..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--border-color); background:var(--background-color); color:var(--primary-text); font-family:inherit; box-sizing:border-box; resize:vertical;"></textarea>
-                </div>
 
-                <!-- Social Media Links -->
-                <details style="padding:12px; border-radius:12px; border:1px solid rgba(37,99,235,0.28); background:rgba(37,99,235,0.03);">
-                    <summary style="cursor:pointer; font-weight:800; font-size:0.86rem; color:#2563eb;">
-                        <i class="fas fa-share-alt"></i> لینکێن سوشیال میدیایێ (Facebook, Instagram, TikTok, WhatsApp...)
-                    </summary>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:9px; margin-top:10px;">
-                        <input type="text" id="ap-perm-soc-facebook" dir="ltr" placeholder="Facebook URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-instagram" dir="ltr" placeholder="Instagram URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-snapchat" dir="ltr" placeholder="Snapchat URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-whatsapp" dir="ltr" placeholder="WhatsApp (link or 0750...)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-viber" dir="ltr" placeholder="Viber (link or 0750...)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-tiktok" dir="ltr" placeholder="TikTok URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-twitter" dir="ltr" placeholder="X / Twitter URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-telegram" dir="ltr" placeholder="Telegram URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-youtube" dir="ltr" placeholder="YouTube URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
-                        <input type="text" id="ap-perm-soc-website" dir="ltr" placeholder="Website URL" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--surface-color); color:var(--primary-text); font-size:0.8rem;">
+                <!-- MODAL PANEL 3: TEACHING SCOPE & PERMISSIONS -->
+                <div id="ap-perm-panel-scope" class="ap-perm-panel">
+                    <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--background-color);">
+                        <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--blue-accent);">
+                            <i class="fas fa-school"></i> <span data-ap-i18n="permSchoolGradesTitle">قۆناغێن قوتابخانێ (پۆلێن رێپێدای بۆ بەلاڤکرنێ):</span>
+                        </div>
+                        <div id="ap-perm-school-grades" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(115px, 1fr)); gap:6px;"></div>
                     </div>
-                </details>
 
-                <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--background-color);">
-                    <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--blue-accent);">
-                        <i class="fas fa-school"></i> <span data-ap-i18n="permSchoolGradesTitle">قۆناغێن قوتابخانێ (پۆلێن رێپێدای بۆ بەلاڤکرنێ):</span>
+                    <div style="padding:12px; border-radius:12px; border:1px solid rgba(124,58,237,0.3); background:rgba(124,58,237,0.04);">
+                        <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:#7c3aed;">
+                            <i class="fas fa-university"></i> <span data-ap-i18n="permUnivDeptsTitle">بەشێن زانکۆیێ (ئێکەم جار زانکۆ، پاش بەش):</span>
+                        </div>
+                        <div id="ap-perm-univ-depts"></div>
                     </div>
-                    <div id="ap-perm-school-grades" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(115px, 1fr)); gap:6px;"></div>
-                </div>
 
-                <div style="padding:12px; border-radius:12px; border:1px solid rgba(124,58,237,0.3); background:rgba(124,58,237,0.04);">
-                    <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:#7c3aed;">
-                        <i class="fas fa-university"></i> <span data-ap-i18n="permUnivDeptsTitle">بەشێن زانکۆیێ (ئێکەم جار زانکۆ، پاش بەش):</span>
+                    <div style="padding:12px; border-radius:12px; border:1px solid rgba(14,165,233,0.3); background:rgba(14,165,233,0.04);">
+                        <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:#0284c7;">
+                            <i class="fas fa-cogs"></i> <span data-ap-i18n="permInstDeptsTitle">بەشێن پەیمانگەها تەکنیکی (ئێکەم جار پەیمانگا/زانکۆ، پاش بەش):</span>
+                        </div>
+                        <div id="ap-perm-inst-depts"></div>
                     </div>
-                    <div id="ap-perm-univ-depts"></div>
-                </div>
 
-                <div style="padding:12px; border-radius:12px; border:1px solid rgba(14,165,233,0.3); background:rgba(14,165,233,0.04);">
-                    <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:#0284c7;">
-                        <i class="fas fa-cogs"></i> <span data-ap-i18n="permInstDeptsTitle">بەشێن پەیمانگەها تەکنیکی (ئێکەم جار پەیمانگا/زانکۆ، پاش بەش):</span>
+                    <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--background-color);">
+                        <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--primary-text);">
+                            <i class="fas fa-layer-group"></i> <span data-ap-i18n="permStagesTitle">مەرحەلێن زانکۆ و پەیمانگەهێ (Stages):</span>
+                        </div>
+                        <div id="ap-perm-stages" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+                        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-color); font-size:0.84rem; font-weight:700; color:#0ea5e9; cursor:pointer;">
+                            <input type="checkbox" id="ap-perm-can-add-subjects" checked>
+                            <span data-ap-i18n="permCanAddSub">رێپێدانا زێدەکرن و ڕێڤەبرنا بابەتان دناڤ مەرحەلێن خۆ دا (Add Stage Subjects)</span>
+                        </label>
+                        <label style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; padding:10px 12px; border-radius:10px; border:1px solid rgba(16,185,129,0.38); background:rgba(16,185,129,0.08); font-size:0.84rem; font-weight:700; color:#047857; cursor:pointer;">
+                            <input type="checkbox" id="ap-perm-auto-publish" style="margin-top:3px;">
+                            <span>
+                                ⚡ ڕێپێدانا بەلاڤکرنا ڕاستەوخۆ (بێ چاڤەڕێیا ئەدمینی)
+                                <span style="display:block; font-weight:500; font-size:0.78rem; color:var(--secondary-text); margin-top:2px;">دەمێ ئەڤ مامۆستایە هەر وانە، پرسیار، فلاش کارت، یان مەلزەمەیەکێ بەلاڤ دکەتن، ئێکسەر بەلاڤ دبیت بێ پێداچوون.</span>
+                            </span>
+                        </label>
                     </div>
-                    <div id="ap-perm-inst-depts"></div>
-                </div>
-
-                <div style="padding:12px; border-radius:12px; border:1px solid var(--border-color); background:var(--background-color);">
-                    <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--primary-text);">
-                        <i class="fas fa-layer-group"></i> <span data-ap-i18n="permStagesTitle">مەرحەلێن زانکۆ و پەیمانگەهێ (Stages):</span>
-                    </div>
-                    <div id="ap-perm-stages" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
-                    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border-color); font-size:0.84rem; font-weight:700; color:#0ea5e9; cursor:pointer;">
-                        <input type="checkbox" id="ap-perm-can-add-subjects" checked>
-                        <span data-ap-i18n="permCanAddSub">رێپێدانا زێدەکرن و ڕێڤەبرنا بابەتان دناڤ مەرحەلێن خۆ دا (Add Stage Subjects)</span>
-                    </label>
                 </div>
 
                 <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
@@ -1318,6 +1450,7 @@ details.ap-posts-perm-details>summary{cursor:pointer;font-weight:800;font-size:.
     <script src="auth-guard.js"></script>
     <script src="google-drive-integration.js"></script>
     <script src="cloudflare-lessons.js"></script>
+    <script src="file-viewer-tools.js"></script>
     <script src="multi-lang-study-studio.js"></script>
     <script src="ai-multi-media-helper.js"></script>
     <script src="admin-panel-script.js"></script>

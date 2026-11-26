@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v12';
+const APP_SHELL_CACHE = 'tp-app-shell-v13';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
@@ -49,6 +49,7 @@ const APP_SHELL_URLS = [
   '/educational-data.js',
   '/avatar-presets.js',
   '/cloudflare-lessons.js',
+  '/file-viewer-tools.js',
   '/google-drive-integration.js',
   '/auth-guard.js',
   '/main-script.js',
@@ -122,6 +123,7 @@ const CORE_ENTRY_URLS = [
   '/google-drive-integration.js',
   '/main-script.js',
   '/cloudflare-lessons.js',
+  '/file-viewer-tools.js',
   '/index-script.js',
   '/broadcast-receiver.js',
   '/pwa-offline-manager.js',

@@ -127,7 +127,18 @@ document.addEventListener('DOMContentLoaded', () => {
             driveNotReady: 'سیستەمی Google Drive ئامادە نییە.',
             stageWord: 'مەرحەلا',
             allStages: 'هەموو مەرحەلە',
-            customSubjectOpt: '+ بابەتەکێ دی بنڤیسە...'
+            customSubjectOpt: '+ بابەتەکێ دی بنڤیسە...',
+            tSubProfiles: 'پڕۆفایل و مامۆستایان',
+            tSubAccounts: 'ئەکاونت (یوزەر و پاسوۆرد)',
+            tSubRequests: 'داخوازیێن نوو',
+            tSubPermissions: 'دەسەڵات و بەلاڤکرنا ڕاستەوخۆ',
+            tAccHint: 'هەمی ئەکاونتێن مامۆستایان (یوزەرنەیم و پاسوۆرد) — کلیک بکە دا ببینی یان بگوھۆڕی.',
+            tReqEmptyTitle: 'چ داخوازیێن نوو یێن مامۆستایان نینن',
+            tPermHint: 'کۆنترۆڵکرنا بەلاڤکرنا ڕاستەوخۆ (⚡)، زێدەکرنا بابەتان، و پۆل و بەشێن ڕێپێدای بۆ هەر مامۆستایەکی.',
+            permTabBasic: 'زانیاری و وێنە',
+            permTabSocial: 'سۆشیال میدیا',
+            permTabScope: 'پۆل، بەش و دەسەڵات',
+            permTabSocialHead: 'لینکێن سوشیال میدیایێ (Facebook, Instagram, TikTok, WhatsApp...)'
         },
         ku_so: {
             headerTitle: 'بەشی ئەدمینی گشتی (Super Admin)',
@@ -194,7 +205,18 @@ document.addEventListener('DOMContentLoaded', () => {
             driveNotReady: 'سیستەمی Google Drive ئامادە نییە.',
             stageWord: 'قۆناغی',
             allStages: 'هەموو قۆناغەکان',
-            customSubjectOpt: '+ بابەتێکی تر بنووسە...'
+            customSubjectOpt: '+ بابەتێکی تر بنووسە...',
+            tSubProfiles: 'پڕۆفایل و مامۆستایان',
+            tSubAccounts: 'ئەکاونت (یوزەر و پاسۆرد)',
+            tSubRequests: 'داواکارییە نوێیەکان',
+            tSubPermissions: 'دەسەڵات و بڵاوکردنەوەی ڕاستەوخۆ',
+            tAccHint: 'هەموو هەژمارەکانی مامۆستایان (یوزەرنەیم و پاسۆرد) — کلیک بکە بۆ بینین یان گۆڕین.',
+            tReqEmptyTitle: 'هیچ داواکارییەکی نوێی مامۆستایان نییە',
+            tPermHint: 'کۆنترۆڵکردنی بڵاوکردنەوەی ڕاستەوخۆ (⚡) و پۆل و بەشە ڕێپێدراوەکان بۆ هەر مامۆستایەک.',
+            permTabBasic: 'زانیاری و وێنە',
+            permTabSocial: 'سۆشیال میدیا',
+            permTabScope: 'پۆل، بەش و دەسەڵات',
+            permTabSocialHead: 'لینکەکانی سۆشیال میدیا (Facebook, Instagram, TikTok, WhatsApp...)'
         },
         ar: {
             headerTitle: 'لوحة تحكم المشرف العام (Super Admin)',
@@ -261,7 +283,18 @@ document.addEventListener('DOMContentLoaded', () => {
             driveNotReady: 'خدمة Google Drive غير جاهزة حالياً.',
             stageWord: 'المرحلة',
             allStages: 'جميع المراحل',
-            customSubjectOpt: '+ كتابة مادة أخرى...'
+            customSubjectOpt: '+ كتابة مادة أخرى...',
+            tSubProfiles: 'ملفات المعلمين',
+            tSubAccounts: 'الحسابات (يوزر وباسورد)',
+            tSubRequests: 'الطلبات الجديدة',
+            tSubPermissions: 'الصلاحيات والنشر المباشر',
+            tAccHint: 'جميع حسابات المعلمين (اسم المستخدم وكلمة المرور) — اضغط للعرض أو التعديل.',
+            tReqEmptyTitle: 'لا توجد طلبات معلمين جديدة قيد الانتظار',
+            tPermHint: 'التحكم في النشر المباشر (⚡)، إضافة المواد، والصفوف والأقسام المسموحة لكل معلم.',
+            permTabBasic: 'المعلومات والصورة',
+            permTabSocial: 'التواصل الاجتماعي',
+            permTabScope: 'الصفوف والأقسام والصلاحيات',
+            permTabSocialHead: 'روابط التواصل الاجتماعي (Facebook, Instagram, TikTok, WhatsApp...)'
         },
         en: {
             headerTitle: 'Super Admin Control Panel',
@@ -328,7 +361,18 @@ document.addEventListener('DOMContentLoaded', () => {
             driveNotReady: 'Google Drive service is not ready.',
             stageWord: 'Stage',
             allStages: 'All Stages',
-            customSubjectOpt: '+ Enter another subject...'
+            customSubjectOpt: '+ Enter another subject...',
+            tSubProfiles: 'Teacher Profiles',
+            tSubAccounts: 'Accounts (Login)',
+            tSubRequests: 'New Requests',
+            tSubPermissions: 'Permissions & Auto-Publish',
+            tAccHint: 'All teacher login accounts (username & password) — click any card to view or update credentials.',
+            tReqEmptyTitle: 'No pending new teacher applications',
+            tPermHint: 'Manage instant auto-publish (⚡), subject creation, and allowed grades/departments per teacher.',
+            permTabBasic: 'Profile & Avatar',
+            permTabSocial: 'Social Links',
+            permTabScope: 'Scope & Permissions',
+            permTabSocialHead: 'Social Media Links (Facebook, Instagram, TikTok, WhatsApp...)'
         },
         syr: {
             headerTitle: 'ܦܢܝܬܐ ܕܡܕܒܪܢܐ ܓܘܢܝܐ (Super Admin)',
@@ -395,7 +439,18 @@ document.addEventListener('DOMContentLoaded', () => {
             driveNotReady: 'Google Drive ܠܐ ܡܛܝܒܐ ܗܫܐ.',
             stageWord: 'ܫܟܒܬܐ',
             allStages: 'ܟܠܗܝܢ ܫܟܒ̈ܬܐ',
-            customSubjectOpt: '+ ܟܬܘܒ ܡܠܘܐܐ ܐܚܪܢܐ...'
+            customSubjectOpt: '+ ܟܬܘܒ ܡܠܘܐܐ ܐܚܪܢܐ...',
+            tSubProfiles: 'ܦܪܘܦܝܠ̈ܐ ܕܡܠܦܢ̈ܐ',
+            tSubAccounts: 'ܚܘܫܒܢ̈ܐ (ܫܡܐ ܘܡܠܬܐ)',
+            tSubRequests: 'ܒܥܘܬ̈ܐ ܚܕ̈ܬܐ',
+            tSubPermissions: 'ܫܘܠܛܢܐ ܘܦܪܣܬܐ',
+            tAccHint: 'ܟܠܗܘܢ ܚܘܫܒܢ̈ܐ ܕܡܠܦܢ̈ܐ — ܢܩܘܫ ܠܡܚܙܐ ܐܘ ܫܘܚܠܦܐ.',
+            tReqEmptyTitle: 'ܠܝܬ ܒܥܘܬ̈ܐ ܚܕ̈ܬܐ ܕܡܠܦܢ̈ܐ',
+            tPermHint: 'ܕܒܪ ܦܪܣܬܐ ܚܝܬܐ (⚡) ܘܣܕܪ̈ܐ ܘܦܣܘܩ̈ܐ ܕܟܠ ܡܠܦܢܐ.',
+            permTabBasic: 'ܡܘܕܥܢܘܬܐ ܘܨܘܪܬܐ',
+            permTabSocial: 'ܐܣܪ̈ܐ ܚܒܪ̈ܝܐ',
+            permTabScope: 'ܣܕܪ̈ܐ ܘܫܘܠܛܢܐ',
+            permTabSocialHead: 'ܐܣܪ̈ܐ ܕܣܘܫܝܐܠ ܡܝܕܝܐ'
         }
     };
 
@@ -720,11 +775,44 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let cfUsersCache = [];
     let cfUsersLoadingPromise = null;
+    const recentlyDeletedUserKeys = new Set();
+
+    function markUserDeletedKeys({ cfUserId, teacherId, username }) {
+        if (cfUserId) {
+            const clean = String(cfUserId).replace(/^cf_/, '').trim();
+            if (clean) {
+                recentlyDeletedUserKeys.add(`id:${clean}`);
+                recentlyDeletedUserKeys.add(`id:cf_${clean}`);
+            }
+        }
+        if (teacherId) {
+            const cleanT = String(teacherId).trim();
+            if (cleanT) {
+                recentlyDeletedUserKeys.add(`tid:${cleanT}`);
+                if (cleanT.startsWith('cf_')) {
+                    recentlyDeletedUserKeys.add(`id:${cleanT.slice(3)}`);
+                }
+            }
+        }
+        if (username) {
+            const cleanU = String(username).trim().toLowerCase();
+            if (cleanU) recentlyDeletedUserKeys.add(`u:${cleanU}`);
+        }
+    }
+
+    function isUserMarkedDeleted(u) {
+        if (!u) return false;
+        const id = String(u.id || u.cfUserId || '').replace(/^cf_/, '').trim();
+        const uname = String(u.username || '').trim().toLowerCase();
+        if (id && (recentlyDeletedUserKeys.has(`id:${id}`) || recentlyDeletedUserKeys.has(`tid:cf_${id}`))) return true;
+        if (uname && recentlyDeletedUserKeys.has(`u:${uname}`)) return true;
+        return false;
+    }
 
     function mergeCfAndDbUsers(cfList, dbDocs) {
         const map = new Map();
         const upsert = (u) => {
-            if (!u) return;
+            if (!u || isUserMarkedDeleted(u)) return;
             const id = String(u.id || u.cfUserId || '');
             const uname = String(u.username || '').trim().toLowerCase();
             const key = id ? `id:${id}` : (uname ? `u:${uname}` : '');
@@ -739,6 +827,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!merged.adminSavedPassword && merged.settings && merged.settings.adminSavedPassword) {
                 merged.adminSavedPassword = merged.settings.adminSavedPassword;
             }
+            if (merged.autoPublish === undefined && merged.settings && merged.settings.autoPublish !== undefined) {
+                merged.autoPublish = Boolean(merged.settings.autoPublish);
+            }
             map.set(id ? `id:${id}` : key, merged);
         };
         (Array.isArray(dbDocs) ? dbDocs : []).forEach(upsert);
@@ -748,7 +839,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function syncCfTeachersToStore(usersList) {
         if (!dataStore || typeof dataStore.getAllTeachers !== 'function') return;
-        const cfTeachers = (Array.isArray(usersList) ? usersList : []).filter(u => u && u.role === 'teacher');
+        const cfTeachers = (Array.isArray(usersList) ? usersList : []).filter(u => u && u.role === 'teacher' && !isUserMarkedDeleted(u));
         if (!cfTeachers.length) return;
         const localTeachers = dataStore.getAllTeachers();
         let changed = false;
@@ -764,6 +855,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const normalizedSocial = (typeof dataStore.normalizeSocialLinks === 'function')
                 ? dataStore.normalizeSocialLinks(s.socialLinks || u.socialLinks || {})
                 : (s.socialLinks || u.socialLinks || {});
+            const resolvedAutoPublish = s.autoPublish !== undefined
+                ? Boolean(s.autoPublish)
+                : (u.autoPublish !== undefined ? Boolean(u.autoPublish) : undefined);
 
             const idx = localTeachers.findIndex(t =>
                 (uid && String(t.cfUserId || t.id) === uid) ||
@@ -786,7 +880,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     grades: rawGrades.length ? rawGrades.map(String) : (cur.grades || []),
                     departments: rawDepts.length ? rawDepts.map(String) : (cur.departments || []),
                     stages: rawStages.length ? rawStages.map(String) : (cur.stages || []),
-                    canAddDeptSubjects: s.canAddDeptSubjects !== undefined ? Boolean(s.canAddDeptSubjects) : (cur.canAddDeptSubjects !== false)
+                    canAddDeptSubjects: s.canAddDeptSubjects !== undefined ? Boolean(s.canAddDeptSubjects) : (cur.canAddDeptSubjects !== false),
+                    autoPublish: resolvedAutoPublish !== undefined ? resolvedAutoPublish : Boolean(cur.autoPublish)
                 });
                 if (JSON.stringify(merged) !== JSON.stringify(cur)) {
                     localTeachers[idx] = merged;
@@ -811,6 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     stages: rawStages.map(String),
                     institutionType: s.institutionType || (rawDepts.length ? 'university' : 'school'),
                     canAddDeptSubjects: s.canAddDeptSubjects !== undefined ? Boolean(s.canAddDeptSubjects) : true,
+                    autoPublish: Boolean(resolvedAutoPublish),
                     viewsCount: 10,
                     createdAt: Date.now()
                 });
@@ -870,6 +966,138 @@ document.addEventListener('DOMContentLoaded', () => {
         return cfUsersLoadingPromise;
     }
     window.apReloadCfUsers = loadCfUsers;
+
+    async function deleteAccountEverywhere({ cfUserId = '', teacherId = '', username = '', role = '' } = {}) {
+        let resolvedTeacherId = String(teacherId || '').trim();
+        let resolvedCfId = String(cfUserId || '').trim().replace(/^cf_/, '');
+        let resolvedUsername = String(username || '').trim();
+
+        const localTeachers = (dataStore && typeof dataStore.getAllTeachers === 'function') ? dataStore.getAllTeachers() : [];
+        const matchedLocalTeacher = localTeachers.find(t =>
+            (resolvedTeacherId && String(t.id) === resolvedTeacherId) ||
+            (resolvedCfId && (String(t.cfUserId || '').replace(/^cf_/, '') === resolvedCfId || String(t.id) === `cf_${resolvedCfId}`)) ||
+            (resolvedUsername && String(t.username || '').trim().toLowerCase() === resolvedUsername.toLowerCase())
+        );
+        if (matchedLocalTeacher) {
+            if (!resolvedTeacherId) resolvedTeacherId = String(matchedLocalTeacher.id || '');
+            if (!resolvedCfId && matchedLocalTeacher.cfUserId) resolvedCfId = String(matchedLocalTeacher.cfUserId).replace(/^cf_/, '');
+            if (!resolvedUsername && matchedLocalTeacher.username) resolvedUsername = String(matchedLocalTeacher.username).trim();
+        }
+        if (!resolvedCfId && resolvedTeacherId.startsWith('cf_')) {
+            resolvedCfId = resolvedTeacherId.slice(3);
+        }
+
+        const matchedCfUser = cfUsersCache.find(u =>
+            (resolvedCfId && String(u.id || '').replace(/^cf_/, '') === resolvedCfId) ||
+            (resolvedUsername && String(u.username || '').trim().toLowerCase() === resolvedUsername.toLowerCase())
+        );
+        if (matchedCfUser) {
+            if (!resolvedCfId && matchedCfUser.id) resolvedCfId = String(matchedCfUser.id).replace(/^cf_/, '');
+            if (!resolvedUsername && matchedCfUser.username) resolvedUsername = String(matchedCfUser.username).trim();
+            if (String(matchedCfUser.role || role).toLowerCase() === 'admin') {
+                throw new Error(apt('cantDeleteAdmin'));
+            }
+        }
+        if (resolvedTeacherId === 't_hussein' || String(role || '').toLowerCase() === 'admin') {
+            throw new Error(apt('cantDeleteAdmin'));
+        }
+
+        const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+        const callWorkerDelete = async () => {
+            const payload = { table: 'users', action: 'delete' };
+            if (resolvedCfId) payload.id = Number(resolvedCfId) || resolvedCfId;
+            if (resolvedUsername) payload.username = resolvedUsername;
+            const res = await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            return { ok: res.ok, status: res.status, data };
+        };
+
+        if (resolvedCfId || resolvedUsername) {
+            if (!token) {
+                throw new Error('بۆ ژێبرنا هەژماران ل سێرڤەری، پێدڤییە ئێکەم جار وەک ئەدمین ب سێرڤەری بچیتە ژوورەوە.');
+            }
+            let delRes = await callWorkerDelete();
+            if (!delRes.ok) {
+                const errText = String(delRes.data?.error || '');
+                // Workaround for legacy deployed worker hitting D1 FOREIGN KEY constraint before re-deploy
+                if (delRes.status === 500 && /FOREIGN KEY/i.test(errText) && resolvedCfId) {
+                    try {
+                        const postsRes = await fetch(`${CF_WORKER_URL}/api/posts?isAdmin=true`, {
+                            headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' }
+                        });
+                        if (postsRes.ok) {
+                            const pData = await postsRes.json().catch(() => ({}));
+                            const posts = Array.isArray(pData) ? pData : (pData.posts || []);
+                            const userPosts = posts.filter(p => String(p.user_id || '') === resolvedCfId);
+                            for (const up of userPosts) {
+                                await fetch(`${CF_WORKER_URL}/api/posts`, {
+                                    method: 'DELETE',
+                                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                                    body: JSON.stringify({ id: up.id, isAdmin: true })
+                                }).catch(() => {});
+                            }
+                        }
+                        delRes = await callWorkerDelete();
+                    } catch (e) {}
+                }
+
+                if (!delRes.ok) {
+                    if (delRes.status === 401 || delRes.status === 403) {
+                        throw new Error('دەسەڵاتا ئەدمینی ل سێرڤەری پێتڤیە — تکایە دووبارە وەک ئەدمین بچۆ ژوورەوە.');
+                    }
+                    const serverMsg = String(delRes.data?.error || `HTTP ${delRes.status}`);
+                    if (/FOREIGN KEY/i.test(serverMsg)) {
+                        throw new Error('نەشیا هەژماری ژ سێرڤەرێ D1 ژێ ببەتن ژ بەر پەیوەندیا داتایان (Foreign Key). پێدڤییە کۆدێ نوو یێ worker.js د Cloudflare دا بهێتە Deploy کرن.');
+                    }
+                    throw new Error(`نەشیا هەژماری ژ سێرڤەری ژێ ببەتن: ${serverMsg}`);
+                }
+            }
+        }
+
+        // Purge from all local caches & CloudflareDB docs so it cannot resurrect
+        markUserDeletedKeys({ cfUserId: resolvedCfId, teacherId: resolvedTeacherId, username: resolvedUsername });
+        if (dataStore && typeof dataStore.markTeacherDeleted === 'function') {
+            if (resolvedTeacherId) dataStore.markTeacherDeleted(resolvedTeacherId);
+            if (resolvedCfId) dataStore.markTeacherDeleted({ cfUserId: resolvedCfId });
+        }
+
+        if (dataStore && dataStore.STORAGE_KEY_TEACHERS) {
+            const nextTeachers = dataStore.getAllTeachers().filter(t => {
+                if (!t) return false;
+                if (resolvedTeacherId && String(t.id) === resolvedTeacherId) return false;
+                if (resolvedCfId && (String(t.cfUserId || '').replace(/^cf_/, '') === resolvedCfId || String(t.id) === `cf_${resolvedCfId}`)) return false;
+                if (resolvedUsername && t.username && String(t.username).trim().toLowerCase() === resolvedUsername.toLowerCase()) return false;
+                return true;
+            });
+            try { localStorage.setItem(dataStore.STORAGE_KEY_TEACHERS, JSON.stringify(nextTeachers)); } catch (e) {}
+        }
+
+        cfUsersCache = cfUsersCache.filter(u => {
+            if (!u) return false;
+            if (resolvedCfId && String(u.id || '').replace(/^cf_/, '') === resolvedCfId) return false;
+            if (resolvedUsername && u.username && String(u.username).trim().toLowerCase() === resolvedUsername.toLowerCase()) return false;
+            return true;
+        });
+
+        if (window.CloudflareDB) {
+            const userDocIds = Array.from(new Set([resolvedCfId, resolvedTeacherId, resolvedCfId ? `cf_${resolvedCfId}` : ''].filter(Boolean)));
+            const teacherDocIds = Array.from(new Set([resolvedTeacherId, resolvedCfId, resolvedCfId ? `cf_${resolvedCfId}` : ''].filter(Boolean)));
+            await Promise.all([
+                ...userDocIds.map(id => {
+                    if (typeof window.CloudflareDB.purgeLocalDoc === 'function') window.CloudflareDB.purgeLocalDoc('users', id);
+                    return window.CloudflareDB.collection('users').doc(id).delete().catch(() => {});
+                }),
+                ...teacherDocIds.map(id => {
+                    if (typeof window.CloudflareDB.purgeLocalDoc === 'function') window.CloudflareDB.purgeLocalDoc('teachers', id);
+                    return window.CloudflareDB.collection('teachers').doc(id).delete().catch(() => {});
+                })
+            ]);
+        }
+    }
 
     async function updateCfAccountViaAdmin(payload) {
         const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
@@ -1052,6 +1280,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers,
                 body: JSON.stringify({
                     userId: Number(teacherObj.cfUserId),
+                    autoPublish: overrides.autoPublish !== undefined ? Boolean(overrides.autoPublish) : undefined,
                     settings: overrides
                 })
             }).catch(() => {}));
@@ -1065,6 +1294,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeLang = getActiveAppLang();
         const allPendingTeachers = dataStore.getPendingTeachers ? dataStore.getPendingTeachers() : [];
         const pendingTeachers = allPendingTeachers.filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang);
+        const reqCountPill = document.getElementById('ap-teachers-req-count');
+        const reqEmptyBox = document.getElementById('ap-teachers-requests-empty');
         if (teachersPendingBadge) {
             if (pendingTeachers.length > 0) {
                 teachersPendingBadge.textContent = pendingTeachers.length;
@@ -1072,6 +1303,17 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 teachersPendingBadge.style.display = 'none';
             }
+        }
+        if (reqCountPill) {
+            if (pendingTeachers.length > 0) {
+                reqCountPill.textContent = pendingTeachers.length;
+                reqCountPill.style.display = 'inline-block';
+            } else {
+                reqCountPill.style.display = 'none';
+            }
+        }
+        if (reqEmptyBox) {
+            reqEmptyBox.style.display = pendingTeachers.length === 0 ? 'block' : 'none';
         }
         if (!pendingTeachersBox) return;
 
@@ -1162,6 +1404,10 @@ document.addEventListener('DOMContentLoaded', () => {
                                             <input type="checkbox" class="pend-can-add-sub-cb" ${reqCanAddSub ? 'checked' : ''}>
                                             <span>رێپێدانا زێدەکرنا بابەتان دناڤ مەرحەلێن خۆ دا</span>
                                         </label>
+                                        <label style="display:flex; align-items:center; gap:7px; padding:6px 8px; border-radius:8px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); font-weight:700; color:#047857; cursor:pointer;">
+                                            <input type="checkbox" class="pend-auto-publish-cb" ${t.autoPublish ? 'checked' : ''}>
+                                            <span>⚡ ڕێپێدانا بەلاڤکرنا ڕاستەوخۆ (ئێکسەر بەلاڤ ببیت بێ پێداچوون)</span>
+                                        </label>
                                     </div>
                                 </details>
                             </div>
@@ -1214,6 +1460,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const checkedStages = Array.from(cardEl.querySelectorAll('.pend-stage-cb:checked')).map(cb => cb.value);
                     const canAddSubCb = cardEl.querySelector('.pend-can-add-sub-cb');
                     const canAddDeptSubjects = canAddSubCb ? Boolean(canAddSubCb.checked) : true;
+                    const autoPubCb = cardEl.querySelector('.pend-auto-publish-cb');
+                    const autoPublish = autoPubCb ? Boolean(autoPubCb.checked) : false;
                     const finalGrades = checkedDepts.length > 0 && !checkedGrades.includes('univ')
                         ? [...checkedGrades, 'univ']
                         : checkedGrades;
@@ -1226,7 +1474,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         grades: finalGrades,
                         departments: checkedDepts,
                         stages: checkedStages,
-                        canAddDeptSubjects
+                        canAddDeptSubjects,
+                        autoPublish
                     };
                 }
                 const approved = dataStore.approveTeacher(tid, overrides);
@@ -1521,10 +1770,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isApproved = item.status === 'approved';
         const isLocalCore = ['video', 'quiz', 'flashcard', 'malzama'].includes(item.type) && !item.cfTable;
-        const canApprove = !isApproved && (isLocalCore || !!item.cfTable);
+        const canApprove = !isApproved && (isLocalCore || !!item.cfTable || item.type === 'custom_item' || item.type === 'summary');
+        const aiMeta = item.aiModeration || (item.cfTable ? cfAiModerationMap.get(`${item.cfTable}:${item.id}`) : null);
+        const aiCategoryLabels = {
+            incomplete: 'کێماسی / ناتەمام',
+            inaccurate: 'شاشییا زانستی یان بەرسڤێ',
+            inappropriate: 'ناڤەڕۆکێ نەگونجای',
+            spam: 'سپام یان تێکستێ بێ واتە',
+            broken_link: 'لینکێ نەدروست',
+            clean: 'دروستە'
+        };
+        let aiBannerHtml = '';
+        if (aiMeta && aiMeta.decision === 'flagged') {
+            const catText = aiCategoryLabels[aiMeta.category] || 'پێتڤی ب پشکنینێ';
+            aiBannerHtml = `
+                <div style="margin-bottom:12px; padding:10px 13px; border-radius:10px; border:1px solid rgba(234,88,12,0.45); background:rgba(234,88,12,0.1); color:#c2410c; font-size:0.84rem; line-height:1.55;">
+                    <div style="font-weight:800; display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                        <i class="fas fa-robot"></i>
+                        <span>ڕۆبۆتێ AI کێشە د ڤی بابەتی دا دیت (${escapeApHtml(catText)}) — نەهاتە وەرگرتن هەتا ئەدمین سەحکەتێ:</span>
+                    </div>
+                    <div style="font-weight:600;">${escapeApHtml(aiMeta.reasonKu || 'پێدڤییە ئەدمین پێداچوونێ بۆ بکەتن.')}</div>
+                </div>
+            `;
+        } else if (aiMeta && aiMeta.decision === 'approved') {
+            aiBannerHtml = `
+                <div style="margin-bottom:10px; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:8px; background:rgba(16,185,129,0.12); color:#047857; font-size:0.78rem; font-weight:700;">
+                    <i class="fas fa-robot"></i> ب ڕۆبۆتێ AI هاتە پشکنین و پەسەندکرن ✅
+                </div>
+            `;
+        }
 
         return `
-            <div class="approval-card ${isApproved ? 'approved-border' : ''}" id="card-${escapeApHtml(item.id)}">
+            <div class="approval-card ${isApproved ? 'approved-border' : ''}" id="card-${escapeApHtml(item.id)}" style="${aiMeta && aiMeta.decision === 'flagged' ? 'border-inline-start-color:#ea580c;' : ''}">
                 <div class="approval-header">
                     <div class="teacher-meta">
                         <i class="fas fa-user-circle" style="font-size:1.45rem; color:var(--blue-accent);"></i>
@@ -1542,10 +1819,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         </span>
                     </div>
                 </div>
-                <div style="margin-bottom: 14px;">${contentDetailHtml}</div>
+                <div style="margin-bottom: 12px;">${contentDetailHtml}</div>
+                ${aiBannerHtml}
                 <div class="action-btn-group">
                     ${canApprove ? `
-                        <button type="button" class="btn-approve-action" data-id="${escapeApHtml(item.id)}" data-type="${escapeApHtml(item.type)}" data-cf-table="${escapeApHtml(item.cfTable || '')}">
+                        <button type="button" class="btn-approve-action" data-id="${escapeApHtml(item.id)}" data-type="${escapeApHtml(item.type)}" data-section-id="${escapeApHtml(item.sectionId || '')}" data-cf-table="${escapeApHtml(item.cfTable || '')}">
                             <i class="fas fa-check-circle"></i> پەسەند بکە ✅
                         </button>
                     ` : `
@@ -1569,6 +1847,233 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
+    const AP_AI_ROBOT_AUTO_KEY = 'ap_ai_robot_auto_v1';
+    const aiRobotAutoToggleEl = document.getElementById('ap-ai-robot-auto-toggle');
+    const aiRobotScanBtnEl = document.getElementById('ap-ai-robot-scan-btn');
+    const aiRobotRescanBtnEl = document.getElementById('ap-ai-robot-rescan-btn');
+    const aiRobotStatusEl = document.getElementById('ap-ai-robot-status');
+    const cfAiModerationMap = new Map();
+    const aiRobotAttemptedKeys = new Set();
+    let aiRobotRunning = false;
+
+    if (aiRobotAutoToggleEl) {
+        try {
+            const savedPref = localStorage.getItem(AP_AI_ROBOT_AUTO_KEY);
+            aiRobotAutoToggleEl.checked = savedPref !== 'false';
+        } catch (e) {}
+        aiRobotAutoToggleEl.addEventListener('change', () => {
+            try { localStorage.setItem(AP_AI_ROBOT_AUTO_KEY, aiRobotAutoToggleEl.checked ? 'true' : 'false'); } catch (e) {}
+            if (aiRobotAutoToggleEl.checked) {
+                runAiRobotModeration(false);
+            }
+        });
+    }
+
+    async function approveSingleSubmissionEverywhere(item, approverLabel = null, aiMeta = null) {
+        if (!item) return false;
+        const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+        if (item.cfTable) {
+            if (!token) return false;
+            const res = await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ table: item.cfTable, id: Number(item.id) || item.id, action: 'approve' })
+            });
+            if (!res.ok) return false;
+            extraCfPendingCache = extraCfPendingCache.filter(x => !(String(x.id) === String(item.id) && x.cfTable === item.cfTable));
+            cfAiModerationMap.delete(`${item.cfTable}:${item.id}`);
+            return true;
+        }
+        if (item.type === 'custom_item') {
+            const secId = String(item.sectionId || '');
+            const map = (() => { try { return JSON.parse(localStorage.getItem('tp_custom_section_items_v1') || '{}') || {}; } catch (e) { return {}; } })();
+            let updatedObj = Object.assign({}, item, {
+                status: 'approved',
+                approvedAt: Date.now(),
+                updatedAt: Date.now()
+            });
+            if (approverLabel) updatedObj.approvedBy = approverLabel;
+            if (aiMeta) updatedObj.aiModeration = aiMeta;
+            if (secId && Array.isArray(map[secId])) {
+                map[secId] = map[secId].map(it => String(it.id) === String(item.id) ? Object.assign({}, it, updatedObj) : it);
+                localStorage.setItem('tp_custom_section_items_v1', JSON.stringify(map));
+            }
+            extraCustomItemsCache = extraCustomItemsCache.map(it => String(it.id) === String(item.id) ? Object.assign({}, it, updatedObj) : it);
+            if (secId) {
+                await fetch(`/api/custom-sections/${encodeURIComponent(secId)}/items`, {
+                    method: 'POST',
+                    headers: Object.assign({ 'Accept': 'application/json' }, getAuthHeaders(true)),
+                    body: JSON.stringify({ item: updatedObj })
+                }).catch(() => {});
+            }
+            if (window.CloudflareDB) {
+                await window.CloudflareDB.collection('custom_section_items').doc(String(item.id)).set(updatedObj, { merge: true }).catch(() => {});
+            }
+            return true;
+        }
+        if (item.type === 'summary') {
+            let updatedObj = Object.assign({}, item, {
+                status: 'approved',
+                approvedAt: Date.now(),
+                updatedAt: Date.now()
+            });
+            if (approverLabel) updatedObj.approvedBy = approverLabel;
+            if (aiMeta) updatedObj.aiModeration = aiMeta;
+            const sums = (() => { try { return JSON.parse(localStorage.getItem('tp_subject_summaries_v1') || '[]') || []; } catch (e) { return []; } })();
+            const nextSums = sums.map(s => String(s.id) === String(item.id) ? Object.assign({}, s, updatedObj) : s);
+            localStorage.setItem('tp_subject_summaries_v1', JSON.stringify(nextSums));
+            extraSummariesCache = extraSummariesCache.map(s => String(s.id) === String(item.id) ? Object.assign({}, s, updatedObj) : s);
+            if (window.CloudflareDB) {
+                await window.CloudflareDB.collection('subject_summaries').doc(String(item.id)).set(updatedObj, { merge: true }).catch(() => {});
+            }
+            return true;
+        }
+        if (typeof dataStore.approveItem === 'function') {
+            dataStore.approveItem(item.id, item.type, approverLabel, aiMeta);
+            return true;
+        }
+        return false;
+    }
+
+    async function persistFlaggedAiModeration(item, aiMeta) {
+        if (!item || !aiMeta) return;
+        if (item.cfTable) {
+            cfAiModerationMap.set(`${item.cfTable}:${item.id}`, aiMeta);
+            return;
+        }
+        if (item.type === 'custom_item') {
+            const secId = String(item.sectionId || '');
+            const map = (() => { try { return JSON.parse(localStorage.getItem('tp_custom_section_items_v1') || '{}') || {}; } catch (e) { return {}; } })();
+            const updatedObj = Object.assign({}, item, { aiModeration: aiMeta, updatedAt: Date.now() });
+            if (secId && Array.isArray(map[secId])) {
+                map[secId] = map[secId].map(it => String(it.id) === String(item.id) ? Object.assign({}, it, { aiModeration: aiMeta }) : it);
+                localStorage.setItem('tp_custom_section_items_v1', JSON.stringify(map));
+            }
+            extraCustomItemsCache = extraCustomItemsCache.map(it => String(it.id) === String(item.id) ? Object.assign({}, it, { aiModeration: aiMeta }) : it);
+            if (secId) {
+                await fetch(`/api/custom-sections/${encodeURIComponent(secId)}/items`, {
+                    method: 'POST',
+                    headers: Object.assign({ 'Accept': 'application/json' }, getAuthHeaders(true)),
+                    body: JSON.stringify({ item: updatedObj })
+                }).catch(() => {});
+            }
+            if (window.CloudflareDB) {
+                await window.CloudflareDB.collection('custom_section_items').doc(String(item.id)).set({ aiModeration: aiMeta, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+            }
+            return;
+        }
+        if (item.type === 'summary') {
+            const sums = (() => { try { return JSON.parse(localStorage.getItem('tp_subject_summaries_v1') || '[]') || []; } catch (e) { return []; } })();
+            const nextSums = sums.map(s => String(s.id) === String(item.id) ? Object.assign({}, s, { aiModeration: aiMeta }) : s);
+            localStorage.setItem('tp_subject_summaries_v1', JSON.stringify(nextSums));
+            extraSummariesCache = extraSummariesCache.map(s => String(s.id) === String(item.id) ? Object.assign({}, s, { aiModeration: aiMeta }) : s);
+            if (window.CloudflareDB) {
+                await window.CloudflareDB.collection('subject_summaries').doc(String(item.id)).set({ aiModeration: aiMeta, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+            }
+            return;
+        }
+        if (typeof dataStore.updateSubmissionAiModeration === 'function') {
+            dataStore.updateSubmissionAiModeration(item.id, item.type, aiMeta);
+        }
+    }
+
+    async function moderateSingleItemWithAiRobot(item) {
+        const res = await fetch('/api/ai/moderate-submission', {
+            method: 'POST',
+            headers: Object.assign({ 'Accept': 'application/json' }, getAuthHeaders(true)),
+            body: JSON.stringify({ item })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+            throw new Error(data.error || 'AI moderation failed');
+        }
+        return {
+            approved: Boolean(data.approved),
+            category: String(data.category || (data.approved ? 'clean' : 'incomplete')),
+            reasonKu: String(data.reasonKu || '').trim()
+        };
+    }
+
+    async function runAiRobotModeration(forceRescan = false) {
+        if (aiRobotRunning) return;
+        const activeLang = getActiveAppLang();
+        const allPending = buildUnifiedApprovalItems(activeLang).filter(it => it.status === 'pending');
+        const toCheck = allPending.filter(it => {
+            const key = `${it.cfTable || it.type}:${it.id}`;
+            if (forceRescan) return true;
+            const existingFlag = it.aiModeration || (it.cfTable ? cfAiModerationMap.get(key) : null);
+            return !existingFlag && !aiRobotAttemptedKeys.has(key);
+        });
+
+        if (toCheck.length === 0) {
+            if (forceRescan && aiRobotStatusEl) {
+                aiRobotStatusEl.textContent = allPending.length === 0
+                    ? 'چ بابەتێن چاڤەڕێ نینن بۆ پشکنینێ ✅'
+                    : `هەمی (${allPending.length}) بابەتێن چاڤەڕێ بەری نوکە هاتینە پشکنین.`;
+            }
+            return;
+        }
+
+        aiRobotRunning = true;
+        if (aiRobotScanBtnEl) aiRobotScanBtnEl.disabled = true;
+        if (aiRobotRescanBtnEl) aiRobotRescanBtnEl.disabled = true;
+        let approvedCount = 0;
+        let flaggedCount = 0;
+        let errorCount = 0;
+
+        try {
+            for (let i = 0; i < toCheck.length; i++) {
+                const it = toCheck[i];
+                const key = `${it.cfTable || it.type}:${it.id}`;
+                aiRobotAttemptedKeys.add(key);
+                if (aiRobotStatusEl) {
+                    aiRobotStatusEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ڕۆبۆت یێ پێداچوونێ دکەتن (${i + 1} / ${toCheck.length})...`;
+                }
+                try {
+                    const verdict = await moderateSingleItemWithAiRobot(it);
+                    const meta = {
+                        decision: verdict.approved ? 'approved' : 'flagged',
+                        category: verdict.category,
+                        reasonKu: verdict.reasonKu,
+                        checkedAt: Date.now()
+                    };
+                    if (verdict.approved) {
+                        const ok = await approveSingleSubmissionEverywhere(it, '🤖 AI Moderation Robot', meta);
+                        if (ok) approvedCount++;
+                        else errorCount++;
+                    } else {
+                        await persistFlaggedAiModeration(it, meta);
+                        flaggedCount++;
+                    }
+                } catch (err) {
+                    errorCount++;
+                }
+            }
+        } finally {
+            aiRobotRunning = false;
+            if (aiRobotScanBtnEl) aiRobotScanBtnEl.disabled = false;
+            if (aiRobotRescanBtnEl) aiRobotRescanBtnEl.disabled = false;
+            if (aiRobotStatusEl) {
+                const parts = [];
+                if (approvedCount > 0) parts.push(`✅ ${approvedCount} بابەت ژ لایێ ڕۆبۆتی ڤە هاتنە وەرگرتن و بەلاڤکرن`);
+                if (flaggedCount > 0) parts.push(`⚠️ ${flaggedCount} بابەت کێشە تێدا بوو و هاتنە هێلان بۆ ئەدمینی`);
+                if (errorCount > 0) parts.push(`⏳ ${errorCount} نەهاتنە پشکنین`);
+                aiRobotStatusEl.textContent = parts.length ? parts.join(' • ') : 'پشکنینا ڕۆبۆتی ب دوماهی هات.';
+            }
+            if (approvedCount > 0 && window.CloudflareLessons && typeof window.CloudflareLessons.showToast === 'function') {
+                window.CloudflareLessons.showToast(`🤖 ڕۆبۆتێ AI (${approvedCount}) بابەتێن دروست وەرگرتن و بەلاڤکرن ✅`, 'success');
+            }
+            renderApprovals();
+        }
+    }
+
+    if (aiRobotScanBtnEl) {
+        aiRobotScanBtnEl.addEventListener('click', () => runAiRobotModeration(false));
+    }
+    if (aiRobotRescanBtnEl) {
+        aiRobotRescanBtnEl.addEventListener('click', () => runAiRobotModeration(true));
+    }
+
     function renderApprovals() {
         renderPendingTeacherRequestsBox();
         if (!extraApprovalsFetched) ensureExtraApprovalsDataLoaded();
@@ -1579,6 +2084,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const pendingAllItems = allItems.filter(it => it.status === 'pending');
         if (pendingBadgeCount) {
             pendingBadgeCount.textContent = pendingAllItems.length;
+        }
+
+        if (aiRobotAutoToggleEl && aiRobotAutoToggleEl.checked && !aiRobotRunning && pendingAllItems.length > 0) {
+            const hasUncheckedPending = pendingAllItems.some(it => {
+                const key = `${it.cfTable || it.type}:${it.id}`;
+                const existingFlag = it.aiModeration || (it.cfTable ? cfAiModerationMap.get(key) : null);
+                return !existingFlag && !aiRobotAttemptedKeys.has(key);
+            });
+            if (hasUncheckedPending) {
+                setTimeout(() => runAiRobotModeration(false), 120);
+            }
         }
 
         const visibleItems = currentApprovalFilter === 'pending' ? pendingAllItems : allItems;
@@ -1619,9 +2135,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="ap-teacher-folder-grid">
                     ${teacherGroups.map(g => {
                         const hasPending = g.items.some(it => it.status === 'pending');
+                        const hasFlagged = g.items.some(it => {
+                            const m = it.aiModeration || (it.cfTable ? cfAiModerationMap.get(`${it.cfTable}:${it.id}`) : null);
+                            return m && m.decision === 'flagged';
+                        });
                         return `
                             <button type="button" class="ap-teacher-folder-card ${hasPending ? 'has-pending' : ''}" data-teacher-key="${escapeApHtml(g.key)}">
-                                <span class="ap-teacher-folder-name">${escapeApHtml(g.name)}</span>
+                                <span class="ap-teacher-folder-name">${hasFlagged ? '⚠️ ' : ''}${escapeApHtml(g.name)}</span>
                                 <span class="ap-teacher-folder-count">${g.items.length}</span>
                             </button>
                         `;
@@ -1732,18 +2252,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const approveAllBtn = document.getElementById('ap-drill-approve-all-btn');
         if (approveAllBtn) {
             approveAllBtn.addEventListener('click', async () => {
-                const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
                 for (const it of tPendingItems) {
-                    if (it.cfTable && token) {
-                        await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-                            body: JSON.stringify({ table: it.cfTable, id: Number(it.id) || it.id, action: 'approve' })
-                        }).catch(() => {});
-                        extraCfPendingCache = extraCfPendingCache.filter(x => !(String(x.id) === String(it.id) && x.cfTable === it.cfTable));
-                    } else if (['video', 'quiz', 'flashcard', 'malzama'].includes(it.type)) {
-                        dataStore.approveItem(it.id, it.type);
-                    }
+                    await approveSingleSubmissionEverywhere(it);
                 }
                 if (window.CloudflareLessons && typeof window.CloudflareLessons.showToast === 'function') {
                     window.CloudflareLessons.showToast('هەمی بابەتێن مامۆستای هاتنە پەسەندکرن ✅', 'success');
@@ -1781,19 +2291,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const id = btn.getAttribute('data-id');
                 const type = btn.getAttribute('data-type');
                 const cfTable = btn.getAttribute('data-cf-table');
-                if (cfTable) {
-                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
-                    if (token) {
-                        await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-                            body: JSON.stringify({ table: cfTable, id: Number(id) || id, action: 'approve' })
-                        }).catch(() => {});
-                        extraCfPendingCache = extraCfPendingCache.filter(x => !(String(x.id) === String(id) && x.cfTable === cfTable));
-                    }
-                } else {
-                    dataStore.approveItem(id, type);
-                }
+                const targetItem = filteredCatItems.find(i => String(i.id) === String(id) && String(i.type) === String(type) && String(i.cfTable || '') === String(cfTable || '')) || { id, type, cfTable, sectionId: btn.getAttribute('data-section-id') || '' };
+                await approveSingleSubmissionEverywhere(targetItem);
                 if (window.CloudflareLessons && typeof window.CloudflareLessons.showToast === 'function') {
                     window.CloudflareLessons.showToast('سەرکەفتی بوو! بابەت پەسەندکرا ✅', 'success');
                 }
@@ -2000,10 +2499,74 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentTeacherFilter = 'all';
     let teacherSearchQuery = '';
+    let teacherAccSearchQuery = '';
+    let teacherPermSearchQuery = '';
+    let currentTeacherSubSection = 'profiles';
     const selectedTeacherIds = new Set();
     let lastRenderedTeacherIds = [];
     let permUnivPicker = null;
     let permInstPicker = null;
+
+    const teacherSubTabs = document.querySelectorAll('#ap-teachers-sub-nav .ap-sub-tab');
+    const teacherSubPanels = document.querySelectorAll('#teachers-mgmt-view .ap-sub-panel');
+    const teachersProfCountEl = document.getElementById('ap-teachers-prof-count');
+    const teachersAccCountEl = document.getElementById('ap-teachers-acc-count');
+    const teachersAccListEl = document.getElementById('ap-teachers-accounts-list');
+    const teachersAccSearchInput = document.getElementById('ap-teachers-acc-search');
+    const teachersAccRefreshBtn = document.getElementById('ap-teachers-acc-refresh-btn');
+    const teachersPermListEl = document.getElementById('ap-teachers-perm-list');
+    const teachersPermSearchInput = document.getElementById('ap-teachers-perm-search');
+    const permModalTabBtns = document.querySelectorAll('#ap-perm-modal-tabs .ap-perm-tab-btn');
+    const permModalPanels = document.querySelectorAll('#ap-teacher-perm-form .ap-perm-panel');
+
+    function switchTeacherSubSection(secName) {
+        currentTeacherSubSection = secName || 'profiles';
+        teacherSubTabs.forEach(b => b.classList.toggle('active', b.getAttribute('data-tsection') === currentTeacherSubSection));
+        teacherSubPanels.forEach(p => p.classList.toggle('active', p.id === `ap-tsec-${currentTeacherSubSection}`));
+        if (currentTeacherSubSection === 'accounts') {
+            if (!cfUsersCache.length) loadCfUsers(false);
+            renderTeachersAccountsSubView();
+        } else if (currentTeacherSubSection === 'permissions') {
+            renderTeachersPermissionsSubView();
+        } else if (currentTeacherSubSection === 'requests') {
+            renderPendingTeacherRequestsBox();
+        }
+    }
+
+    teacherSubTabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchTeacherSubSection(btn.getAttribute('data-tsection') || 'profiles');
+        });
+    });
+
+    function switchPermModalTab(tabKey) {
+        const activeKey = tabKey || 'basic';
+        permModalTabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-permtab') === activeKey));
+        permModalPanels.forEach(p => p.classList.toggle('active', p.id === `ap-perm-panel-${activeKey}`));
+    }
+    permModalTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchPermModalTab(btn.getAttribute('data-permtab') || 'basic');
+        });
+    });
+
+    if (teachersAccSearchInput) {
+        teachersAccSearchInput.addEventListener('input', () => {
+            teacherAccSearchQuery = teachersAccSearchInput.value.trim().toLowerCase();
+            renderTeachersAccountsSubView();
+        });
+    }
+    if (teachersAccRefreshBtn) {
+        teachersAccRefreshBtn.addEventListener('click', () => {
+            loadCfUsers(true);
+        });
+    }
+    if (teachersPermSearchInput) {
+        teachersPermSearchInput.addEventListener('input', () => {
+            teacherPermSearchQuery = teachersPermSearchInput.value.trim().toLowerCase();
+            renderTeachersPermissionsSubView();
+        });
+    }
 
     function updateTeachersBulkBar() {
         const deletableCount = lastRenderedTeacherIds.length;
@@ -2045,36 +2608,35 @@ document.addEventListener('DOMContentLoaded', () => {
             if (idsToDelete.length === 0) return;
             openApConfirm(`ئایا پشتڕاستی کو دەتەوێت (${idsToDelete.length}) مامۆستایێن دیارکری هەمیا پێکڤە ژێ ببەی؟`, async () => {
                 teachersBulkDeleteBtn.disabled = true;
+                let deletedCount = 0;
+                const failures = [];
                 try {
-                    const idSet = new Set(idsToDelete.map(String));
-                    const targets = idsToDelete.map(id => dataStore.getTeacherById(id)).filter(Boolean);
-                    const remaining = dataStore.getAllTeachers().filter(t => !idSet.has(String(t.id)));
-                    localStorage.setItem(dataStore.STORAGE_KEY_TEACHERS, JSON.stringify(remaining));
+                    const targets = idsToDelete.map(id => {
+                        const lt = dataStore.getTeacherById(id);
+                        return {
+                            teacherId: String(id),
+                            cfUserId: lt && lt.cfUserId ? String(lt.cfUserId) : '',
+                            username: lt && lt.username ? String(lt.username) : '',
+                            role: 'teacher',
+                            displayName: (lt && lt.name) || id
+                        };
+                    });
+                    for (const target of targets) {
+                        try {
+                            await deleteAccountEverywhere(target);
+                            selectedTeacherIds.delete(target.teacherId);
+                            deletedCount++;
+                        } catch (delErr) {
+                            failures.push(`${target.displayName}: ${delErr.message || 'هەڵە'}`);
+                        }
+                    }
 
-                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
-                    await Promise.all(idsToDelete.map(async (id) => {
-                        if (window.CloudflareDB) {
-                            await window.CloudflareDB.collection('teachers').doc(String(id)).delete().catch(() => {});
-                        }
-                    }));
-                    await Promise.all(targets.map(async (t) => {
-                        if (!t.cfUserId) return;
-                        if (token) {
-                            await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-                                body: JSON.stringify({ table: 'users', id: Number(t.cfUserId), action: 'delete' })
-                            }).catch(() => {});
-                        }
-                        if (window.CloudflareDB) {
-                            await window.CloudflareDB.collection('users').doc(String(t.cfUserId)).delete().catch(() => {});
-                        }
-                    }));
-
-                    selectedTeacherIds.clear();
-                    if (typeof window.apReloadCfUsers === 'function') await window.apReloadCfUsers();
-                    if (typeof window.showAppToast === 'function') {
-                        window.showAppToast(`(${idsToDelete.length}) مامۆستا ب سەرکەفتی هاتنە ژێبرن.`, 'success');
+                    if (typeof window.apReloadCfUsers === 'function') await window.apReloadCfUsers(true);
+                    if (deletedCount > 0 && typeof window.showAppToast === 'function') {
+                        window.showAppToast(`(${deletedCount}) مامۆستا ب سەرکەفتی هاتنە ژێبرن ✅`, 'success');
+                    }
+                    if (failures.length > 0 && typeof window.showAppToast === 'function') {
+                        window.showAppToast(failures[0], 'error');
                     }
                     renderApprovals();
                     renderTeachersManagement();
@@ -2156,8 +2718,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function openTeacherPermModal(teacher) {
+    function openTeacherPermModal(teacher, initialTab) {
         if (!permModal) return;
+        switchPermModalTab(initialTab || 'basic');
         const isEdit = !!(teacher && teacher.id);
         const modalTitleEl = document.getElementById('ap-perm-modal-title');
         if (modalTitleEl) {
@@ -2264,6 +2827,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (canAddSubCb) {
             canAddSubCb.checked = isEdit ? (teacher.canAddDeptSubjects !== false) : true;
         }
+        const autoPubCb = document.getElementById('ap-perm-auto-publish');
+        if (autoPubCb) {
+            autoPubCb.checked = isEdit ? Boolean(teacher.autoPublish) : false;
+        }
         permModal.style.display = 'flex';
     }
 
@@ -2298,6 +2865,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const canAddSubCb = document.getElementById('ap-perm-can-add-subjects');
             const canAddDeptSubjects = canAddSubCb ? Boolean(canAddSubCb.checked) : true;
+            const autoPubCb = document.getElementById('ap-perm-auto-publish');
+            const autoPublish = autoPubCb ? Boolean(autoPubCb.checked) : false;
 
             const grades = Array.from(permForm.querySelectorAll('.ap-perm-grade-cb:checked')).map(cb => cb.value);
             const uDepts = permUnivPicker ? permUnivPicker.getSelected() : [];
@@ -2336,7 +2905,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         grades: finalGrades,
                         departments: depts,
                         stages,
-                        canAddDeptSubjects
+                        canAddDeptSubjects,
+                        autoPublish
                     });
                 } else {
                     savedTeacher = dataStore.saveTeacher({
@@ -2354,6 +2924,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         departments: depts,
                         stages,
                         canAddDeptSubjects,
+                        autoPublish,
                         viewsCount: 20
                     });
                 }
@@ -2370,6 +2941,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         subject,
                         lang,
                         dialect: lang,
+                        autoPublish,
                         settings: Object.assign({}, prevSettings, {
                             avatar: savedTeacher.avatar || '',
                             bio,
@@ -2380,7 +2952,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             grades: finalGrades,
                             departments: depts,
                             stages,
-                            canAddDeptSubjects
+                            canAddDeptSubjects,
+                            autoPublish
                         })
                     }).catch(() => {});
                     loadCfUsers(true);
@@ -2398,10 +2971,209 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function renderTeachersAccountsSubView() {
+        const { teacherEntries } = getSeparatedCredentialLists();
+        const activeLang = getActiveAppLang();
+        const scopedEntries = teacherEntries.filter(item => normLang(item.lang, 'ku_ba') === activeLang);
+        const listToUse = scopedEntries.length > 0 ? scopedEntries : teacherEntries;
+        if (teachersAccCountEl) teachersAccCountEl.textContent = listToUse.length;
+        if (!teachersAccListEl) return;
+
+        const filtered = listToUse.filter(item => {
+            if (!teacherAccSearchQuery) return true;
+            const hay = `${item.fullName} ${item.username} ${item.subject}`.toLowerCase();
+            return hay.includes(teacherAccSearchQuery);
+        });
+
+        if (filtered.length === 0) {
+            teachersAccListEl.innerHTML = `
+                <div style="grid-column:1 / -1; text-align:center; padding:34px; background:var(--surface-color); border-radius:14px; border:1px solid var(--border-color); color:var(--secondary-text);">
+                    <i class="fas fa-key fa-2x" style="opacity:0.45; margin-bottom:10px;"></i>
+                    <div style="font-weight:700;">هیچ ئەکاونتەکێ مامۆستایان د ڤی بەشی دا نەهاتە دیتن.</div>
+                </div>
+            `;
+            return;
+        }
+
+        teachersAccListEl.innerHTML = filtered.map(entry => {
+            const avatarSrc = sanitizeApUrl(entry.avatar) || DEFAULT_AVATAR_PLACEHOLDER;
+            const hasSavedPass = Boolean(entry.savedPassword);
+            const statusText = entry.status === 'approved' ? 'چالاک ✅' : (entry.status === 'pending' ? 'ل چاڤەڕێیێ ⏳' : 'ڕەتکری ❌');
+            return `
+                <div class="ap-account-card ap-cred-click-card ap-tacc-card" data-entry-key="${escapeApHtml(entry.entryKey)}" role="button" tabindex="0">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <img class="ap-teacher-card-avatar" src="${escapeApHtml(avatarSrc)}" alt="${escapeApHtml(entry.fullName)}" style="width:48px; height:48px; border-radius:13px;">
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                <strong style="font-size:0.98rem;">${escapeApHtml(entry.fullName)}</strong>
+                                <span style="font-size:0.7rem; padding:2px 8px; border-radius:99px; font-weight:700; background:rgba(37,99,235,0.1); color:#2563eb;">${escapeApHtml(statusText)}</span>
+                            </div>
+                            ${entry.subject ? `<div style="font-size:0.78rem; color:var(--secondary-text); margin-top:2px;">${escapeApHtml(entry.subject)}</div>` : ''}
+                        </div>
+                        <i class="fas fa-chevron-left" style="opacity:0.45; font-size:0.85rem;"></i>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:5px; padding:9px 11px; border-radius:10px; background:var(--background-color); border:1px solid var(--border-color); font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="color:var(--secondary-text);">یوزەرنەیم:</span>
+                            <code dir="ltr" style="font-weight:800; color:var(--primary-text);">@${escapeApHtml(entry.username || '---')}</code>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <span style="color:var(--secondary-text);">پاسوۆرد:</span>
+                            <span dir="ltr" style="font-family:monospace; font-weight:700; color:${hasSavedPass ? '#7c3aed' : 'var(--secondary-text)'};">
+                                ${hasSavedPass ? '•••••••• 👁️' : 'بگوھۆڕە / ببینە'}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#7c3aed;">
+                            <i class="fas fa-edit"></i> کلیک بکە بۆ بینین و گوهۆڕینێ
+                        </span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        teachersAccListEl.querySelectorAll('.ap-tacc-card').forEach(card => {
+            const key = card.getAttribute('data-entry-key');
+            const openFn = () => {
+                const match = filtered.find(x => x.entryKey === key);
+                if (match) openCredentialsModal(match);
+            };
+            card.addEventListener('click', openFn);
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openFn();
+                }
+            });
+        });
+    }
+
+    function renderTeachersPermissionsSubView() {
+        if (!teachersPermListEl) return;
+        const activeLang = getActiveAppLang();
+        let teachers = dataStore.getAllTeachers().filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang);
+        if (teacherPermSearchQuery) {
+            teachers = teachers.filter(t =>
+                String(t.name || '').toLowerCase().includes(teacherPermSearchQuery) ||
+                String(t.subject || '').toLowerCase().includes(teacherPermSearchQuery) ||
+                String(t.username || '').toLowerCase().includes(teacherPermSearchQuery)
+            );
+        }
+        if (teachers.length === 0) {
+            teachersPermListEl.innerHTML = `<div style="grid-column:1 / -1; text-align:center; padding:34px; background:var(--surface-color); border:1px solid var(--border-color); border-radius:14px; color:var(--secondary-text);">${escapeApHtml(apt('noPendingSub'))}</div>`;
+            return;
+        }
+        teachersPermListEl.innerHTML = teachers.map(teacher => {
+            const isProtected = String(teacher.id) === 't_hussein';
+            const avatarSrc = sanitizeApUrl(teacher.avatar) || DEFAULT_AVATAR_PLACEHOLDER;
+            const canAddSub = teacher.canAddDeptSubjects !== false;
+            return `
+                <div class="ap-perm-row-card">
+                    <div style="display:flex; align-items:center; gap:11px;">
+                        <img class="ap-teacher-card-avatar" src="${escapeApHtml(avatarSrc)}" alt="${escapeApHtml(teacher.name)}" style="width:46px; height:46px; border-radius:12px;">
+                        <div style="flex:1; min-width:0;">
+                            <strong style="font-size:0.98rem; display:block;">${escapeApHtml(teacher.name)}</strong>
+                            <span style="font-size:0.78rem; color:var(--blue-accent); font-weight:700;">${escapeApHtml(teacher.subject || 'کیمیا')}</span>
+                        </div>
+                        <button type="button" class="btn-save ap-perm-quick-edit" data-id="${escapeApHtml(teacher.id)}" style="padding:6px 11px; font-size:0.78rem;">
+                            <i class="fas fa-sliders-h"></i> پۆل و بەش
+                        </button>
+                    </div>
+                    ${formatTeacherScopeHtml(teacher)}
+                    ${!isProtected ? `
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px dashed var(--border-color);">
+                            <button type="button" class="btn-cancel ap-perm-toggle-autopub" data-id="${escapeApHtml(teacher.id)}" style="flex:1; padding:6px 10px; font-size:0.78rem; font-weight:700; ${teacher.autoPublish ? 'background:rgba(16,185,129,0.12); color:#047857; border-color:rgba(16,185,129,0.45);' : ''}">
+                                <i class="fas fa-bolt"></i> بەلاڤکرنا ڕاستەوخۆ: ${teacher.autoPublish ? 'چالاک ✓' : 'نەخێر'}
+                            </button>
+                            <button type="button" class="btn-cancel ap-perm-toggle-addsub" data-id="${escapeApHtml(teacher.id)}" style="flex:1; padding:6px 10px; font-size:0.78rem; font-weight:700; ${canAddSub ? 'background:rgba(14,165,233,0.1); color:#0284c7; border-color:rgba(14,165,233,0.4);' : ''}">
+                                <i class="fas fa-plus-circle"></i> زێدەکرنا بابەتان: ${canAddSub ? 'بەلێ ✓' : 'نەخێر'}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        teachersPermListEl.querySelectorAll('.ap-perm-quick-edit').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const t = dataStore.getTeacherById(btn.getAttribute('data-id'));
+                if (t) openTeacherPermModal(t, 'scope');
+            });
+        });
+        teachersPermListEl.querySelectorAll('.ap-perm-toggle-autopub').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const t = dataStore.getTeacherById(btn.getAttribute('data-id'));
+                if (!t) return;
+                const nextAuto = !Boolean(t.autoPublish);
+                btn.disabled = true;
+                try {
+                    const updated = dataStore.saveTeacher(Object.assign({}, t, { autoPublish: nextAuto }));
+                    if (updated && updated.cfUserId) {
+                        const cfMatch = cfUsersCache.find(u => String(u.id) === String(updated.cfUserId)) || {};
+                        const prevSettings = (cfMatch.settings && typeof cfMatch.settings === 'object') ? cfMatch.settings : {};
+                        await updateCfAccountViaAdmin({
+                            id: updated.cfUserId,
+                            name: updated.name,
+                            username: updated.username || cfMatch.username || '',
+                            role: 'teacher',
+                            status: updated.status || 'approved',
+                            subject: updated.subject || 'کیمیا',
+                            lang: updated.lang || 'ku_ba',
+                            dialect: updated.lang || 'ku_ba',
+                            autoPublish: nextAuto,
+                            settings: Object.assign({}, prevSettings, { autoPublish: nextAuto })
+                        }).catch(() => {});
+                        await loadCfUsers(true);
+                    }
+                    renderTeachersManagement();
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+        teachersPermListEl.querySelectorAll('.ap-perm-toggle-addsub').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const t = dataStore.getTeacherById(btn.getAttribute('data-id'));
+                if (!t) return;
+                const nextCan = !(t.canAddDeptSubjects !== false);
+                btn.disabled = true;
+                try {
+                    const updated = dataStore.saveTeacher(Object.assign({}, t, { canAddDeptSubjects: nextCan }));
+                    if (updated && updated.cfUserId) {
+                        const cfMatch = cfUsersCache.find(u => String(u.id) === String(updated.cfUserId)) || {};
+                        const prevSettings = (cfMatch.settings && typeof cfMatch.settings === 'object') ? cfMatch.settings : {};
+                        await updateCfAccountViaAdmin({
+                            id: updated.cfUserId,
+                            name: updated.name,
+                            username: updated.username || cfMatch.username || '',
+                            role: 'teacher',
+                            status: updated.status || 'approved',
+                            subject: updated.subject || 'کیمیا',
+                            lang: updated.lang || 'ku_ba',
+                            dialect: updated.lang || 'ku_ba',
+                            settings: Object.assign({}, prevSettings, { canAddDeptSubjects: nextCan })
+                        }).catch(() => {});
+                        await loadCfUsers(true);
+                    }
+                    renderTeachersManagement();
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+    }
+
     function renderTeachersManagement() {
         if (!teachersMgmtList) return;
         const activeLang = getActiveAppLang();
-        let teachers = dataStore.getAllTeachers().filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang);
+        const allLangTeachers = dataStore.getAllTeachers().filter(t => normLang(t.lang || t.dialect, 'ku_ba') === activeLang);
+        if (teachersProfCountEl) teachersProfCountEl.textContent = allLangTeachers.length;
+        renderTeachersAccountsSubView();
+        renderTeachersPermissionsSubView();
+        renderPendingTeacherRequestsBox();
+
+        let teachers = allLangTeachers.slice();
 
         if (currentTeacherFilter !== 'all') {
             teachers = teachers.filter(t => (t.status || 'approved') === currentTeacherFilter);
@@ -2454,6 +3226,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ${isPending ? '<span style="background:#f59e0b; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:bold;">⏳</span>' : ''}
                                 ${isRejected ? '<span style="background:#dc3545; color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:bold;">❌</span>' : ''}
                                 ${isTop1 ? `<span style="background:linear-gradient(135deg, #f5af19, #e65c00); color:#fff; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:bold;"><i class="fas fa-fire"></i> #1</span>` : ''}
+                                ${teacher.autoPublish ? `<span style="background:rgba(16,185,129,0.14); color:#047857; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:800;">⚡ بەلاڤکرنا ڕاستەوخۆ</span>` : ''}
                                 <span style="background:rgba(138,43,226,0.12); color:#8a2be2; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:700;">${escapeApHtml(langLabel)}</span>
                             </div>
                             <div style="color:var(--blue-accent); font-size:0.86rem; font-weight:700; margin:3px 0;">${escapeApHtml(teacher.subject || 'کیمیا')}</div>
@@ -2470,6 +3243,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             <button type="button" class="btn-save mgmt-edit-perm-btn" data-id="${escapeApHtml(teacher.id)}" style="padding:5px 11px; font-size:0.8rem;">
                                 <i class="fas fa-user-edit"></i> تەعدیلکرنا پرۆفایلی
                             </button>
+                            ${!isProtected ? `
+                                <button type="button" class="btn-cancel mgmt-toggle-autopub-btn" data-id="${escapeApHtml(teacher.id)}" style="padding:5px 10px; font-size:0.78rem; font-weight:700; ${teacher.autoPublish ? 'background:rgba(16,185,129,0.14); color:#047857; border-color:rgba(16,185,129,0.45);' : 'color:var(--secondary-text);'}" title="ڕێپێدان یان ڕاگرتنا بەلاڤکرنا ڕاستەوخۆ بێ پێداچوونا ئەدمینی">
+                                    <i class="fas fa-bolt"></i> ${teacher.autoPublish ? 'ڕاستەوخۆ: چالاک ✓' : 'ڕاستەوخۆ: نەخێر'}
+                                </button>
+                            ` : ''}
                             <a href="teacher-profile.html?teacher=${encodeURIComponent(teacher.id)}" target="_blank" rel="noopener noreferrer" class="btn-cancel" style="padding:5px 10px; font-size:0.78rem; text-decoration:none;">
                                 <i class="fas fa-external-link-alt"></i> پرۆفایل
                             </a>
@@ -2511,6 +3289,47 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
+        teachersMgmtList.querySelectorAll('.mgmt-toggle-autopub-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const tid = btn.getAttribute('data-id');
+                const t = dataStore.getTeacherById(tid);
+                if (!t) return;
+                const nextAuto = !Boolean(t.autoPublish);
+                btn.disabled = true;
+                try {
+                    const updated = dataStore.saveTeacher(Object.assign({}, t, { autoPublish: nextAuto }));
+                    if (updated && updated.cfUserId) {
+                        const cfMatch = cfUsersCache.find(u => String(u.id) === String(updated.cfUserId)) || {};
+                        const prevSettings = (cfMatch.settings && typeof cfMatch.settings === 'object') ? cfMatch.settings : {};
+                        await updateCfAccountViaAdmin({
+                            id: updated.cfUserId,
+                            name: updated.name,
+                            username: updated.username || cfMatch.username || '',
+                            role: 'teacher',
+                            status: updated.status || 'approved',
+                            subject: updated.subject || 'کیمیا',
+                            lang: updated.lang || 'ku_ba',
+                            dialect: updated.lang || 'ku_ba',
+                            autoPublish: nextAuto,
+                            settings: Object.assign({}, prevSettings, { autoPublish: nextAuto })
+                        }).catch(() => {});
+                        await loadCfUsers(true);
+                    }
+                    if (typeof window.showAppToast === 'function') {
+                        window.showAppToast(
+                            nextAuto
+                                ? `ڕێپێدانا بەلاڤکرنا ڕاستەوخۆ بۆ (${t.name}) هاتە چالاککرن ⚡`
+                                : `بەلاڤکرنا ڕاستەوخۆ بۆ (${t.name}) هاتە ڕاگرتن.`,
+                            'success'
+                        );
+                    }
+                    renderTeachersManagement();
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+        });
+
         teachersMgmtList.querySelectorAll('.mgmt-approve-teacher-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const t = dataStore.approveTeacher(btn.getAttribute('data-id'));
@@ -2538,16 +3357,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 const targetTeacher = dataStore.getTeacherById(id);
                 openApConfirm(apt('confirmDeleteTeacher'), async () => {
-                    const remaining = dataStore.getAllTeachers().filter(t => String(t.id) !== String(id));
-                    localStorage.setItem(dataStore.STORAGE_KEY_TEACHERS, JSON.stringify(remaining));
-                    if (window.CloudflareDB) {
-                        await window.CloudflareDB.collection('teachers').doc(String(id)).delete().catch(() => {});
+                    try {
+                        await deleteAccountEverywhere({
+                            teacherId: String(id),
+                            cfUserId: targetTeacher && targetTeacher.cfUserId ? String(targetTeacher.cfUserId) : '',
+                            username: targetTeacher && targetTeacher.username ? String(targetTeacher.username) : '',
+                            role: 'teacher'
+                        });
+                        selectedTeacherIds.delete(String(id));
+                        if (typeof window.showAppToast === 'function') {
+                            window.showAppToast('هەژمارێ مامۆستای ب سەرکەفتی هاتە ژێبرن ✅', 'success');
+                        }
+                        await loadCfUsers(true);
+                    } catch (err) {
+                        if (typeof window.showAppToast === 'function') {
+                            window.showAppToast(err.message || 'نەشیا مامۆستای ژێ ببەتن.', 'error');
+                        }
                     }
-                    if (targetTeacher && targetTeacher.cfUserId) {
-                        await syncTeacherWithCloudflare(targetTeacher, 'delete');
-                    }
-                    renderApprovals();
-                    renderTeachersManagement();
                 });
             });
         });
@@ -2617,22 +3443,29 @@ document.addEventListener('DOMContentLoaded', () => {
             if (idsToDelete.length === 0) return;
             openApConfirm(`ئایا پشتڕاستی کو دەتەوێت (${idsToDelete.length}) قوتابیێن دیارکری هەمیا پێکڤە ژێ ببەی؟`, async () => {
                 studentsBulkDeleteBtn.disabled = true;
+                let deletedCount = 0;
+                const failures = [];
                 try {
-                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
-                    await Promise.all(idsToDelete.map(async (id) => {
-                        if (token && id) {
-                            await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-                                body: JSON.stringify({ table: 'users', id: Number(id) || id, action: 'delete' })
-                            }).catch(() => {});
+                    for (const id of idsToDelete) {
+                        const stu = cfUsersCache.find(u => String(u.id) === String(id)) || {};
+                        try {
+                            await deleteAccountEverywhere({
+                                cfUserId: String(id),
+                                username: stu.username || '',
+                                role: 'student'
+                            });
+                            selectedStudentIds.delete(String(id));
+                            deletedCount++;
+                        } catch (delErr) {
+                            failures.push(`@${stu.username || id}: ${delErr.message || 'هەڵە'}`);
                         }
-                        if (window.CloudflareDB && id) {
-                            await window.CloudflareDB.collection('users').doc(String(id)).delete().catch(() => {});
-                        }
-                    }));
-                    selectedStudentIds.clear();
-                    showStudentsStatus(`(${idsToDelete.length}) قوتابی ب سەرکەفتی هاتنە ژێبرن.`);
+                    }
+                    if (deletedCount > 0) {
+                        showStudentsStatus(`(${deletedCount}) قوتابی ب سەرکەفتی هاتنە ژێبرن ✅`);
+                    }
+                    if (failures.length > 0) {
+                        showStudentsStatus(failures[0], 'error');
+                    }
                     await loadCfUsers(true);
                 } finally {
                     updateStudentsBulkBar();
@@ -3165,19 +3998,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const u = cfUsersCache.find(x => String(x.id) === String(btn.getAttribute('data-id')));
                 if (!u) return;
                 openApConfirm(`ئایا پشتڕاستی کو دەتەوێت هەژمارێ قوتابی (@${u.username}) ژێ ببەی؟`, async () => {
-                    const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
-                    if (token && u.id) {
-                        await fetch(`${CF_WORKER_URL}/api/admin/approve`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-                            body: JSON.stringify({ table: 'users', id: Number(u.id) || u.id, action: 'delete' })
-                        }).catch(() => {});
+                    try {
+                        await deleteAccountEverywhere({
+                            cfUserId: String(u.id || ''),
+                            username: String(u.username || ''),
+                            role: 'student'
+                        });
+                        selectedStudentIds.delete(String(u.id));
+                        showStudentsStatus(`هەژمارێ (@${u.username}) هاتە ژێبرن ✅`);
+                        await loadCfUsers(true);
+                    } catch (err) {
+                        showStudentsStatus(err.message || 'نەشیا هەژماری ژێ ببەتن.', 'error');
                     }
-                    if (window.CloudflareDB && u.id) {
-                        await window.CloudflareDB.collection('users').doc(String(u.id)).delete().catch(() => {});
-                    }
-                    showStudentsStatus(`هەژمارێ (@${u.username}) هاتە ژێبرن.`);
-                    await loadCfUsers(true);
                 });
             });
         });
@@ -3501,6 +4333,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const { teacherEntries, studentEntries } = getSeparatedCredentialLists();
         if (credTeacherCountEl) credTeacherCountEl.textContent = teacherEntries.length;
         if (credStudentCountEl) credStudentCountEl.textContent = studentEntries.length;
+        if (typeof renderTeachersAccountsSubView === 'function') renderTeachersAccountsSubView();
 
         if (credTabTeacher) credTabTeacher.classList.toggle('active', credRoleFilter === 'teacher');
         if (credTabStudent) credTabStudent.classList.toggle('active', credRoleFilter === 'student');
@@ -4328,8 +5161,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? '<span style="background:#dcfce7; color:#15803d; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">✅</span>'
                     : '<span style="background:#fee2e2; color:#b91c1c; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:bold;">❌</span>';
 
+            const commFlag = commAiFlagsMap.get(String(post.id));
             return `
-                <div class="approval-card ${isApproved ? 'approved-border' : ''}" style="border-inline-start-color:${isPending ? '#f59e0b' : isApproved ? '#28a745' : '#dc3545'};">
+                <div class="approval-card ${isApproved ? 'approved-border' : ''}" style="border-inline-start-color:${commFlag ? '#ea580c' : (isPending ? '#f59e0b' : isApproved ? '#28a745' : '#dc3545')};">
                     <div class="approval-header">
                         <div class="teacher-meta">
                             <i class="fas fa-user-circle" style="font-size:1.5rem; color:#ea580c;"></i>
@@ -4361,6 +5195,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             <i class="far fa-comments"></i> ${(post.comments || []).length} کۆمێنت
                         </div>
                     </div>
+                    ${commFlag ? `
+                        <div style="margin-bottom:12px; padding:9px 12px; border-radius:10px; border:1px solid rgba(234,88,12,0.45); background:rgba(234,88,12,0.1); color:#c2410c; font-size:0.83rem;">
+                            <strong><i class="fas fa-robot"></i> ڕۆبۆتێ AI کێشە تێدا دیت (${escapeApHtml(commFlag.category)}):</strong> ${escapeApHtml(commFlag.reasonKu)}
+                        </div>
+                    ` : ''}
 
                     <div class="action-btn-group">
                         ${!isApproved ? `
@@ -4630,6 +5469,74 @@ document.addEventListener('DOMContentLoaded', () => {
                 showCommunityStatus(err.message || 'هەڵەیەک چێبوو.', 'error');
             }
         });
+    }
+
+    const commAiFlagsMap = new Map();
+    const commAiRobotBtn = document.getElementById('ap-comm-ai-robot-btn');
+    const commAiRobotStatusEl = document.getElementById('ap-comm-ai-robot-status');
+    let commAiRunning = false;
+
+    async function runAiRobotForCommunityPosts() {
+        if (commAiRunning) return;
+        const pendingPosts = cachedCommunityPosts.filter(p => p && p.status === 'pending');
+        if (pendingPosts.length === 0) {
+            if (commAiRobotStatusEl) {
+                commAiRobotStatusEl.style.display = 'block';
+                commAiRobotStatusEl.style.background = 'rgba(16,185,129,0.12)';
+                commAiRobotStatusEl.style.color = '#047857';
+                commAiRobotStatusEl.textContent = 'چ پۆستێن چاڤەڕێ نینن بۆ پشکنینێ ✅';
+            }
+            return;
+        }
+        commAiRunning = true;
+        if (commAiRobotBtn) commAiRobotBtn.disabled = true;
+        let approvedCount = 0;
+        let flaggedCount = 0;
+        let errCount = 0;
+        try {
+            for (let i = 0; i < pendingPosts.length; i++) {
+                const post = pendingPosts[i];
+                if (commAiRobotStatusEl) {
+                    commAiRobotStatusEl.style.display = 'block';
+                    commAiRobotStatusEl.style.background = 'rgba(14,165,233,0.12)';
+                    commAiRobotStatusEl.style.color = '#0369a1';
+                    commAiRobotStatusEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ڕۆبۆت یێ پۆستان دپشکنیت (${i + 1} / ${pendingPosts.length})...`;
+                }
+                try {
+                    const verdict = await moderateSingleItemWithAiRobot({
+                        type: 'post',
+                        title: post.title || '',
+                        content: post.content || '',
+                        url: post.link || post.imageUrl || '',
+                        lang: post.lang || 'ku_ba'
+                    });
+                    if (verdict.approved) {
+                        await moderateCommunityPost(post.id, 'approved');
+                        commAiFlagsMap.delete(String(post.id));
+                        approvedCount++;
+                    } else {
+                        commAiFlagsMap.set(String(post.id), verdict);
+                        flaggedCount++;
+                    }
+                } catch (e) {
+                    errCount++;
+                }
+            }
+        } finally {
+            commAiRunning = false;
+            if (commAiRobotBtn) commAiRobotBtn.disabled = false;
+            if (commAiRobotStatusEl) {
+                commAiRobotStatusEl.style.display = 'block';
+                commAiRobotStatusEl.style.background = flaggedCount > 0 ? 'rgba(234,88,12,0.12)' : 'rgba(16,185,129,0.12)';
+                commAiRobotStatusEl.style.color = flaggedCount > 0 ? '#c2410c' : '#047857';
+                commAiRobotStatusEl.textContent = `🤖 پشکنینا پۆستان: ✅ ${approvedCount} وەرگرتن و بەلاڤکرن • ⚠️ ${flaggedCount} کێشە تێدا بوو و مانە بۆ ئەدمینی${errCount ? ` • ⏳ ${errCount} هەڵە` : ''}`;
+            }
+            renderFilteredCommunityPosts();
+        }
+    }
+
+    if (commAiRobotBtn) {
+        commAiRobotBtn.addEventListener('click', runAiRobotForCommunityPosts);
     }
 
     communityFilterBtns.forEach(btn => {

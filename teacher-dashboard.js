@@ -82,6 +82,15 @@ document.addEventListener('DOMContentLoaded', function () {
             tabFlashcards: 'فلاش کارت',
             tabMyItems: 'بابەتێن من',
             tabGdrive: 'گووگڵ درایڤ',
+            secCreate: 'بەشێ کار و دروستکرنێ',
+            secContent: 'بابەت و فایڵێن من',
+            secAccount: 'ئەکاونت و پڕۆفایل',
+            accCardTitle: 'ڕێکخستنا ئەکاونتی، سۆشیال و Gemini AI',
+            accBtnSocial: 'سۆشیال میدیا',
+            accBtnAi: 'کلیلێ API و مۆدێل',
+            profTabBasic: 'زانیاری و پڕۆفایل',
+            profTabSocial: 'سۆشیال میدیا',
+            profTabAi: 'ڕێکخستنێن AI',
             noticeStrong: 'سیستەمێ پەسەندکرنا ئەدمینی:',
             noticeBody: 'هەر ڤیدیۆ، پرسیار، یان مەلزەمەیەک کو تۆ ئەپلود دکەی، ل گۆڕەی زمانێ هەلبژارتی د ناڤ بەشێ خۆ دا دهێتە تۆمارکرن.',
             statusApproved: 'پەسەندکراو',
@@ -301,6 +310,15 @@ document.addEventListener('DOMContentLoaded', function () {
             tabFlashcards: 'فلاش کارت',
             tabMyItems: 'بابەتەکانم',
             tabGdrive: 'گووگڵ درایڤ',
+            secCreate: 'بەشی کار و دروستکردن',
+            secContent: 'بابەت و فایلەکانم',
+            secAccount: 'ئەکاونت و پڕۆفایل',
+            accCardTitle: 'ڕێکخستنی ئەکاونت، سۆشیال و Gemini AI',
+            accBtnSocial: 'سۆشیال میدیا',
+            accBtnAi: 'کلیلی API و مۆدێل',
+            profTabBasic: 'زانیاری و پڕۆفایل',
+            profTabSocial: 'سۆشیال میدیا',
+            profTabAi: 'ڕێکخستنەکانی AI',
             noticeStrong: 'سیستەمی پەسەندکردنی ئەدمین:',
             noticeBody: 'هەر ڤیدیۆ، پرسیار، یان مەلزەمەیەک کە ئەپلۆدی دەکەیت بەپێی زمانی دیاریکراو لە بەشی خۆیدا پاشەکەوت دەکرێت.',
             statusApproved: 'پەسەندکراو',
@@ -520,6 +538,15 @@ document.addEventListener('DOMContentLoaded', function () {
             tabFlashcards: 'البطاقات التعليمية',
             tabMyItems: 'موادي المنشورة',
             tabGdrive: 'جوجل درايف',
+            secCreate: 'قسم العمل والإنشاء',
+            secContent: 'محتواي وملفاتي',
+            secAccount: 'الحساب والملف الشخصي',
+            accCardTitle: 'إعدادات الحساب والتواصل و Gemini AI',
+            accBtnSocial: 'التواصل الاجتماعي',
+            accBtnAi: 'مفتاح API والنموذج',
+            profTabBasic: 'المعلومات والملف',
+            profTabSocial: 'التواصل الاجتماعي',
+            profTabAi: 'إعدادات الذكاء الاصطناعي',
             noticeStrong: 'نظام مراجعة المشرف:',
             noticeBody: 'كل فيديو أو سؤال أو ملزمة ترفعها يتم حفظها ضمن اللغة المحددة فقط دون خلطها مع اللغات الأخرى.',
             statusApproved: 'مقبول',
@@ -739,6 +766,15 @@ document.addEventListener('DOMContentLoaded', function () {
             tabFlashcards: 'Flashcards',
             tabMyItems: 'My Items',
             tabGdrive: 'Google Drive',
+            secCreate: 'Create & Tools',
+            secContent: 'My Content & Drive',
+            secAccount: 'Account & Profile',
+            accCardTitle: 'Account, Social Links & Gemini AI Settings',
+            accBtnSocial: 'Social Links',
+            accBtnAi: 'API Key & Model',
+            profTabBasic: 'Profile & Info',
+            profTabSocial: 'Social Links',
+            profTabAi: 'AI Settings',
             noticeStrong: 'Admin Review System:',
             noticeBody: 'Every video, quiz, or handout you publish is strictly isolated to the selected language.',
             statusApproved: 'Approved',
@@ -958,6 +994,15 @@ document.addEventListener('DOMContentLoaded', function () {
             tabFlashcards: 'ܦܬܩ̈ܐ ܕܝܘܠܦܢܐ',
             tabMyItems: 'ܡܠܘܐ̈ܝ',
             tabGdrive: 'ܓܘܓܠ ܕܪܐܝܒ',
+            secCreate: 'ܦܣܘܩܐ ܕܥܒܕܐ',
+            secContent: 'ܡܠܘܐ̈ܝ ܘܦܝܠ̈ܐ',
+            secAccount: 'ܚܘܫܒܢܐ ܘܦܪܘܦܝܠܐ',
+            accCardTitle: 'ܛܟܣܐ ܕܚܘܫܒܢܐ ܘ AI',
+            accBtnSocial: 'ܐܣܪ̈ܐ ܚܒܪ̈ܝܐ',
+            accBtnAi: 'ܩܠܝܕܐ ܕ API',
+            profTabBasic: 'ܡܘܕܥܢܘܬܐ',
+            profTabSocial: 'ܐܣܪ̈ܐ ܚܒܪ̈ܝܐ',
+            profTabAi: 'ܛܟܣܐ ܕ AI',
             noticeStrong: 'ܛܟܣܐ ܕܩܒܠܬܐ:',
             noticeBody: 'ܟܠ ܚܙܘܢܐ ܐܘ ܫܘܐܠܐ ܐܘ ܡܠܙܡܬܐ ܡܬܢܛܪܐ ܒܠܚܘܕ ܒܠܫܢܐ ܕܐܬܦܪܫ.',
             statusApproved: 'ܡܩܒܠܐ',
@@ -1286,6 +1331,13 @@ document.addEventListener('DOMContentLoaded', function () {
             socialLinks: (existingLocal && existingLocal.socialLinks && Object.keys(existingLocal.socialLinks).length > 0)
                 ? existingLocal.socialLinks
                 : ((cfSettings.socialLinks && typeof cfSettings.socialLinks === 'object') ? cfSettings.socialLinks : {}),
+            autoPublish: isSuperAdmin ? true : (
+                cfAuthUser.autoPublish !== undefined
+                    ? Boolean(cfAuthUser.autoPublish)
+                    : (cfSettings.autoPublish !== undefined
+                        ? Boolean(cfSettings.autoPublish)
+                        : Boolean(existingLocal && existingLocal.autoPublish))
+            ),
             status: resolvedStatus
         });
         dataStore.setCurrentTeacher(currentTeacher);
@@ -1298,6 +1350,46 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             dataStore.setCurrentTeacher(currentTeacher);
         }
+    }
+
+    function getCanDirectPublish() {
+        if (isSuperAdmin) return true;
+        if (currentTeacher && currentTeacher.autoPublish === true) return true;
+        if (cfAuthUser && (cfAuthUser.autoPublish === true || (cfAuthUser.settings && cfAuthUser.settings.autoPublish === true))) return true;
+        return Boolean(dataStore && dataStore.canAutoApprove && dataStore.canAutoApprove());
+    }
+
+    async function runTeacherSubmissionAiCheck(item, type) {
+        if (!item || item.status === 'approved') return;
+        try {
+            const res = await fetch('/api/ai/moderate-submission', {
+                method: 'POST',
+                headers: getAuthHeaders(true),
+                body: JSON.stringify({ item: Object.assign({ type }, item) })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) return;
+            const meta = {
+                decision: data.approved ? 'approved' : 'flagged',
+                category: String(data.category || (data.approved ? 'clean' : 'incomplete')),
+                reasonKu: String(data.reasonKu || '').trim(),
+                checkedAt: Date.now()
+            };
+            if (data.approved) {
+                if (typeof dataStore.approveItem === 'function') {
+                    dataStore.approveItem(item.id, type, '🤖 AI Moderation Robot', meta);
+                }
+                if (typeof refreshTeacherProfileUI === 'function') refreshTeacherProfileUI();
+                if (typeof showSubmissionToast === 'function') {
+                    showSubmissionToast('🤖 ڕۆبۆتێ پێداچوونێ پەسەند کر ✅', meta.reasonKu || 'بابەت ب سەرکەفتی هاتە بەلاڤکرن.');
+                }
+            } else {
+                if (typeof dataStore.updateSubmissionAiModeration === 'function') {
+                    dataStore.updateSubmissionAiModeration(item.id, type, meta);
+                }
+                if (typeof refreshTeacherProfileUI === 'function') refreshTeacherProfileUI();
+            }
+        } catch (e) {}
     }
 
     if (!currentTeacher) {
@@ -1902,6 +1994,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 btn.innerHTML = tabMap[tid];
             }
         });
+        const secLblCreate = document.getElementById('td-sec-lbl-create');
+        if (secLblCreate) secLblCreate.textContent = tdt('secCreate');
+        const secLblContent = document.getElementById('td-sec-lbl-content');
+        if (secLblContent) secLblContent.textContent = tdt('secContent');
+        const secLblAccount = document.getElementById('td-sec-lbl-account');
+        if (secLblAccount) secLblAccount.textContent = tdt('secAccount');
+        const stripAccLbl = document.getElementById('td-strip-acc-lbl');
+        if (stripAccLbl) stripAccLbl.textContent = tdt('secAccount');
+        const accCardTitleEl = document.getElementById('td-acc-card-title');
+        if (accCardTitleEl) accCardTitleEl.textContent = tdt('accCardTitle');
+        const accBtnSocialEl = document.getElementById('td-acc-btn-social');
+        if (accBtnSocialEl) accBtnSocialEl.textContent = tdt('accBtnSocial');
+        const accBtnAiEl = document.getElementById('td-acc-btn-ai');
+        if (accBtnAiEl) accBtnAiEl.textContent = tdt('accBtnAi');
+        const profTabBasicEl = document.getElementById('td-prof-tab-basic');
+        if (profTabBasicEl) profTabBasicEl.textContent = tdt('profTabBasic');
+        const profTabSocialEl = document.getElementById('td-prof-tab-social');
+        if (profTabSocialEl) profTabSocialEl.textContent = tdt('profTabSocial');
+        const profTabAiEl = document.getElementById('td-prof-tab-ai');
+        if (profTabAiEl) profTabAiEl.textContent = tdt('profTabAi');
         const noticeDiv = document.querySelector('.notice-banner > div');
         if (noticeDiv) {
             noticeDiv.innerHTML = `<strong>${tdt('noticeStrong')}</strong> ${tdt('noticeBody')}`;
@@ -1963,9 +2075,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const activeLang = getActiveAppLang();
         tDisplayName.textContent = locSys(currentTeacher.name);
         tDisplaySubject.textContent = locSub(currentTeacher.subject || 'کیمیا');
+        const resolvedAvatarUrl = currentTeacher.avatar || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('teacher') : '');
         if (tAvatarImg) {
-            tAvatarImg.src = currentTeacher.avatar || (window.AvatarPresets ? window.AvatarPresets.getDefaultAvatar('teacher') : '');
+            tAvatarImg.src = resolvedAvatarUrl;
         }
+        const stripAvatarEl = document.getElementById('td-strip-avatar');
+        const stripNameEl = document.getElementById('td-strip-name');
+        const stripSubEl = document.getElementById('td-strip-subject');
+        if (stripAvatarEl && resolvedAvatarUrl) stripAvatarEl.src = resolvedAvatarUrl;
+        if (stripNameEl) stripNameEl.textContent = locSys(currentTeacher.name);
+        if (stripSubEl) stripSubEl.textContent = locSub(currentTeacher.subject || 'کیمیا');
         const tLangCode = normLang(currentTeacher.lang || 'ku_ba', 'ku_ba');
         if (tLangTag) {
             tLangTag.textContent = (typeof window.getLanguageLabelText === 'function')
@@ -2032,34 +2151,93 @@ document.addEventListener('DOMContentLoaded', function () {
         statVideos.textContent = myVids.length;
         statQuizzes.textContent = myQzs.length;
         statMalzamas.textContent = myMlzs.length;
+        const totalItemsCount = myVids.length + myQzs.length + myMlzs.length + myFcs.length;
         const totalElNow = document.getElementById('total-my-items');
-        if (totalElNow) totalElNow.textContent = myVids.length + myQzs.length + myMlzs.length + myFcs.length;
+        if (totalElNow) totalElNow.textContent = totalItemsCount;
+        const secContentCountEl = document.getElementById('td-sec-content-count');
+        if (secContentCountEl) secContentCountEl.textContent = totalItemsCount;
 
         renderMySubmissions();
     }
 
-    // Dashboard Tabs
+    // Primary 3-Section Workspace Switcher + Dashboard Tabs
+    const tdSecBtns = document.querySelectorAll('#td-section-switcher .td-sec-btn');
+    const tdSectionPanes = document.querySelectorAll('.td-section-pane');
+    const stripAccBtn = document.getElementById('td-strip-acc-btn');
     const dTabs = document.querySelectorAll('.d-tab');
     const tabPanes = document.querySelectorAll('.tab-pane');
 
+    function getParentSectionForTab(tabId) {
+        if (tabId === 'tab-my-items' || tabId === 'tab-gdrive') return 'section-content';
+        if (tabId === 'section-account') return 'section-account';
+        return 'section-create';
+    }
+
+    function switchDashboardSection(sectionKey) {
+        const key = sectionKey || 'section-create';
+        tdSecBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-tdsec') === key));
+        tdSectionPanes.forEach(p => p.classList.toggle('active', p.id === `td-${key}`));
+
+        // Ensure at least one sub-tab inside the active section is visible
+        const activeSecEl = document.getElementById(`td-${key}`);
+        if (activeSecEl) {
+            const subTabs = activeSecEl.querySelectorAll('.d-tab');
+            const subPanes = activeSecEl.querySelectorAll('.tab-pane');
+            if (subTabs.length > 0 && !activeSecEl.querySelector('.tab-pane.active')) {
+                const firstTabId = subTabs[0].getAttribute('data-tab');
+                subTabs.forEach((b, idx) => b.classList.toggle('active', idx === 0));
+                subPanes.forEach(p => p.classList.toggle('active', p.id === firstTabId));
+            }
+        }
+    }
+    window.switchDashboardSection = switchDashboardSection;
+
+    tdSecBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchDashboardSection(btn.getAttribute('data-tdsec') || 'section-create');
+        });
+    });
+
+    if (stripAccBtn) {
+        stripAccBtn.addEventListener('click', () => {
+            switchDashboardSection('section-account');
+        });
+    }
+
     dTabs.forEach(tab => {
         tab.addEventListener('click', () => {
-            dTabs.forEach(t => t.classList.remove('active'));
-            tabPanes.forEach(p => p.classList.remove('active'));
+            const targetId = tab.getAttribute('data-tab');
+            const parentSecKey = getParentSectionForTab(targetId);
+            switchDashboardSection(parentSecKey);
+            const parentSecEl = document.getElementById(`td-${parentSecKey}`);
+            const scopeTabs = parentSecEl ? parentSecEl.querySelectorAll('.d-tab') : dTabs;
+            const scopePanes = parentSecEl ? parentSecEl.querySelectorAll('.tab-pane') : tabPanes;
+
+            scopeTabs.forEach(t => t.classList.remove('active'));
+            scopePanes.forEach(p => p.classList.remove('active'));
 
             tab.classList.add('active');
-            const targetId = tab.getAttribute('data-tab');
             const targetPane = document.getElementById(targetId);
             if (targetPane) targetPane.classList.add('active');
         });
     });
 
     function switchDashboardTab(tabId) {
-        dTabs.forEach(t => {
+        if (tabId === 'section-account' || tabId === 'section-create' || tabId === 'section-content') {
+            switchDashboardSection(tabId);
+            return;
+        }
+        const parentSecKey = getParentSectionForTab(tabId);
+        switchDashboardSection(parentSecKey);
+        const parentSecEl = document.getElementById(`td-${parentSecKey}`);
+        const scopeTabs = parentSecEl ? parentSecEl.querySelectorAll('.d-tab') : dTabs;
+        const scopePanes = parentSecEl ? parentSecEl.querySelectorAll('.tab-pane') : tabPanes;
+
+        scopeTabs.forEach(t => {
             if (t.getAttribute('data-tab') === tabId) t.classList.add('active');
             else t.classList.remove('active');
         });
-        tabPanes.forEach(p => {
+        scopePanes.forEach(p => {
             if (p.id === tabId) {
                 p.classList.add('active');
                 p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2424,6 +2602,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let cloudflareResultUrl = '';
         let uploadedToCloudflare = false;
+        let cloudflareUploadStatus = '';
 
         // Upload to Cloudflare Worker (with optional Bearer password; authenticated teacher account works directly)
         if (window.CloudflareLessons && (fileForCloudflare || activeCfUser)) {
@@ -2500,6 +2679,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 uploadedToCloudflare = true;
                 if (uploadResp && uploadResp.data) {
                     cloudflareResultUrl = uploadResp.data.file_url || uploadResp.data.url || uploadResp.data.fileUrl || '';
+                    cloudflareUploadStatus = String(uploadResp.data.status || '').toLowerCase();
                 }
             } catch (uploadErr) {
                 const errMsg = uploadErr && uploadErr.message
@@ -2533,6 +2713,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        const canDirect = getCanDirectPublish();
+        const resolvedMalzamaStatus = (cloudflareUploadStatus === 'approved' || canDirect) ? 'approved' : 'pending';
         const submittedMalzama = dataStore.submitMalzama({
             teacherId: activeCfUser ? activeCfUser.id : currentTeacher.id,
             teacherName: activeCfUser ? activeCfUser.full_name : currentTeacher.name,
@@ -2551,8 +2733,11 @@ document.addEventListener('DOMContentLoaded', function () {
             fileSize: uploadedFileSize || (fileForCloudflare ? '1.5 MB' : ''),
             description: desc,
             lang: lang,
-            status: (isSuperAdmin || uploadedToCloudflare) ? 'approved' : undefined
+            status: resolvedMalzamaStatus
         });
+        if (submittedMalzama && submittedMalzama.status === 'pending') {
+            runTeacherSubmissionAiCheck(submittedMalzama, 'malzama');
+        }
 
         // Auto backup to Google Drive if connected
         const hasDrive = window.GoogleDriveService && window.GoogleDriveService.getAccessToken();
@@ -2562,7 +2747,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         showSubmissionToast(
             uploadedToCloudflare ? tdt('cfUploadedTitle') : tdt('linkSentTitle'),
-            uploadedToCloudflare ? tdt('cfUploadedDesc') : tdt('linkSentDesc')
+            resolvedMalzamaStatus === 'approved'
+                ? (uploadedToCloudflare ? tdt('cfUploadedDesc') : tdt('fcSingleApproved'))
+                : 'بۆ پێداچوونا ڕۆبۆتی و ئەدمینی هاتە هنارتن ⏳'
         );
         addMalzamaForm.reset();
         if (malzamaGradeSelect) malzamaGradeSelect.value = grade || '12';
@@ -2656,8 +2843,11 @@ document.addEventListener('DOMContentLoaded', function () {
             youtubeUrl: url,
             subject: subject,
             lang: lang,
-            status: (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending'
+            status: getCanDirectPublish() ? 'approved' : 'pending'
         });
+        if (submittedVideo && submittedVideo.status === 'pending') {
+            runTeacherSubmissionAiCheck(submittedVideo, 'video');
+        }
 
         // Auto backup to Google Drive if connected
         const hasDrive = window.GoogleDriveService && window.GoogleDriveService.getAccessToken();
@@ -2793,8 +2983,11 @@ document.addEventListener('DOMContentLoaded', function () {
             explanation: explanation,
             subject: subject,
             lang: lang,
-            status: (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending'
+            status: getCanDirectPublish() ? 'approved' : 'pending'
         });
+        if (submittedQuiz && submittedQuiz.status === 'pending') {
+            runTeacherSubmissionAiCheck(submittedQuiz, 'quiz');
+        }
 
         // Auto backup to Google Drive if connected
         const hasDrive = window.GoogleDriveService && window.GoogleDriveService.getAccessToken();
@@ -3292,7 +3485,26 @@ document.addEventListener('DOMContentLoaded', function () {
         profCopyLinkBtn.addEventListener('click', copyPublicProfileLinkToClipboard);
     }
 
-    function openTeacherProfileModal(focusAi = false) {
+    const profModalTabBtns = document.querySelectorAll('#td-prof-modal-tabs .td-prof-tab-btn');
+    const profModalPanels = document.querySelectorAll('#teacher-profile-form .td-prof-panel');
+
+    function switchTeacherProfileModalTab(tabKey) {
+        const key = tabKey || 'basic';
+        profModalTabBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-proftab') === key));
+        profModalPanels.forEach(p => p.classList.toggle('active', p.id === `td-prof-panel-${key}`));
+    }
+
+    profModalTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            switchTeacherProfileModalTab(btn.getAttribute('data-proftab') || 'basic');
+        });
+    });
+
+    function openTeacherProfileModal(focusAiOrTab = false) {
+        const targetTab = (focusAiOrTab === true || focusAiOrTab === 'ai')
+            ? 'ai'
+            : (focusAiOrTab === 'social' ? 'social' : 'basic');
+        switchTeacherProfileModalTab(targetTab);
         profName.value = currentTeacher.name || '';
         profSubject.value = currentTeacher.subject || '';
         profPhone.value = currentTeacher.phone || '';
@@ -3333,16 +3545,19 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
         profileModal.style.display = 'flex';
-        if (focusAi && profAiSettingsCard) {
+        if (targetTab === 'ai' && profAiSettingsCard) {
             setTimeout(() => {
-                profAiSettingsCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 if (profGeminiKeyInput) profGeminiKeyInput.focus();
             }, 120);
         }
     }
 
     document.querySelectorAll('.js-open-ai-settings-badge').forEach((badge) => {
-        badge.addEventListener('click', () => openTeacherProfileModal(true));
+        badge.addEventListener('click', () => openTeacherProfileModal('ai'));
+    });
+
+    document.querySelectorAll('.js-open-prof-tab').forEach((btn) => {
+        btn.addEventListener('click', () => openTeacherProfileModal(btn.getAttribute('data-proftab') || 'basic'));
     });
 
     if (profGeminiKeyToggle && profGeminiKeyInput) {
@@ -3876,10 +4091,10 @@ document.addEventListener('DOMContentLoaded', function () {
     if (btnSaveAiBoth) {
         btnSaveAiBoth.addEventListener('click', () => {
             if (!currentAiOutput) return;
-            const status = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+            const status = getCanDirectPublish() ? 'approved' : 'pending';
 
             // 1. Save HTML Presentation as Malzama
-            dataStore.saveMalzama({
+            const savedPpt = dataStore.saveMalzama({
                 teacherId: currentTeacher.id,
                 teacherName: currentTeacher.name,
                 title: currentAiOutput.title,
@@ -3896,11 +4111,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 fileSize: 'Interactive HTML',
                 status: status
             });
+            if (status === 'pending' && savedPpt) runTeacherSubmissionAiCheck(savedPpt, 'malzama');
 
             // 2. Save all quizzes
             let qCount = 0;
             (currentAiOutput.quizzes || []).forEach(q => {
-                dataStore.saveQuiz({
+                const sq = dataStore.saveQuiz({
                     teacherId: currentTeacher.id,
                     teacherName: currentTeacher.name,
                     question: q.question,
@@ -3916,6 +4132,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     lang: currentAiOutput.lang,
                     status: status
                 });
+                if (status === 'pending' && sq) runTeacherSubmissionAiCheck(sq, 'quiz');
                 qCount++;
             });
 
@@ -3931,9 +4148,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (btnSaveAiPresentationOnly) {
         btnSaveAiPresentationOnly.addEventListener('click', () => {
             if (!currentAiOutput) return;
-            const status = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+            const status = getCanDirectPublish() ? 'approved' : 'pending';
 
-            dataStore.saveMalzama({
+            const savedPpt = dataStore.saveMalzama({
                 teacherId: currentTeacher.id,
                 teacherName: currentTeacher.name,
                 title: currentAiOutput.title,
@@ -3950,6 +4167,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 fileSize: 'Interactive HTML',
                 status: status
             });
+            if (status === 'pending' && savedPpt) runTeacherSubmissionAiCheck(savedPpt, 'malzama');
 
             refreshTeacherProfileUI();
             showSubmissionToast(tdt('successTitle'), tdt('aiSavedPptDesc'), true);
@@ -3959,11 +4177,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (btnSaveAiQuizzesOnly) {
         btnSaveAiQuizzesOnly.addEventListener('click', () => {
             if (!currentAiOutput || !currentAiOutput.quizzes) return;
-            const status = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+            const status = getCanDirectPublish() ? 'approved' : 'pending';
 
             let qCount = 0;
             currentAiOutput.quizzes.forEach(q => {
-                dataStore.saveQuiz({
+                const sq = dataStore.saveQuiz({
                     teacherId: currentTeacher.id,
                     teacherName: currentTeacher.name,
                     question: q.question,
@@ -3979,6 +4197,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     lang: currentAiOutput.lang,
                     status: status
                 });
+                if (status === 'pending' && sq) runTeacherSubmissionAiCheck(sq, 'quiz');
                 qCount++;
             });
 
@@ -4661,7 +4880,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         return false;
                     }
                     const ch = fcChapterEl ? fcChapterEl.value.trim() : '';
-                    const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+                    const finalStatus = getCanDirectPublish() ? 'approved' : 'pending';
 
                     let totalSaved = 0;
                     const publishedLangs = [];
@@ -4685,6 +4904,9 @@ document.addEventListener('DOMContentLoaded', function () {
                             const saved = dataStore.saveFlashcardsBatch(valid);
                             totalSaved += saved.length;
                             publishedLangs.push(`${lang} (${saved.length})`);
+                            if (finalStatus === 'pending') {
+                                saved.forEach(fc => runTeacherSubmissionAiCheck(fc, 'flashcard'));
+                            }
                         }
                     });
 
@@ -4907,8 +5129,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const back = (document.getElementById('fc-back') || {}).value?.trim() || '';
                 const hint = (document.getElementById('fc-hint') || {}).value?.trim() || '';
                 if (!front || !back) return;
-                const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
-                dataStore.submitFlashcard({
+                const finalStatus = getCanDirectPublish() ? 'approved' : 'pending';
+                const submittedFc = dataStore.submitFlashcard({
                     teacherId: currentTeacher.id,
                     teacherName: currentTeacher.name,
                     grade,
@@ -4923,6 +5145,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     lang: selectedLang,
                     status: finalStatus
                 });
+                if (finalStatus === 'pending' && submittedFc) {
+                    runTeacherSubmissionAiCheck(submittedFc, 'flashcard');
+                }
                 addFlashcardForm.reset();
                 if (fcLangEl) fcLangEl.value = '';
                 if (hierarchyControllers.fc) hierarchyControllers.fc.refresh();
@@ -5050,7 +5275,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         return false;
                     }
                     const ch = (document.getElementById('quiz-chapter') || {}).value?.trim() || '';
-                    const finalStatus = (isSuperAdmin || (dataStore.canAutoApprove && dataStore.canAutoApprove())) ? 'approved' : 'pending';
+                    const finalStatus = getCanDirectPublish() ? 'approved' : 'pending';
 
                     let totalSaved = 0;
                     const publishedLangs = [];
@@ -5076,6 +5301,9 @@ document.addEventListener('DOMContentLoaded', function () {
                             const saved = dataStore.saveQuizzesBatch(valid);
                             totalSaved += saved.length;
                             publishedLangs.push(`${lang} (${saved.length})`);
+                            if (finalStatus === 'pending') {
+                                saved.forEach(qz => runTeacherSubmissionAiCheck(qz, 'quiz'));
+                            }
                         }
                     });
 
