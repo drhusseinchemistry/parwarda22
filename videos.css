@@ -30,7 +30,14 @@
     --card-title-bg: #1e1e1e;
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent !important; }
+a:focus, a:focus-visible, a:active,
+button:focus, button:focus-visible, button:active,
+[role="button"]:focus, [role="button"]:focus-visible,
+[tabindex]:focus, [tabindex]:focus-visible {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
 body { font-family: var(--main-font-family); background-color: var(--background-color); color: var(--primary-text); padding: 20px; margin: 0; width: 100%; max-width: 100%; overflow-x: clip; transition: background-color 0.3s, color 0.3s; }
 .container { width: 100%; max-width: 1200px; margin: 0 auto; text-align: center; }
 .page-header { 

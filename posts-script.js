@@ -727,6 +727,28 @@ document.addEventListener('DOMContentLoaded', () => {
         return clean;
     }
 
+    function resolvePostDisplayAuthor(rawAuthorName, rawRole, cfUserHint = null) {
+        const ed = window.EducationalData;
+        const rawN = String(rawAuthorName || '').trim();
+        const rawR = String(rawRole || 'student').trim().toLowerCase();
+        const isGeneric = (ed && typeof ed.isGenericAdminName === 'function')
+            ? ed.isGenericAdminName(rawN)
+            : ['admin', 'super admin', 'superadmin', 'administrator', 'ئەدمین', 'ئەدمینێ گشتی', 'ئەدمینی گشتی', 'مدير', 'المشرف', 'المشرف العام', 'مشرف'].includes(rawN.toLowerCase());
+        if (rawR === 'admin' || isGeneric) {
+            const resolved = (ed && typeof ed.resolvePublishingTeacher === 'function')
+                ? ed.resolvePublishingTeacher(cfUserHint)
+                : { id: 't_hussein', name: 'مامۆستا' };
+            return {
+                name: resolved.name || 'مامۆستا',
+                role: 'teacher'
+            };
+        }
+        return {
+            name: rawN || 'بەکارهێنەر',
+            role: rawR || 'student'
+        };
+    }
+
     function normalizeComment(raw) {
         const c = raw && typeof raw === 'object' ? raw : {};
         const rawCreated = c.createdAt || c.created_at;
@@ -734,12 +756,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const commentBody = [c.text, c.content, c.body, c.comment]
             .map(v => (v !== undefined && v !== null ? String(v).trim() : ''))
             .find(Boolean) || '';
+        const author = resolvePostDisplayAuthor(c.author_name, c.author_role || c.role);
         return {
             id: String(c.id !== undefined && c.id !== null ? c.id : ''),
             post_id: String(c.post_id !== undefined && c.post_id !== null ? c.post_id : (c.postId !== undefined && c.postId !== null ? c.postId : '')),
             author_id: String(c.author_id !== undefined && c.author_id !== null ? c.author_id : (c.user_id !== undefined && c.user_id !== null ? c.user_id : '')),
-            author_name: String(c.author_name || 'بەکارهێنەر'),
-            author_role: String(c.author_role || c.role || 'student'),
+            author_name: author.name,
+            author_role: author.role,
             text: commentBody,
             content: commentBody,
             createdAt: Number.isFinite(parsedTime) ? parsedTime : Date.now()
@@ -769,12 +792,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsedContent = extractAndStripPostLangTag(rawContentStr);
         const tagLang = parsedContent.lang || parsedTitle.lang;
         const postLang = normPostLang(tagLang || p.lang || meta.lang || p.dialect || meta.dialect, 'ku_ba');
+        const author = resolvePostDisplayAuthor(p.author_name || meta.author_name, p.author_role || p.role || meta.role);
         return {
             id: String(p.id !== undefined && p.id !== null ? p.id : (meta.id || '')),
             author_id: String(p.author_id !== undefined ? p.author_id : (p.user_id !== undefined ? p.user_id : (meta.user_id || ''))),
-            author_name: String(p.author_name || meta.author_name || 'بەکارهێنەر'),
+            author_name: author.name,
             author_username: String(p.author_username || meta.author_username || ''),
-            author_role: String(p.author_role || p.role || meta.role || 'student'),
+            author_role: author.role,
             title: parsedTitle.text,
             content: parsedContent.text,
             imageUrl: p.imageUrl || (isImageFile ? fileUrl : ''),
@@ -815,23 +839,27 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         if (cfUser) {
+            const actorDisplay = isAdmin
+                ? resolvePostDisplayAuthor(cfUser.full_name || (profile && profile.name), 'admin', cfUser)
+                : { name: (profile && profile.name) || cfUser.full_name || cfUser.username || 'بەکارهێنەر', role: cfUser.role || 'student' };
             return {
                 loggedIn: true,
                 id: String(cfUser.id),
-                name: (profile && profile.name) || cfUser.full_name || cfUser.username || 'بەکارهێنەر',
+                name: actorDisplay.name,
                 username: cfUser.username || (profile && profile.username) || '',
-                role: isAdmin ? 'admin' : (cfUser.role || 'student'),
+                role: actorDisplay.role,
                 isAdmin: isAdmin
             };
         }
 
         if (isAdmin) {
+            const actorDisplay = resolvePostDisplayAuthor((profile && profile.name) || (stored && stored.displayName), 'admin', null);
             return {
                 loggedIn: true,
                 id: (stored && (stored.uid || stored.id)) || 'admin_user',
-                name: (profile && profile.name) || (stored && stored.displayName) || 'ئەدمینێ گشتی',
+                name: actorDisplay.name,
                 username: (profile && profile.username) || (stored && stored.username) || '',
-                role: 'admin',
+                role: 'teacher',
                 isAdmin: true
             };
         }

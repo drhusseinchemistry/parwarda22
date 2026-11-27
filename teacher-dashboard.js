@@ -1274,13 +1274,28 @@ document.addEventListener('DOMContentLoaded', function () {
             : (findTeacherRecord(cfAuthUser) || ((currentTeacher && String(currentTeacher.id) === String(cfAuthUser.id)) ? currentTeacher : null));
         const lookupId = (existingLocal && existingLocal.id) || (isPrimaryHussein ? 't_hussein' : String(cfAuthUser.id || ''));
         const fallbackTeacherLogo = (window.AvatarPresets && window.AvatarPresets.getDefaultAvatar('teacher')) || '';
-        const syncedName = cfAuthUser.full_name || (storedProfile && storedProfile.name) || (existingLocal && existingLocal.name) || cfAuthUser.username || tdt('defaultTeacher');
+        const cfSettings = (cfAuthUser.settings && typeof cfAuthUser.settings === 'object') ? cfAuthUser.settings : {};
+        const isGenName = (val) => (typeof dataStore.isGenericAdminName === 'function')
+            ? dataStore.isGenericAdminName(val)
+            : (!val || ['admin', 'super admin', 'superadmin', 'administrator', 'ئەدمین', 'ئەدمینێ گشتی', 'ئەدمینی گشتی', 'مدير', 'المشرف', 'المشرف العام', 'مشرف'].includes(String(val).trim().toLowerCase()));
+        const pickTeacherName = (...candidates) => {
+            for (const c of candidates) {
+                if (c && !isGenName(c)) return String(c).trim();
+            }
+            return tdt('defaultTeacher');
+        };
+        const syncedName = pickTeacherName(
+            cfSettings.teacherDisplayName,
+            storedProfile && storedProfile.name,
+            existingLocal && existingLocal.name,
+            cfAuthUser.full_name,
+            cfAuthUser.username
+        );
         const syncedAvatar = (cfAuthUser.settings && cfAuthUser.settings.avatar) || (storedProfile && storedProfile.avatar) || (existingLocal && existingLocal.avatar) || fallbackTeacherLogo;
 
         const allDeptsList = (typeof dataStore.getUniversityDepartments === 'function')
             ? dataStore.getUniversityDepartments()
             : (window.UNIVERSITY_DEPARTMENTS || []);
-        const cfSettings = (cfAuthUser.settings && typeof cfAuthUser.settings === 'object') ? cfAuthUser.settings : {};
 
         let resolvedDepts = isSuperAdmin
             ? allDeptsList.map(d => d.id)
@@ -1319,7 +1334,7 @@ document.addEventListener('DOMContentLoaded', function () {
             username: cfAuthUser.username,
             avatar: syncedAvatar,
             subject: (existingLocal && existingLocal.subject) || cfSettings.subject || (storedProfile && storedProfile.subject) || 'کیمیا (Chemistry)',
-            bio: (storedProfile && storedProfile.bio) || (existingLocal && existingLocal.bio) || (cfAuthUser.role === 'admin' ? tdt('defaultBioAdmin') : tdt('defaultBioTeacher')),
+            bio: (storedProfile && !isGenName(storedProfile.bio) && storedProfile.bio) || (existingLocal && !isGenName(existingLocal.bio) && existingLocal.bio) || tdt('defaultBioTeacher'),
             institutionType: isSuperAdmin ? 'all' : ((existingLocal && existingLocal.institutionType) || cfSettings.institutionType || 'school'),
             grades: resolvedGrades,
             departments: resolvedDepts,
@@ -1394,14 +1409,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!currentTeacher) {
         if (isSuperAdmin) {
-            const adminName = (storedProfile && storedProfile.name) || (storedAppUser && storedAppUser.displayName) || tdt('defaultAdmin');
-            const adminUsername = (storedProfile && storedProfile.username) || (storedAppUser && storedAppUser.username) || '';
+            const baseHussein = dataStore.getTeacherById('t_hussein');
             const isPrimaryEmail = storedAppUser && storedAppUser.email && storedAppUser.email.toLowerCase() === 'hussein.zebary.chemistry96@gmail.com';
-            const adminTid = isPrimaryEmail ? 't_hussein' : ((storedAppUser && (storedAppUser.uid || storedAppUser.id)) || 't_hussein');
+            const adminTid = (baseHussein && baseHussein.id) || (isPrimaryEmail ? 't_hussein' : ((storedAppUser && (storedAppUser.uid || storedAppUser.id)) || 't_hussein'));
+            const resolvedT = (typeof dataStore.resolvePublishingTeacher === 'function')
+                ? dataStore.resolvePublishingTeacher(cfAuthUser)
+                : { id: adminTid, name: (baseHussein && baseHussein.name) || tdt('defaultTeacher') };
+            const adminName = (baseHussein && baseHussein.name) || resolvedT.name || tdt('defaultTeacher');
+            const adminUsername = (storedProfile && storedProfile.username) || (storedAppUser && storedAppUser.username) || '';
             const allDeptsList = (typeof dataStore.getUniversityDepartments === 'function')
                 ? dataStore.getUniversityDepartments()
                 : (window.UNIVERSITY_DEPARTMENTS || []);
-            currentTeacher = (adminTid === 't_hussein' ? dataStore.getTeacherById('t_hussein') : null) || {
+            currentTeacher = baseHussein || {
                 id: adminTid,
                 name: adminName,
                 username: adminUsername,
@@ -2132,20 +2151,19 @@ document.addEventListener('DOMContentLoaded', function () {
             socialPreviewEl.style.display = iconsHtml ? 'flex' : 'none';
         }
 
-        // Stats calculation (strictly scoped to active language)
+        // Stats calculation (strictly scoped to active language, merged without duplicates)
         const allVids = dataStore.getAllVideos(false, currentTeacher.id, isSuperAdmin);
-        const myVids = allVids.filter(v => v.teacherId === currentTeacher.id && normLang(v.lang || v.dialect, 'ku_ba') === activeLang);
+        const myVids = allVids.filter(v => belongsToCurrentTeacher(v) && normLang(v.lang || v.dialect, 'ku_ba') === activeLang);
 
         const allQzs = dataStore.getAllQuizzes(false, currentTeacher.id, isSuperAdmin);
-        const myQzs = allQzs.filter(q => q.teacherId === currentTeacher.id && normLang(q.lang || q.dialect, 'ku_ba') === activeLang);
+        const myQzs = allQzs.filter(q => belongsToCurrentTeacher(q) && normLang(q.lang || q.dialect, 'ku_ba') === activeLang);
 
-        const allMlzs = dataStore.getAllMalzamas(false, currentTeacher.id, isSuperAdmin);
-        const myMlzs = allMlzs.filter(m => m.teacherId === currentTeacher.id && normLang(m.lang || m.dialect, 'ku_ba') === activeLang);
+        const myMlzs = getMergedTeacherMalzamas(activeLang);
 
         const allFcs = typeof dataStore.getAllFlashcards === 'function'
             ? dataStore.getAllFlashcards(false, currentTeacher.id, isSuperAdmin)
             : [];
-        const myFcs = allFcs.filter(c => c.teacherId === currentTeacher.id && normLang(c.lang || c.dialect, 'ku_ba') === activeLang);
+        const myFcs = allFcs.filter(c => belongsToCurrentTeacher(c) && normLang(c.lang || c.dialect, 'ku_ba') === activeLang);
 
         statViews.textContent = (currentTeacher.viewsCount || 0).toLocaleString();
         statVideos.textContent = myVids.length;
@@ -2158,6 +2176,105 @@ document.addEventListener('DOMContentLoaded', function () {
         if (secContentCountEl) secContentCountEl.textContent = totalItemsCount;
 
         renderMySubmissions();
+    }
+
+    function belongsToCurrentTeacher(item) {
+        if (!item || !currentTeacher) return false;
+        const myIds = new Set([String(currentTeacher.id || '')]);
+        if (currentTeacher.cfUserId) myIds.add(String(currentTeacher.cfUserId));
+        if (cfAuthUser && cfAuthUser.id !== undefined && cfAuthUser.id !== null) myIds.add(String(cfAuthUser.id));
+        const candIds = [item.teacherId, item.user_id].filter(v => v !== undefined && v !== null && String(v).trim() !== '').map(String);
+        if (candIds.some(cid => myIds.has(cid))) return true;
+        if (currentTeacher.id === 't_hussein' || isSuperAdmin) {
+            if (candIds.some(cid => ['admin', '0', 't_hussein'].includes(cid.toLowerCase()))) return true;
+            if (typeof dataStore.isGenericAdminName === 'function' && dataStore.isGenericAdminName(item.teacherName || item.author_name)) return true;
+        }
+        return false;
+    }
+
+    function getMergedTeacherMalzamas(activeLang) {
+        const localAll = dataStore.getAllMalzamas(false, currentTeacher.id, isSuperAdmin)
+            .filter(m => belongsToCurrentTeacher(m) && normLang(m.lang || m.dialect, 'ku_ba') === activeLang)
+            .map(m => ({ ...m, source: m.source || 'local', type: 'malzama' }));
+
+        const cfRaw = (window.CloudflareLessons && typeof window.CloudflareLessons.getCachedLessons === 'function')
+            ? window.CloudflareLessons.getCachedLessons()
+            : [];
+        const cfAll = cfRaw
+            .filter(item => {
+                if (!item) return false;
+                const isStudyFile = Boolean(item.cfType === 'exam_question' || item.type === 'exam_question' || item.fileUrl || item.htmlContent || (item.fileType && item.fileType !== 'post'));
+                if (!isStudyFile) return false;
+                if (normLang(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba') !== activeLang) return false;
+                return belongsToCurrentTeacher(item);
+            })
+            .map(item => ({
+                id: item.id,
+                teacherId: currentTeacher.id,
+                teacherName: currentTeacher.name,
+                user_id: item.user_id || '',
+                grade: item.grade || '12',
+                branch: item.branch || '',
+                departmentId: item.departmentId || '',
+                stage: item.stage || '',
+                subject: item.subject || '',
+                chapter: item.chapter || '',
+                title: item.title || '',
+                fileType: item.fileType || 'pdf',
+                fileUrl: item.fileUrl || '',
+                fileName: item.fileName || '',
+                fileSize: item.fileSize || '',
+                htmlContent: item.htmlContent || (item.raw && item.raw.htmlContent) || '',
+                description: item.description || item.content || '',
+                lang: normLang(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba'),
+                status: item.status || 'approved',
+                createdAt: item.createdAt ? (typeof item.createdAt === 'number' ? item.createdAt : Date.parse(item.createdAt) || Date.now()) : Date.now(),
+                source: 'cloudflare',
+                type: 'malzama'
+            }));
+
+        const normUrl = (u) => {
+            const s = String(u || '').trim();
+            if (!s || s === '#' || s.startsWith('data:')) return '';
+            return s.split('?')[0].toLowerCase();
+        };
+        const normSig = (it) => {
+            const t = String(it.title || '').trim().toLowerCase();
+            if (!t) return '';
+            const ft = String(it.fileType || 'pdf').trim().toLowerCase();
+            const g = String(it.grade || '').trim().toLowerCase();
+            const s = String(it.subject || '').trim().toLowerCase();
+            return `${g}|${s}|${ft}|${t}`;
+        };
+
+        const merged = [];
+        const byId = new Map();
+        const byUrl = new Map();
+        const bySig = new Map();
+
+        [...cfAll, ...localAll].forEach(it => {
+            const idKey = String(it.id || '');
+            const urlKey = normUrl(it.fileUrl);
+            const sigKey = normSig(it);
+            let existing = (idKey && byId.get(idKey)) || (urlKey && byUrl.get(urlKey)) || (sigKey && bySig.get(sigKey)) || null;
+            if (existing) {
+                if (!existing.fileSize && it.fileSize) existing.fileSize = it.fileSize;
+                if (!existing.chapter && it.chapter) existing.chapter = it.chapter;
+                if (!existing.description && it.description) existing.description = it.description;
+                if (!existing.htmlContent && it.htmlContent) existing.htmlContent = it.htmlContent;
+                if (it.source === 'local' && it.id && it.id !== existing.id) {
+                    existing._mergedLocalIds = existing._mergedLocalIds || [];
+                    existing._mergedLocalIds.push(it.id);
+                }
+                return;
+            }
+            const copy = { ...it };
+            merged.push(copy);
+            if (idKey) byId.set(idKey, copy);
+            if (urlKey) byUrl.set(urlKey, copy);
+            if (sigKey) bySig.set(sigKey, copy);
+        });
+        return merged;
     }
 
     // Primary 3-Section Workspace Switcher + Dashboard Tabs
@@ -2365,6 +2482,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 cfTeacherLessonsStatus.textContent = `${langFiltered.length} ${tdt('cfCountSuffix')}`;
             }
         }
+        if (typeof refreshTeacherProfileUI === 'function') {
+            refreshTeacherProfileUI();
+        }
     });
 
     // Fetch lessons automatically when page loads
@@ -2542,8 +2662,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Submit Malzama Form (Uploads to Cloudflare Worker API via FormData + Bearer Password)
     const addMalzamaForm = document.getElementById('add-malzama-form');
+    let isSubmittingMalzama = false;
     addMalzamaForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isSubmittingMalzama) return;
         hideCfUploadError();
 
         const malzamaScope = hierarchyControllers.malzama ? hierarchyControllers.malzama.getValues() : {
@@ -2584,6 +2706,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const teacherPassword = teacherPasswordInput ? teacherPasswordInput.value.trim() : '';
 
         const activeCfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        const resolvedTeacher = (typeof dataStore.resolvePublishingTeacher === 'function')
+            ? dataStore.resolvePublishingTeacher(activeCfUser)
+            : { id: currentTeacher.id, name: currentTeacher.name };
         const finalHtml = uploadedHtmlContent || htmlSnippet || (format === 'html' && uploadedFileData ? uploadedFileData : null);
 
         // Build File object if user typed HTML code directly without selecting a local file
@@ -2600,171 +2725,209 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        isSubmittingMalzama = true;
         let cloudflareResultUrl = '';
         let uploadedToCloudflare = false;
         let cloudflareUploadStatus = '';
+        let cloudflareUploadResp = null;
 
-        // Upload to Cloudflare Worker (with optional Bearer password; authenticated teacher account works directly)
-        if (window.CloudflareLessons && (fileForCloudflare || activeCfUser)) {
-            const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || teacherPassword;
-            if (!activeCfUser && !token) {
-                const msg = tdt('loginRequiredMsg');
-                showCfUploadError(msg);
-                showSubmissionToast(tdt('loginRequiredTitle'), msg, false);
-                return;
-            }
-
-            const origBtnHtml = malzamaSubmitBtn ? malzamaSubmitBtn.innerHTML : '';
-            if (malzamaSubmitBtn) {
-                malzamaSubmitBtn.disabled = true;
-                malzamaSubmitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${tdt('cfUploadingBtn')}`;
-            }
-            if (fileForCloudflare && malzamaProgressBox) {
-                malzamaProgressBox.style.display = 'block';
-                if (malzamaProgressBar) malzamaProgressBar.style.width = '0%';
-                if (malzamaPercentage) malzamaPercentage.textContent = '0%';
-                if (malzamaStatusText) malzamaStatusText.textContent = tdt('cfUploadingStatus');
-                if (malzamaProgressIcon) {
-                    malzamaProgressIcon.className = 'fas fa-spinner fa-spin';
-                    malzamaProgressIcon.style.color = 'var(--blue-accent)';
+        try {
+            // Upload to Cloudflare Worker (single canonical store when Cloudflare is active)
+            if (window.CloudflareLessons && (fileForCloudflare || activeCfUser)) {
+                const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || teacherPassword;
+                if (!activeCfUser && !token) {
+                    const msg = tdt('loginRequiredMsg');
+                    showCfUploadError(msg);
+                    showSubmissionToast(tdt('loginRequiredTitle'), msg, false);
+                    return;
                 }
-            }
 
-            try {
-                const authorId = activeCfUser ? activeCfUser.id : currentTeacher.id;
-                const authorName = activeCfUser ? activeCfUser.full_name : currentTeacher.name;
-                const authorRole = (activeCfUser && activeCfUser.role) || 'teacher';
-                const fullContent = [desc, url ? `${tdt('cfLinkPrefix')} ${url}` : ''].filter(Boolean).join('\n');
-
-                const lessonMeta = {
-                    user_id: authorId,
-                    author_name: authorName,
-                    role: authorRole,
-                    title: title,
-                    content: fullContent,
-                    description: fullContent,
-                    grade: grade,
-                    branch: branch,
-                    departmentId: departmentId,
-                    stage: stage,
-                    subject: subject,
-                    chapter: chapter,
-                    lang: lang,
-                    fileType: fileForCloudflare ? format : 'post',
-                    fileName: uploadedFileName || (fileForCloudflare ? fileForCloudflare.name : ''),
-                    fileSize: uploadedFileSize || '',
-                    teacherName: authorName,
-                    teacherId: authorId,
-                    createdAt: new Date().toISOString()
-                };
-
-                const uploadResp = await window.CloudflareLessons.uploadLesson({
-                    file: fileForCloudflare,
-                    meta: lessonMeta,
-                    password: teacherPassword,
-                    onProgress: (percent, loaded, total) => {
-                        const loadedStr = loaded >= 1024 * 1024
-                            ? `${(loaded / (1024 * 1024)).toFixed(1)} MB`
-                            : `${Math.round(loaded / 1024)} KB`;
-                        const totalStr = total >= 1024 * 1024
-                            ? `${(total / (1024 * 1024)).toFixed(1)} MB`
-                            : `${Math.round(total / 1024)} KB`;
-                        if (malzamaProgressBar) malzamaProgressBar.style.width = `${percent}%`;
-                        if (malzamaPercentage) malzamaPercentage.textContent = `${percent}%`;
-                        if (malzamaDetail) malzamaDetail.textContent = `${loadedStr} / ${totalStr}`;
-                        if (malzamaStatusText) malzamaStatusText.textContent = tdt('cfUploadingPct', percent);
+                const origBtnHtml = malzamaSubmitBtn ? malzamaSubmitBtn.innerHTML : '';
+                if (malzamaSubmitBtn) {
+                    malzamaSubmitBtn.disabled = true;
+                    malzamaSubmitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${tdt('cfUploadingBtn')}`;
+                }
+                if (fileForCloudflare && malzamaProgressBox) {
+                    malzamaProgressBox.style.display = 'block';
+                    if (malzamaProgressBar) malzamaProgressBar.style.width = '0%';
+                    if (malzamaPercentage) malzamaPercentage.textContent = '0%';
+                    if (malzamaStatusText) malzamaStatusText.textContent = tdt('cfUploadingStatus');
+                    if (malzamaProgressIcon) {
+                        malzamaProgressIcon.className = 'fas fa-spinner fa-spin';
+                        malzamaProgressIcon.style.color = 'var(--blue-accent)';
                     }
-                });
+                }
 
-                uploadedToCloudflare = true;
-                if (uploadResp && uploadResp.data) {
-                    cloudflareResultUrl = uploadResp.data.file_url || uploadResp.data.url || uploadResp.data.fileUrl || '';
-                    cloudflareUploadStatus = String(uploadResp.data.status || '').toLowerCase();
+                try {
+                    const authorId = activeCfUser ? activeCfUser.id : resolvedTeacher.id;
+                    const authorName = resolvedTeacher.name || currentTeacher.name || tdt('defaultTeacher');
+                    const authorRole = 'teacher';
+                    const fullContent = [desc, url ? `${tdt('cfLinkPrefix')} ${url}` : ''].filter(Boolean).join('\n');
+
+                    const lessonMeta = {
+                        user_id: authorId,
+                        author_name: authorName,
+                        role: authorRole,
+                        title: title,
+                        content: fullContent,
+                        description: fullContent,
+                        grade: grade,
+                        branch: branch,
+                        departmentId: departmentId,
+                        stage: stage,
+                        subject: subject,
+                        chapter: chapter,
+                        lang: lang,
+                        fileType: fileForCloudflare ? format : 'post',
+                        fileName: uploadedFileName || (fileForCloudflare ? fileForCloudflare.name : ''),
+                        fileSize: uploadedFileSize || '',
+                        teacherName: authorName,
+                        teacherId: resolvedTeacher.id,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    const uploadResp = await window.CloudflareLessons.uploadLesson({
+                        file: fileForCloudflare,
+                        meta: lessonMeta,
+                        password: teacherPassword,
+                        onProgress: (percent, loaded, total) => {
+                            const loadedStr = loaded >= 1024 * 1024
+                                ? `${(loaded / (1024 * 1024)).toFixed(1)} MB`
+                                : `${Math.round(loaded / 1024)} KB`;
+                            const totalStr = total >= 1024 * 1024
+                                ? `${(total / (1024 * 1024)).toFixed(1)} MB`
+                                : `${Math.round(total / 1024)} KB`;
+                            if (malzamaProgressBar) malzamaProgressBar.style.width = `${percent}%`;
+                            if (malzamaPercentage) malzamaPercentage.textContent = `${percent}%`;
+                            if (malzamaDetail) malzamaDetail.textContent = `${loadedStr} / ${totalStr}`;
+                            if (malzamaStatusText) malzamaStatusText.textContent = tdt('cfUploadingPct', percent);
+                        }
+                    });
+
+                    uploadedToCloudflare = true;
+                    cloudflareUploadResp = uploadResp || null;
+                    if (uploadResp && uploadResp.data) {
+                        cloudflareResultUrl = uploadResp.data.file_url || uploadResp.data.url || uploadResp.data.fileUrl || '';
+                        cloudflareUploadStatus = String(uploadResp.data.status || '').toLowerCase();
+                    }
+                } catch (uploadErr) {
+                    const errMsg = uploadErr && uploadErr.message
+                        ? uploadErr.message
+                        : tdt('cfUploadErrFallback');
+                    showCfUploadError(errMsg);
+                    showSubmissionToast(
+                        uploadErr && uploadErr.status === 401 ? tdt('cfAuthErrTitle') : tdt('cfUploadErrTitle'),
+                        errMsg,
+                        false
+                    );
+                    if (malzamaStatusText) malzamaStatusText.textContent = errMsg;
+                    if (malzamaProgressIcon) {
+                        malzamaProgressIcon.className = 'fas fa-times-circle';
+                        malzamaProgressIcon.style.color = '#dc3545';
+                    }
+                    if (uploadErr && uploadErr.status === 401 && teacherPasswordInput) {
+                        teacherPasswordInput.focus();
+                        teacherPasswordInput.select();
+                    }
+                    if (malzamaSubmitBtn) {
+                        malzamaSubmitBtn.disabled = false;
+                        malzamaSubmitBtn.innerHTML = origBtnHtml;
+                    }
+                    return;
                 }
-            } catch (uploadErr) {
-                const errMsg = uploadErr && uploadErr.message
-                    ? uploadErr.message
-                    : tdt('cfUploadErrFallback');
-                showCfUploadError(errMsg);
-                showSubmissionToast(
-                    uploadErr && uploadErr.status === 401 ? tdt('cfAuthErrTitle') : tdt('cfUploadErrTitle'),
-                    errMsg,
-                    false
-                );
-                if (malzamaStatusText) malzamaStatusText.textContent = errMsg;
-                if (malzamaProgressIcon) {
-                    malzamaProgressIcon.className = 'fas fa-times-circle';
-                    malzamaProgressIcon.style.color = '#dc3545';
-                }
-                if (uploadErr && uploadErr.status === 401 && teacherPasswordInput) {
-                    teacherPasswordInput.focus();
-                    teacherPasswordInput.select();
-                }
+
                 if (malzamaSubmitBtn) {
                     malzamaSubmitBtn.disabled = false;
                     malzamaSubmitBtn.innerHTML = origBtnHtml;
                 }
-                return;
             }
 
-            if (malzamaSubmitBtn) {
-                malzamaSubmitBtn.disabled = false;
-                malzamaSubmitBtn.innerHTML = origBtnHtml;
+            const canDirect = getCanDirectPublish();
+            const resolvedMalzamaStatus = (cloudflareUploadStatus === 'approved' || canDirect) ? 'approved' : 'pending';
+            let submittedMalzama = null;
+
+            if (uploadedToCloudflare) {
+                // Already published to Cloudflare Worker (/api/items); do NOT write a duplicate local record.
+                const uploadedDataId = cloudflareUploadResp && cloudflareUploadResp.data && cloudflareUploadResp.data.id;
+                const matchedLesson = (cloudflareUploadResp && Array.isArray(cloudflareUploadResp.lessons))
+                    ? (cloudflareUploadResp.lessons.find(l => (uploadedDataId && String(l.id) === String(uploadedDataId)) || (cloudflareResultUrl && l.fileUrl === cloudflareResultUrl)) || null)
+                    : null;
+                submittedMalzama = matchedLesson || {
+                    id: uploadedDataId || ('cf_' + Date.now()),
+                    teacherId: resolvedTeacher.id,
+                    teacherName: resolvedTeacher.name,
+                    grade: grade,
+                    branch: branch,
+                    departmentId: departmentId,
+                    stage: stage,
+                    chapter: chapter,
+                    title: title,
+                    subject: subject,
+                    fileType: fileForCloudflare ? format : 'post',
+                    fileUrl: cloudflareResultUrl || url || '#',
+                    htmlContent: finalHtml || null,
+                    fileName: uploadedFileName || (fileForCloudflare ? `${title}.${format}` : title),
+                    fileSize: uploadedFileSize || '',
+                    description: desc,
+                    lang: lang,
+                    status: resolvedMalzamaStatus,
+                    source: 'cloudflare'
+                };
+            } else {
+                submittedMalzama = dataStore.submitMalzama({
+                    teacherId: resolvedTeacher.id,
+                    teacherName: resolvedTeacher.name,
+                    grade: grade,
+                    branch: branch,
+                    departmentId: departmentId,
+                    stage: stage,
+                    chapter: chapter,
+                    title: title,
+                    subject: subject,
+                    fileType: fileForCloudflare ? format : 'post',
+                    fileUrl: url || '#',
+                    fileData: uploadedFileData,
+                    htmlContent: finalHtml || null,
+                    fileName: uploadedFileName || (fileForCloudflare ? `${title}.${format}` : title),
+                    fileSize: uploadedFileSize || (fileForCloudflare ? '1.5 MB' : ''),
+                    description: desc,
+                    lang: lang,
+                    status: resolvedMalzamaStatus
+                });
+                if (submittedMalzama && submittedMalzama.status === 'pending') {
+                    runTeacherSubmissionAiCheck(submittedMalzama, 'malzama');
+                }
             }
-        }
 
-        const canDirect = getCanDirectPublish();
-        const resolvedMalzamaStatus = (cloudflareUploadStatus === 'approved' || canDirect) ? 'approved' : 'pending';
-        const submittedMalzama = dataStore.submitMalzama({
-            teacherId: activeCfUser ? activeCfUser.id : currentTeacher.id,
-            teacherName: activeCfUser ? activeCfUser.full_name : currentTeacher.name,
-            grade: grade,
-            branch: branch,
-            departmentId: departmentId,
-            stage: stage,
-            chapter: chapter,
-            title: title,
-            subject: subject,
-            fileType: fileForCloudflare ? format : 'post',
-            fileUrl: cloudflareResultUrl || url || '#',
-            fileData: cloudflareResultUrl ? null : uploadedFileData,
-            htmlContent: finalHtml || null,
-            fileName: uploadedFileName || (fileForCloudflare ? `${title}.${format}` : title),
-            fileSize: uploadedFileSize || (fileForCloudflare ? '1.5 MB' : ''),
-            description: desc,
-            lang: lang,
-            status: resolvedMalzamaStatus
-        });
-        if (submittedMalzama && submittedMalzama.status === 'pending') {
-            runTeacherSubmissionAiCheck(submittedMalzama, 'malzama');
-        }
+            // Auto backup to Google Drive if connected
+            const hasDrive = window.GoogleDriveService && window.GoogleDriveService.getAccessToken();
+            if (hasDrive && submittedMalzama) {
+                window.GoogleDriveService.backupEducationalItem(submittedMalzama, uploadedFileData).catch(err => console.warn('Drive backup note:', err));
+            }
 
-        // Auto backup to Google Drive if connected
-        const hasDrive = window.GoogleDriveService && window.GoogleDriveService.getAccessToken();
-        if (hasDrive) {
-            window.GoogleDriveService.backupEducationalItem(submittedMalzama, uploadedFileData).catch(err => console.warn('Drive backup note:', err));
+            showSubmissionToast(
+                uploadedToCloudflare ? tdt('cfUploadedTitle') : tdt('linkSentTitle'),
+                resolvedMalzamaStatus === 'approved'
+                    ? (uploadedToCloudflare ? tdt('cfUploadedDesc') : tdt('fcSingleApproved'))
+                    : 'بۆ پێداچوونا ڕۆبۆتی و ئەدمینی هاتە هنارتن ⏳'
+            );
+            addMalzamaForm.reset();
+            if (malzamaGradeSelect) malzamaGradeSelect.value = grade || '12';
+            const mbEl = document.getElementById('malzama-branch');
+            if (mbEl && branch) mbEl.value = branch;
+            if (malzamaLangSelect) malzamaLangSelect.value = lang || teacherLang || 'ku_ba';
+            uploadedFileData = null;
+            uploadedFileObject = null;
+            uploadedHtmlContent = null;
+            uploadedFileName = '';
+            uploadedFileSize = '';
+            fileChosenInfo.style.display = 'none';
+            dropzoneText.textContent = tdt('dropzoneReset');
+            if (malzamaProgressBox) malzamaProgressBox.style.display = 'none';
+            refreshTeacherProfileUI();
+        } finally {
+            isSubmittingMalzama = false;
         }
-
-        showSubmissionToast(
-            uploadedToCloudflare ? tdt('cfUploadedTitle') : tdt('linkSentTitle'),
-            resolvedMalzamaStatus === 'approved'
-                ? (uploadedToCloudflare ? tdt('cfUploadedDesc') : tdt('fcSingleApproved'))
-                : 'بۆ پێداچوونا ڕۆبۆتی و ئەدمینی هاتە هنارتن ⏳'
-        );
-        addMalzamaForm.reset();
-        if (malzamaGradeSelect) malzamaGradeSelect.value = grade || '12';
-        const mbEl = document.getElementById('malzama-branch');
-        if (mbEl && branch) mbEl.value = branch;
-        if (malzamaLangSelect) malzamaLangSelect.value = lang || teacherLang || 'ku_ba';
-        uploadedFileData = null;
-        uploadedFileObject = null;
-        uploadedHtmlContent = null;
-        uploadedFileName = '';
-        uploadedFileSize = '';
-        fileChosenInfo.style.display = 'none';
-        dropzoneText.textContent = tdt('dropzoneReset');
-        if (malzamaProgressBox) malzamaProgressBox.style.display = 'none';
-        refreshTeacherProfileUI();
     });
 
     // ==========================================
@@ -3025,12 +3188,12 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderMySubmissions() {
         const isAdmin = isSuperAdmin;
         const activeLang = getActiveAppLang();
-        const vids = dataStore.getAllVideos(false, currentTeacher.id, isAdmin).filter(v => v.teacherId === currentTeacher.id && normLang(v.lang || v.dialect, 'ku_ba') === activeLang).map(v => ({ ...v, type: 'video' }));
-        const qzs = dataStore.getAllQuizzes(false, currentTeacher.id, isAdmin).filter(q => q.teacherId === currentTeacher.id && normLang(q.lang || q.dialect, 'ku_ba') === activeLang).map(q => ({ ...q, type: 'quiz' }));
-        const mlzs = dataStore.getAllMalzamas(false, currentTeacher.id, isAdmin).filter(m => m.teacherId === currentTeacher.id && normLang(m.lang || m.dialect, 'ku_ba') === activeLang).map(m => ({ ...m, type: 'malzama' }));
+        const vids = dataStore.getAllVideos(false, currentTeacher.id, isAdmin).filter(v => belongsToCurrentTeacher(v) && normLang(v.lang || v.dialect, 'ku_ba') === activeLang).map(v => ({ ...v, type: 'video', source: v.source || 'local' }));
+        const qzs = dataStore.getAllQuizzes(false, currentTeacher.id, isAdmin).filter(q => belongsToCurrentTeacher(q) && normLang(q.lang || q.dialect, 'ku_ba') === activeLang).map(q => ({ ...q, type: 'quiz', source: q.source || 'local' }));
+        const mlzs = getMergedTeacherMalzamas(activeLang);
         const fcs = (typeof dataStore.getAllFlashcards === 'function' ? dataStore.getAllFlashcards(false, currentTeacher.id, isAdmin) : [])
-            .filter(c => c.teacherId === currentTeacher.id && normLang(c.lang || c.dialect, 'ku_ba') === activeLang)
-            .map(c => ({ ...c, type: 'flashcard' }));
+            .filter(c => belongsToCurrentTeacher(c) && normLang(c.lang || c.dialect, 'ku_ba') === activeLang)
+            .map(c => ({ ...c, type: 'flashcard', source: c.source || 'local' }));
 
         let items = [...vids, ...qzs, ...mlzs, ...fcs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -3196,7 +3359,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     window.CloudflareLessons.openUniversalEditModal({
                         item: targetItem,
                         type: type,
-                        source: 'local',
+                        source: targetItem.source === 'cloudflare' ? 'cloudflare' : 'local',
                         isAdmin: isSuperAdmin,
                         onSaved: () => refreshTeacherProfileUI()
                     });
@@ -3209,8 +3372,24 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
                 const type = btn.getAttribute('data-type');
-                openTdDeleteConfirm(() => {
-                    const success = dataStore.deleteItem(id, type, currentTeacher.id, isSuperAdmin);
+                const targetItem = items.find(i => String(i.id) === String(id) && i.type === type);
+                openTdDeleteConfirm(async () => {
+                    let success = false;
+                    if (targetItem && targetItem.source === 'cloudflare' && window.CloudflareLessons && typeof window.CloudflareLessons.deleteLesson === 'function') {
+                        try {
+                            await window.CloudflareLessons.deleteLesson({ id: id });
+                            success = true;
+                        } catch (e) {
+                            success = false;
+                        }
+                        if (Array.isArray(targetItem._mergedLocalIds)) {
+                            targetItem._mergedLocalIds.forEach(lid => {
+                                try { dataStore.deleteItem(lid, type, currentTeacher.id, isSuperAdmin); } catch (e) {}
+                            });
+                        }
+                    } else {
+                        success = dataStore.deleteItem(id, type, currentTeacher.id, isSuperAdmin);
+                    }
                     if (success) {
                         showTdToast(tdt('delSuccess'), 'info');
                         refreshTeacherProfileUI();
@@ -3225,8 +3404,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.preview-doc-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-id');
-                const allMlz = dataStore.getAllMalzamas(false, null, true);
-                const item = allMlz.find(m => m.id === id);
+                const item = items.find(m => String(m.id) === String(id) && m.type === 'malzama')
+                    || dataStore.getAllMalzamas(false, null, true).find(m => String(m.id) === String(id));
                 if (item) {
                     openDashboardDocViewer(item);
                 }
@@ -3658,11 +3837,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (window.CloudflareLessons && window.CloudflareLessons.getCurrentUser()) {
             const curCf = window.CloudflareLessons.getCurrentUser();
-            curCf.full_name = updated.name;
+            if (curCf.role !== 'admin') {
+                curCf.full_name = updated.name;
+            }
             curCf.settings = Object.assign({}, curCf.settings || {}, {
                 geminiApiKey: nextApiKey,
                 geminiModel: nextModel,
                 socialLinks: cleanSocial,
+                teacherDisplayName: updated.name,
                 bio: updated.bio,
                 subject: updated.subject,
                 phone: updated.phone,
@@ -3676,6 +3858,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 geminiApiKey: nextApiKey,
                 geminiModel: nextModel,
                 socialLinks: cleanSocial,
+                teacherDisplayName: updated.name,
                 bio: updated.bio,
                 subject: updated.subject,
                 phone: updated.phone,

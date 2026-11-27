@@ -29,11 +29,30 @@
 
 *, *::before, *::after {
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent !important;
 }
 
 html {
     max-width: 100%;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+a, button, summary, label, select, [role="button"], [tabindex], i, svg, img {
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+a:focus, a:focus-visible, a:active,
+button:focus, button:focus-visible, button:active,
+summary:focus, summary:focus-visible,
+[role="button"]:focus, [role="button"]:focus-visible,
+[tabindex]:focus, [tabindex]:focus-visible,
+label:focus, label:focus-visible,
+select:focus, select:focus-visible,
+input[type="checkbox"]:focus, input[type="radio"]:focus,
+input[type="button"]:focus, input[type="submit"]:focus, input[type="reset"]:focus {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
 }
 
 body {

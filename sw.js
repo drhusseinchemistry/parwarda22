@@ -1,6 +1,6 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v13';
+const APP_SHELL_CACHE = 'tp-app-shell-v14';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 

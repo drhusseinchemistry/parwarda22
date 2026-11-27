@@ -256,6 +256,52 @@
         ) || null;
     }
 
+    function isGenericAdminLabel(name) {
+        if (global.EducationalData && typeof global.EducationalData.isGenericAdminName === 'function') {
+            return global.EducationalData.isGenericAdminName(name);
+        }
+        const s = String(name || '').trim().toLowerCase();
+        if (!s) return true;
+        return [
+            'admin', 'super admin', 'superadmin', 'administrator',
+            'ئەدمین', 'ئەدمینێ گشتی', 'ئەدمینی گشتی',
+            'مدير', 'المشرف', 'المشرف العام', 'مشرف',
+            'ܡܕܒܪܢܐ', 'ܡܕܒܪܢܐ ܓܘܢܝܐ'
+        ].includes(s);
+    }
+
+    function resolveTeacherForCloudUser(user, rawUserId, rawNameHint) {
+        const teachers = (global.EducationalData && typeof global.EducationalData.getAllTeachers === 'function')
+            ? (global.EducationalData.getAllTeachers() || [])
+            : [];
+        const uid = String((user && user.id) || rawUserId || '').trim();
+        const uname = String((user && user.username) || '').trim().toLowerCase();
+        let rec = null;
+        if (uid && uid !== '0' && uid !== 'admin') {
+            rec = teachers.find(t => String(t.id || '') === uid || String(t.cfUserId || '') === uid) || null;
+        }
+        if (!rec && uname) {
+            rec = teachers.find(t =>
+                (t.username && String(t.username).trim().toLowerCase() === uname) ||
+                (t.email && String(t.email).trim().toLowerCase() === uname)
+            ) || null;
+        }
+        const isAdminCtx = Boolean(
+            (user && user.role === 'admin') ||
+            uid === '0' ||
+            uid === 'admin' ||
+            uid === 't_hussein' ||
+            uname === 'hussein' ||
+            uname === 'hussein23' ||
+            uname === 'admin' ||
+            isGenericAdminLabel(rawNameHint)
+        );
+        if (!rec && isAdminCtx && global.EducationalData && typeof global.EducationalData.getTeacherById === 'function') {
+            rec = global.EducationalData.getTeacherById('t_hussein') || null;
+        }
+        return rec;
+    }
+
     function syncUserToAppMirrors(user) {
         if (!user || !user.id) {
             localStorage.removeItem('parwarda_user');
@@ -270,8 +316,11 @@
 
         const isAdminRole = user.role === 'admin';
         const lowerUsername = String(user.username || '').trim().toLowerCase();
-        const isPrimaryHusseinAdmin = lowerUsername === 'hussein' || lowerUsername === 'hussein23';
-        const teacherRec = (user.role === 'teacher' && !isAdminRole) ? findTeacherRecordForUser(user) : null;
+        const isPrimaryHusseinAdmin = lowerUsername === 'hussein' || lowerUsername === 'hussein23' || isAdminRole;
+        let teacherRec = (user.role === 'teacher' || isAdminRole) ? findTeacherRecordForUser(user) : null;
+        if (!teacherRec && isAdminRole && global.EducationalData && typeof global.EducationalData.getTeacherById === 'function') {
+            teacherRec = global.EducationalData.getTeacherById('t_hussein');
+        }
 
         let existingProfile = null;
         try {
@@ -290,9 +339,26 @@
             || (teacherRec && teacherRec.avatar)
             || (existingProfile && existingProfile.avatar)
             || fallbackAvatar;
-        const resolvedName = user.full_name || user.username || 'بەکارهێنەر';
+        const nameCandidates = [
+            teacherRec && teacherRec.name,
+            user.settings && user.settings.teacherDisplayName,
+            existingProfile && existingProfile.name,
+            user.full_name,
+            user.username
+        ];
+        let resolvedName = '';
+        for (let i = 0; i < nameCandidates.length; i++) {
+            const c = String(nameCandidates[i] || '').trim();
+            if (c && (!isAdminRole || !isGenericAdminLabel(c))) {
+                resolvedName = c;
+                break;
+            }
+        }
+        if (!resolvedName) {
+            resolvedName = isAdminRole ? 'مامۆستا' : (user.full_name || user.username || 'بەکارهێنەر');
+        }
         const resolvedTeacherId = isAdminRole
-            ? (isPrimaryHusseinAdmin ? 't_hussein' : String(user.id))
+            ? ((teacherRec && teacherRec.id) || (isPrimaryHusseinAdmin ? 't_hussein' : String(user.id)))
             : (user.role === 'teacher' ? ((teacherRec && teacherRec.id) || String(user.id)) : '');
 
         // Resolve authoritative approval status (never bypass pending teachers!)
@@ -365,7 +431,7 @@
         const resolvedBio = (teacherRec && teacherRec.bio)
             || (user.settings && user.settings.bio)
             || (existingProfile && existingProfile.bio)
-            || (isAdminRole ? 'ئەدمینێ گشتی' : (user.role === 'teacher' ? 'مامۆستا' : 'قوتابی'));
+            || ((isAdminRole || user.role === 'teacher') ? 'مامۆستا' : 'قوتابی');
         const resolvedPhone = (teacherRec && teacherRec.phone) || (user.settings && user.settings.phone) || (existingProfile && existingProfile.phone) || '';
         const resolvedEmail = (teacherRec && teacherRec.email) || (user.settings && user.settings.email) || (existingProfile && existingProfile.email) || '';
         const resolvedSocialLinks = (teacherRec && teacherRec.socialLinks) || (user.settings && user.settings.socialLinks) || (existingProfile && existingProfile.socialLinks) || {};
@@ -1293,8 +1359,20 @@
                 ? meta.user_id
                 : (item.teacherId || meta.teacherId || ''));
 
-        const role = item.role || meta.role || 'teacher';
-        const authorName = item.author_name || meta.author_name || meta.teacherName || item.teacherName || meta.author || item.author || (role === 'student' ? 'قوتابی' : 'مامۆستا');
+        const rawRole = String(item.role || meta.role || 'teacher').toLowerCase();
+        const role = rawRole === 'student' ? 'student' : 'teacher';
+        const rawAuthorCandidate = String(item.author_name || meta.author_name || meta.teacherName || item.teacherName || meta.author || item.author || '').trim();
+        let authorName = rawAuthorCandidate;
+        if (role !== 'student' && (!authorName || authorName === 'مامۆستا' || isGenericAdminLabel(authorName))) {
+            const matchedTeacher = resolveTeacherForCloudUser(null, rawUserId, rawAuthorCandidate);
+            if (matchedTeacher && matchedTeacher.name && !isGenericAdminLabel(matchedTeacher.name)) {
+                authorName = matchedTeacher.name;
+            } else if (!authorName || isGenericAdminLabel(authorName)) {
+                authorName = 'مامۆستا';
+            }
+        } else if (!authorName) {
+            authorName = role === 'student' ? 'قوتابی' : 'مامۆستا';
+        }
 
         const rawId = item.id !== undefined && item.id !== null ? item.id
             : (meta.id !== undefined && meta.id !== null ? meta.id
@@ -1483,14 +1561,19 @@
             if (finalMeta.user_id === undefined || finalMeta.user_id === '') {
                 finalMeta.user_id = currentUser.id;
             }
-            if (!finalMeta.author_name) {
-                finalMeta.author_name = currentUser.full_name;
+            const pubTeacher = (global.EducationalData && typeof global.EducationalData.resolvePublishingTeacher === 'function')
+                ? global.EducationalData.resolvePublishingTeacher(currentUser)
+                : null;
+            const fallbackTeacherName = (pubTeacher && pubTeacher.name)
+                || (!isGenericAdminLabel(currentUser.full_name) ? currentUser.full_name : 'مامۆستا');
+            if (!finalMeta.author_name || isGenericAdminLabel(finalMeta.author_name)) {
+                finalMeta.author_name = fallbackTeacherName;
             }
-            if (!finalMeta.teacherName) {
-                finalMeta.teacherName = currentUser.full_name;
+            if (!finalMeta.teacherName || isGenericAdminLabel(finalMeta.teacherName)) {
+                finalMeta.teacherName = finalMeta.author_name || fallbackTeacherName;
             }
-            if (!finalMeta.role) {
-                finalMeta.role = currentUser.role;
+            if (!finalMeta.role || String(finalMeta.role).toLowerCase() === 'admin') {
+                finalMeta.role = currentUser.role === 'student' ? 'student' : 'teacher';
             }
         }
 

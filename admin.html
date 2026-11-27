@@ -9,7 +9,8 @@
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#2563eb;--ok:#16a34a;--wa:#d97706;--er:#dc2626}
 @media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--tx:#e8eefc;--mu:#94a3b8;--bd:#24304a}}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent !important}
+a:focus,a:focus-visible,a:active,button:focus,button:focus-visible,button:active{outline:none !important;-webkit-tap-highlight-color:transparent !important}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Naskh Arabic','Noto Sans Syriac',Tahoma,system-ui,sans-serif;line-height:1.7}
 header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:18px 16px 14px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:900px;margin:auto;flex-wrap:wrap}

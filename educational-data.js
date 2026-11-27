@@ -3891,6 +3891,118 @@ class EducationalDataStore {
         return savedTeacher;
     }
 
+    isGenericAdminName(name) {
+        const s = String(name || '').trim().toLowerCase();
+        if (!s) return true;
+        return [
+            'admin',
+            'super admin',
+            'superadmin',
+            'administrator',
+            'ئەدمین',
+            'ئەدمینێ گشتی',
+            'ئەدمینی گشتی',
+            'مدير',
+            'المشرف',
+            'المشرف العام',
+            'مشرف',
+            'ܡܕܒܪܢܐ',
+            'ܡܕܒܪܢܐ ܓܘܢܝܐ'
+        ].includes(s);
+    }
+
+    resolvePublishingTeacher(cfUserInput = null) {
+        let cfUser = cfUserInput;
+        if (!cfUser && typeof localStorage !== 'undefined') {
+            try {
+                cfUser = JSON.parse(localStorage.getItem('parwarda_cf_user') || localStorage.getItem('parwarda_user') || 'null');
+            } catch (e) { cfUser = null; }
+        }
+        const teachers = this.getAllTeachers ? (this.getAllTeachers() || []) : [];
+        const curTeacher = this.getCurrentTeacher ? this.getCurrentTeacher() : null;
+        const primaryTeacher = (this.getTeacherById && this.getTeacherById('t_hussein')) || teachers.find(t => t && t.id === 't_hussein') || null;
+
+        let matched = null;
+        if (cfUser && typeof cfUser === 'object') {
+            const uid = cfUser.id !== undefined && cfUser.id !== null ? String(cfUser.id) : '';
+            const uname = cfUser.username ? String(cfUser.username).trim().toLowerCase() : '';
+            matched = teachers.find(t =>
+                (uid && (String(t.id || '') === uid || String(t.cfUserId || '') === uid)) ||
+                (uname && ((t.username && String(t.username).trim().toLowerCase() === uname) || (t.email && String(t.email).trim().toLowerCase() === uname)))
+            ) || null;
+            if (!matched && (cfUser.role === 'admin' || uname === 'hussein' || uname === 'hussein23' || uname === 'admin')) {
+                matched = primaryTeacher;
+            }
+        }
+        if (!matched && curTeacher && curTeacher.id && curTeacher.id !== 'admin') {
+            matched = this.getTeacherById(curTeacher.id) || curTeacher;
+        }
+        if (!matched && this.isCurrentUserSuperAdmin && this.isCurrentUserSuperAdmin()) {
+            matched = primaryTeacher;
+        }
+
+        let storedProfile = null;
+        try {
+            storedProfile = JSON.parse(localStorage.getItem('app_user_profile') || 'null');
+        } catch (e) {}
+
+        const cfSettingsName = cfUser && cfUser.settings && cfUser.settings.teacherDisplayName ? cfUser.settings.teacherDisplayName : '';
+        const candidates = [
+            matched && matched.name,
+            cfSettingsName,
+            curTeacher && curTeacher.name,
+            cfUser && cfUser.full_name,
+            storedProfile && storedProfile.name,
+            primaryTeacher && primaryTeacher.name
+        ];
+        let resolvedName = '';
+        for (let i = 0; i < candidates.length; i++) {
+            const c = String(candidates[i] || '').trim();
+            if (c && !this.isGenericAdminName(c)) {
+                resolvedName = c;
+                break;
+            }
+        }
+        if (!resolvedName) resolvedName = 'مامۆستا';
+
+        const resolvedId = (matched && matched.id)
+            || (curTeacher && curTeacher.id && String(curTeacher.id) !== 'admin' ? String(curTeacher.id) : '')
+            || (primaryTeacher && primaryTeacher.id)
+            || (cfUser && cfUser.id ? String(cfUser.id) : 't_hussein');
+
+        return {
+            id: String(resolvedId),
+            name: resolvedName,
+            teacher: matched || curTeacher || primaryTeacher || null
+        };
+    }
+
+    normalizeContentTeacherFields(item) {
+        if (!item || typeof item !== 'object') return item;
+        const rawTid = item.teacherId !== undefined && item.teacherId !== null ? String(item.teacherId).trim() : '';
+        const rawName = String(item.teacherName || item.author_name || '').trim();
+        if (!this.isGenericAdminName(rawName) && rawTid && rawTid !== 'admin' && rawTid !== '0') {
+            return item;
+        }
+        const teachers = this.getAllTeachers ? (this.getAllTeachers() || []) : [];
+        let matched = null;
+        if (rawTid && rawTid !== 'admin' && rawTid !== '0') {
+            matched = teachers.find(t => String(t.id || '') === rawTid || String(t.cfUserId || '') === rawTid) || null;
+        }
+        if (!matched && (this.isGenericAdminName(rawName) || rawTid === 'admin' || rawTid === '0' || rawTid === 't_hussein')) {
+            matched = (this.getTeacherById && this.getTeacherById('t_hussein')) || null;
+        }
+        const resolvedName = (!this.isGenericAdminName(rawName))
+            ? rawName
+            : ((matched && matched.name && !this.isGenericAdminName(matched.name)) ? matched.name : 'مامۆستا');
+        const resolvedId = (matched && matched.id) ? matched.id : ((rawTid && rawTid !== 'admin' && rawTid !== '0') ? rawTid : 't_hussein');
+        if (resolvedName === item.teacherName && resolvedId === item.teacherId) return item;
+        return Object.assign({}, item, {
+            teacherId: resolvedId,
+            teacherName: resolvedName
+        });
+    }
+
     // Increment Teacher and Content View Count
     incrementViews(teacherId, contentId = null, contentType = null) {
         const teachers = this.getAllTeachers();
@@ -4011,7 +4123,7 @@ class EducationalDataStore {
             } else if (teacherId) {
                 videos = videos.filter(v => v.teacherId === teacherId);
             }
-            return videos.sort((a, b) => (b.views || 0) - (a.views || 0));
+            return videos.map(v => this.normalizeContentTeacherFields(v)).sort((a, b) => (b.views || 0) - (a.views || 0));
         } catch (e) {
             return DEFAULT_VIDEOS;
         }
@@ -4024,11 +4136,16 @@ class EducationalDataStore {
 
         const existingIdx = videos.findIndex(v => v.id === videoData.id);
         const existing = existingIdx >= 0 ? videos[existingIdx] : null;
+        const pubTeacher = this.resolvePublishingTeacher();
+        const rawVideoTeacherId = (existing && existing.teacherId && existing.teacherId !== 'admin') ? existing.teacherId : videoData.teacherId;
+        const rawVideoTeacherName = (existing && existing.teacherName && !this.isGenericAdminName(existing.teacherName))
+            ? existing.teacherName
+            : (!this.isGenericAdminName(videoData.teacherName) ? videoData.teacherName : pubTeacher.name);
 
         const newVideo = {
             id: videoData.id || 'v_' + Date.now(),
-            teacherId: (existing && existing.teacherId) || videoData.teacherId,
-            teacherName: (existing && existing.teacherName) || videoData.teacherName,
+            teacherId: (rawVideoTeacherId && rawVideoTeacherId !== 'admin' && rawVideoTeacherId !== '0') ? String(rawVideoTeacherId) : pubTeacher.id,
+            teacherName: rawVideoTeacherName,
             grade: String(videoData.grade),
             branch: ['10', '11', '12'].includes(String(videoData.grade)) ? this.normalizeBranchValue(videoData.branch) : '',
             departmentId: String(videoData.departmentId || videoData.dept || ''),
@@ -4078,7 +4195,7 @@ class EducationalDataStore {
             } else if (teacherId) {
                 quizzes = quizzes.filter(q => q.teacherId === teacherId);
             }
-            return quizzes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            return quizzes.map(q => this.normalizeContentTeacherFields(q)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         } catch (e) {
             return DEFAULT_QUIZZES;
         }
@@ -4088,11 +4205,14 @@ class EducationalDataStore {
         const quizzes = JSON.parse(localStorage.getItem(this.STORAGE_KEY_QUIZZES) || '[]');
         const isSuperAdmin = this.isCurrentUserSuperAdmin();
         const activeLang = quizData.lang || this.getActiveLanguage();
+        const pubTeacher = this.resolvePublishingTeacher();
+        const resolvedQuizTid = (quizData.teacherId && quizData.teacherId !== 'admin' && quizData.teacherId !== '0') ? String(quizData.teacherId) : pubTeacher.id;
+        const resolvedQuizTname = !this.isGenericAdminName(quizData.teacherName) ? String(quizData.teacherName).trim() : pubTeacher.name;
 
         const newQuiz = {
             id: quizData.id || ('q_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
-            teacherId: quizData.teacherId || 't_hussein',
-            teacherName: quizData.teacherName || 'ئەدمین',
+            teacherId: resolvedQuizTid,
+            teacherName: resolvedQuizTname,
             grade: String(quizData.grade || '12'),
             branch: ['10', '11', '12'].includes(String(quizData.grade || '12')) ? this.normalizeBranchValue(quizData.branch) : '',
             departmentId: String(quizData.departmentId || quizData.dept || ''),
@@ -4174,7 +4294,7 @@ class EducationalDataStore {
             } else if (teacherId) {
                 cards = cards.filter(c => c.teacherId === teacherId);
             }
-            return cards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            return cards.map(c => this.normalizeContentTeacherFields(c)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         } catch (e) {
             return DEFAULT_FLASHCARDS;
         }
@@ -4186,11 +4306,14 @@ class EducationalDataStore {
         const activeLang = cardData.lang || this.getActiveLanguage();
         const frontText = String(cardData.front || '').trim();
         const backText = String(cardData.back || '').trim();
+        const pubTeacher = this.resolvePublishingTeacher();
+        const resolvedCardTid = (cardData.teacherId && cardData.teacherId !== 'admin' && cardData.teacherId !== '0') ? String(cardData.teacherId) : pubTeacher.id;
+        const resolvedCardTname = !this.isGenericAdminName(cardData.teacherName) ? String(cardData.teacherName).trim() : pubTeacher.name;
 
         const newCard = {
             id: cardData.id || ('fc_' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
-            teacherId: cardData.teacherId || 't_hussein',
-            teacherName: cardData.teacherName || 'ئەدمین',
+            teacherId: resolvedCardTid,
+            teacherName: resolvedCardTname,
             grade: String(cardData.grade || '12'),
             branch: ['10', '11', '12'].includes(String(cardData.grade || '12')) ? this.normalizeBranchValue(cardData.branch) : '',
             departmentId: String(cardData.departmentId || cardData.dept || ''),
@@ -4266,7 +4389,7 @@ class EducationalDataStore {
             } else if (teacherId) {
                 malzamas = malzamas.filter(m => m.teacherId === teacherId);
             }
-            return malzamas.sort((a, b) => (b.views || 0) - (a.views || 0));
+            return malzamas.map(m => this.normalizeContentTeacherFields(m)).sort((a, b) => (b.views || 0) - (a.views || 0));
         } catch (e) {
             return DEFAULT_MALZAMAS;
         }
@@ -4280,10 +4403,20 @@ class EducationalDataStore {
         const existingIdx = malzamas.findIndex(m => m.id === malzamaData.id);
         const existing = existingIdx >= 0 ? malzamas[existingIdx] : null;
         const resolvedHtml = malzamaData.htmlContent || (malzamaData.fileType === 'html' ? (malzamaData.fileData || '') : (existing ? existing.htmlContent : ''));
+        const pubTeacher = this.resolvePublishingTeacher();
+        const rawMalzamaTid = (existing && existing.teacherId && existing.teacherId !== 'admin' && existing.teacherId !== '0')
+            ? existing.teacherId
+            : malzamaData.teacherId;
+        const resolvedMalzamaTid = (rawMalzamaTid && rawMalzamaTid !== 'admin' && rawMalzamaTid !== '0')
+            ? String(rawMalzamaTid)
+            : pubTeacher.id;
+        const resolvedMalzamaTname = (existing && existing.teacherName && !this.isGenericAdminName(existing.teacherName))
+            ? existing.teacherName
+            : (!this.isGenericAdminName(malzamaData.teacherName) ? String(malzamaData.teacherName).trim() : pubTeacher.name);
         const newMalzama = {
             id: malzamaData.id || 'm_' + Date.now(),
-            teacherId: (existing && existing.teacherId) || malzamaData.teacherId,
-            teacherName: (existing && existing.teacherName) || malzamaData.teacherName,
+            teacherId: resolvedMalzamaTid,
+            teacherName: resolvedMalzamaTname,
             grade: String(malzamaData.grade),
             branch: ['10', '11', '12'].includes(String(malzamaData.grade)) ? this.normalizeBranchValue(malzamaData.branch) : '',
             departmentId: String(malzamaData.departmentId || malzamaData.dept || ''),

@@ -1125,6 +1125,110 @@ document.addEventListener('DOMContentLoaded', function () {
         return String(text || '').replace(/\s*\[\[section:(summary|exams)\]\]/gi, '').trim();
     }
 
+    function isGenericAdminLabel(name) {
+        if (dataStore && typeof dataStore.isGenericAdminName === 'function') {
+            return dataStore.isGenericAdminName(name);
+        }
+        const s = String(name || '').trim().toLowerCase();
+        return !s || ['admin', 'super admin', 'superadmin', 'administrator', 'ئەدمین', 'ئەدمینێ گشتی', 'ئەدمینی گشتی', 'مدير', 'المشرف', 'المشرف العام', 'مشرف'].includes(s);
+    }
+
+    function resolveTeacherInfoForItem(rawId, rawName) {
+        const rid = String(rawId || '').trim();
+        const rname = String(rawName || '').trim();
+        const allTeachers = (dataStore && typeof dataStore.getAllTeachers === 'function') ? (dataStore.getAllTeachers() || []) : [];
+        let matched = null;
+        if (rid && rid !== 'admin' && rid !== '0') {
+            matched = allTeachers.find(t => String(t.id || '') === rid || String(t.cfUserId || '') === rid) || null;
+        }
+        if (!matched && (isGenericAdminLabel(rname) || rid === 'admin' || rid === '0' || !rid)) {
+            matched = (dataStore && typeof dataStore.getTeacherById === 'function' ? dataStore.getTeacherById('t_hussein') : null)
+                || allTeachers.find(t => String(t.id || '') === 't_hussein')
+                || allTeachers[0]
+                || null;
+        }
+        const defaultTeacherLabel = gt('roleTeacher') || 'مامۆستا';
+        if (matched) {
+            const safeName = !isGenericAdminLabel(matched.name) ? matched.name : (!isGenericAdminLabel(rname) ? rname : defaultTeacherLabel);
+            return { id: String(matched.id || rid || 't_hussein'), name: safeName };
+        }
+        if (isGenericAdminLabel(rname)) {
+            const resolved = (dataStore && typeof dataStore.resolvePublishingTeacher === 'function')
+                ? dataStore.resolvePublishingTeacher(null)
+                : { id: rid || 't_hussein', name: defaultTeacherLabel };
+            return { id: String(resolved.id || rid || 't_hussein'), name: resolved.name || defaultTeacherLabel };
+        }
+        return { id: rid || 't_hussein', name: rname || defaultTeacherLabel };
+    }
+
+    function itemBelongsToTeacher(item, teacher) {
+        if (!item || !teacher) return false;
+        const tid = String(teacher.id || '');
+        const tcf = teacher.cfUserId ? String(teacher.cfUserId) : '';
+        const itemIds = [item.teacherId, item.user_id].filter(v => v !== undefined && v !== null && String(v).trim() !== '').map(String);
+        if (itemIds.some(id => id === tid || (tcf && id === tcf))) return true;
+        if (tid === 't_hussein') {
+            if (itemIds.some(id => ['admin', '0'].includes(id.toLowerCase()))) return true;
+            if (isGenericAdminLabel(item.teacherName || item.author_name)) return true;
+        }
+        return false;
+    }
+
+    function deduplicateMaterialList(list) {
+        const normUrl = (u) => {
+            const s = String(u || '').trim();
+            if (!s || s === '#' || s.startsWith('data:')) return '';
+            return s.split('?')[0].toLowerCase();
+        };
+        const normSig = (it) => {
+            const t = String(it.title || '').trim().toLowerCase();
+            if (!t) return '';
+            const ft = String(it.fileType || 'pdf').trim().toLowerCase();
+            const sec = String(it.section || '').trim().toLowerCase();
+            const ch = String(it.chapter || '').trim().toLowerCase();
+            return `${sec}|${ft}|${ch}|${t}`;
+        };
+        const seenIds = new Map();
+        const seenUrls = new Map();
+        const seenSigs = new Map();
+        const merged = [];
+        const defaultTeacherLabel = gt('roleTeacher') || 'مامۆستا';
+
+        (list || []).forEach(it => {
+            if (!it) return;
+            const idKey = it.id ? String(it.id) : '';
+            const urlKey = normUrl(it.fileUrl);
+            const sigKey = normSig(it);
+            const existing = (idKey && seenIds.get(idKey))
+                || (urlKey && seenUrls.get(urlKey))
+                || (sigKey && seenSigs.get(sigKey))
+                || null;
+
+            if (existing) {
+                if (!existing.fileSize && it.fileSize) existing.fileSize = it.fileSize;
+                if (!existing.chapter && it.chapter) existing.chapter = it.chapter;
+                if (!existing.description && it.description) existing.description = it.description;
+                if (!existing.htmlContent && it.htmlContent) existing.htmlContent = it.htmlContent;
+                if (!existing.fileData && it.fileData) existing.fileData = it.fileData;
+                if ((!existing.fileUrl || existing.fileUrl === '#') && it.fileUrl && it.fileUrl !== '#') existing.fileUrl = it.fileUrl;
+                if ((isGenericAdminLabel(existing.teacherName) || existing.teacherName === defaultTeacherLabel) && it.teacherName && !isGenericAdminLabel(it.teacherName) && it.teacherName !== defaultTeacherLabel) {
+                    existing.teacherName = it.teacherName;
+                }
+                if (it.source === 'local' && it.id && String(it.id) !== String(existing.id)) {
+                    existing._mergedLocalIds = existing._mergedLocalIds || [];
+                    existing._mergedLocalIds.push(it.id);
+                }
+                return;
+            }
+            const copy = { ...it };
+            merged.push(copy);
+            if (idKey) seenIds.set(idKey, copy);
+            if (urlKey) seenUrls.set(urlKey, copy);
+            if (sigKey) seenSigs.set(sigKey, copy);
+        });
+        return merged;
+    }
+
     function getAllScopedSubjectMaterials() {
         if (!currentSelectedSubject) return [];
         const pinnedIds = dataStore.getPinnedTeacherIds();
@@ -1135,13 +1239,18 @@ document.addEventListener('DOMContentLoaded', function () {
         // 1. Local / Firestore EducationalData items (strictly filtered by active language)
         const localAll = dataStore.getAllMalzamas(true, null, false, normActive)
             .filter(m => itemMatchesCurrentScope(m) && dataStore.matchesSubject(m.subject, currentSelectedSubject, activeDept))
-            .map(m => ({
-                ...m,
-                description: stripSectionMarkerTags(m.description || m.content || ''),
-                section: isSummaryTaggedItem(m) ? 'summary' : (isExamTaggedItem(m) ? 'exams' : (m.section || '')),
-                lang: window.normalizeLangCode ? window.normalizeLangCode(m.lang || m.dialect, 'ku_ba') : (m.lang || 'ku_ba'),
-                source: 'local'
-            }));
+            .map(m => {
+                const resolvedT = resolveTeacherInfoForItem(m.teacherId || m.user_id, m.teacherName || m.author_name);
+                return {
+                    ...m,
+                    teacherId: resolvedT.id,
+                    teacherName: resolvedT.name,
+                    description: stripSectionMarkerTags(m.description || m.content || ''),
+                    section: isSummaryTaggedItem(m) ? 'summary' : (isExamTaggedItem(m) ? 'exams' : (m.section || '')),
+                    lang: window.normalizeLangCode ? window.normalizeLangCode(m.lang || m.dialect, 'ku_ba') : (m.lang || 'ku_ba'),
+                    source: 'local'
+                };
+            });
 
         // 2. Cloudflare Server items (strictly filtered by active language)
         const cfAll = (window.CloudflareLessons ? window.CloudflareLessons.getCachedLessons() : [])
@@ -1169,10 +1278,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 const normItemLang = window.normalizeLangCode ? window.normalizeLangCode(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba') : 'ku_ba';
                 const rawDesc = item.description || item.content || '';
                 const sec = isSummaryTaggedItem(item) ? 'summary' : (isExamTaggedItem(item) ? 'exams' : '');
+                const resolvedT = resolveTeacherInfoForItem(item.teacherId || item.user_id, item.author_name || item.teacherName);
                 return {
                     id: item.id,
-                    teacherId: item.user_id || '',
-                    teacherName: item.author_name || item.teacherName || gt('roleTeacher'),
+                    teacherId: resolvedT.id,
+                    teacherName: resolvedT.name,
+                    user_id: item.user_id || '',
                     grade: item.grade || pola,
                     departmentId: item.departmentId || '',
                     stage: item.stage || '',
@@ -1190,6 +1301,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     htmlContent: item.htmlContent || (item.raw && item.raw.htmlContent) || '',
                     description: stripSectionMarkerTags(rawDesc),
                     views: item.views || 0,
+                    createdAt: item.createdAt ? (typeof item.createdAt === 'number' ? item.createdAt : Date.parse(item.createdAt) || 0) : 0,
                     source: 'cloudflare'
                 };
             });
@@ -1202,16 +1314,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!itemMatchesCurrentScope(s)) return false;
                 return dataStore.matchesSubject(s.subject, currentSelectedSubject, activeDept);
             })
-            .map(s => ({ ...s, section: 'summary', source: 'cloudflaredb' }));
+            .map(s => {
+                const resolvedT = resolveTeacherInfoForItem(s.teacherId || s.user_id, s.teacherName || s.author_name);
+                return { ...s, teacherId: resolvedT.id, teacherName: resolvedT.name, section: 'summary', source: 'cloudflaredb' };
+            });
 
-        const seenIds = new Set();
-        const merged = [];
-        [...extraSummaries, ...localAll, ...cfAll].forEach(it => {
-            const key = String(it.id || `${it.title}:${it.section}`);
-            if (seenIds.has(key)) return;
-            seenIds.add(key);
-            merged.push(it);
-        });
+        const merged = deduplicateMaterialList([...extraSummaries, ...cfAll, ...localAll]);
 
         return merged.sort((a, b) => {
             const aPin = pinnedIds.includes(String(a.teacherId));
@@ -2442,13 +2550,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const pinHintEl = document.querySelector('[data-translate-key="pin_teacher_hint"]');
         if (pinHintEl) pinHintEl.style.display = guestNow ? 'none' : '';
 
+        const allSubjectMaterials = getAllScopedSubjectMaterials();
         teachersListContainer.innerHTML = teachers.map((teacher, idx) => {
             const isPinned = !guestNow && dataStore.isTeacherPinned(teacher.id);
             const tLangCode = window.normalizeLangCode ? window.normalizeLangCode(teacher.lang || teacher.dialect, 'ku_ba') : 'ku_ba';
             const tLangLabel = getLangLabelSafe(tLangCode);
-            const vCount = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => v.teacherId === teacher.id && itemMatchesCurrentScope(v)).length;
-            const mCount = dataStore.getAllMalzamas(true, null, false, currentLanguage).filter(m => m.teacherId === teacher.id && itemMatchesCurrentScope(m)).length;
-            const qCount = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => q.teacherId === teacher.id && itemMatchesCurrentScope(q)).length;
+            const vCount = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => itemBelongsToTeacher(v, teacher) && itemMatchesCurrentScope(v)).length;
+            const mCount = allSubjectMaterials.filter(m => itemBelongsToTeacher(m, teacher) && !isHtmlLesson(m) && m.section !== 'summary' && m.section !== 'exams').length;
+            const qCount = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => itemBelongsToTeacher(q, teacher) && itemMatchesCurrentScope(q)).length;
             const socialIconsHtml = (typeof dataStore.renderTeacherSocialIconsHtml === 'function')
                 ? dataStore.renderTeacherSocialIconsHtml(teacher, 28)
                 : '';
@@ -2553,13 +2662,13 @@ document.addEventListener('DOMContentLoaded', function () {
             detailTeacherPinBtn.innerHTML = `<i class="fas fa-thumbtack"></i> <span>${escapeHtml(isPinned ? gt('pinDone') : gt('pinDo'))}</span>`;
         }
 
-        const tVideos = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => v.teacherId === teacher.id && itemMatchesCurrentScope(v));
-        const tMalzamas = dataStore.getAllMalzamas(true, null, false, currentLanguage).filter(m => m.teacherId === teacher.id && itemMatchesCurrentScope(m));
+        const tVideos = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => itemBelongsToTeacher(v, teacher) && itemMatchesCurrentScope(v));
+        const tMalzamas = getAllScopedSubjectMaterials().filter(m => itemBelongsToTeacher(m, teacher) && m.section !== 'summary' && m.section !== 'exams');
         const tHtmls = tMalzamas.filter(isHtmlLesson);
         const tDocs = tMalzamas.filter(m => !isHtmlLesson(m));
-        const tQuizzes = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => q.teacherId === teacher.id && itemMatchesCurrentScope(q));
+        const tQuizzes = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => itemBelongsToTeacher(q, teacher) && itemMatchesCurrentScope(q));
         const tFlashcards = typeof dataStore.getAllFlashcards === 'function'
-            ? dataStore.getAllFlashcards(true, null, false, currentLanguage).filter(fc => fc.teacherId === teacher.id && itemMatchesCurrentScope(fc))
+            ? dataStore.getAllFlashcards(true, null, false, currentLanguage).filter(fc => itemBelongsToTeacher(fc, teacher) && itemMatchesCurrentScope(fc))
             : [];
 
         if (!teacherDetailSections) return;
@@ -2683,7 +2792,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     window.CloudflareLessons.openUniversalEditModal({
                         item: found,
                         type: type,
-                        source: 'local',
+                        source: found.source === 'cloudflare' ? 'cloudflare' : 'local',
                         isAdmin: isContentAdminMode(),
                         onSaved: () => refreshAllSubjectPanels()
                     });
@@ -3037,12 +3146,15 @@ document.addEventListener('DOMContentLoaded', function () {
             const submitBtn = document.getElementById('cf-html-submit-btn');
             if (submitBtn) submitBtn.disabled = true;
             try {
+                const actor = getCurrentActorInfo();
                 await window.CloudflareLessons.uploadLesson({
                     file,
                     meta: {
                         user_id: user.id,
-                        author_name: user.full_name,
-                        role: user.role,
+                        author_name: actor.name,
+                        role: 'teacher',
+                        teacherName: actor.name,
+                        teacherId: actor.id,
                         title,
                         subject: subObj ? (subObj.id || subObj.name) : '',
                         grade: String(pola),
@@ -3915,9 +4027,17 @@ document.addEventListener('DOMContentLoaded', function () {
         const cfUser = (window.CloudflareLessons && typeof window.CloudflareLessons.getCurrentUser === 'function')
             ? window.CloudflareLessons.getCurrentUser()
             : null;
+        if (dataStore && typeof dataStore.resolvePublishingTeacher === 'function') {
+            const resolved = dataStore.resolvePublishingTeacher(cfUser);
+            return { id: String(resolved.id), name: String(resolved.name), cfUser };
+        }
         const curTeacher = dataStore && typeof dataStore.getCurrentTeacher === 'function' ? dataStore.getCurrentTeacher() : null;
-        const id = (curTeacher && curTeacher.id) || (cfUser && cfUser.id) || (isContentAdminMode() ? 'admin' : 'teacher');
-        const name = (curTeacher && curTeacher.name) || (cfUser && (cfUser.full_name || cfUser.username)) || (isContentAdminMode() ? gt('roleAdmin') : gt('roleTeacher'));
+        const baseHussein = dataStore && typeof dataStore.getTeacherById === 'function' ? dataStore.getTeacherById('t_hussein') : null;
+        const id = (curTeacher && curTeacher.id && curTeacher.id !== 'admin')
+            ? curTeacher.id
+            : ((baseHussein && baseHussein.id) || (cfUser && cfUser.id) || 't_hussein');
+        const candName = (curTeacher && curTeacher.name) || (baseHussein && baseHussein.name) || (cfUser && (cfUser.full_name || cfUser.username));
+        const name = (!isGenericAdminLabel(candName) && candName) ? candName : (gt('roleTeacher') || 'مامۆستا');
         return { id: String(id), name: String(name), cfUser };
     }
 
@@ -4143,7 +4263,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         meta: {
                             user_id: actor.cfUser.id,
                             author_name: actor.name,
-                            role: actor.cfUser.role || 'teacher',
+                            role: 'teacher',
+                            teacherName: actor.name,
+                            teacherId: actor.id,
                             title,
                             description: `${bodyText}\n[[section:summary]]`.trim(),
                             subject: subVal,
@@ -4382,7 +4504,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         meta: {
                             user_id: actor.cfUser.id,
                             author_name: actor.name,
-                            role: actor.cfUser.role || 'teacher',
+                            role: 'teacher',
+                            teacherName: actor.name,
+                            teacherId: actor.id,
                             type: 'exam_question',
                             cfType: 'exam_question',
                             title,

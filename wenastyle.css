@@ -1,3 +1,14 @@
+*, *::before, *::after {
+    -webkit-tap-highlight-color: transparent !important;
+}
+a:focus, a:focus-visible, a:active,
+button:focus, button:focus-visible, button:active,
+summary:focus, summary:focus-visible,
+[role="button"]:focus, [role="button"]:focus-visible,
+[tabindex]:focus, [tabindex]:focus-visible {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
 body {
     font-family: Arial, sans-serif;
     background-color: #f0f2f5;

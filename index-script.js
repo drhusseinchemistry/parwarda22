@@ -1495,11 +1495,12 @@ document.addEventListener('DOMContentLoaded', () => {
         dataStore.setUserRole('super_admin');
         const cfNow = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
         const profNow = getUserProfile();
-        const resolvedAdminName = (cfNow && cfNow.full_name) || (profNow && profNow.name) || 'ئەدمینێ گشتی';
-        const resolvedAdminId = (cfNow && cfNow.username && ['hussein', 'hussein23'].includes(cfNow.username.toLowerCase()))
-            ? 't_hussein'
-            : ((cfNow && cfNow.id) || 't_hussein');
-        const adminTeacher = (resolvedAdminId === 't_hussein' ? dataStore.getTeacherById('t_hussein') : null) || {
+        const resolvedT = (typeof dataStore.resolvePublishingTeacher === 'function')
+            ? dataStore.resolvePublishingTeacher(cfNow)
+            : { id: 't_hussein', name: (dataStore.getTeacherById('t_hussein') || {}).name || 'مامۆستا' };
+        const resolvedAdminName = resolvedT.name || 'مامۆستا';
+        const resolvedAdminId = resolvedT.id || 't_hussein';
+        const adminTeacher = (resolvedAdminId === 't_hussein' ? dataStore.getTeacherById('t_hussein') : dataStore.getTeacherById(resolvedAdminId)) || {
             id: resolvedAdminId,
             name: resolvedAdminName,
             username: (cfNow && cfNow.username) || '',
@@ -3509,12 +3510,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
+                const resolvedT = (typeof dataStore.resolvePublishingTeacher === 'function')
+                    ? dataStore.resolvePublishingTeacher(cfUser)
+                    : { id: (cfUser && cfUser.id) || 't_hussein', name: (cfUser && cfUser.full_name) || 'مامۆستا' };
                 await window.CloudflareLessons.uploadLesson({
                     file: file,
                     meta: {
                         user_id: cfUser.id,
-                        author_name: cfUser.full_name,
-                        role: cfUser.role,
+                        author_name: resolvedT.name,
+                        role: 'teacher',
+                        teacherName: resolvedT.name,
+                        teacherId: resolvedT.id,
                         title: title,
                         content: content,
                         description: content,

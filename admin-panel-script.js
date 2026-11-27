@@ -5951,10 +5951,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? window.CloudflareLessons.getCurrentUser()
                         : null;
                     const activeProfile = (() => { try { return JSON.parse(localStorage.getItem('app_user_profile') || 'null'); } catch (e) { return null; } })();
-                    const fallbackTeacher = {
-                        id: (activeCf && activeCf.id) ? String(activeCf.id) : ((activeProfile && activeProfile.teacherId) || 'admin'),
-                        name: (activeCf && activeCf.full_name) || (activeProfile && activeProfile.name) || apt('adminDefault')
-                    };
+                    const fallbackTeacher = (typeof dataStore.resolvePublishingTeacher === 'function')
+                        ? dataStore.resolvePublishingTeacher(activeCf)
+                        : {
+                            id: (activeProfile && activeProfile.teacherId) || 't_hussein',
+                            name: (activeProfile && activeProfile.name) || 'مامۆستا'
+                        };
 
                     let totalSaved = 0;
                     const langSummary = [];

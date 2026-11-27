@@ -1,5 +1,11 @@
 *, *::before, *::after {
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent !important;
+}
+a:focus, a:focus-visible, a:active,
+button:focus, button:focus-visible, button:active {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
 }
 
 body {
