@@ -2392,8 +2392,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         docViewport.innerHTML = '';
         if (formatType === 'pdf') {
-            const pdfSrc = item.fileData || item.fileUrl || 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf';
-            docViewport.innerHTML = `<iframe src="${pdfSrc}#toolbar=1" width="100%" height="100%" style="border:none; background:#ffffff; border-radius:10px;"></iframe>`;
+            if (window.FileViewerTools && typeof window.FileViewerTools.renderPdfViewer === 'function') {
+                window.FileViewerTools.renderPdfViewer(docViewport, {
+                    url: item.fileUrl || (item.fileData ? '' : 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf'),
+                    fileData: item.fileData || '',
+                    title: item.title || 'PDF',
+                    canDownload: true
+                });
+            } else {
+                const pdfSrc = item.fileData || item.fileUrl || 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf';
+                docViewport.innerHTML = `<iframe src="${pdfSrc}#toolbar=1" width="100%" height="100%" style="border:none; background:#ffffff; border-radius:10px;"></iframe>`;
+            }
         } else if (formatType === 'image') {
             const imgSrc = item.fileData || item.fileUrl || 'https://images.unsplash.com/photo-1603126857599-f6e157fa2fe6?auto=format&fit=crop&w=1200&q=80';
             docViewport.innerHTML = `<img src="${imgSrc}" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px;">`;
@@ -2476,6 +2485,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeDocBtn) {
         closeDocBtn.addEventListener('click', () => {
             docModal.style.display = 'none';
+            docViewport._fvtPdfToken = (docViewport._fvtPdfToken || 0) + 1;
             docViewport.innerHTML = '';
         });
     }

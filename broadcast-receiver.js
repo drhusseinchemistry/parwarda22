@@ -781,7 +781,9 @@
         mediaPreview = `
           <details open style="width:100%;">
             <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:#dc2626; margin-bottom:8px;">${escHtml(bt('pdfPreview'))}</summary>
-            <iframe src="${escHtml(attUrl)}" style="width:100%; height:340px; border:1px solid var(--border-color,#cbd5e1); border-radius:10px; background:#fff;"></iframe>
+            <div class="ab-pdf-viewer-host fvt-viewport" data-pdf-url="${escHtml(attUrl)}" style="width:100%; border:1px solid var(--border-color,#cbd5e1); border-radius:10px; overflow:hidden;">
+              <iframe src="${escHtml(attUrl)}" style="width:100%; height:340px; border:none; background:#fff;"></iframe>
+            </div>
           </details>
         `;
       }
@@ -817,6 +819,14 @@
     }
 
     bodyEl.innerHTML = parts.join('');
+    if (window.FileViewerTools && typeof window.FileViewerTools.renderPdfViewer === 'function') {
+      bodyEl.querySelectorAll('.ab-pdf-viewer-host[data-pdf-url]').forEach(function (host) {
+        const pdfUrl = host.getAttribute('data-pdf-url');
+        if (pdfUrl) {
+          window.FileViewerTools.renderPdfViewer(host, { url: pdfUrl, canDownload: true });
+        }
+      });
+    }
     bodyEl.querySelectorAll('.ab-save-file-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         triggerProgrammaticSave(btn.getAttribute('data-url'), btn.getAttribute('data-name'));

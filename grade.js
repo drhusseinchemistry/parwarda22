@@ -7149,30 +7149,47 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         } else {
-            const rawPdfUrl = item.fileData || item.fileUrl || '';
-            const pdfSrc = rawPdfUrl || (isOfflineNow ? '' : 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf');
-            const pdfParams = canDownload ? '#toolbar=1' : '#toolbar=0&navpanes=0&scrollbar=1';
-            docViewport.innerHTML = `<iframe id="grade-doc-pdf-iframe" src="${isOfflineNow && !item.fileData ? '' : `${escapeHtml(pdfSrc)}${pdfParams}`}" style="width:100%; height:600px; border:none; background:#ffffff;" allowfullscreen></iframe>`;
-            const pdfFrame = docViewport.querySelector('#grade-doc-pdf-iframe');
-            if (!item.fileData && rawPdfUrl) {
-                matchGradeOfflineCache(rawPdfUrl).then(async (cachedResp) => {
-                    if (currentViewingDocItem !== item || !pdfFrame) return;
-                    if (cachedResp) {
-                        try {
-                            const blob = await cachedResp.blob();
-                            if (!blob || currentViewingDocItem !== item) return;
-                            revokeActiveDocBlob();
-                            activeDocBlobUrl = URL.createObjectURL(blob);
-                            pdfFrame.src = `${activeDocBlobUrl}${pdfParams}`;
-                            return;
-                        } catch (e) {}
-                    }
-                    if (isOfflineNow) {
-                        docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+            const rawPdfUrl = item.fileUrl || '';
+            const pdfData = item.fileData || '';
+            if (window.FileViewerTools && typeof window.FileViewerTools.renderPdfViewer === 'function') {
+                window.FileViewerTools.renderPdfViewer(docViewport, {
+                    url: rawPdfUrl || (isOfflineNow ? '' : 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf'),
+                    fileData: pdfData,
+                    title: item.title || 'PDF',
+                    canDownload: canDownload,
+                    offline: isOfflineNow,
+                    matchOfflineCache: matchGradeOfflineCache,
+                    onMissingOffline: () => {
+                        if (currentViewingDocItem === item) {
+                            docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+                        }
                     }
                 });
-            } else if (isOfflineNow && !pdfSrc) {
-                docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+            } else {
+                const fallbackUrl = pdfData || rawPdfUrl || (isOfflineNow ? '' : 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/examples/learning/helloworld.pdf');
+                const pdfParams = canDownload ? '#toolbar=1' : '#toolbar=0&navpanes=0&scrollbar=1';
+                docViewport.innerHTML = `<iframe id="grade-doc-pdf-iframe" src="${isOfflineNow && !pdfData ? '' : `${escapeHtml(fallbackUrl)}${pdfParams}`}" style="width:100%; height:600px; border:none; background:#ffffff;" allowfullscreen></iframe>`;
+                const pdfFrame = docViewport.querySelector('#grade-doc-pdf-iframe');
+                if (!pdfData && rawPdfUrl) {
+                    matchGradeOfflineCache(rawPdfUrl).then(async (cachedResp) => {
+                        if (currentViewingDocItem !== item || !pdfFrame) return;
+                        if (cachedResp) {
+                            try {
+                                const blob = await cachedResp.blob();
+                                if (!blob || currentViewingDocItem !== item) return;
+                                revokeActiveDocBlob();
+                                activeDocBlobUrl = URL.createObjectURL(blob);
+                                pdfFrame.src = `${activeDocBlobUrl}${pdfParams}`;
+                                return;
+                            } catch (e) {}
+                        }
+                        if (isOfflineNow) {
+                            docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+                        }
+                    });
+                } else if (isOfflineNow && !fallbackUrl) {
+                    docViewport.innerHTML = buildOfflineDocMissingHtml(item.title, 'مەلزەما PDF');
+                }
             }
             if (docModalFullscreenBtn && canDownload) {
                 docModalFullscreenBtn.onclick = () => {
@@ -7195,6 +7212,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (closeDocBtn) {
         closeDocBtn.addEventListener('click', () => {
             docModal.classList.remove('open');
+            docViewport._fvtPdfToken = (docViewport._fvtPdfToken || 0) + 1;
             docViewport.innerHTML = '';
             currentViewingDocItem = null;
             revokeActiveDocBlob();

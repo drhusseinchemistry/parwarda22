@@ -1103,19 +1103,32 @@
                 </div>
             `;
         } else if (srcUrl) {
-            let embedUrl = srcUrl;
-            if (/drive\.google\.com\/file\/d\/([^/]+)/i.test(srcUrl)) {
-                const m = srcUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
-                if (m && m[1]) embedUrl = `https://drive.google.com/file/d/${m[1]}/preview`;
-            } else if (ft === 'pptx' || ft === 'ppt' || /\.pptx?(\?|$)/i.test(srcUrl)) {
-                if (/^https?:\/\//i.test(srcUrl)) {
+            const driveMatch = srcUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+            const isPpt = (ft === 'pptx' || ft === 'ppt' || /\.pptx?(\?|$)/i.test(srcUrl));
+            if (!driveMatch && !isPpt && window.FileViewerTools && typeof window.FileViewerTools.renderPdfViewer === 'function') {
+                modalBody.innerHTML = `
+                    <div id="tp-pdf-viewport" class="fvt-viewport" style="width:100%; border:1px solid var(--border-color); border-radius:12px; overflow:hidden;"></div>
+                    ${work.description || work.content ? `<p style="margin:12px 0 0; font-size:0.88rem; color:var(--secondary-text); line-height:1.55;">${escapeHtml(work.description || work.content)}</p>` : ''}
+                `;
+                const pdfHost = document.getElementById('tp-pdf-viewport');
+                window.FileViewerTools.renderPdfViewer(pdfHost, {
+                    url: work.fileUrl || '',
+                    fileData: work.fileData || '',
+                    title: work.title || 'PDF',
+                    canDownload: true
+                });
+            } else {
+                let embedUrl = srcUrl;
+                if (driveMatch && driveMatch[1]) {
+                    embedUrl = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+                } else if (isPpt && /^https?:\/\//i.test(srcUrl)) {
                     embedUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(srcUrl)}`;
                 }
+                modalBody.innerHTML = `
+                    <iframe src="${escapeHtml(embedUrl)}" style="width:100%; height:70vh; border:1px solid var(--border-color); border-radius:12px; background:#fff;"></iframe>
+                    ${work.description || work.content ? `<p style="margin:12px 0 0; font-size:0.88rem; color:var(--secondary-text); line-height:1.55;">${escapeHtml(work.description || work.content)}</p>` : ''}
+                `;
             }
-            modalBody.innerHTML = `
-                <iframe src="${escapeHtml(embedUrl)}" style="width:100%; height:70vh; border:1px solid var(--border-color); border-radius:12px; background:#fff;"></iframe>
-                ${work.description || work.content ? `<p style="margin:12px 0 0; font-size:0.88rem; color:var(--secondary-text); line-height:1.55;">${escapeHtml(work.description || work.content)}</p>` : ''}
-            `;
         } else {
             modalBody.innerHTML = `
                 <div style="padding:22px; text-align:center;">

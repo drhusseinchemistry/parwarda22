@@ -226,6 +226,79 @@ async function startServer() {
     res.json({ status: 'ok', server: 'fullstack-express-vite' });
   });
 
+  // Safe PDF proxy for cross-origin PDFs rendered via PDF.js canvas viewer on mobile/Android
+  app.get('/api/proxy-pdf', async (req, res) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    if (!rawUrl) {
+      res.status(400).json({ error: 'Missing url parameter' });
+      return;
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch (e) {
+      res.status(400).json({ error: 'Invalid url' });
+      return;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      res.status(400).json({ error: 'Unsupported protocol' });
+      return;
+    }
+    const host = parsed.hostname.toLowerCase();
+    const isBlockedHost =
+      host === 'localhost' ||
+      host === '0.0.0.0' ||
+      host === '::1' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host) ||
+      /^fc00:|^fe80:/i.test(host);
+    if (isBlockedHost) {
+      res.status(403).json({ error: 'Blocked host' });
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    try {
+      const upstream = await fetch(parsed.toString(), {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'ParwardaPDFProxy/1.0',
+          'Accept': 'application/pdf,*/*'
+        }
+      });
+      if (!upstream.ok) {
+        res.status(upstream.status).json({ error: `Upstream HTTP ${upstream.status}` });
+        return;
+      }
+      const lenHeader = Number(upstream.headers.get('content-length') || 0);
+      if (lenHeader > 55 * 1024 * 1024) {
+        res.status(413).json({ error: 'PDF file too large' });
+        return;
+      }
+      const arr = await upstream.arrayBuffer();
+      if (arr.byteLength > 55 * 1024 * 1024) {
+        res.status(413).json({ error: 'PDF file too large' });
+        return;
+      }
+      const buf = Buffer.from(arr);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.send(buf);
+    } catch (err: any) {
+      res.status(502).json({ error: err?.message || 'Failed to fetch PDF' });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  });
+
   // =========================================================================
   // ADMIN TEMPLATE ENDPOINTS
   // =========================================================================

@@ -2280,55 +2280,71 @@
                         })();
                     }
                 } else if (lesson.fileType === 'pdf') {
-                    const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(safeUrl)}`;
-                    const pdfEmbedParams = canDownload ? '#toolbar=1' : '#toolbar=0&navpanes=0&scrollbar=1';
-                    viewportEl.innerHTML = `
-                        <div style="width:100%; height:74vh; min-height:420px; display:flex; flex-direction:column; background:#1f2937;">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:#0f172a; color:#e5e7eb; font-size:0.8rem; flex-wrap:wrap;">
-                                <span><i class="fas fa-file-pdf" style="color:#f87171;"></i> پێشبینینا PDF ${!canDownload ? '• تەنێ بۆ تەماشەکرنێ' : ''}</span>
-                                <div style="display:flex; gap:6px;">
-                                    <button type="button" id="cf-pdf-fallback-btn" style="padding:4px 10px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#fff; cursor:pointer; font-family:inherit; font-size:0.78rem;">
-                                        <i class="fas fa-sync-alt"></i> شێوازێ پێشبینینێ بگۆهۆڕە
-                                    </button>
-                                    ${canDownload ? `
-                                    <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="padding:4px 10px; border-radius:7px; background:#2563eb; color:#fff; text-decoration:none; font-weight:700; font-size:0.78rem;">
-                                        <i class="fas fa-external-link-alt"></i> ڤەکرنا ڕاستەوخۆ
-                                    </a>
-                                    ` : ''}
-                                </div>
-                            </div>
-                            <iframe id="cf-pdf-iframe" src="${isOfflineNow ? '' : `${escapeHtml(safeUrl)}${pdfEmbedParams}`}" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
-                        </div>
-                    `;
-                    const toggleBtn = viewportEl.querySelector('#cf-pdf-fallback-btn');
-                    const pdfFrame = viewportEl.querySelector('#cf-pdf-iframe');
-                    if (toggleBtn && pdfFrame) {
-                        let usingGview = false;
-                        toggleBtn.addEventListener('click', () => {
-                            if (typeof navigator !== 'undefined' && navigator.onLine === false && activePreviewBlobUrl) {
-                                pdfFrame.src = `${activePreviewBlobUrl}${pdfEmbedParams}`;
-                                return;
+                    if (window.FileViewerTools && typeof window.FileViewerTools.renderPdfViewer === 'function') {
+                        window.FileViewerTools.renderPdfViewer(viewportEl, {
+                            url: safeUrl,
+                            fileData: lesson.fileData || '',
+                            title: lesson.title || 'PDF',
+                            canDownload: canDownload,
+                            offline: isOfflineNow,
+                            matchOfflineCache: matchOfflineCachedFile,
+                            onMissingOffline: () => {
+                                if (modal.style.display !== 'none') {
+                                    viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'مەلزەما PDF');
+                                }
                             }
-                            usingGview = !usingGview;
-                            pdfFrame.src = usingGview ? gviewUrl : `${activePreviewBlobUrl || safeUrl}${pdfEmbedParams}`;
+                        });
+                    } else {
+                        const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(safeUrl)}`;
+                        const pdfEmbedParams = canDownload ? '#toolbar=1' : '#toolbar=0&navpanes=0&scrollbar=1';
+                        viewportEl.innerHTML = `
+                            <div style="width:100%; height:74vh; min-height:420px; display:flex; flex-direction:column; background:#1f2937;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:#0f172a; color:#e5e7eb; font-size:0.8rem; flex-wrap:wrap;">
+                                    <span><i class="fas fa-file-pdf" style="color:#f87171;"></i> پێشبینینا PDF ${!canDownload ? '• تەنێ بۆ تەماشەکرنێ' : ''}</span>
+                                    <div style="display:flex; gap:6px;">
+                                        <button type="button" id="cf-pdf-fallback-btn" style="padding:4px 10px; border-radius:7px; border:1px solid #475569; background:#1e293b; color:#fff; cursor:pointer; font-family:inherit; font-size:0.78rem;">
+                                            <i class="fas fa-sync-alt"></i> شێوازێ پێشبینینێ بگۆهۆڕە
+                                        </button>
+                                        ${canDownload ? `
+                                        <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="padding:4px 10px; border-radius:7px; background:#2563eb; color:#fff; text-decoration:none; font-weight:700; font-size:0.78rem;">
+                                            <i class="fas fa-external-link-alt"></i> ڤەکرنا ڕاستەوخۆ
+                                        </a>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                                <iframe id="cf-pdf-iframe" src="${isOfflineNow ? '' : `${escapeHtml(safeUrl)}${pdfEmbedParams}`}" style="flex:1; width:100%; border:none; background:#ffffff;"></iframe>
+                            </div>
+                        `;
+                        const toggleBtn = viewportEl.querySelector('#cf-pdf-fallback-btn');
+                        const pdfFrame = viewportEl.querySelector('#cf-pdf-iframe');
+                        if (toggleBtn && pdfFrame) {
+                            let usingGview = false;
+                            toggleBtn.addEventListener('click', () => {
+                                if (typeof navigator !== 'undefined' && navigator.onLine === false && activePreviewBlobUrl) {
+                                    pdfFrame.src = `${activePreviewBlobUrl}${pdfEmbedParams}`;
+                                    return;
+                                }
+                                usingGview = !usingGview;
+                                pdfFrame.src = usingGview ? gviewUrl : `${activePreviewBlobUrl || safeUrl}${pdfEmbedParams}`;
+                            });
+                        }
+                        matchOfflineCachedFile(safeUrl).then(async (cachedResp) => {
+                            if (modal.style.display === 'none' || !pdfFrame) return;
+                            if (cachedResp) {
+                                try {
+                                    const blob = await cachedResp.blob();
+                                    if (!blob || modal.style.display === 'none') return;
+                                    revokeActivePreviewBlob();
+                                    activePreviewBlobUrl = URL.createObjectURL(blob);
+                                    pdfFrame.src = `${activePreviewBlobUrl}${pdfEmbedParams}`;
+                                    return;
+                                } catch (e) {}
+                            }
+                            if (isOfflineNow) {
+                                viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'مەلزەما PDF');
+                            }
                         });
                     }
-                    matchOfflineCachedFile(safeUrl).then(async (cachedResp) => {
-                        if (modal.style.display === 'none' || !pdfFrame) return;
-                        if (cachedResp) {
-                            try {
-                                const blob = await cachedResp.blob();
-                                if (!blob || modal.style.display === 'none') return;
-                                revokeActivePreviewBlob();
-                                activePreviewBlobUrl = URL.createObjectURL(blob);
-                                pdfFrame.src = `${activePreviewBlobUrl}${pdfEmbedParams}`;
-                                return;
-                            } catch (e) {}
-                        }
-                        if (isOfflineNow) {
-                            viewportEl.innerHTML = buildOfflineUnavailableHtml(lesson.title, 'مەلزەما PDF');
-                        }
-                    });
                 } else if (lesson.fileType === 'pptx') {
                     if (isOfflineNow) {
                         viewportEl.innerHTML = `
