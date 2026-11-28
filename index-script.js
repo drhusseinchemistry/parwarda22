@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const homeRoleBadge = document.getElementById('home-role-badge');
     const homeRoleText = document.getElementById('home-role-text');
     const homeTeacherLink = document.getElementById('home-teacher-link');
+    const homeTopbarTeacherBtn = document.getElementById('home-topbar-teacher-btn');
     const homeAdminLink = document.getElementById('home-admin-link');
     const homeLangIndicator = document.getElementById('home-lang-indicator');
     const openRoleSelectorBtn = document.getElementById('open-role-selector-btn');
@@ -1319,9 +1320,22 @@ document.addEventListener('DOMContentLoaded', () => {
             return null;
         };
         const activeHomeTeacher = (!guestNow && (isSuperAdmin || role === 'teacher')) ? resolveProfileTeacherObj() : null;
-        const activeTeacherUrl = (activeHomeTeacher && typeof dataStore.getTeacherProfileUrl === 'function')
+        let activeTeacherUrl = (activeHomeTeacher && typeof dataStore.getTeacherProfileUrl === 'function')
             ? dataStore.getTeacherProfileUrl(activeHomeTeacher)
             : '';
+        if (!activeTeacherUrl && activeHomeTeacher) {
+            const tKey = activeHomeTeacher.username || activeHomeTeacher.id || activeHomeTeacher.cfUserId || '';
+            if (tKey) activeTeacherUrl = `teacher-profile.html?teacher=${encodeURIComponent(String(tKey))}`;
+        }
+
+        if (personalizedUserCard && !guestNow) {
+            personalizedUserCard.dataset.profileUrl = activeTeacherUrl || '';
+            if (activeTeacherUrl) {
+                personalizedUserCard.setAttribute('title', tr('nav_public_profile', 'پڕۆفایلێ من یێ گشتی'));
+            }
+        } else if (personalizedUserCard) {
+            personalizedUserCard.dataset.profileUrl = '';
+        }
 
         if (topUserSocialIcons) {
             const iconsHtml = (!guestNow && activeHomeTeacher && typeof dataStore.renderTeacherSocialIconsHtml === 'function')
@@ -1340,6 +1354,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (homeAdminLink) homeAdminLink.style.display = 'inline-flex';
             if (homeTeacherLink) homeTeacherLink.style.display = 'inline-flex';
+            if (homeTopbarTeacherBtn) homeTopbarTeacherBtn.style.display = 'inline-flex';
             if (homePublicProfileLink) {
                 homePublicProfileLink.style.display = activeTeacherUrl ? 'inline-flex' : 'none';
                 if (activeTeacherUrl) homePublicProfileLink.href = activeTeacherUrl;
@@ -1363,6 +1378,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     homeRoleText.innerHTML = `<i class="fas fa-chalkboard-teacher"></i> ${tr('teacher_role', 'مامۆستا')}`;
                 }
                 if (homeTeacherLink) homeTeacherLink.style.display = 'inline-flex';
+                if (homeTopbarTeacherBtn) homeTopbarTeacherBtn.style.display = 'inline-flex';
                 if (homePublicProfileLink) {
                     homePublicProfileLink.style.display = activeTeacherUrl ? 'inline-flex' : 'none';
                     if (activeTeacherUrl) homePublicProfileLink.href = activeTeacherUrl;
@@ -1379,6 +1395,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         : `<i class="fas fa-clock"></i> ${tr('teacher_role', 'مامۆستا')} (⏳)`;
                 }
                 if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+                if (homeTopbarTeacherBtn) homeTopbarTeacherBtn.style.display = 'none';
                 if (homePublicProfileLink) homePublicProfileLink.style.display = 'none';
                 if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = 'none';
                 if (pendingTeacherVerifyBtn) pendingTeacherVerifyBtn.style.display = 'inline-flex';
@@ -1392,6 +1409,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 homeRoleText.innerHTML = `<i class="fas fa-user-clock"></i> ${guestDisplayWord}`;
             }
             if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+            if (homeTopbarTeacherBtn) homeTopbarTeacherBtn.style.display = 'none';
             if (homePublicProfileLink) homePublicProfileLink.style.display = 'none';
             if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = 'none';
             if (homeAdminLink) homeAdminLink.style.display = 'none';
@@ -1404,6 +1422,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 homeRoleText.innerHTML = `<i class="fas fa-user-graduate"></i> ${tr('student_role', 'قوتابی')}`;
             }
             if (homeTeacherLink) homeTeacherLink.style.display = 'none';
+            if (homeTopbarTeacherBtn) homeTopbarTeacherBtn.style.display = 'none';
             if (homePublicProfileLink) homePublicProfileLink.style.display = 'none';
             if (homeCopyProfileLinkBtn) homeCopyProfileLinkBtn.style.display = 'none';
             if (homeAdminLink) homeAdminLink.style.display = 'none';
@@ -2999,8 +3018,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     if (personalizedUserCard) {
-        personalizedUserCard.addEventListener('click', () => {
+        personalizedUserCard.addEventListener('click', (e) => {
             if (isGuestSession()) return;
+            if (e && e.target && e.target.closest('a')) return;
+            const profileUrl = personalizedUserCard.dataset.profileUrl || '';
+            if (profileUrl) {
+                window.location.href = profileUrl;
+                return;
+            }
             openProfileSetupModal();
         });
     }

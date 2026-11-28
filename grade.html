@@ -104,6 +104,10 @@
         .nav-chip-btn:hover {
             border-color: var(--blue-accent);
         }
+        .grade-topbar,
+        #grade-banner-box {
+            display: none !important;
+        }
 
         /* Compact Grade Header */
         .grade-hero-card {
@@ -1990,7 +1994,7 @@
         <!-- VIEW 1: SUBJECTS GRID (or University Department Selector when pola=univ & no dept) -->
         <section class="section-surface" id="subjects-view">
             <div class="section-header-row">
-                <div>
+                <div style="min-width:0; flex:1;">
                     <h2 id="subjects-view-heading" style="margin:0 0 4px; font-size:1.25rem;">
                         <i class="fas fa-layer-group" style="color:var(--blue-accent);"></i> بابەتێن ڤێ پۆلێ
                     </h2>
@@ -1998,6 +2002,10 @@
                         ل سەر هەر بابەتەکی داگرە داکو ٦ بەشێن فێربوونێ بۆ تە ڤەبن
                     </p>
                 </div>
+                <a href="index.html" id="subjects-back-to-grades-btn" class="nav-chip-btn" data-translate-title="my_grades_btn" title="پۆلێن من">
+                    <i class="fas fa-arrow-right"></i>
+                    <span data-translate-key="my_grades_btn">پۆلێن من</span>
+                </a>
             </div>
 
             <!-- University & Institute Department Context Bar (shown when a dept is active) -->

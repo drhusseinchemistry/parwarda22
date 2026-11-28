@@ -348,6 +348,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const registerForm = document.getElementById('register-form');
+    const regPasswordInput = document.getElementById('password');
+    const regTogglePasswordBtn = document.getElementById('reg-toggle-password');
+    if (regPasswordInput && regTogglePasswordBtn) {
+        regTogglePasswordBtn.addEventListener('click', () => {
+            const revealed = regPasswordInput.classList.toggle('is-revealed');
+            const icon = regTogglePasswordBtn.querySelector('i');
+            if (icon) {
+                icon.className = revealed ? 'fas fa-eye-slash' : 'fas fa-eye';
+            }
+        });
+    }
     const registerError = document.getElementById('register-error');
     const regUsernameSuggest = document.getElementById('reg-username-suggest');
     const registerSuccess = document.getElementById('register-success');

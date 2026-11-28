@@ -3038,19 +3038,19 @@
                     </form>
 
                     <!-- REGISTER FORM -->
-                    <form id="cf-modal-register-form" style="display:none;">
+                    <form id="cf-modal-register-form" autocomplete="off" style="display:none;">
                         <div class="form-group" style="margin-bottom:10px;">
                             <label style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:5px;">ناڤێ تەمام (Full Name)</label>
-                            <input type="text" id="cf-reg-fullname" required placeholder="بۆ نموونە: ئەحمەد حسێن عەلی" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box;">
+                            <input type="text" id="cf-reg-fullname" autocomplete="off" required placeholder="بۆ نموونە: ئەحمەد حسێن عەلی" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box;">
                         </div>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
                             <div class="form-group" style="margin:0;">
                                 <label style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:5px;">یوزەرنەیم (Username)</label>
-                                <input type="text" id="cf-reg-username" required placeholder="ahmed_99" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box; direction:ltr; text-align:right;">
+                                <input type="text" id="cf-reg-username" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required placeholder="ahmed_99" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box; direction:ltr; text-align:right;">
                             </div>
                             <div class="form-group" style="margin:0;">
                                 <label style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:5px;">پاسوۆرد (Password)</label>
-                                <input type="password" id="cf-reg-password" required placeholder="••••••••" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box;">
+                                <input type="text" id="cf-reg-password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" required placeholder="••••••••" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box; direction:ltr; text-align:start; -webkit-text-security:disc; text-security:disc;">
                             </div>
                         </div>
 
@@ -3136,7 +3136,7 @@
                             <label style="display:block; font-weight:700; font-size:0.82rem; color:#6d28d9; margin-bottom:4px;">
                                 <i class="fas fa-key"></i> کۆدێ نهێنی یێ مامۆستایان (ئەگەر هەبیت):
                             </label>
-                            <input type="password" id="cf-reg-teacher-code" placeholder="دشیێ بەتال بهێلی، ئەدمین دێ پەسەند کەت..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid rgba(124,58,237,0.35); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box; font-size:0.84rem;">
+                            <input type="text" id="cf-reg-teacher-code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="دشیێ بەتال بهێلی، ئەدمین دێ پەسەند کەت..." style="width:100%; padding:8px 10px; border-radius:9px; border:1px solid rgba(124,58,237,0.35); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box; font-size:0.84rem; -webkit-text-security:disc; text-security:disc;">
                         </div>
 
                         <div id="cf-reg-avatar-box" style="background:var(--background-color, #f8fafc); border:1px solid var(--border-color, #e5e7eb); border-radius:12px; padding:10px; margin-bottom:12px;">

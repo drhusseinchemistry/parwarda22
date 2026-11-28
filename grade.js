@@ -1392,7 +1392,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const el = document.querySelector(sel);
             if (el) el.textContent = txt;
         };
-        setSpan('a[href="index.html"].nav-chip-btn span', gt('myGrades'));
+        document.querySelectorAll('a[href="index.html"].nav-chip-btn span').forEach(el => {
+            el.textContent = gt('myGrades');
+        });
         setSpan('#teacher-panel-link span', gt('teacherPanel'));
         setSpan('#btn-back-to-subjects span', gt('backSubjects'));
         setSpan('[data-translate-key="choose_section_prompt"]', gt('chooseSection'));
@@ -2281,7 +2283,7 @@ document.addEventListener('DOMContentLoaded', function () {
         currentSelectedSubject = null;
         currentActiveTab = null;
         selectedDetailTeacher = null;
-        if (gradeBannerBox) gradeBannerBox.style.display = 'flex';
+        if (gradeBannerBox) gradeBannerBox.style.display = 'none';
         if (subjectsView) subjectsView.style.display = 'block';
         if (workspaceView) workspaceView.style.display = 'none';
         if (sectionPageView) sectionPageView.style.display = 'none';
@@ -2327,7 +2329,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         currentActiveTab = null;
         selectedDetailTeacher = null;
-        if (gradeBannerBox) gradeBannerBox.style.display = 'flex';
+        if (gradeBannerBox) gradeBannerBox.style.display = 'none';
         if (subjectsView) subjectsView.style.display = 'none';
         if (workspaceView) workspaceView.style.display = 'block';
         if (sectionPageView) sectionPageView.style.display = 'none';
@@ -2400,7 +2402,7 @@ document.addEventListener('DOMContentLoaded', function () {
             switchSubjectTab(tabName, pushHistory);
         } else {
             currentActiveTab = null;
-            if (gradeBannerBox) gradeBannerBox.style.display = 'flex';
+            if (gradeBannerBox) gradeBannerBox.style.display = 'none';
             if (subjectsView) subjectsView.style.display = 'none';
             if (workspaceView) workspaceView.style.display = 'block';
             if (sectionPageView) sectionPageView.style.display = 'none';

@@ -2102,6 +2102,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const stripNameEl = document.getElementById('td-strip-name');
         const stripSubEl = document.getElementById('td-strip-subject');
         if (stripAvatarEl && resolvedAvatarUrl) stripAvatarEl.src = resolvedAvatarUrl;
+        if (stripAvatarEl && !stripAvatarEl._tpBound) {
+            stripAvatarEl._tpBound = true;
+            stripAvatarEl.style.cursor = 'pointer';
+            stripAvatarEl.addEventListener('click', () => {
+                const targetUrl = (typeof dataStore.getTeacherProfileUrl === 'function')
+                    ? dataStore.getTeacherProfileUrl(currentTeacher)
+                    : `teacher-profile.html?teacher=${encodeURIComponent(String(currentTeacher.username || currentTeacher.id || ''))}`;
+                if (targetUrl) window.location.href = targetUrl;
+            });
+        }
         if (stripNameEl) stripNameEl.textContent = locSys(currentTeacher.name);
         if (stripSubEl) stripSubEl.textContent = locSub(currentTeacher.subject || 'کیمیا');
         const tLangCode = normLang(currentTeacher.lang || 'ku_ba', 'ku_ba');
