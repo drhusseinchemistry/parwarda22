@@ -1942,6 +1942,224 @@
             color: var(--secondary-text);
             font-weight: 700;
         }
+
+        /* Section Sorting, Chapter Dividers, Personal Pinning & Reorder Mode */
+        .section-order-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 9px 12px;
+            margin-bottom: 14px;
+            border-radius: 13px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border-color);
+        }
+        .order-mode-pills {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .order-mode-pill {
+            min-height: 34px;
+            padding: 5px 11px;
+            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.16s ease;
+        }
+        .order-mode-pill:hover {
+            border-color: var(--blue-accent);
+        }
+        .order-mode-pill.active {
+            background: var(--blue-accent);
+            border-color: var(--blue-accent);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+        }
+        .order-toolbar-actions {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .reorder-hint-banner {
+            width: 100%;
+            font-size: 0.79rem;
+            color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px dashed rgba(37, 99, 235, 0.35);
+            border-radius: 9px;
+            padding: 7px 10px;
+            line-height: 1.5;
+        }
+        .chapter-group-divider {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 13px;
+            margin-top: 4px;
+            border-radius: 11px;
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.1), rgba(37, 99, 235, 0.03));
+            border-inline-start: 4px solid var(--blue-accent);
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--primary-text);
+        }
+        .chapter-group-divider.pinned-divider {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.03));
+            border-inline-start-color: #f59e0b;
+            color: #d97706;
+        }
+        .chapter-group-count {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.18);
+            color: var(--secondary-text);
+        }
+        .content-card-box.pinned-content-card {
+            border-color: rgba(245, 158, 11, 0.75);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--surface-color));
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.12);
+        }
+        .btn-pin-content {
+            min-height: 32px;
+            min-width: 34px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            color: var(--secondary-text);
+            font-family: inherit;
+            font-size: 0.77rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all 0.16s ease;
+        }
+        .btn-pin-content:hover {
+            border-color: #f59e0b;
+            color: #d97706;
+        }
+        .btn-pin-content.pinned {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
+        .reorder-item-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 7px 9px;
+            border-radius: 10px;
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px dashed rgba(37, 99, 235, 0.35);
+            margin-bottom: 6px;
+        }
+        .reorder-drag-handle {
+            cursor: grab;
+            padding: 4px 7px;
+            border-radius: 7px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--secondary-text);
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 800;
+            user-select: none;
+        }
+        .reorder-drag-handle:active {
+            cursor: grabbing;
+        }
+        .reorder-move-group {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .reorder-move-btn {
+            min-height: 28px;
+            padding: 3px 7px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            transition: all 0.14s ease;
+        }
+        .reorder-move-btn:hover:not(:disabled) {
+            border-color: var(--blue-accent);
+            color: var(--blue-accent);
+        }
+        .reorder-move-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+        .reorder-pos-input {
+            width: 46px;
+            height: 28px;
+            padding: 2px 5px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-align: center;
+            direction: ltr;
+        }
+        .content-card-box.reorder-dragging,
+        .reorder-row-card.reorder-dragging {
+            opacity: 0.48;
+            transform: scale(0.98);
+        }
+        .content-card-box.reorder-drag-over,
+        .reorder-row-card.reorder-drag-over {
+            border-color: var(--blue-accent) !important;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.35);
+        }
+        .reorder-list-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .reorder-row-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
     </style>
 </head>
 <body>
@@ -2295,6 +2513,7 @@
                         <option value="all" data-translate-key="all_teachers">هەموو مامۆستایان</option>
                     </select>
                 </div>
+                <div id="malzama-order-toolbar"></div>
                 <div class="portal-items-grid" id="malzama-container"></div>
             </div>
 
@@ -2346,6 +2565,7 @@
                     <div id="ai-explain-live-result" style="display:none; margin-top:12px; padding:14px; border-radius:12px; border:1px solid var(--border-color); background:var(--surface-color); font-size:0.9rem; line-height:1.75; white-space:pre-wrap; color:var(--primary-text);"></div>
                 </div>
 
+                <div id="ai-explain-order-toolbar"></div>
                 <div class="portal-items-grid" id="ai-explain-container"></div>
             </div>
 
@@ -2399,6 +2619,7 @@
                     </form>
                 </div>
 
+                <div id="flashcards-order-toolbar"></div>
                 <div class="flashcard-progress-track">
                     <div id="flashcard-progress-fill" class="flashcard-progress-fill"></div>
                 </div>
@@ -2448,6 +2669,7 @@
                     </form>
                 </div>
 
+                <div id="quizzes-order-toolbar"></div>
                 <div class="flashcard-progress-track">
                     <div id="quiz-progress-fill" class="flashcard-progress-fill"></div>
                 </div>
@@ -2547,6 +2769,7 @@
                     </form>
                 </div>
 
+                <div id="summary-order-toolbar"></div>
                 <div class="portal-items-grid" id="summary-container"></div>
             </div>
 
@@ -2576,6 +2799,7 @@
                     </form>
                 </div>
 
+                <div id="exams-order-toolbar"></div>
                 <div class="portal-items-grid" id="exams-container"></div>
             </div>
 

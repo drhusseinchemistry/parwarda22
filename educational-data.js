@@ -1344,6 +1344,8 @@ class EducationalDataStore {
         this.STORAGE_KEY_UNIV_SELECTION = 'app_learn_student_univ_selection';
         this.STORAGE_KEY_PINNED_TEACHERS = 'app_learn_pinned_teachers';
         this.STORAGE_KEY_PINNED_SUBJECTS = 'app_learn_pinned_subjects';
+        this.STORAGE_KEY_PINNED_CONTENT = 'app_learn_pinned_content';
+        this.STORAGE_KEY_SUBJECT_ORDERS = 'tp_subject_orders_v1';
         this.STORAGE_KEY_SCHOOL_SUBJECTS = 'app_school_custom_subjects_v1';
         this.STORAGE_KEY_HIDDEN_SCHOOL_SUBJECTS = 'app_school_hidden_subjects_v1';
         this.STORAGE_KEY_UNIV_STAGES = 'app_univ_dept_stages_v1';
@@ -1856,6 +1858,45 @@ class EducationalDataStore {
                     }
                 }
             }, err => console.log('Cloudflare school subjects sync note:', err && err.message ? err.message : err));
+
+            // Sync Global Curriculum / Book Sequence Orders from Cloudflare D1 (public read for all students)
+            cfDb.collection('subject_orders').onSnapshot(snap => {
+                if (snap && Array.isArray(snap.docs)) {
+                    try {
+                        const localOrders = this.getAllCurriculumOrders();
+                        let changed = false;
+                        snap.docs.forEach(d => {
+                            const data = d.data();
+                            const key = String((data && data.scopeKey) || d.id || '').trim();
+                            if (!key || !data || !Array.isArray(data.orderedIds)) return;
+                            const prev = localOrders[key];
+                            const remTs = Number(data.updatedAt) || 0;
+                            const locTs = prev ? (Number(prev.updatedAt) || 0) : -1;
+                            if (!prev || remTs >= locTs) {
+                                const prevSig = prev && Array.isArray(prev.orderedIds) ? prev.orderedIds.join(',') : '';
+                                const nextIds = Array.from(new Set(data.orderedIds.map(String).filter(Boolean)));
+                                if (prevSig !== nextIds.join(',') || remTs > locTs) {
+                                    localOrders[key] = {
+                                        scopeKey: key,
+                                        orderedIds: nextIds,
+                                        updatedAt: remTs || Date.now(),
+                                        updatedBy: data.updatedBy || ''
+                                    };
+                                    changed = true;
+                                }
+                            }
+                        });
+                        if (changed) {
+                            this.safeSetItem(this.STORAGE_KEY_SUBJECT_ORDERS, JSON.stringify(localOrders));
+                            try {
+                                window.dispatchEvent(new CustomEvent('educational-content-changed', {
+                                    detail: { type: 'subject-orders-sync' }
+                                }));
+                            } catch (e) {}
+                        }
+                    } catch (e) {}
+                }
+            }, err => console.log('Cloudflare subject_orders sync note:', err && err.message ? err.message : err));
         } catch (e) {
             console.log('Cloudflare sync init note:', e && e.message ? e.message : e);
         }
@@ -3520,6 +3561,304 @@ class EducationalDataStore {
             if (!aPinned && bPinned) return 1;
             if (aPinned && bPinned) return aIdx - bIdx;
             return (b.viewsCount || 0) - (a.viewsCount || 0);
+        });
+    }
+
+    // ==========================================
+    // PERSONAL CONTENT PINNING & GLOBAL BOOK ORDERING
+    // ==========================================
+    _getContentPinStorageKey() {
+        try {
+            const rawUser = localStorage.getItem('parwarda_cf_user') || localStorage.getItem('parwarda_user');
+            if (rawUser) {
+                const u = JSON.parse(rawUser);
+                if (u && u.id !== undefined && u.id !== null && String(u.id).trim()) {
+                    return `${this.STORAGE_KEY_PINNED_CONTENT}_${String(u.id).trim()}`;
+                }
+            }
+        } catch (e) {}
+        return `${this.STORAGE_KEY_PINNED_CONTENT}_guest`;
+    }
+
+    getPinnedContentIds() {
+        try {
+            const scopedKey = this._getContentPinStorageKey();
+            const raw = localStorage.getItem(scopedKey);
+            if (raw !== null) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
+            }
+            const fallbackRaw = localStorage.getItem(this.STORAGE_KEY_PINNED_CONTENT);
+            const fallbackParsed = fallbackRaw ? JSON.parse(fallbackRaw) : [];
+            return Array.isArray(fallbackParsed) ? fallbackParsed.map(String).filter(Boolean) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    setPinnedContentIds(idsArray, options = {}) {
+        const normalized = Array.isArray(idsArray)
+            ? Array.from(new Set(idsArray.map(String).filter(Boolean)))
+            : [];
+        const scopedKey = this._getContentPinStorageKey();
+        try {
+            localStorage.setItem(scopedKey, JSON.stringify(normalized));
+            localStorage.setItem(this.STORAGE_KEY_PINNED_CONTENT, JSON.stringify(normalized));
+        } catch (e) {}
+        if (options.syncServer !== false) {
+            this.syncUserPreferencesToCloud({ pinnedContentIds: normalized });
+        }
+        try {
+            window.dispatchEvent(new CustomEvent('contentPinChanged', {
+                detail: { pinnedIds: normalized }
+            }));
+        } catch (e) {}
+        return normalized;
+    }
+
+    isContentItemPinned(itemId) {
+        if (!itemId) return false;
+        return this.getPinnedContentIds().includes(String(itemId));
+    }
+
+    togglePinContentItem(itemId) {
+        if (!itemId) return { pinned: false, pinnedIds: [] };
+        const idStr = String(itemId);
+        const prev = this.getPinnedContentIds();
+        const already = prev.includes(idStr);
+        const pinnedIds = already
+            ? prev.filter(id => id !== idStr)
+            : [idStr, ...prev.filter(id => id !== idStr)];
+        const pinned = !already;
+        this.setPinnedContentIds(pinnedIds, { syncServer: true });
+        return { pinned, pinnedIds };
+    }
+
+    getAllCurriculumOrders() {
+        try {
+            const raw = localStorage.getItem(this.STORAGE_KEY_SUBJECT_ORDERS);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    getCurriculumOrder(scopeKey, fallbackKeys = []) {
+        const all = this.getAllCurriculumOrders();
+        const candidates = [scopeKey, ...(Array.isArray(fallbackKeys) ? fallbackKeys : [])].filter(Boolean).map(String);
+        for (const k of candidates) {
+            const entry = all[k];
+            if (entry && Array.isArray(entry.orderedIds) && entry.orderedIds.length > 0) {
+                return entry;
+            }
+        }
+        return { scopeKey: String(scopeKey || ''), orderedIds: [], updatedAt: 0, updatedBy: '' };
+    }
+
+    async saveCurriculumOrder(scopeKey, orderedIds, meta = {}) {
+        const cleanKey = String(scopeKey || '').trim();
+        if (!cleanKey) return false;
+        const cleanIds = Array.isArray(orderedIds)
+            ? Array.from(new Set(orderedIds.map(String).filter(Boolean)))
+            : [];
+        const now = Date.now();
+        const record = {
+            scopeKey: cleanKey,
+            orderedIds: cleanIds,
+            updatedAt: now,
+            updatedBy: String(meta.updatedBy || ''),
+            section: String(meta.section || ''),
+            subject: String(meta.subject || ''),
+            grade: String(meta.grade || '')
+        };
+
+        const all = this.getAllCurriculumOrders();
+        all[cleanKey] = record;
+        const extraKeys = Array.isArray(meta.alsoSaveKeys) ? meta.alsoSaveKeys.filter(Boolean).map(String) : [];
+        extraKeys.forEach(ek => {
+            all[ek] = Object.assign({}, record, { scopeKey: ek });
+        });
+        this.safeSetItem(this.STORAGE_KEY_SUBJECT_ORDERS, JSON.stringify(all));
+
+        // Stamp sortOrder onto matching local items for consistency across views
+        const idxMap = new Map(cleanIds.map((id, i) => [id, i]));
+        [
+            this.STORAGE_KEY_VIDEOS,
+            this.STORAGE_KEY_MALZAMAS,
+            this.STORAGE_KEY_QUIZZES,
+            this.STORAGE_KEY_FLASHCARDS,
+            'tp_subject_summaries_v1'
+        ].forEach(storageKey => {
+            try {
+                const raw = localStorage.getItem(storageKey);
+                if (!raw) return;
+                const arr = JSON.parse(raw);
+                if (!Array.isArray(arr)) return;
+                let touched = false;
+                const next = arr.map(it => {
+                    if (it && idxMap.has(String(it.id))) {
+                        touched = true;
+                        return Object.assign({}, it, { sortOrder: idxMap.get(String(it.id)) });
+                    }
+                    return it;
+                });
+                if (touched) this.safeSetItem(storageKey, JSON.stringify(next));
+            } catch (e) {}
+        });
+
+        try {
+            const rawCs = localStorage.getItem('tp_custom_section_items_v1');
+            if (rawCs) {
+                const csMap = JSON.parse(rawCs);
+                if (csMap && typeof csMap === 'object') {
+                    let csTouched = false;
+                    Object.keys(csMap).forEach(sid => {
+                        if (!Array.isArray(csMap[sid])) return;
+                        csMap[sid] = csMap[sid].map(it => {
+                            if (it && idxMap.has(String(it.id))) {
+                                csTouched = true;
+                                return Object.assign({}, it, { sortOrder: idxMap.get(String(it.id)) });
+                            }
+                            return it;
+                        });
+                    });
+                    if (csTouched) this.safeSetItem('tp_custom_section_items_v1', JSON.stringify(csMap));
+                }
+            }
+        } catch (e) {}
+
+        // Push globally to CloudflareDB (publicly readable by all students & teachers)
+        if (typeof window !== 'undefined' && window.CloudflareDB) {
+            try {
+                await window.CloudflareDB.collection('subject_orders').doc(cleanKey).set(record, { merge: true }).catch(() => {});
+                for (const ek of extraKeys) {
+                    await window.CloudflareDB.collection('subject_orders').doc(ek).set(
+                        Object.assign({}, record, { scopeKey: ek }),
+                        { merge: true }
+                    ).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        try {
+            window.dispatchEvent(new CustomEvent('educational-content-changed', {
+                detail: { type: 'subject-order-saved', scopeKey: cleanKey }
+            }));
+        } catch (e) {}
+        return true;
+    }
+
+    normalizeDigitsForSort(str) {
+        return String(str || '')
+            .replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+            .replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0))
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    cleanOrderChapterText(str) {
+        return this.normalizeDigitsForSort(
+            String(str || '').replace(/\[\[(section|branch):[^\]]*\]\]/gi, '')
+        );
+    }
+
+    naturalCompareStrings(a, b) {
+        const sa = this.normalizeDigitsForSort(a).toLowerCase();
+        const sb = this.normalizeDigitsForSort(b).toLowerCase();
+        if (sa === sb) return 0;
+        const pa = sa.match(/(\d+|\D+)/g) || [];
+        const pb = sb.match(/(\d+|\D+)/g) || [];
+        const len = Math.min(pa.length, pb.length);
+        for (let i = 0; i < len; i++) {
+            const xa = pa[i];
+            const xb = pb[i];
+            if (xa === xb) continue;
+            const na = /^\d+$/.test(xa) ? Number(xa) : NaN;
+            const nb = /^\d+$/.test(xb) ? Number(xb) : NaN;
+            if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+                if (na !== nb) return na - nb;
+            } else {
+                const cmp = xa.localeCompare(xb);
+                if (cmp !== 0) return cmp;
+            }
+        }
+        return pa.length - pb.length;
+    }
+
+    getItemSortTimestamp(item) {
+        if (!item) return 0;
+        const raw = item.createdAt !== undefined ? item.createdAt : (item.created_at !== undefined ? item.created_at : 0);
+        if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+        if (raw && typeof raw === 'object' && typeof raw.seconds === 'number') return raw.seconds * 1000;
+        if (raw && typeof raw === 'object' && typeof raw.ms === 'number') return raw.ms;
+        const parsed = Date.parse(String(raw || ''));
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    sortContentItems(items, options = {}) {
+        const list = Array.isArray(items) ? [...items] : [];
+        if (list.length <= 1) return list;
+
+        const sortMode = ['book', 'newest', 'oldest'].includes(options.sortMode) ? options.sortMode : 'book';
+        const ignorePins = Boolean(options.ignorePins);
+        const pinnedIds = ignorePins ? [] : (Array.isArray(options.pinnedIds) ? options.pinnedIds.map(String) : this.getPinnedContentIds());
+        const pinIndex = new Map(pinnedIds.map((id, i) => [id, i]));
+
+        let savedOrderIds = [];
+        if (sortMode === 'book' && options.scopeKey) {
+            const entry = this.getCurriculumOrder(options.scopeKey, options.fallbackScopeKeys || []);
+            if (entry && Array.isArray(entry.orderedIds)) {
+                savedOrderIds = entry.orderedIds.map(String);
+            }
+        }
+        const savedIndex = new Map(savedOrderIds.map((id, i) => [id, i]));
+
+        return list.sort((a, b) => {
+            if (!ignorePins) {
+                const aPin = pinIndex.has(String(a.id)) ? pinIndex.get(String(a.id)) : -1;
+                const bPin = pinIndex.has(String(b.id)) ? pinIndex.get(String(b.id)) : -1;
+                if (aPin !== -1 && bPin === -1) return -1;
+                if (aPin === -1 && bPin !== -1) return 1;
+                if (aPin !== -1 && bPin !== -1 && aPin !== bPin) return aPin - bPin;
+            }
+
+            if (sortMode === 'newest') {
+                const ta = this.getItemSortTimestamp(a);
+                const tb = this.getItemSortTimestamp(b);
+                if (tb !== ta) return tb - ta;
+                return this.naturalCompareStrings(a.title || a.front || a.question || '', b.title || b.front || b.question || '');
+            }
+
+            if (sortMode === 'oldest') {
+                const ta = this.getItemSortTimestamp(a);
+                const tb = this.getItemSortTimestamp(b);
+                if (ta !== tb) return ta - tb;
+                return this.naturalCompareStrings(a.title || a.front || a.question || '', b.title || b.front || b.question || '');
+            }
+
+            // 'book' mode: Teacher/Admin saved curriculum order first, then chapter-by-chapter natural sequence
+            const aIdx = savedIndex.has(String(a.id)) ? savedIndex.get(String(a.id)) : -1;
+            const bIdx = savedIndex.has(String(b.id)) ? savedIndex.get(String(b.id)) : -1;
+            if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+            if (aIdx !== -1 && bIdx === -1) return -1;
+            if (aIdx === -1 && bIdx !== -1) return 1;
+
+            const chA = this.cleanOrderChapterText(a.chapter || '');
+            const chB = this.cleanOrderChapterText(b.chapter || '');
+            if (chA && !chB) return -1;
+            if (!chA && chB) return 1;
+            if (chA && chB && chA !== chB) {
+                const chCmp = this.naturalCompareStrings(chA, chB);
+                if (chCmp !== 0) return chCmp;
+            }
+
+            const titleA = a.title || a.front || a.question || '';
+            const titleB = b.title || b.front || b.question || '';
+            const titleCmp = this.naturalCompareStrings(titleA, titleB);
+            if (titleCmp !== 0) return titleCmp;
+
+            return this.getItemSortTimestamp(a) - this.getItemSortTimestamp(b);
         });
     }
 

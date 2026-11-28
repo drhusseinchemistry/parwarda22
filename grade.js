@@ -122,6 +122,15 @@ document.addEventListener('DOMContentLoaded', function () {
     let subjectSummariesExtra = [];
     let currentViewingDocItem = null;
     let currentViewingDocTeacher = null;
+    let contentSortPrefs = {};
+    try {
+        const rawSortPrefs = localStorage.getItem('tp_content_sort_prefs_v1');
+        const parsedSortPrefs = rawSortPrefs ? JSON.parse(rawSortPrefs) : {};
+        if (parsedSortPrefs && typeof parsedSortPrefs === 'object' && !Array.isArray(parsedSortPrefs)) {
+            contentSortPrefs = parsedSortPrefs;
+        }
+    } catch (e) {}
+    let reorderSession = null;
 
     const G_UI = {
         ku_ba: {
@@ -213,7 +222,28 @@ document.addEventListener('DOMContentLoaded', function () {
             profileLinkCopied: 'لینکێ پڕۆفایلێ مامۆستای هاتە کۆپیکرن! 🔗',
             teacherSearchPh: 'ل ناڤێ مامۆستای بگەڕە داکو ئێکسەر بهێت و پین بکەی...',
             teacherSearchEmpty: 'چ مامۆستا ب ڤی ناڤی نەهاتنە دیتن',
-            clearSearchBtn: 'پاقژکرن'
+            clearSearchBtn: 'پاقژکرن',
+            sortBookShort: 'دیڤ کتێبێ (بەش بەشە)',
+            sortNewest: 'دوماهیک ل سەری',
+            sortOldest: 'دوماهیک ل بنی',
+            pinItem: 'پین',
+            pinnedItem: 'پین کریە',
+            pinItemOn: 'هاتە پین کرن ل سەری! 📌',
+            pinItemOff: 'پین هاتە لادان.',
+            pinnedGroupTitle: 'تشتێن پین کری یێن من',
+            reorderStart: 'ڕێکخستن (کتێب)',
+            reorderSave: 'خەزنکرن',
+            reorderCancel: 'لادان',
+            reorderHint: 'کلیکێ ل سەر دوگمەیان بکە یان کارتێ بڕاکێشە (سەری / نیڤەکێ / بنی / ژمارە) و پاش خەزن بکە داکو دەڤ هەمییان وەسا بیت.',
+            reorderSaved: 'ڕێزبەندیا کتێبێ بۆ هەموو قوتابی و مامۆستایان هاتە خەزنکرن! ✅',
+            moveTop: 'سەری',
+            moveMid: 'نیڤەکێ',
+            moveBot: 'بنی',
+            moveUp: 'سەرڤە',
+            moveDown: 'خارڤە',
+            movePosTitle: 'ژمارا ڕێزبەندیێ',
+            chapterOther: 'بابەتێن گشتی',
+            lockedOtherTeacher: 'یێ مامۆستایەکی دیە'
         },
         ku_so: {
             myGrades: 'پۆلەکانم', teacherPanel: 'پانێڵی مامۆستا',
@@ -304,7 +334,28 @@ document.addEventListener('DOMContentLoaded', function () {
             profileLinkCopied: 'لینکی پرۆفایلی مامۆستا کۆپی کرا! 🔗',
             teacherSearchPh: 'بەدوای ناوی مامۆستادا بگەڕێ تا یەکسەر دەربکەوێت و پینی بکەیت...',
             teacherSearchEmpty: 'هیچ مامۆستایەک بەم ناوە نەدۆزرایەوە',
-            clearSearchBtn: 'سڕینەوە'
+            clearSearchBtn: 'سڕینەوە',
+            sortBookShort: 'بەپێی کتێب (بەش بەش)',
+            sortNewest: 'نوێترین لە سەرەوە',
+            sortOldest: 'نوێترین لە خوارەوە',
+            pinItem: 'پین',
+            pinnedItem: 'پین کراوە',
+            pinItemOn: 'لە سەرەوە پین کرا! 📌',
+            pinItemOff: 'پین لابرا.',
+            pinnedGroupTitle: 'بابەتە پینکراوەکانی من',
+            reorderStart: 'ڕێکخستن (کتێب)',
+            reorderSave: 'پاشەکەوتکردن',
+            reorderCancel: 'پاشگەزبوونەوە',
+            reorderHint: 'بە دوگمەکان یان ڕاکێشان شوێنی بابەتەکان بگۆڕە (سەرەوە / ناوەڕاست / خوارەوە / ژمارە) و پاشان پاشەکەوتی بکە بۆ هەمووان.',
+            reorderSaved: 'ڕێزبەندیی کتێب بۆ هەموو قوتابی و مامۆستایان پاشەکەوت کرا! ✅',
+            moveTop: 'سەرەوە',
+            moveMid: 'ناوەڕاست',
+            moveBot: 'خوارەوە',
+            moveUp: 'بۆ سەرەوە',
+            moveDown: 'بۆ خوارەوە',
+            movePosTitle: 'ژمارەی ڕێزبەندی',
+            chapterOther: 'بابەتە گشتییەکان',
+            lockedOtherTeacher: 'هی مامۆستایەکی ترە'
         },
         ar: {
             myGrades: 'صفوفي', teacherPanel: 'لوحة المعلم',
@@ -395,7 +446,28 @@ document.addEventListener('DOMContentLoaded', function () {
             profileLinkCopied: 'تم نسخ رابط ملف المعلم! 🔗',
             teacherSearchPh: 'ابحث عن اسم المعلم ليظهر فوراً وتتمكن من تثبيته...',
             teacherSearchEmpty: 'لم يتم العثور على معلم بهذا الاسم',
-            clearSearchBtn: 'مسح'
+            clearSearchBtn: 'مسح',
+            sortBookShort: 'حسب الكتاب (فصول)',
+            sortNewest: 'الأحدث أولاً',
+            sortOldest: 'الأحدث في الأسفل',
+            pinItem: 'تثبيت',
+            pinnedItem: 'مثبّت',
+            pinItemOn: 'تم التثبيت في الأعلى! 📌',
+            pinItemOff: 'تم إلغاء التثبيت.',
+            pinnedGroupTitle: 'عناصرى المثبّتة',
+            reorderStart: 'ترتيب (الكتاب)',
+            reorderSave: 'حفظ الترتيب',
+            reorderCancel: 'إلغاء',
+            reorderHint: 'حرّك العناصر للأعلى أو المنتصف أو الأسفل أو أدخل الرقم، ثم احفظ ليظهر للجميع بنفس الترتيب.',
+            reorderSaved: 'تم حفظ ترتيب المنهج لجميع الطلاب والمعلمين! ✅',
+            moveTop: 'الأعلى',
+            moveMid: 'المنتصف',
+            moveBot: 'الأسفل',
+            moveUp: 'فوق',
+            moveDown: 'تحت',
+            movePosTitle: 'رقم الترتيب',
+            chapterOther: 'مواضيع عامة',
+            lockedOtherTeacher: 'لمعلم آخر'
         },
         en: {
             myGrades: 'My Grades', teacherPanel: 'Teacher Panel',
@@ -486,7 +558,28 @@ document.addEventListener('DOMContentLoaded', function () {
             profileLinkCopied: 'Teacher profile link copied! 🔗',
             teacherSearchPh: 'Search teacher name to find & pin immediately...',
             teacherSearchEmpty: 'No matching teacher found',
-            clearSearchBtn: 'Clear'
+            clearSearchBtn: 'Clear',
+            sortBookShort: 'Book Order (Chapters)',
+            sortNewest: 'Newest First',
+            sortOldest: 'Newest at Bottom',
+            pinItem: 'Pin',
+            pinnedItem: 'Pinned',
+            pinItemOn: 'Pinned to top! 📌',
+            pinItemOff: 'Unpinned.',
+            pinnedGroupTitle: 'My Pinned Items',
+            reorderStart: 'Arrange Order',
+            reorderSave: 'Save Order',
+            reorderCancel: 'Cancel',
+            reorderHint: 'Move items to Top, Middle, Bottom, enter a position number, or drag cards, then Save to publish this order for everyone.',
+            reorderSaved: 'Curriculum order saved globally for all students and teachers! ✅',
+            moveTop: 'Top',
+            moveMid: 'Middle',
+            moveBot: 'Bottom',
+            moveUp: 'Up',
+            moveDown: 'Down',
+            movePosTitle: 'Position #',
+            chapterOther: 'General Topics',
+            lockedOtherTeacher: 'Another teacher'
         },
         syr: {
             myGrades: 'ܣܕܪ̈ܝ', teacherPanel: 'ܠܘܚܐ ܕܡܠܦܢܐ',
@@ -577,7 +670,28 @@ document.addEventListener('DOMContentLoaded', function () {
             profileLinkCopied: 'ܐܣܘܪܐ ܕܦܪܘܦܝܠ ܐܬܢܣܟ! 🔗',
             teacherSearchPh: 'ܒܨܝ ܥܠ ܫܡܐ ܕܡܠܦܢܐ ܕܢܬܚܙܐ ܘܬܣܝܡܝܘܗܝ...',
             teacherSearchEmpty: 'ܠܝܬ ܡܠܦܢܐ ܒܗܢܐ ܫܡܐ',
-            clearSearchBtn: 'ܕܟܝ'
+            clearSearchBtn: 'ܕܟܝ',
+            sortBookShort: 'ܐܝܟ ܟܬܒܐ (ܦܣܘܩ̈ܐ)',
+            sortNewest: 'ܚܕܬܐ ܒܪܝܫܐ',
+            sortOldest: 'ܚܕܬܐ ܒܬܚܬ',
+            pinItem: 'ܣܝܡ',
+            pinnedItem: 'ܣܝܡܐ',
+            pinItemOn: 'ܐܬܬܣܝܡ ܒܪܝܫܐ! 📌',
+            pinItemOff: 'ܐܫܬܩܠ ܣܝܡܐ.',
+            pinnedGroupTitle: 'ܡܠܘ̈ܐܝ ܣܝܡ̈ܐ',
+            reorderStart: 'ܛܟܣ (ܟܬܒܐ)',
+            reorderSave: 'ܢܛܘܪ ܛܟܣܐ',
+            reorderCancel: 'ܒܛܠ',
+            reorderHint: 'ܫܢܝ ܡܠܘ̈ܐܐ ܠܪܝܫܐ ܐܘ ܡܨܥܐ ܐܘ ܬܚܬ ܘܢܛܘܪ ܕܢܬܚܙܐ ܠܟܠܢܫ.',
+            reorderSaved: 'ܛܟܣܐ ܕܟܬܒܐ ܐܬܢܛܪ ܠܟܠ ܝܠܘܦ̈ܐ ܘܡܠܦܢ̈ܐ! ✅',
+            moveTop: 'ܪܝܫܐ',
+            moveMid: 'ܡܨܥܐ',
+            moveBot: 'ܬܚܬ',
+            moveUp: 'ܠܥܠ',
+            moveDown: 'ܠܬܚܬ',
+            movePosTitle: 'ܡܢܝܢܐ',
+            chapterOther: 'ܡܠܘ̈ܐܐ ܓܘܢܝ̈ܐ',
+            lockedOtherTeacher: 'ܕܡܠܦܢܐ ܐܚܪܢܐ'
         }
     };
 
@@ -744,9 +858,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const teacherDetailSections = document.getElementById('teacher-detail-sections');
 
     const malzamaTeacherFilterEl = document.getElementById('malzama-teacher-filter');
+    const malzamaOrderToolbarEl = document.getElementById('malzama-order-toolbar');
     const malzamaContainer = document.getElementById('malzama-container');
 
     const aiExplainContainer = document.getElementById('ai-explain-container');
+    const aiExplainOrderToolbarEl = document.getElementById('ai-explain-order-toolbar');
     const aiExplainGenToggleBtn = document.getElementById('ai-explain-gen-toggle-btn');
     const aiExplainGenBox = document.getElementById('ai-explain-gen-box');
     const aiExplainGenForm = document.getElementById('ai-explain-gen-form');
@@ -759,6 +875,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const flashcardProgressText = document.getElementById('flashcard-progress-text');
     const flashcardProgressFill = document.getElementById('flashcard-progress-fill');
     const flashcardTeacherFilterEl = document.getElementById('flashcard-teacher-filter');
+    const flashcardsOrderToolbarEl = document.getElementById('flashcards-order-toolbar');
     const fcStudentAiToggleBtn = document.getElementById('fc-student-ai-toggle-btn');
     const fcStudentAiBox = document.getElementById('fc-student-ai-box');
     const fcStudentAiForm = document.getElementById('fc-student-ai-form');
@@ -775,6 +892,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const quizScoreSummary = document.getElementById('quiz-score-summary');
     const quizProgressFill = document.getElementById('quiz-progress-fill');
     const quizTeacherFilterEl = document.getElementById('quiz-teacher-filter');
+    const quizzesOrderToolbarEl = document.getElementById('quizzes-order-toolbar');
     const quizStudentAiToggleBtn = document.getElementById('quiz-student-ai-toggle-btn');
     const quizStudentAiBox = document.getElementById('quiz-student-ai-box');
     const quizStudentAiForm = document.getElementById('quiz-student-ai-form');
@@ -785,6 +903,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const quizzesContainer = document.getElementById('quizzes-container');
 
     const summaryContainer = document.getElementById('summary-container');
+    const summaryOrderToolbarEl = document.getElementById('summary-order-toolbar');
     const summaryStudentAiToggleBtn = document.getElementById('summary-student-ai-toggle-btn');
     const summaryStudentAiBox = document.getElementById('summary-student-ai-box');
     const summaryStudentAiForm = document.getElementById('summary-student-ai-form');
@@ -798,6 +917,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const examsContainer = document.getElementById('exams-container');
     const examsTeacherFilterEl = document.getElementById('exams-teacher-filter');
+    const examsOrderToolbarEl = document.getElementById('exams-order-toolbar');
     const examsTeacherAddToggleBtn = document.getElementById('exams-teacher-add-toggle-btn');
     const examsTeacherAddBox = document.getElementById('exams-teacher-add-box');
     const examsTeacherAddForm = document.getElementById('exams-teacher-add-form');
@@ -1142,7 +1262,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function stripSectionMarkerTags(text) {
-        return String(text || '').replace(/\s*\[\[section:(summary|exams)\]\]/gi, '').trim();
+        return String(text || '').replace(/\s*\[\[(section|branch):[^\]]*\]\]/gi, '').trim();
+    }
+
+    function cleanDisplayChapter(text) {
+        return stripSectionMarkerTags(text).replace(/\s+/g, ' ').trim();
     }
 
     function isGenericAdminLabel(name) {
@@ -2304,6 +2428,7 @@ document.addEventListener('DOMContentLoaded', function () {
         currentSelectedSubject = null;
         currentActiveTab = null;
         selectedDetailTeacher = null;
+        reorderSession = null;
         if (gradeBannerBox) gradeBannerBox.style.display = 'none';
         if (subjectsView) subjectsView.style.display = 'block';
         if (workspaceView) workspaceView.style.display = 'none';
@@ -2388,6 +2513,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const subjectChanged = currentSelectedSubject !== subjectId;
         currentSelectedSubject = subjectId;
         if (subjectChanged) {
+            reorderSession = null;
             selectedDetailTeacher = null;
             teacherSearchQuery = '';
             if (teacherSearchInput) teacherSearchInput.value = '';
@@ -2512,6 +2638,7 @@ document.addEventListener('DOMContentLoaded', function () {
     tabBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-tab');
+            reorderSession = null;
             if (target === 'teachers' && selectedDetailTeacher) {
                 selectedDetailTeacher = null;
                 renderTeachersSection();
@@ -2519,6 +2646,437 @@ document.addEventListener('DOMContentLoaded', function () {
             switchSubjectTab(target, true);
         });
     });
+
+    // ==========================================
+    // UNIVERSAL SORTING, PERSONAL PINNING & CURRICULUM REORDERING
+    // ==========================================
+    function getSectionSortMode(sectionKey) {
+        const key = String(sectionKey || 'default');
+        const mode = contentSortPrefs[key];
+        return ['book', 'newest', 'oldest'].includes(mode) ? mode : 'book';
+    }
+
+    function setSectionSortMode(sectionKey, mode) {
+        const cleanMode = ['book', 'newest', 'oldest'].includes(mode) ? mode : 'book';
+        contentSortPrefs[String(sectionKey || 'default')] = cleanMode;
+        try {
+            localStorage.setItem('tp_content_sort_prefs_v1', JSON.stringify(contentSortPrefs));
+        } catch (e) {}
+        return cleanMode;
+    }
+
+    function hashScopeStr36(input) {
+        let h = 2166136261;
+        const s = String(input || '');
+        for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+    }
+
+    function buildSafeOrderKey(parts) {
+        const rawParts = (parts || []).map(p => String(p || '').trim());
+        const asciiSlug = rawParts
+            .map(p => p.replace(/[^a-zA-Z0-9-]/g, ''))
+            .filter(Boolean)
+            .join('_')
+            .slice(0, 52);
+        return `ord_${asciiSlug || 'scope'}_${hashScopeStr36(rawParts.join('|'))}`;
+    }
+
+    function getSectionOrderScope(sectionKey, teacherFilterVal = 'all', items = []) {
+        const normLang = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : (currentLanguage || 'ku_ba');
+        const branchPart = isTrackGrade() ? getActiveBranchParam() : '';
+        const deptPart = getActiveDeptParam() || '';
+        const stagePart = getActiveStageParam() || '';
+        const subPart = currentSelectedSubject || 'sub';
+        const tfPart = String(teacherFilterVal || 'all');
+        const secPart = String(sectionKey || 'sec');
+
+        const baseParts = [String(pola), branchPart, deptPart, stagePart, subPart, secPart, tfPart];
+        const scopeKey = buildSafeOrderKey([...baseParts, normLang]);
+        const allLangKey = buildSafeOrderKey([...baseParts, 'all']);
+
+        const fallbackScopeKeys = allLangKey !== scopeKey ? [allLangKey] : [];
+        const isSharedSub = ['arabic', 'english'].includes(String(subPart).toLowerCase());
+        const hasAllLangItem = Array.isArray(items) && items.length > 0 && items.every(it => {
+            const il = window.normalizeLangCode ? window.normalizeLangCode(it.lang || it.dialect, normLang) : (it.lang || normLang);
+            return il === 'all';
+        });
+        const alsoSaveKeys = (isSharedSub || hasAllLangItem) && allLangKey !== scopeKey ? [allLangKey] : [];
+
+        return { scopeKey, fallbackScopeKeys, alsoSaveKeys, normLang };
+    }
+
+    function canSectionBeReorderedByUser(items) {
+        if (isGuestSession() || !Array.isArray(items) || items.length <= 1) return false;
+        if (isContentAdminMode()) return true;
+        if (!isApprovedTeacherOrAdmin()) return false;
+        return items.some(it => canEditContentItem(it));
+    }
+
+    function canUserMoveReorderItem(item) {
+        if (!item || isGuestSession()) return false;
+        if (isContentAdminMode()) return true;
+        return canEditContentItem(item);
+    }
+
+    function applySectionOrderAndPins(items, opts = {}) {
+        const list = Array.isArray(items) ? [...items] : [];
+        const sectionKey = String(opts.sectionKey || 'default');
+        const teacherFilterVal = String(opts.teacherFilterVal || 'all');
+        const scope = getSectionOrderScope(sectionKey, teacherFilterVal, list);
+        const sortMode = getSectionSortMode(sectionKey);
+        const isReorderActive = Boolean(
+            reorderSession &&
+            reorderSession.sectionKey === sectionKey &&
+            reorderSession.scopeKey === scope.scopeKey
+        );
+
+        let sortedItems = [];
+        if (isReorderActive && Array.isArray(reorderSession.draftIds)) {
+            const draftMap = new Map(reorderSession.draftIds.map((id, idx) => [String(id), idx]));
+            const baseBook = typeof dataStore.sortContentItems === 'function'
+                ? dataStore.sortContentItems(list, {
+                    sortMode: 'book',
+                    scopeKey: scope.scopeKey,
+                    fallbackScopeKeys: scope.fallbackScopeKeys,
+                    ignorePins: true
+                })
+                : list;
+            sortedItems = [...baseBook].sort((a, b) => {
+                const ia = draftMap.has(String(a.id)) ? draftMap.get(String(a.id)) : 999999;
+                const ib = draftMap.has(String(b.id)) ? draftMap.get(String(b.id)) : 999999;
+                return ia - ib;
+            });
+            reorderSession.draftIds = sortedItems.map(it => String(it.id));
+        } else if (typeof dataStore.sortContentItems === 'function') {
+            sortedItems = dataStore.sortContentItems(list, {
+                sortMode,
+                scopeKey: scope.scopeKey,
+                fallbackScopeKeys: scope.fallbackScopeKeys,
+                ignorePins: false
+            });
+        } else {
+            sortedItems = list;
+        }
+
+        return { sortedItems, isReorderActive, sortMode, scope };
+    }
+
+    function renderSectionOrderToolbarHtml({ sectionKey, itemCount, canReorder, isReorderActive, sortMode }) {
+        if (!itemCount || itemCount <= 0) return '';
+        return `
+            <div class="section-order-toolbar" data-order-section="${escapeHtml(sectionKey)}">
+                <div class="order-mode-pills" role="group">
+                    <button type="button" class="order-mode-pill ${sortMode === 'book' && !isReorderActive ? 'active' : ''}" data-sort-mode="book">
+                        <i class="fas fa-book-open"></i> <span>${escapeHtml(gt('sortBookShort'))}</span>
+                    </button>
+                    <button type="button" class="order-mode-pill ${sortMode === 'newest' && !isReorderActive ? 'active' : ''}" data-sort-mode="newest">
+                        <i class="fas fa-arrow-up"></i> <span>${escapeHtml(gt('sortNewest'))}</span>
+                    </button>
+                    <button type="button" class="order-mode-pill ${sortMode === 'oldest' && !isReorderActive ? 'active' : ''}" data-sort-mode="oldest">
+                        <i class="fas fa-arrow-down"></i> <span>${escapeHtml(gt('sortOldest'))}</span>
+                    </button>
+                </div>
+                ${canReorder ? `
+                    <div class="order-toolbar-actions">
+                        ${isReorderActive ? `
+                            <button type="button" class="btn-action-primary btn-reorder-save" style="min-height:34px; padding:5px 13px; font-size:0.8rem; background:#10b981;">
+                                <i class="fas fa-save"></i> <span>${escapeHtml(gt('reorderSave'))}</span>
+                            </button>
+                            <button type="button" class="btn-action-secondary btn-reorder-cancel" style="min-height:34px; padding:5px 11px; font-size:0.8rem;">
+                                <i class="fas fa-times"></i> <span>${escapeHtml(gt('reorderCancel'))}</span>
+                            </button>
+                        ` : `
+                            <button type="button" class="btn-action-secondary btn-reorder-start" style="min-height:34px; padding:5px 12px; font-size:0.8rem; color:var(--blue-accent); border-color:rgba(37,99,235,0.4);">
+                                <i class="fas fa-arrows-alt"></i> <span>${escapeHtml(gt('reorderStart'))}</span>
+                            </button>
+                        `}
+                    </div>
+                ` : ''}
+                ${isReorderActive ? `
+                    <div class="reorder-hint-banner">
+                        <i class="fas fa-info-circle"></i> ${escapeHtml(gt('reorderHint'))}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }
+
+    function bindSectionOrderToolbarEvents(toolbarEl, { sectionKey, scope, itemsForReorder, onReRender, onSortChanged }) {
+        if (!toolbarEl) return;
+        toolbarEl.querySelectorAll('.order-mode-pill[data-sort-mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.getAttribute('data-sort-mode') || 'book';
+                reorderSession = null;
+                setSectionSortMode(sectionKey, mode);
+                if (typeof onSortChanged === 'function') onSortChanged(mode);
+                if (typeof onReRender === 'function') onReRender();
+            });
+        });
+
+        const startBtn = toolbarEl.querySelector('.btn-reorder-start');
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                const ordered = typeof dataStore.sortContentItems === 'function'
+                    ? dataStore.sortContentItems(itemsForReorder, {
+                        sortMode: 'book',
+                        scopeKey: scope.scopeKey,
+                        fallbackScopeKeys: scope.fallbackScopeKeys,
+                        ignorePins: true
+                    })
+                    : itemsForReorder;
+                reorderSession = {
+                    sectionKey,
+                    scopeKey: scope.scopeKey,
+                    fallbackScopeKeys: scope.fallbackScopeKeys,
+                    alsoSaveKeys: scope.alsoSaveKeys,
+                    draftIds: ordered.map(it => String(it.id))
+                };
+                if (typeof onReRender === 'function') onReRender();
+            });
+        }
+
+        const cancelBtn = toolbarEl.querySelector('.btn-reorder-cancel');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                reorderSession = null;
+                if (typeof onReRender === 'function') onReRender();
+            });
+        }
+
+        const saveBtn = toolbarEl.querySelector('.btn-reorder-save');
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async () => {
+                if (!reorderSession || reorderSession.sectionKey !== sectionKey) return;
+                saveBtn.disabled = true;
+                const actor = typeof getCurrentActorInfo === 'function' ? getCurrentActorInfo() : { name: '' };
+                if (typeof dataStore.saveCurriculumOrder === 'function') {
+                    await dataStore.saveCurriculumOrder(reorderSession.scopeKey, reorderSession.draftIds, {
+                        alsoSaveKeys: reorderSession.alsoSaveKeys || [],
+                        section: sectionKey,
+                        subject: currentSelectedSubject || '',
+                        grade: String(pola),
+                        updatedBy: actor.name || ''
+                    });
+                }
+                setSectionSortMode(sectionKey, 'book');
+                reorderSession = null;
+                if (sectionKey === 'flashcards') flashcardShuffledIds = null;
+                notifyUser(gt('reorderSaved'), 'success');
+                if (typeof onSortChanged === 'function') onSortChanged('book');
+                if (typeof onReRender === 'function') onReRender();
+            });
+        }
+    }
+
+    function renderItemPinButtonHtml(itemId, isCompact = false) {
+        if (!itemId) return '';
+        const isPinned = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(itemId);
+        return `
+            <button type="button" class="btn-pin-content ${isPinned ? 'pinned' : ''}" data-pin-content-id="${escapeHtml(itemId)}" title="${escapeHtml(isPinned ? gt('pinnedItem') : gt('pinItem'))}">
+                <i class="fas fa-thumbtack"></i>${isCompact ? '' : ` <span>${escapeHtml(isPinned ? gt('pinnedItem') : gt('pinItem'))}</span>`}
+            </button>
+        `;
+    }
+
+    function renderReorderBarHtml(item, idx, total, canMove) {
+        if (!canMove) {
+            return `
+                <div class="reorder-item-bar" style="opacity:0.75; background:rgba(148,163,184,0.1); border-color:var(--border-color);">
+                    <span style="font-size:0.76rem; font-weight:800; color:var(--secondary-text);">
+                        <i class="fas fa-lock"></i> #${idx + 1} • ${escapeHtml(gt('lockedOtherTeacher'))}
+                    </span>
+                </div>
+            `;
+        }
+        const isFirst = idx === 0;
+        const isLast = idx === total - 1;
+        return `
+            <div class="reorder-item-bar">
+                <span class="reorder-drag-handle" title="${escapeHtml(gt('movePosTitle'))}">
+                    <i class="fas fa-grip-vertical"></i> #${idx + 1}
+                </span>
+                <div class="reorder-move-group">
+                    <button type="button" class="reorder-move-btn btn-reorder-top" data-reorder-id="${escapeHtml(item.id)}" ${isFirst ? 'disabled' : ''} title="${escapeHtml(gt('moveTop'))}">
+                        <i class="fas fa-angle-double-up"></i> <span>${escapeHtml(gt('moveTop'))}</span>
+                    </button>
+                    <button type="button" class="reorder-move-btn btn-reorder-up" data-reorder-id="${escapeHtml(item.id)}" ${isFirst ? 'disabled' : ''} title="${escapeHtml(gt('moveUp'))}">
+                        <i class="fas fa-chevron-up"></i>
+                    </button>
+                    <button type="button" class="reorder-move-btn btn-reorder-mid" data-reorder-id="${escapeHtml(item.id)}" ${total < 3 ? 'disabled' : ''} title="${escapeHtml(gt('moveMid'))}">
+                        <i class="fas fa-dot-circle"></i> <span>${escapeHtml(gt('moveMid'))}</span>
+                    </button>
+                    <input type="number" min="1" max="${total}" value="${idx + 1}" class="reorder-pos-input input-reorder-pos" data-reorder-id="${escapeHtml(item.id)}" title="${escapeHtml(gt('movePosTitle'))}">
+                    <button type="button" class="reorder-move-btn btn-reorder-down" data-reorder-id="${escapeHtml(item.id)}" ${isLast ? 'disabled' : ''} title="${escapeHtml(gt('moveDown'))}">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <button type="button" class="reorder-move-btn btn-reorder-bot" data-reorder-id="${escapeHtml(item.id)}" ${isLast ? 'disabled' : ''} title="${escapeHtml(gt('moveBot'))}">
+                        <i class="fas fa-angle-double-down"></i> <span>${escapeHtml(gt('moveBot'))}</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function moveReorderDraftItem(sectionKey, itemId, targetIdx) {
+        if (!reorderSession || reorderSession.sectionKey !== sectionKey || !Array.isArray(reorderSession.draftIds)) return false;
+        const arr = [...reorderSession.draftIds];
+        const fromIdx = arr.indexOf(String(itemId));
+        if (fromIdx === -1) return false;
+        const clamped = Math.max(0, Math.min(arr.length - 1, Number(targetIdx)));
+        if (clamped === fromIdx) return false;
+        const [moved] = arr.splice(fromIdx, 1);
+        arr.splice(clamped, 0, moved);
+        reorderSession.draftIds = arr;
+        return true;
+    }
+
+    function buildGroupedCardsHtml(items, renderCardFn, { sortMode, isReorderActive }) {
+        if (!Array.isArray(items) || items.length === 0) return '';
+        if (isReorderActive || sortMode !== 'book') {
+            return items.map((item, idx) => renderCardFn(item, idx, items.length)).join('');
+        }
+
+        const pinnedSet = new Set(typeof dataStore.getPinnedContentIds === 'function' ? dataStore.getPinnedContentIds() : []);
+        const hasAnyChapter = items.some(it => cleanDisplayChapter(it.chapter || '') !== '');
+        const hasAnyPin = items.some(it => pinnedSet.has(String(it.id)));
+        if (!hasAnyChapter && !hasAnyPin) {
+            return items.map((item, idx) => renderCardFn(item, idx, items.length)).join('');
+        }
+
+        const groups = [];
+        const groupMap = new Map();
+        items.forEach((item, idx) => {
+            const isPinned = pinnedSet.has(String(item.id));
+            const chLabel = cleanDisplayChapter(item.chapter || '');
+            const gKey = isPinned ? '__pinned__' : (chLabel ? `ch:${chLabel}` : '__other__');
+            if (!groupMap.has(gKey)) {
+                const grp = {
+                    key: gKey,
+                    isPinned,
+                    label: isPinned ? gt('pinnedGroupTitle') : (chLabel || gt('chapterOther')),
+                    entries: []
+                };
+                groupMap.set(gKey, grp);
+                groups.push(grp);
+            }
+            groupMap.get(gKey).entries.push({ item, idx });
+        });
+
+        if (groups.length === 1 && groups[0].key === '__other__') {
+            return items.map((item, idx) => renderCardFn(item, idx, items.length)).join('');
+        }
+
+        return groups.map(grp => `
+            <div class="chapter-group-divider ${grp.isPinned ? 'pinned-divider' : ''}">
+                <span><i class="fas ${grp.isPinned ? 'fa-thumbtack' : 'fa-book-open'}"></i> ${escapeHtml(grp.label)}</span>
+                <span class="chapter-group-count">${grp.entries.length}</span>
+            </div>
+            ${grp.entries.map(e => renderCardFn(e.item, e.idx, items.length)).join('')}
+        `).join('');
+    }
+
+    function bindCommonCardOrderAndPinEvents(containerEl, sectionKey, onReRender) {
+        if (!containerEl) return;
+        containerEl.querySelectorAll('.btn-pin-content[data-pin-content-id]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-pin-content-id');
+                if (!id || typeof dataStore.togglePinContentItem !== 'function') return;
+                const res = dataStore.togglePinContentItem(id);
+                notifyUser(res.pinned ? gt('pinItemOn') : gt('pinItemOff'), res.pinned ? 'success' : 'info');
+                if (typeof onReRender === 'function') onReRender();
+            });
+        });
+
+        if (!reorderSession || reorderSession.sectionKey !== sectionKey) return;
+
+        containerEl.querySelectorAll('.btn-reorder-top').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (moveReorderDraftItem(sectionKey, btn.getAttribute('data-reorder-id'), 0) && onReRender) onReRender();
+            });
+        });
+        containerEl.querySelectorAll('.btn-reorder-up').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-reorder-id');
+                const idx = reorderSession.draftIds.indexOf(String(id));
+                if (idx > 0 && moveReorderDraftItem(sectionKey, id, idx - 1) && onReRender) onReRender();
+            });
+        });
+        containerEl.querySelectorAll('.btn-reorder-mid').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-reorder-id');
+                const mid = Math.floor((reorderSession.draftIds.length - 1) / 2);
+                if (moveReorderDraftItem(sectionKey, id, mid) && onReRender) onReRender();
+            });
+        });
+        containerEl.querySelectorAll('.btn-reorder-down').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-reorder-id');
+                const idx = reorderSession.draftIds.indexOf(String(id));
+                if (idx !== -1 && idx < reorderSession.draftIds.length - 1 && moveReorderDraftItem(sectionKey, id, idx + 1) && onReRender) onReRender();
+            });
+        });
+        containerEl.querySelectorAll('.btn-reorder-bot').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = btn.getAttribute('data-reorder-id');
+                if (moveReorderDraftItem(sectionKey, id, reorderSession.draftIds.length - 1) && onReRender) onReRender();
+            });
+        });
+        containerEl.querySelectorAll('.input-reorder-pos').forEach(inp => {
+            inp.addEventListener('click', (e) => e.stopPropagation());
+            inp.addEventListener('change', (e) => {
+                e.stopPropagation();
+                const id = inp.getAttribute('data-reorder-id');
+                const pos = parseInt(inp.value, 10);
+                if (!Number.isNaN(pos) && moveReorderDraftItem(sectionKey, id, pos - 1) && onReRender) onReRender();
+            });
+        });
+
+        let draggedId = null;
+        containerEl.querySelectorAll('[data-reorder-card-id]').forEach(cardEl => {
+            const canDrag = cardEl.getAttribute('data-can-drag') === '1';
+            if (canDrag) {
+                cardEl.setAttribute('draggable', 'true');
+                cardEl.addEventListener('dragstart', (e) => {
+                    draggedId = cardEl.getAttribute('data-reorder-card-id');
+                    cardEl.classList.add('reorder-dragging');
+                    try { e.dataTransfer.setData('text/plain', draggedId); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+                });
+                cardEl.addEventListener('dragend', () => {
+                    draggedId = null;
+                    cardEl.classList.remove('reorder-dragging');
+                    containerEl.querySelectorAll('.reorder-drag-over').forEach(el => el.classList.remove('reorder-drag-over'));
+                });
+            }
+            cardEl.addEventListener('dragover', (e) => {
+                if (!draggedId) return;
+                e.preventDefault();
+                cardEl.classList.add('reorder-drag-over');
+            });
+            cardEl.addEventListener('dragleave', () => {
+                cardEl.classList.remove('reorder-drag-over');
+            });
+            cardEl.addEventListener('drop', (e) => {
+                e.preventDefault();
+                cardEl.classList.remove('reorder-drag-over');
+                const targetId = cardEl.getAttribute('data-reorder-card-id');
+                if (!draggedId || !targetId || draggedId === targetId || !reorderSession) return;
+                const toIdx = reorderSession.draftIds.indexOf(String(targetId));
+                if (toIdx !== -1 && moveReorderDraftItem(sectionKey, draggedId, toIdx) && onReRender) {
+                    onReRender();
+                }
+            });
+        });
+    }
 
     function refreshAllSubjectPanels() {
         if (!currentSelectedSubject) return;
@@ -2769,53 +3327,80 @@ document.addEventListener('DOMContentLoaded', function () {
             detailTeacherPinBtn.innerHTML = `<i class="fas fa-thumbtack"></i> <span>${escapeHtml(isPinned ? gt('pinDone') : gt('pinDo'))}</span>`;
         }
 
-        const tVideos = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => itemBelongsToTeacher(v, teacher) && itemMatchesCurrentScope(v));
+        const rawVideos = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => itemBelongsToTeacher(v, teacher) && itemMatchesCurrentScope(v));
 
         if (!teacherDetailSections) return;
 
-        // Show only Teacher Videos in Subject Teachers view
-        const html = `
+        const secKey = 'videos';
+        const tfVal = `t_${teacher.id}`;
+        const orderInfo = applySectionOrderAndPins(rawVideos, { sectionKey: secKey, teacherFilterVal: tfVal });
+        const tVideos = orderInfo.sortedItems;
+        const canReorder = canSectionBeReorderedByUser(tVideos);
+        const toolbarHtml = renderSectionOrderToolbarHtml({
+            sectionKey: secKey,
+            itemCount: tVideos.length,
+            canReorder,
+            isReorderActive: orderInfo.isReorderActive,
+            sortMode: orderInfo.sortMode
+        });
+
+        const gridHtml = tVideos.length === 0
+            ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noVideos'))}</p>`
+            : `<div class="portal-items-grid" id="teacher-videos-grid">${buildGroupedCardsHtml(tVideos, (v, idx, total) => {
+                const yId = dataStore.getYoutubeId(v.youtubeUrl);
+                const thumb = yId ? `https://img.youtube.com/vi/${yId}/hqdefault.jpg` : '';
+                const isPinnedItem = !orderInfo.isReorderActive && typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(v.id);
+                const canMove = orderInfo.isReorderActive && canUserMoveReorderItem(v);
+                const cleanCh = cleanDisplayChapter(v.chapter || '');
+                return `
+                    <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" ${orderInfo.isReorderActive ? `data-reorder-card-id="${escapeHtml(v.id)}" data-can-drag="${canMove ? '1' : '0'}"` : ''}>
+                        ${orderInfo.isReorderActive ? renderReorderBarHtml(v, idx, total, canMove) : ''}
+                        ${thumb ? `
+                            <div style="position:relative; width:100%; padding-bottom:56.25%; border-radius:10px; overflow:hidden; background:#000;">
+                                <img src="${thumb}" alt="${escapeHtml(v.title)}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
+                                <button type="button" class="btn-play-video" data-video-id="${escapeHtml(v.id)}" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:rgba(220,38,38,0.9); border:none; color:#fff; font-size:1.1rem; cursor:pointer;">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                            </div>
+                        ` : ''}
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <h4 style="margin:0 0 4px; font-size:0.96rem; flex:1;">${escapeHtml(v.title)}</h4>
+                                ${!orderInfo.isReorderActive ? renderItemPinButtonHtml(v.id, true) : ''}
+                            </div>
+                            ${cleanCh ? `<p style="margin:0; font-size:0.78rem; color:var(--blue-accent); font-weight:700;"><i class="fas fa-book-open"></i> ${escapeHtml(cleanCh)}</p>` : ''}
+                            ${v.description ? `<p style="margin:5px 0 0; font-size:0.78rem; color:var(--secondary-text); opacity:0.9; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(stripSectionMarkerTags(v.description))}</p>` : ''}
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <button type="button" class="btn-action-primary btn-play-video" data-video-id="${escapeHtml(v.id)}" style="background:#dc2626; flex:1;">
+                                <i class="fas fa-play"></i> ${escapeHtml(gt('watchVideo'))}
+                            </button>
+                            ${canEditContentItem(v) ? `
+                                <button type="button" class="btn-action-secondary btn-edit-content-item" data-item-id="${escapeHtml(v.id)}" data-item-type="video" title="${escapeHtml(gt('editBtn'))}" style="color:#2563eb; border-color:rgba(37,99,235,0.4);">
+                                    <i class="fas fa-edit"></i> ${escapeHtml(gt('editBtn'))}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }, { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive })}</div>`;
+
+        teacherDetailSections.innerHTML = `
             <div>
                 <h4 style="margin:0 0 10px; font-size:1.05rem;"><i class="fas fa-play-circle" style="color:#e63946;"></i> ${escapeHtml(gt('videosWord'))} (${tVideos.length})</h4>
-                ${tVideos.length === 0 ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noVideos'))}</p>` : `
-                    <div class="portal-items-grid">
-                        ${tVideos.map(v => {
-                            const yId = dataStore.getYoutubeId(v.youtubeUrl);
-                            const thumb = yId ? `https://img.youtube.com/vi/${yId}/hqdefault.jpg` : '';
-                            return `
-                                <div class="content-card-box">
-                                    ${thumb ? `
-                                        <div style="position:relative; width:100%; padding-bottom:56.25%; border-radius:10px; overflow:hidden; background:#000;">
-                                            <img src="${thumb}" alt="${escapeHtml(v.title)}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;">
-                                            <button type="button" class="btn-play-video" data-video-id="${escapeHtml(v.id)}" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:46px; height:46px; border-radius:50%; background:rgba(220,38,38,0.9); border:none; color:#fff; font-size:1.1rem; cursor:pointer;">
-                                                <i class="fas fa-play"></i>
-                                            </button>
-                                        </div>
-                                    ` : ''}
-                                    <div>
-                                        <h4 style="margin:0 0 4px; font-size:0.96rem;">${escapeHtml(v.title)}</h4>
-                                        ${v.chapter ? `<p style="margin:0; font-size:0.78rem; color:var(--secondary-text);">${escapeHtml(v.chapter)}</p>` : ''}
-                                        ${v.description ? `<p style="margin:5px 0 0; font-size:0.78rem; color:var(--secondary-text); opacity:0.9; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(v.description)}</p>` : ''}
-                                    </div>
-                                    <div style="display:flex; gap:8px; align-items:center;">
-                                        <button type="button" class="btn-action-primary btn-play-video" data-video-id="${escapeHtml(v.id)}" style="background:#dc2626; flex:1;">
-                                            <i class="fas fa-play"></i> ${escapeHtml(gt('watchVideo'))}
-                                        </button>
-                                        ${canEditContentItem(v) ? `
-                                            <button type="button" class="btn-action-secondary btn-edit-content-item" data-item-id="${escapeHtml(v.id)}" data-item-type="video" title="${escapeHtml(gt('editBtn'))}" style="color:#2563eb; border-color:rgba(37,99,235,0.4);">
-                                                <i class="fas fa-edit"></i> ${escapeHtml(gt('editBtn'))}
-                                            </button>
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `}
+                <div id="teacher-videos-order-toolbar">${toolbarHtml}</div>
+                ${gridHtml}
             </div>
         `;
 
-        teacherDetailSections.innerHTML = html;
+        const tvToolbar = document.getElementById('teacher-videos-order-toolbar');
+        bindSectionOrderToolbarEvents(tvToolbar, {
+            sectionKey: secKey,
+            scope: orderInfo.scope,
+            itemsForReorder: tVideos,
+            onReRender: () => renderTeacherDetail(teacher)
+        });
+        bindCommonCardOrderAndPinEvents(teacherDetailSections, secKey, () => renderTeacherDetail(teacher));
 
         teacherDetailSections.querySelectorAll('.btn-play-video').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2889,6 +3474,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (closeTeacherDetailBtn) {
         closeTeacherDetailBtn.addEventListener('click', () => {
+            reorderSession = null;
             selectedDetailTeacher = null;
             renderTeachersSection();
         });
@@ -2897,7 +3483,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     // SECTION 2 & 3: MALZAMA & AI EXPLANATIONS (HTML)
     // ==========================================
-    function renderDocCardMarkup(item, isHtmlMode = false) {
+    function renderDocCardMarkup(item, isHtmlMode = false, extraOpts = {}) {
         const ft = (item.fileType || (isHtmlMode ? 'html' : 'pdf')).toLowerCase();
         const typeIcon = {
             pptx: 'fa-file-powerpoint',
@@ -2908,23 +3494,32 @@ document.addEventListener('DOMContentLoaded', function () {
         const canDl = canManageOrDownload();
         const itemLang = window.normalizeLangCode ? window.normalizeLangCode(item.lang || item.dialect, currentLanguage || 'ku_ba') : (item.lang || currentLanguage || 'ku_ba');
         const langBadge = getLangLabelSafe(itemLang);
+        const isReorderActive = Boolean(extraOpts && extraOpts.isReorderActive);
+        const isPinnedItem = !isReorderActive && typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(item.id);
+        const canMove = isReorderActive && Boolean(extraOpts.canMove);
+        const cleanCh = cleanDisplayChapter(item.chapter || '');
 
         return `
-            <div class="content-card-box">
+            <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" ${isReorderActive ? `data-reorder-card-id="${escapeHtml(item.id)}" data-can-drag="${canMove ? '1' : '0'}"` : ''}>
+                ${isReorderActive ? renderReorderBarHtml(item, extraOpts.idx || 0, extraOpts.total || 1, canMove) : ''}
                 <div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                             <span class="format-tag ${ft}"><i class="fas ${typeIcon}"></i> ${ft.toUpperCase()}</span>
                             <span style="font-size:0.7rem; padding:2px 7px; border-radius:6px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">${escapeHtml(langBadge)}</span>
                         </div>
-                        <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(item.fileSize || '')}</span>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            ${item.fileSize ? `<span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(item.fileSize)}</span>` : ''}
+                            ${!isReorderActive ? renderItemPinButtonHtml(item.id, true) : ''}
+                        </div>
                     </div>
                     <h4 style="margin:0 0 5px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(item.title)}</h4>
                     <div style="font-size:0.78rem; color:var(--blue-accent); font-weight:600; margin-bottom:6px;">
                         <i class="fas fa-chalkboard-teacher"></i> ${escapeHtml(item.teacherName || gt('roleTeacher'))}
                     </div>
+                    ${cleanCh ? `<div style="font-size:0.76rem; color:var(--blue-accent); font-weight:700; margin-bottom:4px;"><i class="fas fa-book-open"></i> ${escapeHtml(cleanCh)}</div>` : ''}
                     <p style="margin:0; font-size:0.8rem; color:var(--secondary-text); line-height:1.45;">
-                        ${escapeHtml(item.description || item.chapter || '')}
+                        ${escapeHtml(stripSectionMarkerTags(item.description || '') || cleanCh)}
                     </p>
                 </div>
                 <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
@@ -2959,9 +3554,29 @@ document.addEventListener('DOMContentLoaded', function () {
             malzamaTeacherFilterEl.value = teachers.some(t => t.id === currentVal) ? currentVal : 'all';
         }
 
-        const filtered = malzamaTeacherFilter === 'all'
+        const rawFiltered = malzamaTeacherFilter === 'all'
             ? nonHtml
             : nonHtml.filter(m => String(m.teacherId) === String(malzamaTeacherFilter));
+
+        const secKey = 'malzama';
+        const orderInfo = applySectionOrderAndPins(rawFiltered, { sectionKey: secKey, teacherFilterVal: malzamaTeacherFilter });
+        const filtered = orderInfo.sortedItems;
+
+        if (malzamaOrderToolbarEl) {
+            malzamaOrderToolbarEl.innerHTML = renderSectionOrderToolbarHtml({
+                sectionKey: secKey,
+                itemCount: filtered.length,
+                canReorder: canSectionBeReorderedByUser(filtered),
+                isReorderActive: orderInfo.isReorderActive,
+                sortMode: orderInfo.sortMode
+            });
+            bindSectionOrderToolbarEvents(malzamaOrderToolbarEl, {
+                sectionKey: secKey,
+                scope: orderInfo.scope,
+                itemsForReorder: filtered,
+                onReRender: renderMalzamaSection
+            });
+        }
 
         if (!malzamaContainer) return;
 
@@ -2975,7 +3590,15 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        malzamaContainer.innerHTML = filtered.map(m => renderDocCardMarkup(m, false)).join('');
+        malzamaContainer.innerHTML = buildGroupedCardsHtml(filtered, (m, idx, total) => renderDocCardMarkup(m, false, {
+            isReorderActive: orderInfo.isReorderActive,
+            idx,
+            total,
+            canMove: canUserMoveReorderItem(m)
+        }), { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive });
+
+        bindCommonCardOrderAndPinEvents(malzamaContainer, secKey, renderMalzamaSection);
+
         malzamaContainer.querySelectorAll('.btn-open-doc').forEach(btn => {
             btn.addEventListener('click', () => {
                 const docId = btn.getAttribute('data-doc-id');
@@ -3003,14 +3626,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (malzamaTeacherFilterEl) {
         malzamaTeacherFilterEl.addEventListener('change', () => {
+            reorderSession = null;
             malzamaTeacherFilter = malzamaTeacherFilterEl.value;
             renderMalzamaSection();
         });
     }
 
     function renderAiExplainSection() {
-        const { htmlItems } = getSubjectMalzamas();
-        if (countAiExplainEl) countAiExplainEl.textContent = htmlItems.length;
+        const { htmlItems: rawHtmlItems } = getSubjectMalzamas();
+        if (countAiExplainEl) countAiExplainEl.textContent = rawHtmlItems.length;
 
         const savedExplanation = aiExplainOutputs[getAiSubjectKey()] || '';
         if (aiExplainLiveResult) {
@@ -3021,6 +3645,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 aiExplainLiveResult.style.display = 'none';
                 aiExplainLiveResult.textContent = '';
             }
+        }
+
+        const secKey = 'ai-explain';
+        const orderInfo = applySectionOrderAndPins(rawHtmlItems, { sectionKey: secKey, teacherFilterVal: 'all' });
+        const htmlItems = orderInfo.sortedItems;
+
+        if (aiExplainOrderToolbarEl) {
+            aiExplainOrderToolbarEl.innerHTML = renderSectionOrderToolbarHtml({
+                sectionKey: secKey,
+                itemCount: htmlItems.length,
+                canReorder: canSectionBeReorderedByUser(htmlItems),
+                isReorderActive: orderInfo.isReorderActive,
+                sortMode: orderInfo.sortMode
+            });
+            bindSectionOrderToolbarEvents(aiExplainOrderToolbarEl, {
+                sectionKey: secKey,
+                scope: orderInfo.scope,
+                itemsForReorder: htmlItems,
+                onReRender: renderAiExplainSection
+            });
         }
 
         if (!aiExplainContainer) return;
@@ -3042,7 +3686,15 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        aiExplainContainer.innerHTML = htmlItems.map(m => renderDocCardMarkup(m, true)).join('');
+        aiExplainContainer.innerHTML = buildGroupedCardsHtml(htmlItems, (m, idx, total) => renderDocCardMarkup(m, true, {
+            isReorderActive: orderInfo.isReorderActive,
+            idx,
+            total,
+            canMove: canUserMoveReorderItem(m)
+        }), { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive });
+
+        bindCommonCardOrderAndPinEvents(aiExplainContainer, secKey, renderAiExplainSection);
+
         aiExplainContainer.querySelectorAll('.btn-open-doc').forEach(btn => {
             btn.addEventListener('click', () => {
                 const docId = btn.getAttribute('data-doc-id');
@@ -3244,9 +3896,37 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        const deck = flashcardTeacherFilter === 'all'
+        const rawDeck = flashcardTeacherFilter === 'all'
             ? allCards
             : allCards.filter(c => String(c.teacherId) === String(flashcardTeacherFilter));
+
+        const secKey = 'flashcards';
+        const orderInfo = applySectionOrderAndPins(rawDeck, { sectionKey: secKey, teacherFilterVal: flashcardTeacherFilter });
+        const deck = (Array.isArray(flashcardShuffledIds) && flashcardShuffledIds.length > 0 && !orderInfo.isReorderActive)
+            ? rawDeck
+            : orderInfo.sortedItems;
+
+        if (flashcardsOrderToolbarEl) {
+            flashcardsOrderToolbarEl.innerHTML = renderSectionOrderToolbarHtml({
+                sectionKey: secKey,
+                itemCount: deck.length,
+                canReorder: canSectionBeReorderedByUser(deck),
+                isReorderActive: orderInfo.isReorderActive,
+                sortMode: orderInfo.sortMode
+            });
+            bindSectionOrderToolbarEvents(flashcardsOrderToolbarEl, {
+                sectionKey: secKey,
+                scope: orderInfo.scope,
+                itemsForReorder: orderInfo.sortedItems,
+                onSortChanged: () => {
+                    flashcardShuffledIds = null;
+                    flashcardIndex = 0;
+                    flashcardFlipped = false;
+                    flashcardHintShown = false;
+                },
+                onReRender: renderFlashcardsSection
+            });
+        }
 
         const total = deck.length;
         const knownCount = deck.filter(c => flashcardKnownIds.has(c.id)).length;
@@ -3287,20 +3967,55 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        if (orderInfo.isReorderActive) {
+            flashcardGridView.style.display = 'none';
+            flashcardStageWrap.style.display = 'block';
+            flashcardStageWrap.innerHTML = `
+                <div class="reorder-list-wrap">
+                    ${deck.map((card, idx) => {
+                        const canMove = canUserMoveReorderItem(card);
+                        const cleanCh = cleanDisplayChapter(card.chapter || '');
+                        return `
+                            <div class="reorder-row-card" data-reorder-card-id="${escapeHtml(card.id)}" data-can-drag="${canMove ? '1' : '0'}">
+                                ${renderReorderBarHtml(card, idx, total, canMove)}
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                                    <div style="flex:1; min-width:200px;">
+                                        <div style="font-weight:800; font-size:0.95rem; color:var(--primary-text);">${escapeHtml(card.front)}</div>
+                                        <div style="font-size:0.82rem; color:var(--secondary-text); margin-top:4px;">${escapeHtml(card.back)}</div>
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:0.75rem; color:var(--secondary-text);">
+                                        ${cleanCh ? `<span style="color:var(--blue-accent); font-weight:700;"><i class="fas fa-book-open"></i> ${escapeHtml(cleanCh)}</span>` : ''}
+                                        <span>${escapeHtml(card.teacherName || '')}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            bindCommonCardOrderAndPinEvents(flashcardStageWrap, secKey, renderFlashcardsSection);
+            return;
+        }
+
         if (flashcardIndex >= total) flashcardIndex = 0;
         if (flashcardIndex < 0) flashcardIndex = total - 1;
 
         if (flashcardGridMode) {
             flashcardStageWrap.style.display = 'none';
             flashcardGridView.style.display = 'grid';
-            flashcardGridView.innerHTML = deck.map((card, idx) => {
+            flashcardGridView.innerHTML = buildGroupedCardsHtml(deck, (card, idx) => {
                 const isKnown = flashcardKnownIds.has(card.id);
+                const isPinnedItem = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(card.id);
+                const cleanCh = cleanDisplayChapter(card.chapter || '');
                 return `
-                    <div class="content-card-box" style="${isKnown ? 'border-color:rgba(16,185,129,0.55);' : ''}">
+                    <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" style="${isKnown ? 'border-color:rgba(16,185,129,0.55);' : ''}">
                         <div>
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; font-size:0.75rem; color:var(--secondary-text);">
-                                <span>#${idx + 1} • ${escapeHtml(card.chapter || gt('flashcardsWord'))}</span>
-                                <span>${isKnown ? `✅ ${escapeHtml(gt('fcKnownBadge'))}` : escapeHtml(card.teacherName || '')}</span>
+                                <span>#${idx + 1} • ${escapeHtml(cleanCh || gt('flashcardsWord'))}</span>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span>${isKnown ? `✅ ${escapeHtml(gt('fcKnownBadge'))}` : escapeHtml(card.teacherName || '')}</span>
+                                    ${renderItemPinButtonHtml(card.id, true)}
+                                </div>
                             </div>
                             <h4 style="margin:0 0 8px; font-size:0.98rem; line-height:1.5; color:var(--primary-text);">${escapeHtml(card.front)}</h4>
                             <div style="padding:10px 12px; border-radius:10px; background:rgba(37,99,235,0.08); border:1px solid rgba(37,99,235,0.2); font-size:0.86rem; line-height:1.55; color:var(--primary-text); white-space:pre-line;">
@@ -3319,7 +4034,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                     </div>
                 `;
-            }).join('');
+            }, { sortMode: orderInfo.sortMode, isReorderActive: false });
+
+            bindCommonCardOrderAndPinEvents(flashcardGridView, secKey, renderFlashcardsSection);
 
             flashcardGridView.querySelectorAll('.btn-fc-open-idx').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -3353,16 +4070,18 @@ document.addEventListener('DOMContentLoaded', function () {
         flashcardStageWrap.style.display = 'block';
         const card = deck[flashcardIndex];
         const isKnown = flashcardKnownIds.has(card.id);
+        const isPinnedCard = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(card.id);
+        const cleanCh = cleanDisplayChapter(card.chapter || '');
 
         flashcardStageWrap.innerHTML = `
             <div class="flashcard-scene">
                 <div id="flashcard-active-card" class="flashcard-card-3d ${flashcardFlipped ? 'is-flipped' : ''}">
-                    <div class="flashcard-face flashcard-face-front">
+                    <div class="flashcard-face flashcard-face-front" ${isPinnedCard ? 'style="border-color:rgba(245,158,11,0.75);"' : ''}>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.78rem; color:var(--secondary-text);">
                             <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">
-                                ${escapeHtml(gt('fcFrontLabel'))}
+                                ${isPinnedCard ? '📌 ' : ''}${escapeHtml(gt('fcFrontLabel'))}
                             </span>
-                            <span>${escapeHtml(card.chapter || card.subject || '')} • ${escapeHtml(card.teacherName || '')}</span>
+                            <span>${escapeHtml(cleanCh || card.subject || '')} • ${escapeHtml(card.teacherName || '')}</span>
                         </div>
                         <div style="text-align:center; padding:18px 8px; font-size:1.18rem; font-weight:800; line-height:1.65; color:var(--primary-text); white-space:pre-line;">
                             ${escapeHtml(card.front)}
@@ -3382,7 +4101,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             <span style="padding:3px 10px; border-radius:999px; background:rgba(16,185,129,0.16); color:#10b981; font-weight:700;">
                                 ${escapeHtml(gt('fcBackLabel'))}
                             </span>
-                            <span>${isKnown ? `✅ ${escapeHtml(gt('fcKnownBadge'))}` : escapeHtml(card.chapter || '')}</span>
+                            <span>${isKnown ? `✅ ${escapeHtml(gt('fcKnownBadge'))}` : escapeHtml(cleanCh)}</span>
                         </div>
                         <div style="text-align:center; padding:18px 8px; font-size:1.08rem; font-weight:700; line-height:1.7; color:var(--primary-text); white-space:pre-line;">
                             ${escapeHtml(card.back)}
@@ -3404,6 +4123,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <button type="button" id="fc-know-btn" class="btn-action-secondary" style="min-height:42px; padding:8px 16px; ${isKnown ? 'background:rgba(16,185,129,0.16); border-color:#10b981; color:#10b981;' : ''}">
                     <i class="fas fa-check-circle"></i> ${escapeHtml(isKnown ? gt('fcKnownDone') : gt('fcKnow'))}
                 </button>
+                ${renderItemPinButtonHtml(card.id, false)}
                 ${(!String(card.id).startsWith('ai_') && canEditContentItem(card)) ? `
                     <button type="button" id="fc-edit-active-btn" class="btn-action-secondary" style="min-height:42px; padding:8px 16px; color:#2563eb; border-color:rgba(37,99,235,0.4);">
                         <i class="fas fa-edit"></i> ${escapeHtml(gt('editBtn'))}
@@ -3414,6 +4134,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 </button>
             </div>
         `;
+
+        bindCommonCardOrderAndPinEvents(flashcardStageWrap, secKey, renderFlashcardsSection);
 
         const activeCardEl = document.getElementById('flashcard-active-card');
         if (activeCardEl) {
@@ -3490,6 +4212,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (flashcardTeacherFilterEl) {
         flashcardTeacherFilterEl.addEventListener('change', () => {
+            reorderSession = null;
             flashcardTeacherFilter = flashcardTeacherFilterEl.value;
             flashcardIndex = 0;
             flashcardFlipped = false;
@@ -3713,9 +4436,33 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        const quizzes = quizTeacherFilter === 'all'
+        const rawQuizzes = quizTeacherFilter === 'all'
             ? allQuizzes
             : allQuizzes.filter(q => String(q.teacherId) === String(quizTeacherFilter));
+
+        const secKey = 'quizzes';
+        const orderInfo = applySectionOrderAndPins(rawQuizzes, { sectionKey: secKey, teacherFilterVal: quizTeacherFilter });
+        const quizzes = orderInfo.sortedItems;
+
+        if (quizzesOrderToolbarEl) {
+            quizzesOrderToolbarEl.innerHTML = renderSectionOrderToolbarHtml({
+                sectionKey: secKey,
+                itemCount: quizzes.length,
+                canReorder: canSectionBeReorderedByUser(quizzes),
+                isReorderActive: orderInfo.isReorderActive,
+                sortMode: orderInfo.sortMode
+            });
+            bindSectionOrderToolbarEvents(quizzesOrderToolbarEl, {
+                sectionKey: secKey,
+                scope: orderInfo.scope,
+                itemsForReorder: quizzes,
+                onSortChanged: () => {
+                    quizCurrentIndex = 0;
+                    quizShowResult = false;
+                },
+                onReRender: renderQuizzesSection
+            });
+        }
 
         if (!quizzesContainer) return;
 
@@ -3736,6 +4483,34 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
             const b = document.getElementById('quiz-empty-ask-ai-btn');
             if (b) b.addEventListener('click', () => switchSubjectTab('ask-ai'));
+            return;
+        }
+
+        if (orderInfo.isReorderActive) {
+            updateQuizScoreUI(quizzes);
+            quizzesContainer.innerHTML = `
+                <div class="reorder-list-wrap">
+                    ${quizzes.map((qItem, idx) => {
+                        const canMove = canUserMoveReorderItem(qItem);
+                        const cleanCh = cleanDisplayChapter(qItem.chapter || '');
+                        return `
+                            <div class="reorder-row-card" data-reorder-card-id="${escapeHtml(qItem.id)}" data-can-drag="${canMove ? '1' : '0'}">
+                                ${renderReorderBarHtml(qItem, idx, quizzes.length, canMove)}
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                                    <div style="flex:1; min-width:200px; font-weight:800; font-size:0.95rem; color:var(--primary-text);">
+                                        ${escapeHtml(qItem.question)}
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:0.75rem; color:var(--secondary-text);">
+                                        ${cleanCh ? `<span style="color:var(--blue-accent); font-weight:700;"><i class="fas fa-book-open"></i> ${escapeHtml(cleanCh)}</span>` : ''}
+                                        <span>${escapeHtml(qItem.teacherName || '')}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            bindCommonCardOrderAndPinEvents(quizzesContainer, secKey, renderQuizzesSection);
             return;
         }
 
@@ -3814,16 +4589,19 @@ document.addEventListener('DOMContentLoaded', function () {
         const isCorrect = isAnswered && pickedIdx === q.correctIndex;
         const isFirst = quizCurrentIndex === 0;
         const isLast = quizCurrentIndex === quizzes.length - 1;
+        const isPinnedQ = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(q.id);
+        const cleanQCh = cleanDisplayChapter(q.chapter || '');
 
         quizzesContainer.innerHTML = `
-            <div class="content-card-box" style="padding:20px 18px;">
+            <div class="content-card-box ${isPinnedQ ? 'pinned-content-card' : ''}" style="padding:20px 18px;">
                 <div>
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:0.8rem; color:var(--secondary-text); flex-wrap:wrap;">
                         <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">
-                            ${quizCurrentIndex + 1} / ${quizzes.length} ${q.chapter ? `• ${escapeHtml(q.chapter)}` : ''}
+                            ${quizCurrentIndex + 1} / ${quizzes.length} ${cleanQCh ? `• ${escapeHtml(cleanQCh)}` : ''}
                         </span>
-                        <div style="display:flex; align-items:center; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                             <span>${escapeHtml(q.teacherName || '')}</span>
+                            ${renderItemPinButtonHtml(q.id, true)}
                             ${(!String(q.id).startsWith('ai_') && canEditContentItem(q)) ? `
                                 <button type="button" id="quiz-edit-current-btn" class="btn-action-secondary" style="min-height:30px; padding:4px 10px; font-size:0.78rem; color:#2563eb; border-color:rgba(37,99,235,0.4);">
                                     <i class="fas fa-edit"></i> ${escapeHtml(gt('editBtn'))}
@@ -3876,6 +4654,8 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         `;
 
+        bindCommonCardOrderAndPinEvents(quizzesContainer, secKey, renderQuizzesSection);
+
         const quizEditBtn = document.getElementById('quiz-edit-current-btn');
         if (quizEditBtn) {
             quizEditBtn.addEventListener('click', () => {
@@ -3924,6 +4704,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (quizTeacherFilterEl) {
         quizTeacherFilterEl.addEventListener('change', () => {
+            reorderSession = null;
             quizTeacherFilter = quizTeacherFilterEl.value || 'all';
             quizCurrentIndex = 0;
             quizShowResult = false;
@@ -4067,8 +4848,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderSummarySection() {
-        const items = getSubjectSummaries();
-        if (countSummaryEl) countSummaryEl.textContent = items.length;
+        const rawItems = getSubjectSummaries();
+        if (countSummaryEl) countSummaryEl.textContent = rawItems.length;
 
         const canAdd = canManageOrDownload();
         if (summaryTeacherAddToggleBtn) summaryTeacherAddToggleBtn.style.display = canAdd ? 'inline-flex' : 'none';
@@ -4083,6 +4864,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 summaryStudentAiResult.style.display = 'none';
                 summaryStudentAiResult.textContent = '';
             }
+        }
+
+        const secKey = 'summary';
+        const orderInfo = applySectionOrderAndPins(rawItems, { sectionKey: secKey, teacherFilterVal: 'all' });
+        const items = orderInfo.sortedItems;
+
+        if (summaryOrderToolbarEl) {
+            summaryOrderToolbarEl.innerHTML = renderSectionOrderToolbarHtml({
+                sectionKey: secKey,
+                itemCount: items.length,
+                canReorder: canSectionBeReorderedByUser(items),
+                isReorderActive: orderInfo.isReorderActive,
+                sortMode: orderInfo.sortMode
+            });
+            bindSectionOrderToolbarEvents(summaryOrderToolbarEl, {
+                sectionKey: secKey,
+                scope: orderInfo.scope,
+                itemsForReorder: items,
+                onReRender: renderSummarySection
+            });
         }
 
         if (!summaryContainer) return;
@@ -4104,23 +4905,36 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        summaryContainer.innerHTML = items.map(item => {
+        summaryContainer.innerHTML = buildGroupedCardsHtml(items, (item, idx, total) => {
             const hasDoc = Boolean(item.fileUrl || item.fileData || item.htmlContent);
             const isHtml = isHtmlLesson(item);
             const canEdit = canEditContentItem(item) || (isContentAdminMode() && !isGuestSession());
+            const canMove = orderInfo.isReorderActive && canUserMoveReorderItem(item);
             if (hasDoc) {
-                return renderDocCardMarkup(item, isHtml);
+                return renderDocCardMarkup(item, isHtml, {
+                    isReorderActive: orderInfo.isReorderActive,
+                    idx,
+                    total,
+                    canMove
+                });
             }
+            const isPinnedItem = !orderInfo.isReorderActive && typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(item.id);
+            const cleanCh = cleanDisplayChapter(item.chapter || '');
             return `
-                <div class="content-card-box">
+                <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" ${orderInfo.isReorderActive ? `data-reorder-card-id="${escapeHtml(item.id)}" data-can-drag="${canMove ? '1' : '0'}"` : ''}>
+                    ${orderInfo.isReorderActive ? renderReorderBarHtml(item, idx, total, canMove) : ''}
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                             <span class="format-tag" style="background:rgba(217,119,6,0.14); color:#d97706;"><i class="fas fa-book-open"></i> ${escapeHtml(gt('tabSummary'))}</span>
-                            <span style="font-size:0.74rem; color:var(--secondary-text);">${escapeHtml(item.teacherName || gt('roleTeacher'))}</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span style="font-size:0.74rem; color:var(--secondary-text);">${escapeHtml(item.teacherName || gt('roleTeacher'))}</span>
+                                ${!orderInfo.isReorderActive ? renderItemPinButtonHtml(item.id, true) : ''}
+                            </div>
                         </div>
-                        <h4 style="margin:0 0 8px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(item.title)}</h4>
+                        <h4 style="margin:0 0 6px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(item.title)}</h4>
+                        ${cleanCh ? `<div style="font-size:0.76rem; color:var(--blue-accent); font-weight:700; margin-bottom:6px;"><i class="fas fa-book-open"></i> ${escapeHtml(cleanCh)}</div>` : ''}
                         <div style="font-size:0.86rem; line-height:1.7; color:var(--primary-text); white-space:pre-line; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
-                            ${escapeHtml(item.description || item.content || '')}
+                            ${escapeHtml(stripSectionMarkerTags(item.description || item.content || ''))}
                         </div>
                     </div>
                     ${canEdit ? `
@@ -4132,7 +4946,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     ` : ''}
                 </div>
             `;
-        }).join('');
+        }, { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive });
+
+        bindCommonCardOrderAndPinEvents(summaryContainer, secKey, renderSummarySection);
 
         summaryContainer.querySelectorAll('.btn-open-doc').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -4407,9 +5223,29 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        const filtered = examsTeacherFilter === 'all'
+        const rawFiltered = examsTeacherFilter === 'all'
             ? allExams
             : allExams.filter(ex => String(ex.teacherId) === String(examsTeacherFilter));
+
+        const secKey = 'exams';
+        const orderInfo = applySectionOrderAndPins(rawFiltered, { sectionKey: secKey, teacherFilterVal: examsTeacherFilter });
+        const filtered = orderInfo.sortedItems;
+
+        if (examsOrderToolbarEl) {
+            examsOrderToolbarEl.innerHTML = renderSectionOrderToolbarHtml({
+                sectionKey: secKey,
+                itemCount: filtered.length,
+                canReorder: canSectionBeReorderedByUser(filtered),
+                isReorderActive: orderInfo.isReorderActive,
+                sortMode: orderInfo.sortMode
+            });
+            bindSectionOrderToolbarEvents(examsOrderToolbarEl, {
+                sectionKey: secKey,
+                scope: orderInfo.scope,
+                itemsForReorder: filtered,
+                onReRender: renderExamsSection
+            });
+        }
 
         if (!examsContainer) return;
 
@@ -4423,20 +5259,35 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        examsContainer.innerHTML = filtered.map(ex => {
+        examsContainer.innerHTML = buildGroupedCardsHtml(filtered, (ex, idx, total) => {
             const hasDoc = Boolean(ex.fileUrl || ex.fileData || ex.htmlContent);
-            if (hasDoc) return renderDocCardMarkup(ex, isHtmlLesson(ex));
+            const canMove = orderInfo.isReorderActive && canUserMoveReorderItem(ex);
+            if (hasDoc) {
+                return renderDocCardMarkup(ex, isHtmlLesson(ex), {
+                    isReorderActive: orderInfo.isReorderActive,
+                    idx,
+                    total,
+                    canMove
+                });
+            }
             const canEdit = canEditContentItem(ex) || (isContentAdminMode() && !isGuestSession());
+            const isPinnedItem = !orderInfo.isReorderActive && typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(ex.id);
+            const cleanCh = cleanDisplayChapter(ex.chapter || '');
             return `
-                <div class="content-card-box">
+                <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" ${orderInfo.isReorderActive ? `data-reorder-card-id="${escapeHtml(ex.id)}" data-can-drag="${canMove ? '1' : '0'}"` : ''}>
+                    ${orderInfo.isReorderActive ? renderReorderBarHtml(ex, idx, total, canMove) : ''}
                     <div>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                             <span class="format-tag" style="background:rgba(13,148,136,0.14); color:#0d9488;"><i class="fas fa-file-signature"></i> ${escapeHtml(gt('tabExams'))}</span>
-                            <span style="font-size:0.74rem; color:var(--secondary-text);">${escapeHtml(ex.teacherName || gt('roleTeacher'))}</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span style="font-size:0.74rem; color:var(--secondary-text);">${escapeHtml(ex.teacherName || gt('roleTeacher'))}</span>
+                                ${!orderInfo.isReorderActive ? renderItemPinButtonHtml(ex.id, true) : ''}
+                            </div>
                         </div>
-                        <h4 style="margin:0 0 8px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(ex.title)}</h4>
+                        <h4 style="margin:0 0 6px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(ex.title)}</h4>
+                        ${cleanCh ? `<div style="font-size:0.76rem; color:var(--blue-accent); font-weight:700; margin-bottom:6px;"><i class="fas fa-book-open"></i> ${escapeHtml(cleanCh)}</div>` : ''}
                         <div style="font-size:0.86rem; line-height:1.7; color:var(--primary-text); white-space:pre-line; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
-                            ${escapeHtml(ex.description || ex.content || '')}
+                            ${escapeHtml(stripSectionMarkerTags(ex.description || ex.content || ''))}
                         </div>
                     </div>
                     ${canEdit ? `
@@ -4448,7 +5299,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     ` : ''}
                 </div>
             `;
-        }).join('');
+        }, { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive });
+
+        bindCommonCardOrderAndPinEvents(examsContainer, secKey, renderExamsSection);
 
         examsContainer.querySelectorAll('.btn-open-doc').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -4488,6 +5341,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (examsTeacherFilterEl) {
         examsTeacherFilterEl.addEventListener('change', () => {
+            reorderSession = null;
             examsTeacherFilter = examsTeacherFilterEl.value || 'all';
             renderExamsSection();
         });
@@ -5014,9 +5868,19 @@ document.addEventListener('DOMContentLoaded', function () {
             };
         }
         const st = customSectionUiState[sid];
-        const items = getCustomSectionItemsForCurrentSubject(sid);
+        const rawItems = getCustomSectionItemsForCurrentSubject(sid);
+        const secKey = `custom:${sid}`;
+        const orderInfo = applySectionOrderAndPins(rawItems, { sectionKey: secKey, teacherFilterVal: 'all' });
+        const items = orderInfo.sortedItems;
         const canAdd = canManageOrDownload();
         const mode = String(sec.mode || 'flashcards');
+        const csToolbarHtml = renderSectionOrderToolbarHtml({
+            sectionKey: secKey,
+            itemCount: items.length,
+            canReorder: canSectionBeReorderedByUser(items),
+            isReorderActive: orderInfo.isReorderActive,
+            sortMode: orderInfo.sortMode
+        });
 
         let addFormMarkup = '';
         if (canAdd) {
@@ -5085,17 +5949,41 @@ document.addEventListener('DOMContentLoaded', function () {
                     <p style="margin:0;">${escapeHtml(gt('noCustomItems'))}</p>
                 </div>
             `;
+        } else if (orderInfo.isReorderActive && (mode === 'flashcards' || mode === 'quizzes')) {
+            bodyHtml = `
+                <div class="reorder-list-wrap">
+                    ${items.map((it, idx) => {
+                        const canMove = canUserMoveReorderItem(it);
+                        return `
+                            <div class="reorder-row-card" data-reorder-card-id="${escapeHtml(it.id)}" data-can-drag="${canMove ? '1' : '0'}">
+                                ${renderReorderBarHtml(it, idx, items.length, canMove)}
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+                                    <div style="flex:1; min-width:200px;">
+                                        <div style="font-weight:800; font-size:0.95rem; color:var(--primary-text);">${escapeHtml(it.front || it.question || it.title || '')}</div>
+                                        ${(it.back || it.description) ? `<div style="font-size:0.82rem; color:var(--secondary-text); margin-top:4px;">${escapeHtml(it.back || it.description)}</div>` : ''}
+                                    </div>
+                                    <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.teacherName || '')}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
         } else if (mode === 'flashcards') {
             if (st.fcIdx >= items.length) st.fcIdx = 0;
             if (st.fcIdx < 0) st.fcIdx = items.length - 1;
             if (st.fcGrid) {
-                bodyHtml = `<div class="portal-items-grid">${items.map((card, idx) => {
+                bodyHtml = `<div class="portal-items-grid">${buildGroupedCardsHtml(items, (card, idx) => {
                     const canDel = canEditContentItem(card) || (isContentAdminMode() && !isGuestSession());
+                    const isPinnedItem = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(card.id);
                     return `
-                        <div class="content-card-box">
-                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--secondary-text); margin-bottom:6px;">
+                        <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; color:var(--secondary-text); margin-bottom:6px;">
                                 <span>#${idx + 1}</span>
-                                <span>${escapeHtml(card.teacherName || '')}</span>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span>${escapeHtml(card.teacherName || '')}</span>
+                                    ${renderItemPinButtonHtml(card.id, true)}
+                                </div>
                             </div>
                             <h4 style="margin:0 0 8px; font-size:0.98rem;">${escapeHtml(card.front || card.title)}</h4>
                             <div style="padding:10px 12px; border-radius:10px; background:rgba(37,99,235,0.08); font-size:0.86rem; white-space:pre-line;">${escapeHtml(card.back || card.description || '')}</div>
@@ -5105,17 +5993,18 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         </div>
                     `;
-                }).join('')}</div>`;
+                }, { sortMode: orderInfo.sortMode, isReorderActive: false })}</div>`;
             } else {
                 const card = items[st.fcIdx];
                 const isKnown = st.fcKnown.has(card.id);
                 const canDel = canEditContentItem(card) || (isContentAdminMode() && !isGuestSession());
+                const isPinnedCard = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(card.id);
                 bodyHtml = `
                     <div class="flashcard-scene">
                         <div id="cs-active-fc-${sid}" class="flashcard-card-3d ${st.fcFlipped ? 'is-flipped' : ''}">
-                            <div class="flashcard-face flashcard-face-front">
+                            <div class="flashcard-face flashcard-face-front" ${isPinnedCard ? 'style="border-color:rgba(245,158,11,0.75);"' : ''}>
                                 <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--secondary-text);">
-                                    <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">${st.fcIdx + 1} / ${items.length}</span>
+                                    <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">${isPinnedCard ? '📌 ' : ''}${st.fcIdx + 1} / ${items.length}</span>
                                     <span>${escapeHtml(card.teacherName || '')}</span>
                                 </div>
                                 <div style="text-align:center; padding:18px 8px; font-size:1.15rem; font-weight:800; line-height:1.65; white-space:pre-line;">${escapeHtml(card.front || card.title)}</div>
@@ -5138,6 +6027,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <button type="button" id="cs-fc-prev-${sid}" class="btn-action-secondary" style="min-height:40px;"><i class="fas fa-arrow-right"></i> ${escapeHtml(gt('fcPrev'))}</button>
                         <button type="button" id="cs-fc-flip-${sid}" class="btn-action-primary" style="min-height:40px;"><i class="fas fa-sync-alt"></i> ${escapeHtml(gt('fcFlip'))}</button>
                         <button type="button" id="cs-fc-know-${sid}" class="btn-action-secondary" style="min-height:40px; ${isKnown ? 'background:rgba(16,185,129,0.15); border-color:#10b981; color:#10b981;' : ''}"><i class="fas fa-check-circle"></i> ${escapeHtml(isKnown ? gt('fcKnownDone') : gt('fcKnow'))}</button>
+                        ${renderItemPinButtonHtml(card.id, false)}
                         ${canDel ? `<button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(card.id)}" style="min-height:40px; color:#ef4444;"><i class="fas fa-trash"></i></button>` : ''}
                         <button type="button" id="cs-fc-next-${sid}" class="btn-action-secondary" style="min-height:40px;">${escapeHtml(gt('fcNext'))} <i class="fas fa-arrow-left"></i></button>
                     </div>
@@ -5165,12 +6055,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 const isFirst = st.qIdx === 0;
                 const isLast = st.qIdx === items.length - 1;
                 const canDel = canEditContentItem(q) || (isContentAdminMode() && !isGuestSession());
+                const isPinnedQ = typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(q.id);
                 bodyHtml = `
-                    <div class="content-card-box" style="max-width:680px; margin:0 auto; padding:20px;">
+                    <div class="content-card-box ${isPinnedQ ? 'pinned-content-card' : ''}" style="max-width:680px; margin:0 auto; padding:20px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:0.8rem; color:var(--secondary-text);">
                             <span style="padding:3px 10px; border-radius:999px; background:rgba(37,99,235,0.12); color:var(--blue-accent); font-weight:700;">${st.qIdx + 1} / ${items.length}</span>
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <span>${escapeHtml(q.teacherName || '')}</span>
+                                ${renderItemPinButtonHtml(q.id, true)}
                                 ${canDel ? `<button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(q.id)}" style="min-height:28px; padding:2px 8px; color:#ef4444;"><i class="fas fa-trash"></i></button>` : ''}
                             </div>
                         </div>
@@ -5195,32 +6087,44 @@ document.addEventListener('DOMContentLoaded', function () {
                 `;
             }
         } else if (mode === 'summary') {
-            bodyHtml = `<div class="portal-items-grid">${items.map(it => {
+            bodyHtml = `<div class="portal-items-grid">${buildGroupedCardsHtml(items, (it, idx, total) => {
                 const canDel = canEditContentItem(it) || (isContentAdminMode() && !isGuestSession());
+                const canMove = orderInfo.isReorderActive && canUserMoveReorderItem(it);
+                const isPinnedItem = !orderInfo.isReorderActive && typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(it.id);
                 return `
-                    <div class="content-card-box">
+                    <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" ${orderInfo.isReorderActive ? `data-reorder-card-id="${escapeHtml(it.id)}" data-can-drag="${canMove ? '1' : '0'}"` : ''}>
+                        ${orderInfo.isReorderActive ? renderReorderBarHtml(it, idx, total, canMove) : ''}
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                             <span class="format-tag" style="background:${hexToRgba(sec.color, 0.14)}; color:${escapeHtml(sec.color)};"><i class="fas ${escapeHtml(sec.icon)}"></i> ${escapeHtml(sec.title)}</span>
-                            <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.teacherName || '')}</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.teacherName || '')}</span>
+                                ${!orderInfo.isReorderActive ? renderItemPinButtonHtml(it.id, true) : ''}
+                            </div>
                         </div>
                         <h4 style="margin:0 0 8px;">${escapeHtml(it.title)}</h4>
                         <div style="font-size:0.86rem; line-height:1.7; white-space:pre-line; background:var(--surface-alt); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">${escapeHtml(it.description || it.content || '')}</div>
                         ${canDel ? `<div style="display:flex; justify-content:flex-end; margin-top:8px;"><button type="button" class="btn-action-secondary cs-del-item" data-item-id="${escapeHtml(it.id)}" style="min-height:32px; color:#ef4444;"><i class="fas fa-trash"></i></button></div>` : ''}
                     </div>
                 `;
-            }).join('')}</div>`;
+            }, { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive })}</div>`;
         } else {
-            bodyHtml = `<div class="portal-items-grid">${items.map(it => {
+            bodyHtml = `<div class="portal-items-grid">${buildGroupedCardsHtml(items, (it, idx, total) => {
                 const ft = (it.fileType || (isHtmlLesson(it) ? 'html' : 'pdf')).toLowerCase();
                 const typeIcon = { pptx: 'fa-file-powerpoint', html: 'fa-code', image: 'fa-file-image', pdf: 'fa-file-pdf' }[ft] || 'fa-file-alt';
                 const canDl = canManageOrDownload();
                 const canDel = canEditContentItem(it) || (isContentAdminMode() && !isGuestSession());
+                const canMove = orderInfo.isReorderActive && canUserMoveReorderItem(it);
+                const isPinnedItem = !orderInfo.isReorderActive && typeof dataStore.isContentItemPinned === 'function' && dataStore.isContentItemPinned(it.id);
                 return `
-                    <div class="content-card-box">
+                    <div class="content-card-box ${isPinnedItem ? 'pinned-content-card' : ''}" ${orderInfo.isReorderActive ? `data-reorder-card-id="${escapeHtml(it.id)}" data-can-drag="${canMove ? '1' : '0'}"` : ''}>
+                        ${orderInfo.isReorderActive ? renderReorderBarHtml(it, idx, total, canMove) : ''}
                         <div>
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
                                 <span class="format-tag ${ft}"><i class="fas ${typeIcon}"></i> ${ft.toUpperCase()}</span>
-                                <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.fileSize || '')}</span>
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <span style="font-size:0.75rem; color:var(--secondary-text);">${escapeHtml(it.fileSize || '')}</span>
+                                    ${!orderInfo.isReorderActive ? renderItemPinButtonHtml(it.id, true) : ''}
+                                </div>
                             </div>
                             <h4 style="margin:0 0 5px; font-size:1.02rem; color:var(--primary-text);">${escapeHtml(it.title)}</h4>
                             <div style="font-size:0.78rem; color:var(--blue-accent); font-weight:600; margin-bottom:6px;">
@@ -5240,7 +6144,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                     </div>
                 `;
-            }).join('')}</div>`;
+            }, { sortMode: orderInfo.sortMode, isReorderActive: orderInfo.isReorderActive })}</div>`;
         }
 
         customSectionPanelInner.innerHTML = `
@@ -5255,8 +6159,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
             </div>
             ${addFormMarkup}
+            <div id="cs-order-toolbar-${sid}">${csToolbarHtml}</div>
             ${bodyHtml}
         `;
+
+        const csToolbarEl = document.getElementById(`cs-order-toolbar-${sid}`);
+        bindSectionOrderToolbarEvents(csToolbarEl, {
+            sectionKey: secKey,
+            scope: orderInfo.scope,
+            itemsForReorder: items,
+            onSortChanged: () => {
+                st.fcIdx = 0;
+                st.fcFlipped = false;
+                st.fcHint = false;
+                st.qIdx = 0;
+                st.qShowResult = false;
+            },
+            onReRender: () => renderCustomSectionPanel(sid)
+        });
+        bindCommonCardOrderAndPinEvents(customSectionPanelInner, secKey, () => renderCustomSectionPanel(sid));
 
         const addToggle = document.getElementById(`cs-add-toggle-${sid}`);
         if (addToggle) addToggle.addEventListener('click', () => { st.addOpen = !st.addOpen; renderCustomSectionPanel(sid); });
@@ -7410,17 +8331,23 @@ document.addEventListener('DOMContentLoaded', function () {
         else renderSubjectsGrid();
     });
     window.addEventListener('teachersPinChanged', () => {
-        if (currentSelectedSubject) refreshAllSubjectPanels();
+        if (currentSelectedSubject && !reorderSession) refreshAllSubjectPanels();
+    });
+    window.addEventListener('contentPinChanged', () => {
+        if (currentSelectedSubject && !reorderSession) refreshAllSubjectPanels();
     });
     window.addEventListener('subjectsPinChanged', () => {
         if (!currentSelectedSubject) renderSubjectsGrid();
     });
     window.addEventListener('educational-content-changed', () => {
-        if (currentSelectedSubject) refreshAllSubjectPanels();
-        else renderSubjectsGrid();
+        if (currentSelectedSubject) {
+            if (!reorderSession) refreshAllSubjectPanels();
+        } else {
+            renderSubjectsGrid();
+        }
     });
     window.addEventListener('cloudflareLessonsUpdated', () => {
-        if (currentSelectedSubject) {
+        if (currentSelectedSubject && !reorderSession) {
             renderMalzamaSection();
             renderAiExplainSection();
             renderSummarySection();

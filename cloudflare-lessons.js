@@ -689,6 +689,19 @@
                 } catch (e) {}
             }
 
+            if (Array.isArray(settings.pinnedContentIds)) {
+                try {
+                    const cleanedItemPins = Array.from(new Set(settings.pinnedContentIds.map(String).filter(Boolean)));
+                    const curU = getCurrentUser();
+                    const pinKey = (curU && curU.id !== undefined && curU.id !== null)
+                        ? `app_learn_pinned_content_${curU.id}`
+                        : 'app_learn_pinned_content_guest';
+                    safeSetLS(pinKey, JSON.stringify(cleanedItemPins));
+                    safeSetLS('app_learn_pinned_content', JSON.stringify(cleanedItemPins));
+                    global.dispatchEvent(new CustomEvent('contentPinChanged', { detail: { pinnedIds: cleanedItemPins } }));
+                } catch (e) {}
+            }
+
             if (settings.highSchoolBranch === 'scientific' || settings.highSchoolBranch === 'literary' || (settings.gradeBranches && typeof settings.gradeBranches === 'object')) {
                 try {
                     const gb = (settings.gradeBranches && typeof settings.gradeBranches === 'object') ? settings.gradeBranches : {};
@@ -792,6 +805,9 @@
         }
         if (Array.isArray(nextSettings.pinnedSubjects)) {
             nextSettings.pinnedSubjects = Array.from(new Set(nextSettings.pinnedSubjects.map(String).filter(Boolean)));
+        }
+        if (Array.isArray(nextSettings.pinnedContentIds)) {
+            nextSettings.pinnedContentIds = Array.from(new Set(nextSettings.pinnedContentIds.map(String).filter(Boolean)));
         }
         if (Array.isArray(nextSettings.departments)) {
             nextSettings.departments = Array.from(new Set(nextSettings.departments.map(String).filter(Boolean)));
