@@ -24,6 +24,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     window.getAuthHeaders = getAuthHeaders;
 
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function normLang(raw, fallback) {
         if (typeof window.normalizeLangCode === 'function') {
             return window.normalizeLangCode(raw, fallback);
@@ -275,7 +284,36 @@ document.addEventListener('DOMContentLoaded', function () {
             qzAiDone: '{0} پرسیار هاتنە ئامادەکرن! ✅',
             qzParseDone: '{0} پرسیار ژ کۆدێ هاتنە گۆڕین! ✅',
             qzNoValid: 'چ پرسیارێن دروست نینن.',
-            qzSavedTitle: '{0} پرسیارێن هەلبژارتن هاتنە تۆمارکرن! ✅'
+            qzSavedTitle: '{0} پرسیارێن هەلبژارتن هاتنە تۆمارکرن! ✅',
+            plHeading: 'ئینانا هەمی ڤیدیۆیێن پلەی لیستێ (YouTube Playlist)',
+            plScopeHint: 'پۆل، بابەت و زمان ژ سەری دێ بۆ هەمی ڤیدیۆیان هێنە بکارئینان',
+            plFetchBtn: 'ئینانا هەمی ڤیدیۆیان',
+            plFetching: 'ل گەڕیانێ دایە و هەمی ڤیدیۆ و دیسکریپشن دهێنە ئینان...',
+            plInvalidUrl: 'تکایە لینکەکێ دروست یێ پلەی لیستێ یوتیوبێ (list=...) دابنێ.',
+            plEmptyErr: 'چ ڤیدیۆ د ڤێ پلەی لیستێ دا نەهاتنە دیتن یان تایبەتە (Private).',
+            plFetchErr: 'کێشەیەک د ئینانا پلەی لیستێ دا چێبوو.',
+            plSummary: '{0} ڤیدیۆ ب ناڤ و دیسکریپشنڤە هاتنە ئینان',
+            plSelectAll: 'هەلبژارتنا هەمیان',
+            plSelectedCount: '{0} / {1} هەلبژارتی',
+            plBulkChapterPh: 'بەش یان بەند بۆ هەمی ڤیدیۆیان (بۆ نموونە: بەندێ ١)',
+            plApplyChapterBtn: 'دانانا بۆ هەمیان',
+            plChapterApplied: 'ناڤێ بەندی ل سەر هەمی ڤیدیۆیان هاتە دانان ✅',
+            plCardChapterPh: 'بەش یان بەند...',
+            plCardTitleLbl: 'ناڤێ بابەتی / ڤیدیۆیێ',
+            plCardChapterLbl: 'بەش / بەند',
+            plCardDescLbl: 'دیسکریپشن',
+            plCardDescPh: 'دیسکریپشنا ڤیدیۆیێ...',
+            plRemoveBtn: 'لادان',
+            plPublishAllBtn: 'بەلاڤکرنا هەمی ڤیدیۆیان ب ئێک کلیک',
+            plClearBtn: 'پاککرن',
+            plNoSelected: 'تکایە ب کێمی ڤیدیۆیەکێ هەلبژێرە کو ناڤ هەبیت.',
+            plPublishedTitle: '{0} ڤیدیۆ ب ئێک کلیک هاتنە بەلاڤکرن! ✅',
+            plPublishedApproved: 'هەمی ڤیدیۆ ب ناڤ و دیسکریپشنا خۆ د بابەتی دا هاتنە بەلاڤکرن.',
+            plPublishedPending: 'هەمی ڤیدیۆ هاتنە هنارتن بۆ ئەدمینی دا پەسەند بکەت.',
+            plSingleSubheading: 'یان ئێک ڤیدیۆ ب تەنێ زێدە بکە',
+            vidDescLbl: 'دیسکریپشن / تێبینیا ڤیدیۆیێ (ئارەزوومەندانە)',
+            vidDescPh: 'کورتەیەک یان تێبینییێن وانێ ل سەر ڤیدیۆیێ بنڤیسە...',
+            plDetectedRedirect: 'لینکێ پلەی لیستێ هاتە ناسین — هەمی ڤیدیۆ دهێنە ئینان...'
         },
         ku_so: {
             langReqErr: 'تکایە زمانی بڵاوکردنەوە هەڵبژێرە!',
@@ -503,7 +541,36 @@ document.addEventListener('DOMContentLoaded', function () {
             qzAiDone: '{0} پرسیار ئامادە کران! ✅',
             qzParseDone: '{0} پرسیار لە کۆدەوە گۆڕدران! ✅',
             qzNoValid: 'هیچ پرسیارێکی دروست نییە.',
-            qzSavedTitle: '{0} پرسیاری هەڵبژاردن تۆمار کران! ✅'
+            qzSavedTitle: '{0} پرسیاری هەڵبژاردن تۆمار کران! ✅',
+            plHeading: 'هێنانی هەموو ڤیدیۆکانی پلەی لیست (YouTube Playlist)',
+            plScopeHint: 'پۆل، بابەت و زمان لە سەرەوە بۆ هەموو ڤیدیۆکان بەکاردێن',
+            plFetchBtn: 'هێنانی هەموو ڤیدیۆکان',
+            plFetching: 'خەریکی هێنانی هەموو ڤیدیۆ و دیسکریپشنەکانە...',
+            plInvalidUrl: 'تکایە بەستەرێکی دروستی پلەی لیستی یوتیوب (list=...) دابنێ.',
+            plEmptyErr: 'هیچ ڤیدیۆیەک لەم پلەی لیستەدا نەدۆزرایەوە یان تایبەتە (Private).',
+            plFetchErr: 'کێشەیەک لە هێنانی پلەی لیستدا ڕوویدا.',
+            plSummary: '{0} ڤیدیۆ بە ناونیشان و دیسکریپشنەوە هێنران',
+            plSelectAll: 'هەڵبژاردنی هەموویان',
+            plSelectedCount: '{0} / {1} هەڵبژێردراو',
+            plBulkChapterPh: 'بەش یان بەند بۆ هەموو ڤیدیۆکان (نموونە: بەندی ١)',
+            plApplyChapterBtn: 'دانان بۆ هەموویان',
+            plChapterApplied: 'ناوی بەند لەسەر هەموو ڤیدیۆکان دانرا ✅',
+            plCardChapterPh: 'بەش یان بەند...',
+            plCardTitleLbl: 'ناونیشانی بابەت / ڤیدیۆ',
+            plCardChapterLbl: 'بەش / بەند',
+            plCardDescLbl: 'دیسکریپشن',
+            plCardDescPh: 'دیسکریپشنی ڤیدیۆ...',
+            plRemoveBtn: 'لابردن',
+            plPublishAllBtn: 'بڵاوکردنەوەی هەموو ڤیدیۆکان بە یەک کلیک',
+            plClearBtn: 'پاککردنەوە',
+            plNoSelected: 'تکایە بە لایەنی کەمەوە ڤیدیۆیەک هەڵبژێرە کە ناونیشانی هەبێت.',
+            plPublishedTitle: '{0} ڤیدیۆ بە یەک کلیک بڵاوکرانەوە! ✅',
+            plPublishedApproved: 'هەموو ڤیدیۆکان بە ناونیشان و دیسکریپشنەوە لە بابەتەکەدا بڵاوکرانەوە.',
+            plPublishedPending: 'هەموو ڤیدیۆکان نێردران بۆ ئەدمین تا پەسەندیان بکات.',
+            plSingleSubheading: 'یان تەنها یەک ڤیدیۆ زیاد بکە',
+            vidDescLbl: 'دیسکریپشن / تێبینی ڤیدیۆ (ئارەزوومەندانە)',
+            vidDescPh: 'کورتەیەک یان تێبینییەکانی وانە لەسەر ڤیدیۆکە بنووسە...',
+            plDetectedRedirect: 'بەستەری پلەی لیست ناسرایەوە — هەموو ڤیدیۆکان دەهێنرێن...'
         },
         ar: {
             langReqErr: 'يرجى اختيار لغة النشر أولاً!',
@@ -731,7 +798,36 @@ document.addEventListener('DOMContentLoaded', function () {
             qzAiDone: 'تم تجهيز {0} سؤال! ✅',
             qzParseDone: 'تم تحويل {0} سؤال من الكود! ✅',
             qzNoValid: 'لا توجد أسئلة صالحة.',
-            qzSavedTitle: 'تم حفظ {0} سؤال اختيار من متعدد! ✅'
+            qzSavedTitle: 'تم حفظ {0} سؤال اختيار من متعدد! ✅',
+            plHeading: 'جلب جميع فيديوهات قائمة التشغيل (YouTube Playlist)',
+            plScopeHint: 'سيتم تطبيق الصف والمادة واللغة المحددة أعلاه على جميع الفيديوهات',
+            plFetchBtn: 'جلب جميع الفيديوهات',
+            plFetching: 'جاري جلب جميع الفيديوهات والعناوين والأوصاف...',
+            plInvalidUrl: 'يرجى إدخال رابط قائمة تشغيل يوتيوب صحيح (list=...).',
+            plEmptyErr: 'لم يتم العثور على فيديوهات في قائمة التشغيل أو أنها خاصة.',
+            plFetchErr: 'حدث خطأ أثناء جلب قائمة التشغيل.',
+            plSummary: 'تم جلب {0} فيديو مع العناوين والأوصاف',
+            plSelectAll: 'تحديد الكل',
+            plSelectedCount: '{0} / {1} محدد',
+            plBulkChapterPh: 'الفصل أو الوحدة لجميع الفيديوهات (مثال: الفصل ١)',
+            plApplyChapterBtn: 'تطبيق على الكل',
+            plChapterApplied: 'تم تطبيق اسم الفصل على جميع الفيديوهات ✅',
+            plCardChapterPh: 'الفصل أو الوحدة...',
+            plCardTitleLbl: 'عنوان الدرس / الفيديو',
+            plCardChapterLbl: 'الفصل / الوحدة',
+            plCardDescLbl: 'الوصف',
+            plCardDescPh: 'وصف الفيديو...',
+            plRemoveBtn: 'إزالة',
+            plPublishAllBtn: 'نشر جميع الفيديوهات بنقرة واحدة',
+            plClearBtn: 'مسح',
+            plNoSelected: 'يرجى تحديد فيديو واحد على الأقل بعنوان صالح.',
+            plPublishedTitle: 'تم نشر {0} فيديو بنقرة واحدة! ✅',
+            plPublishedApproved: 'تم نشر جميع الفيديوهات بعناوينها وأوصافها في المادة.',
+            plPublishedPending: 'تم إرسال جميع الفيديوهات للمشرف للموافقة.',
+            plSingleSubheading: 'أو أضف فيديو واحداً فقط',
+            vidDescLbl: 'وصف / ملاحظات الفيديو (اختياري)',
+            vidDescPh: 'اكتب ملخصاً أو ملاحظات الدرس حول الفيديو...',
+            plDetectedRedirect: 'تم التعرف على رابط قائمة تشغيل — جاري جلب الفيديوهات...'
         },
         en: {
             langReqErr: 'Please select the publication language!',
@@ -959,7 +1055,36 @@ document.addEventListener('DOMContentLoaded', function () {
             qzAiDone: '{0} questions prepared! ✅',
             qzParseDone: 'Converted {0} questions from code! ✅',
             qzNoValid: 'No valid questions to save.',
-            qzSavedTitle: '{0} quiz questions saved! ✅'
+            qzSavedTitle: '{0} quiz questions saved! ✅',
+            plHeading: 'Import All Videos from YouTube Playlist',
+            plScopeHint: 'Grade, subject, and language selected above apply to all videos',
+            plFetchBtn: 'Fetch All Videos',
+            plFetching: 'Fetching all playlist videos, titles, and descriptions...',
+            plInvalidUrl: 'Please enter a valid YouTube playlist URL (list=...).',
+            plEmptyErr: 'No videos were found in this playlist or it is private.',
+            plFetchErr: 'Failed to import playlist videos.',
+            plSummary: 'Loaded {0} videos with titles and descriptions',
+            plSelectAll: 'Select All',
+            plSelectedCount: '{0} / {1} selected',
+            plBulkChapterPh: 'Chapter for all videos (e.g., Chapter 1)',
+            plApplyChapterBtn: 'Apply to All',
+            plChapterApplied: 'Chapter applied to all videos ✅',
+            plCardChapterPh: 'Chapter...',
+            plCardTitleLbl: 'Video / Lesson Title',
+            plCardChapterLbl: 'Chapter',
+            plCardDescLbl: 'Description',
+            plCardDescPh: 'Video description...',
+            plRemoveBtn: 'Remove',
+            plPublishAllBtn: 'Publish All Videos in One Click',
+            plClearBtn: 'Clear',
+            plNoSelected: 'Please select at least one video with a title.',
+            plPublishedTitle: '{0} videos published in one click! ✅',
+            plPublishedApproved: 'All videos with their titles and descriptions are live in the subject.',
+            plPublishedPending: 'All videos have been sent to Admin for review.',
+            plSingleSubheading: 'Or add a single video manually',
+            vidDescLbl: 'Video Description / Notes (Optional)',
+            vidDescPh: 'Write lesson notes or a short description...',
+            plDetectedRedirect: 'Playlist URL detected — fetching all videos...'
         },
         syr: {
             langReqErr: 'ܒܒܥܘ ܦܪܘܫ ܠܫܢܐ ܕܦܪܣܐ!',
@@ -1187,7 +1312,36 @@ document.addEventListener('DOMContentLoaded', function () {
             qzAiDone: '{0} ܫܘܐܠ̈ܐ ܐܬܛܝܒܘ! ✅',
             qzParseDone: '{0} ܫܘܐܠ̈ܐ ܐܬܫܚܠܦܘ ܡܢ ܪܡܙܐ! ✅',
             qzNoValid: 'ܠܝܬ ܫܘܐܠ̈ܐ ܬܪܝܨ̈ܐ.',
-            qzSavedTitle: '{0} ܫܘܐܠ̈ܐ ܐܬܢܛܪܘ! ✅'
+            qzSavedTitle: '{0} ܫܘܐܠ̈ܐ ܐܬܢܛܪܘ! ✅',
+            plHeading: 'ܡܝܬܝܬܐ ܕܟܠܗܘܢ ܚܙܘܢ̈ܐ ܡܢ YouTube Playlist',
+            plScopeHint: 'ܣܕܪܐ ܘܡܠܘܐܐ ܘܠܫܢܐ ܡܢ ܠܥܠ ܡܬܦܠܚܝܢ ܠܟܠܗܘܢ',
+            plFetchBtn: 'ܐܝܬܝ ܟܠ ܚܙܘܢ̈ܐ',
+            plFetching: 'ܡܝܬܐ ܟܠܗܘܢ ܚܙܘܢ̈ܐ ܥܡ ܫܡܗ̈ܐ ܘܦܫܩ̈ܐ...',
+            plInvalidUrl: 'ܒܒܥܘ ܟܬܘܒ ܐܣܪܐ ܬܪܝܨܐ ܕ Playlist (list=...).',
+            plEmptyErr: 'ܠܐ ܐܫܬܟܚܘ ܚܙܘܢ̈ܐ ܒܗܢܐ Playlist.',
+            plFetchErr: 'ܦܘܕܐ ܗܘܐ ܒܡܝܬܝܬܐ ܕ Playlist.',
+            plSummary: '{0} ܚܙܘܢ̈ܐ ܐܬܡܝܬܝܘ ܥܡ ܫܡܗ̈ܐ ܘܦܫܩ̈ܐ',
+            plSelectAll: 'ܓܒܝ ܟܠܗܘܢ',
+            plSelectedCount: '{0} / {1} ܓܒܝ̈ܐ',
+            plBulkChapterPh: 'ܦܣܘܩܐ ܠܟܠܗܘܢ ܚܙܘܢ̈ܐ',
+            plApplyChapterBtn: 'ܣܝܡ ܠܟܠܗܘܢ',
+            plChapterApplied: 'ܫܡܐ ܕܦܣܘܩܐ ܐܬܣܝܡ ܥܠ ܟܠܗܘܢ ✅',
+            plCardChapterPh: 'ܦܣܘܩܐ...',
+            plCardTitleLbl: 'ܫܡܐ ܕܚܙܘܢܐ',
+            plCardChapterLbl: 'ܦܣܘܩܐ',
+            plCardDescLbl: 'ܦܫܩܐ / ܪܫܡܐ',
+            plCardDescPh: 'ܦܫܩܐ ܕܚܙܘܢܐ...',
+            plRemoveBtn: 'ܠܚܝ',
+            plPublishAllBtn: 'ܦܪܘܣ ܟܠܗܘܢ ܚܙܘܢ̈ܐ ܒܚܕ ܢܩܫܐ',
+            plClearBtn: 'ܣܦܩ',
+            plNoSelected: 'ܒܒܥܘ ܓܒܝ ܚܕ ܚܙܘܢܐ ܥܡ ܫܡܐ.',
+            plPublishedTitle: '{0} ܚܙܘܢ̈ܐ ܐܬܦܪܣܘ ܒܚܕ ܢܩܫܐ! ✅',
+            plPublishedApproved: 'ܟܠܗܘܢ ܚܙܘܢ̈ܐ ܐܬܦܪܣܘ ܒܡܠܘܐܐ.',
+            plPublishedPending: 'ܟܠܗܘܢ ܚܙܘܢ̈ܐ ܐܫܬܕܪܘ ܠܡܕܒܪܢܐ.',
+            plSingleSubheading: 'ܐܘ ܬܘܣܦ ܚܕ ܚܙܘܢܐ ܒܠܚܘܕ',
+            vidDescLbl: 'ܦܫܩܐ ܕܚܙܘܢܐ (ܨܒܝܢܝܐ)',
+            vidDescPh: 'ܟܬܘܒ ܟܪܝܘܬܐ ܥܠ ܚܙܘܢܐ...',
+            plDetectedRedirect: 'ܐܣܪܐ ܕ Playlist ܐܬܝܕܥ — ܟܠ ܚܙܘܢ̈ܐ ܡܝܬܝܢ...'
         }
     };
 
@@ -1374,7 +1528,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return Boolean(dataStore && dataStore.canAutoApprove && dataStore.canAutoApprove());
     }
 
-    async function runTeacherSubmissionAiCheck(item, type) {
+    async function runTeacherSubmissionAiCheck(item, type, opts = {}) {
         if (!item || item.status === 'approved') return;
         try {
             const res = await fetch('/api/ai/moderate-submission', {
@@ -1394,15 +1548,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (typeof dataStore.approveItem === 'function') {
                     dataStore.approveItem(item.id, type, '🤖 AI Moderation Robot', meta);
                 }
-                if (typeof refreshTeacherProfileUI === 'function') refreshTeacherProfileUI();
-                if (typeof showSubmissionToast === 'function') {
+                if (!opts.silent && typeof refreshTeacherProfileUI === 'function') refreshTeacherProfileUI();
+                if (!opts.silent && typeof showSubmissionToast === 'function') {
                     showSubmissionToast('🤖 ڕۆبۆتێ پێداچوونێ پەسەند کر ✅', meta.reasonKu || 'بابەت ب سەرکەفتی هاتە بەلاڤکرن.');
                 }
             } else {
                 if (typeof dataStore.updateSubmissionAiModeration === 'function') {
                     dataStore.updateSubmissionAiModeration(item.id, type, meta);
                 }
-                if (typeof refreshTeacherProfileUI === 'function') refreshTeacherProfileUI();
+                if (!opts.silent && typeof refreshTeacherProfileUI === 'function') refreshTeacherProfileUI();
             }
         } catch (e) {}
     }
@@ -1925,6 +2079,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const fcLangSelect = document.getElementById('fc-lang');
     const tdLangSelect = document.getElementById('td-lang-select');
 
+    function isCurriculumSharedSubject(subVal) {
+        const s = String(subVal || '').trim().toLowerCase();
+        if (!s) return false;
+        return s.includes('arabic') || s.includes('عەرەبی') || s.includes('عربي') || s.includes('العربي')
+            || s.includes('english') || s.includes('ئینگلێزی') || s.includes('ئینگلیزی') || s.includes('انكليزي') || s.includes('إنجليز') || s.includes('انجليز');
+    }
+
+    function resolveAiLangForAll(subVal) {
+        const s = String(subVal || '').trim().toLowerCase();
+        if (s.includes('arabic') || s.includes('عەرەبی') || s.includes('عربي') || s.includes('العربي')) return 'ar';
+        if (s.includes('english') || s.includes('ئینگلێزی') || s.includes('ئینگلیزی') || s.includes('انكليزي') || s.includes('إنجليز') || s.includes('انجليز')) return 'en';
+        return getActiveAppLang();
+    }
+
     function getStudyLangSelection(selEl) {
         if (!selEl) return '';
         const raw = String(selEl.value || '').trim().toLowerCase();
@@ -1933,12 +2101,45 @@ document.addEventListener('DOMContentLoaded', function () {
         return normLang(raw, '');
     }
 
+    function syncSharedSubjectLangDefault(prefix, onlyWhenNotManual = true) {
+        const subEl = document.getElementById(`${prefix}-subject`);
+        const langEl = document.getElementById(`${prefix}-lang`);
+        if (!subEl || !langEl) return;
+        const hasAll = Array.from(langEl.options || []).some(o => o.value === 'all');
+        if (!hasAll) return;
+        if (isCurriculumSharedSubject(subEl.value)) {
+            if (!langEl.value || (!onlyWhenNotManual && !langEl._manuallyPicked) || (!langEl._manuallyPicked && langEl.value === '')) {
+                langEl.value = 'all';
+            }
+        }
+    }
+
+    ['ai', 'malzama', 'video', 'quiz', 'fc'].forEach((prefix) => {
+        const subEl = document.getElementById(`${prefix}-subject`);
+        const langEl = document.getElementById(`${prefix}-lang`);
+        if (langEl && !langEl._manualTrackBound) {
+            langEl._manualTrackBound = true;
+            langEl.addEventListener('change', () => {
+                langEl._manuallyPicked = Boolean(langEl.value);
+            });
+        }
+        if (subEl && !subEl._sharedLangBound) {
+            subEl._sharedLangBound = true;
+            subEl.addEventListener('change', () => {
+                if (isCurriculumSharedSubject(subEl.value) && langEl && !langEl._manuallyPicked) {
+                    const hasAll = Array.from(langEl.options || []).some(o => o.value === 'all');
+                    if (hasAll) langEl.value = 'all';
+                }
+            });
+        }
+    });
+
     function refreshPublishLangSelectOptions() {
         const activeAppLang = getActiveAppLang();
         const selects = [
-            { el: aiLangSelect, includeEmpty: true, includeAll: false },
-            { el: malzamaLangSelect, includeEmpty: true, includeAll: false },
-            { el: videoLangSelect, includeEmpty: true, includeAll: false },
+            { el: aiLangSelect, includeEmpty: true, includeAll: true },
+            { el: malzamaLangSelect, includeEmpty: true, includeAll: true },
+            { el: videoLangSelect, includeEmpty: true, includeAll: true },
             { el: quizLangSelect, includeEmpty: true, includeAll: true },
             { el: fcLangSelect, includeEmpty: true, includeAll: true },
             { el: document.getElementById('prof-lang'), includeEmpty: true, includeAll: false }
@@ -1947,7 +2148,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!el) return;
             const prev = el.value;
             if (typeof window.renderLanguageSelectOptions === 'function') {
-                el.innerHTML = window.renderLanguageSelectOptions(prev === 'all' ? '' : prev, includeEmpty);
+                el.innerHTML = window.renderLanguageSelectOptions(prev, includeEmpty, includeAll);
             } else if (includeEmpty && el.options && el.options[0]) {
                 el.options[0].textContent = tdt('selectPublishLangPh');
             }
@@ -1956,6 +2157,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             if (prev) el.value = prev;
         });
+        ['ai', 'malzama', 'video', 'quiz', 'fc'].forEach(p => syncSharedSubjectLangDefault(p, true));
     }
     refreshPublishLangSelectOptions();
 
@@ -2054,6 +2256,31 @@ document.addEventListener('DOMContentLoaded', function () {
         if (typeof uploadedFileName !== 'undefined' && !uploadedFileName && typeof dropzoneText !== 'undefined' && dropzoneText && typeof selectedFormatInput !== 'undefined' && selectedFormatInput) {
             const curFmt = selectedFormatInput.value || 'pdf';
             dropzoneText.textContent = curFmt === 'html' ? tdt('fmtHtml') : (curFmt === 'pptx' ? tdt('fmtPptx') : (curFmt === 'image' ? tdt('fmtImage') : tdt('dropzoneReset')));
+        }
+        const plHeadingEl = document.getElementById('td-playlist-heading');
+        if (plHeadingEl) plHeadingEl.textContent = tdt('plHeading');
+        const plScopeHintEl = document.getElementById('td-playlist-scope-hint');
+        if (plScopeHintEl) plScopeHintEl.textContent = tdt('plScopeHint');
+        const plFetchLblEl = document.getElementById('td-playlist-fetch-lbl');
+        if (plFetchLblEl) plFetchLblEl.textContent = tdt('plFetchBtn');
+        const plSelectAllLblEl = document.getElementById('td-playlist-select-all-lbl');
+        if (plSelectAllLblEl) plSelectAllLblEl.textContent = tdt('plSelectAll');
+        const plBulkChapEl = document.getElementById('td-playlist-bulk-chapter');
+        if (plBulkChapEl) plBulkChapEl.placeholder = tdt('plBulkChapterPh');
+        const plApplyChapLblEl = document.getElementById('td-playlist-apply-chapter-lbl');
+        if (plApplyChapLblEl) plApplyChapLblEl.textContent = tdt('plApplyChapterBtn');
+        const plPublishLblEl = document.getElementById('td-playlist-publish-lbl');
+        if (plPublishLblEl) plPublishLblEl.textContent = tdt('plPublishAllBtn');
+        const plClearLblEl = document.getElementById('td-playlist-clear-lbl');
+        if (plClearLblEl) plClearLblEl.textContent = tdt('plClearBtn');
+        const singleVidSubEl = document.getElementById('td-single-video-subheading');
+        if (singleVidSubEl) singleVidSubEl.textContent = tdt('plSingleSubheading');
+        const vidDescLblEl = document.getElementById('td-video-desc-lbl');
+        if (vidDescLblEl) vidDescLblEl.textContent = tdt('vidDescLbl');
+        const vidDescInputEl = document.getElementById('video-description');
+        if (vidDescInputEl) vidDescInputEl.placeholder = tdt('vidDescPh');
+        if (typeof window.__tdRenderPlaylistDrafts === 'function') {
+            window.__tdRenderPlaylistDrafts();
         }
         if (typeof window.applyGlobalTranslations === 'function') {
             window.applyGlobalTranslations(activeLang);
@@ -2161,19 +2388,23 @@ document.addEventListener('DOMContentLoaded', function () {
             socialPreviewEl.style.display = iconsHtml ? 'flex' : 'none';
         }
 
-        // Stats calculation (strictly scoped to active language, merged without duplicates)
+        // Stats calculation (active language + shared 'all' language items)
+        const matchesTabLang = (raw) => {
+            const c = normLang(raw, 'ku_ba');
+            return c === activeLang || c === 'all';
+        };
         const allVids = dataStore.getAllVideos(false, currentTeacher.id, isSuperAdmin);
-        const myVids = allVids.filter(v => belongsToCurrentTeacher(v) && normLang(v.lang || v.dialect, 'ku_ba') === activeLang);
+        const myVids = allVids.filter(v => belongsToCurrentTeacher(v) && matchesTabLang(v.lang || v.dialect));
 
         const allQzs = dataStore.getAllQuizzes(false, currentTeacher.id, isSuperAdmin);
-        const myQzs = allQzs.filter(q => belongsToCurrentTeacher(q) && normLang(q.lang || q.dialect, 'ku_ba') === activeLang);
+        const myQzs = allQzs.filter(q => belongsToCurrentTeacher(q) && matchesTabLang(q.lang || q.dialect));
 
         const myMlzs = getMergedTeacherMalzamas(activeLang);
 
         const allFcs = typeof dataStore.getAllFlashcards === 'function'
             ? dataStore.getAllFlashcards(false, currentTeacher.id, isSuperAdmin)
             : [];
-        const myFcs = allFcs.filter(c => belongsToCurrentTeacher(c) && normLang(c.lang || c.dialect, 'ku_ba') === activeLang);
+        const myFcs = allFcs.filter(c => belongsToCurrentTeacher(c) && matchesTabLang(c.lang || c.dialect));
 
         statViews.textContent = (currentTeacher.viewsCount || 0).toLocaleString();
         statVideos.textContent = myVids.length;
@@ -2203,8 +2434,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getMergedTeacherMalzamas(activeLang) {
+        const matchesTabLang = (raw) => {
+            const c = normLang(raw, 'ku_ba');
+            return c === activeLang || c === 'all';
+        };
         const localAll = dataStore.getAllMalzamas(false, currentTeacher.id, isSuperAdmin)
-            .filter(m => belongsToCurrentTeacher(m) && normLang(m.lang || m.dialect, 'ku_ba') === activeLang)
+            .filter(m => belongsToCurrentTeacher(m) && matchesTabLang(m.lang || m.dialect))
             .map(m => ({ ...m, source: m.source || 'local', type: 'malzama' }));
 
         const cfRaw = (window.CloudflareLessons && typeof window.CloudflareLessons.getCachedLessons === 'function')
@@ -2215,7 +2450,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!item) return false;
                 const isStudyFile = Boolean(item.cfType === 'exam_question' || item.type === 'exam_question' || item.fileUrl || item.htmlContent || (item.fileType && item.fileType !== 'post'));
                 if (!isStudyFile) return false;
-                if (normLang(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba') !== activeLang) return false;
+                if (!matchesTabLang(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)))) return false;
                 return belongsToCurrentTeacher(item);
             })
             .map(item => ({
@@ -2703,7 +2938,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const title = document.getElementById('malzama-title').value.trim();
         const url = document.getElementById('malzama-url').value.trim();
         const desc = document.getElementById('malzama-desc').value.trim();
-        const lang = malzamaLangSelect ? normLang(malzamaLangSelect.value, '') : '';
+        const lang = getStudyLangSelection(malzamaLangSelect);
         if (!lang) {
             const msg = tdt('langReqErr');
             showCfUploadError(msg);
@@ -2925,7 +3160,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (malzamaGradeSelect) malzamaGradeSelect.value = grade || '12';
             const mbEl = document.getElementById('malzama-branch');
             if (mbEl && branch) mbEl.value = branch;
-            if (malzamaLangSelect) malzamaLangSelect.value = lang || teacherLang || 'ku_ba';
+            if (malzamaLangSelect) {
+                malzamaLangSelect.value = lang || teacherLang || 'ku_ba';
+                malzamaLangSelect._manuallyPicked = false;
+            }
+            syncSharedSubjectLangDefault('malzama', true);
             uploadedFileData = null;
             uploadedFileObject = null;
             uploadedHtmlContent = null;
@@ -2941,13 +3180,384 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ==========================================
-    // 2. LIVE YOUTUBE URL PREVIEW & VIDEO SUBMISSION
+    // 2. LIVE YOUTUBE URL PREVIEW, PLAYLIST IMPORTER & VIDEO SUBMISSION
     // ==========================================
     const addVideoForm = document.getElementById('add-video-form');
     const videoUrlInput = document.getElementById('video-url');
+    const videoDescriptionInput = document.getElementById('video-description');
     const videoPreviewBox = document.getElementById('video-preview-box');
     const previewVideoId = document.getElementById('preview-video-id');
     const videoPreviewIframe = document.getElementById('video-preview-iframe');
+
+    const playlistUrlInput = document.getElementById('td-playlist-url');
+    const playlistFetchBtn = document.getElementById('td-playlist-fetch-btn');
+    const playlistStatusBox = document.getElementById('td-playlist-status');
+    const playlistResultsWrap = document.getElementById('td-playlist-results-wrap');
+    const playlistTitleDisplay = document.getElementById('td-playlist-title-display');
+    const playlistSummary = document.getElementById('td-playlist-summary');
+    const playlistSelectAllCb = document.getElementById('td-playlist-select-all');
+    const playlistSelectedCount = document.getElementById('td-playlist-selected-count');
+    const playlistBulkChapterInput = document.getElementById('td-playlist-bulk-chapter');
+    const playlistApplyChapterBtn = document.getElementById('td-playlist-apply-chapter-btn');
+    const playlistItemsList = document.getElementById('td-playlist-items-list');
+    const playlistPublishAllBtn = document.getElementById('td-playlist-publish-all-btn');
+    const playlistClearBtn = document.getElementById('td-playlist-clear-btn');
+
+    let playlistDraftVideos = [];
+    let playlistMetaTitle = '';
+    let isFetchingPlaylist = false;
+
+    function extractPlaylistIdFromInput(raw) {
+        const str = String(raw || '').trim();
+        if (!str) return '';
+        if (/^[A-Za-z0-9_-]{10,120}$/.test(str)) return str;
+        try {
+            const u = new URL(str);
+            const listId = u.searchParams.get('list') || '';
+            if (/^[A-Za-z0-9_-]{10,120}$/.test(listId)) return listId;
+        } catch (e) {}
+        const match = str.match(/[?&]list=([A-Za-z0-9_-]{10,120})/);
+        return match ? match[1] : '';
+    }
+
+    function setPlaylistStatus(msg, kind) {
+        if (!playlistStatusBox) return;
+        if (!msg) {
+            playlistStatusBox.style.display = 'none';
+            playlistStatusBox.textContent = '';
+            return;
+        }
+        playlistStatusBox.style.display = 'block';
+        if (kind === 'error') {
+            playlistStatusBox.style.background = 'rgba(220,38,38,0.12)';
+            playlistStatusBox.style.color = '#ef4444';
+            playlistStatusBox.style.border = '1px solid rgba(220,38,38,0.3)';
+        } else if (kind === 'success') {
+            playlistStatusBox.style.background = 'rgba(16,185,129,0.12)';
+            playlistStatusBox.style.color = '#10b981';
+            playlistStatusBox.style.border = '1px solid rgba(16,185,129,0.3)';
+        } else {
+            playlistStatusBox.style.background = 'rgba(14,165,233,0.12)';
+            playlistStatusBox.style.color = '#0ea5e9';
+            playlistStatusBox.style.border = '1px solid rgba(14,165,233,0.3)';
+        }
+        playlistStatusBox.textContent = msg;
+    }
+
+    function updatePlaylistSelectionStats() {
+        const total = playlistDraftVideos.length;
+        const selected = playlistDraftVideos.filter(v => v.selected).length;
+        if (playlistSelectedCount) {
+            playlistSelectedCount.textContent = tdt('plSelectedCount', selected, total);
+        }
+        if (playlistSelectAllCb) {
+            playlistSelectAllCb.checked = total > 0 && selected === total;
+            playlistSelectAllCb.indeterminate = selected > 0 && selected < total;
+        }
+        if (playlistPublishAllBtn) {
+            playlistPublishAllBtn.disabled = selected === 0;
+            playlistPublishAllBtn.style.opacity = selected === 0 ? '0.6' : '1';
+        }
+    }
+
+    function renderPlaylistDraftCards() {
+        if (!playlistItemsList || !playlistResultsWrap) return;
+        if (!playlistDraftVideos.length) {
+            playlistResultsWrap.style.display = 'none';
+            playlistItemsList.innerHTML = '';
+            return;
+        }
+        playlistResultsWrap.style.display = 'block';
+        if (playlistTitleDisplay) {
+            playlistTitleDisplay.textContent = playlistMetaTitle || 'YouTube Playlist';
+        }
+        if (playlistSummary) {
+            playlistSummary.textContent = tdt('plSummary', playlistDraftVideos.length);
+        }
+        updatePlaylistSelectionStats();
+
+        playlistItemsList.innerHTML = playlistDraftVideos.map((v, idx) => {
+            const thumb = escapeHtml(v.thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(v.videoId || '')}/hqdefault.jpg`);
+            const safeDur = v.duration ? `<span style="position:absolute; bottom:4px; left:4px; background:rgba(0,0,0,0.82); color:#fff; font-size:0.7rem; font-weight:700; padding:1px 5px; border-radius:4px; direction:ltr;">${escapeHtml(v.duration)}</span>` : '';
+            return `
+                <div class="td-pl-item-card" data-idx="${idx}" style="border:1px solid ${v.selected ? 'rgba(16,185,129,0.4)' : 'var(--border-color)'}; border-radius:12px; padding:10px; background:var(--surface-color); display:flex; flex-direction:column; gap:8px; ${v.selected ? '' : 'opacity:0.65;'}">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                            <input type="checkbox" class="td-pl-item-cb" data-idx="${idx}" ${v.selected ? 'checked' : ''} style="width:17px; height:17px; cursor:pointer; flex-shrink:0;">
+                            <span style="font-size:0.78rem; font-weight:800; color:#fff; background:#ef4444; padding:2px 8px; border-radius:6px; flex-shrink:0;">#${idx + 1}</span>
+                            <div style="position:relative; width:88px; height:50px; border-radius:7px; overflow:hidden; background:#000; flex-shrink:0;">
+                                <img src="${thumb}" alt="" style="width:100%; height:100%; object-fit:cover; display:block;">
+                                ${safeDur}
+                            </div>
+                            <a href="${escapeHtml(v.youtubeUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.74rem; color:#0ea5e9; text-decoration:none; font-family:monospace; direction:ltr;">${escapeHtml(v.videoId)} <i class="fas fa-external-link-alt"></i></a>
+                        </div>
+                        <button type="button" class="btn-cancel td-pl-remove-btn" data-idx="${idx}" style="padding:4px 10px; font-size:0.78rem; color:#dc2626; border-color:rgba(220,38,38,0.35);">
+                            <i class="fas fa-trash-alt"></i> ${escapeHtml(tdt('plRemoveBtn'))}
+                        </button>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px;">
+                        <div>
+                            <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--secondary-text); margin-bottom:3px;">${escapeHtml(tdt('plCardTitleLbl'))}</label>
+                            <input type="text" class="td-pl-title-inp" data-idx="${idx}" value="${escapeHtml(v.title)}" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem; box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--secondary-text); margin-bottom:3px;">${escapeHtml(tdt('plCardChapterLbl'))}</label>
+                            <input type="text" class="td-pl-chapter-inp" data-idx="${idx}" value="${escapeHtml(v.chapter || '')}" placeholder="${escapeHtml(tdt('plCardChapterPh'))}" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit; font-size:0.86rem; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display:block; font-size:0.75rem; font-weight:700; color:var(--secondary-text); margin-bottom:3px;">${escapeHtml(tdt('plCardDescLbl'))}</label>
+                        <textarea class="td-pl-desc-inp" data-idx="${idx}" rows="2" placeholder="${escapeHtml(tdt('plCardDescPh'))}" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--primary-text); font-family:inherit; font-size:0.82rem; box-sizing:border-box; line-height:1.45;">${escapeHtml(v.description || '')}</textarea>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        playlistItemsList.querySelectorAll('.td-pl-item-cb').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const i = Number(cb.getAttribute('data-idx'));
+                if (!Number.isNaN(i) && playlistDraftVideos[i]) {
+                    playlistDraftVideos[i].selected = cb.checked;
+                    const card = cb.closest('.td-pl-item-card');
+                    if (card) {
+                        card.style.borderColor = cb.checked ? 'rgba(16,185,129,0.4)' : 'var(--border-color)';
+                        card.style.opacity = cb.checked ? '1' : '0.65';
+                    }
+                    updatePlaylistSelectionStats();
+                }
+            });
+        });
+
+        playlistItemsList.querySelectorAll('.td-pl-title-inp').forEach(inp => {
+            inp.addEventListener('input', () => {
+                const i = Number(inp.getAttribute('data-idx'));
+                if (!Number.isNaN(i) && playlistDraftVideos[i]) playlistDraftVideos[i].title = inp.value;
+            });
+            inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+        });
+
+        playlistItemsList.querySelectorAll('.td-pl-chapter-inp').forEach(inp => {
+            inp.addEventListener('input', () => {
+                const i = Number(inp.getAttribute('data-idx'));
+                if (!Number.isNaN(i) && playlistDraftVideos[i]) playlistDraftVideos[i].chapter = inp.value;
+            });
+            inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+        });
+
+        playlistItemsList.querySelectorAll('.td-pl-desc-inp').forEach(ta => {
+            ta.addEventListener('input', () => {
+                const i = Number(ta.getAttribute('data-idx'));
+                if (!Number.isNaN(i) && playlistDraftVideos[i]) playlistDraftVideos[i].description = ta.value;
+            });
+        });
+
+        playlistItemsList.querySelectorAll('.td-pl-remove-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const i = Number(btn.getAttribute('data-idx'));
+                if (!Number.isNaN(i)) {
+                    playlistDraftVideos.splice(i, 1);
+                    renderPlaylistDraftCards();
+                }
+            });
+        });
+    }
+    window.__tdRenderPlaylistDrafts = renderPlaylistDraftCards;
+
+    async function fetchYoutubePlaylistVideos() {
+        if (!playlistUrlInput || isFetchingPlaylist) return;
+        const rawUrl = playlistUrlInput.value.trim();
+        const listId = extractPlaylistIdFromInput(rawUrl);
+        if (!listId) {
+            setPlaylistStatus(tdt('plInvalidUrl'), 'error');
+            return;
+        }
+        isFetchingPlaylist = true;
+        if (playlistFetchBtn) {
+            playlistFetchBtn.disabled = true;
+            playlistFetchBtn.style.opacity = '0.7';
+        }
+        setPlaylistStatus(tdt('plFetching'), 'info');
+
+        try {
+            const resp = await fetch('/api/youtube/playlist', {
+                method: 'POST',
+                headers: getAuthHeaders(true),
+                body: JSON.stringify({ url: rawUrl, playlistId: listId })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.success || !Array.isArray(data.videos) || data.videos.length === 0) {
+                setPlaylistStatus(data.error || tdt('plEmptyErr'), 'error');
+                return;
+            }
+            const defaultChap = playlistBulkChapterInput ? playlistBulkChapterInput.value.trim() : '';
+            playlistMetaTitle = data.playlistTitle || '';
+            playlistDraftVideos = data.videos.map((v) => ({
+                videoId: v.videoId,
+                youtubeUrl: v.youtubeUrl || `https://www.youtube.com/watch?v=${v.videoId}`,
+                title: v.title || '',
+                description: v.description || '',
+                chapter: defaultChap,
+                duration: v.duration || '',
+                thumbnail: v.thumbnail || `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+                selected: true
+            }));
+            setPlaylistStatus(tdt('plSummary', playlistDraftVideos.length), 'success');
+            renderPlaylistDraftCards();
+        } catch (err) {
+            setPlaylistStatus(tdt('plFetchErr'), 'error');
+        } finally {
+            isFetchingPlaylist = false;
+            if (playlistFetchBtn) {
+                playlistFetchBtn.disabled = false;
+                playlistFetchBtn.style.opacity = '1';
+            }
+        }
+    }
+
+    if (playlistFetchBtn) {
+        playlistFetchBtn.addEventListener('click', fetchYoutubePlaylistVideos);
+    }
+    if (playlistUrlInput) {
+        playlistUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fetchYoutubePlaylistVideos();
+            }
+        });
+        playlistUrlInput.addEventListener('paste', () => {
+            setTimeout(() => {
+                if (extractPlaylistIdFromInput(playlistUrlInput.value)) {
+                    fetchYoutubePlaylistVideos();
+                }
+            }, 60);
+        });
+    }
+    if (playlistSelectAllCb) {
+        playlistSelectAllCb.addEventListener('change', () => {
+            const checked = playlistSelectAllCb.checked;
+            playlistDraftVideos.forEach(v => { v.selected = checked; });
+            renderPlaylistDraftCards();
+        });
+    }
+    if (playlistApplyChapterBtn) {
+        playlistApplyChapterBtn.addEventListener('click', () => {
+            const chap = playlistBulkChapterInput ? playlistBulkChapterInput.value.trim() : '';
+            playlistDraftVideos.forEach(v => { v.chapter = chap; });
+            if (playlistItemsList) {
+                playlistItemsList.querySelectorAll('.td-pl-chapter-inp').forEach(inp => { inp.value = chap; });
+            }
+            setPlaylistStatus(tdt('plChapterApplied'), 'success');
+        });
+    }
+    if (playlistClearBtn) {
+        playlistClearBtn.addEventListener('click', () => {
+            playlistDraftVideos = [];
+            playlistMetaTitle = '';
+            if (playlistUrlInput) playlistUrlInput.value = '';
+            setPlaylistStatus('', '');
+            renderPlaylistDraftCards();
+        });
+    }
+    if (playlistPublishAllBtn) {
+        playlistPublishAllBtn.addEventListener('click', () => {
+            const videoScope = hierarchyControllers.video ? hierarchyControllers.video.getValues() : {
+                grade: videoGradeSelect.value,
+                branch: (document.getElementById('video-branch') || {}).value || '',
+                departmentId: '',
+                stage: '',
+                subject: (document.getElementById('video-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
+            };
+            const { grade, branch, departmentId, stage, subject } = videoScope;
+            if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
+                showSubmissionToast(tdt('scopeDeniedTitle'), tdt('scopeDeniedMsg'), false);
+                return;
+            }
+            if (['10', '11', '12'].includes(String(grade)) && !branch) {
+                showSubmissionToast(tdt('missingInfoTitle'), tdt('branchReqErr'), false);
+                setPlaylistStatus(tdt('branchReqErr'), 'error');
+                if (hierarchyControllers.video) hierarchyControllers.video.focusBranch();
+                return;
+            }
+            const lang = getStudyLangSelection(videoLangSelect);
+            if (!lang) {
+                showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
+                setPlaylistStatus(tdt('langReqErr'), 'error');
+                if (videoLangSelect) videoLangSelect.focus();
+                return;
+            }
+
+            const chosen = playlistDraftVideos
+                .map((v) => ({
+                    ...v,
+                    title: String(v.title || '').trim(),
+                    chapter: String(v.chapter || '').trim(),
+                    description: String(v.description || '').trim()
+                }))
+                .filter(v => v.selected && v.title && dataStore.getYoutubeId(v.youtubeUrl));
+
+            if (!chosen.length) {
+                showSubmissionToast(tdt('missingInfoTitle'), tdt('plNoSelected'), false);
+                setPlaylistStatus(tdt('plNoSelected'), 'error');
+                return;
+            }
+
+            const canDirect = getCanDirectPublish();
+            const batchStatus = canDirect ? 'approved' : 'pending';
+            const now = Date.now();
+            const savedList = [];
+
+            // Save in reverse order so Lesson #1 sits at index 0 in the subject video list
+            for (let i = chosen.length - 1; i >= 0; i--) {
+                const item = chosen[i];
+                const uniqId = `v_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`;
+                const saved = dataStore.submitVideo({
+                    id: uniqId,
+                    teacherId: currentTeacher.id,
+                    teacherName: currentTeacher.name,
+                    grade: grade,
+                    branch: branch,
+                    departmentId: departmentId,
+                    stage: stage,
+                    chapter: item.chapter,
+                    title: item.title,
+                    description: item.description,
+                    youtubeUrl: item.youtubeUrl,
+                    subject: subject,
+                    lang: lang,
+                    status: batchStatus,
+                    createdAt: now + (chosen.length - i)
+                });
+                if (saved) savedList.push(saved);
+            }
+
+            if (batchStatus === 'pending' && savedList.length > 0) {
+                savedList.slice(0, 15).forEach((vItem, idx) => {
+                    setTimeout(() => runTeacherSubmissionAiCheck(vItem, 'video', { silent: true }), idx * 250);
+                });
+            }
+
+            showSubmissionToast(
+                tdt('plPublishedTitle', savedList.length),
+                canDirect ? tdt('plPublishedApproved') : tdt('plPublishedPending')
+            );
+
+            playlistDraftVideos = [];
+            playlistMetaTitle = '';
+            if (playlistUrlInput) playlistUrlInput.value = '';
+            if (playlistBulkChapterInput) playlistBulkChapterInput.value = '';
+            setPlaylistStatus('', '');
+            renderPlaylistDraftCards();
+            if (videoLangSelect) {
+                videoLangSelect.value = '';
+                videoLangSelect._manuallyPicked = false;
+            }
+            syncSharedSubjectLangDefault('video', true);
+            refreshTeacherProfileUI();
+            switchDashboardTab('tab-my-items');
+        });
+    }
 
     function updateYoutubePreview() {
         if (!videoUrlInput || !videoPreviewBox) return;
@@ -2960,6 +3570,15 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             videoPreviewBox.style.display = 'none';
             if (videoPreviewIframe) videoPreviewIframe.src = '';
+            const plId = extractPlaylistIdFromInput(val);
+            if (plId && playlistUrlInput && val.toLowerCase().includes('youtube')) {
+                playlistUrlInput.value = val;
+                videoUrlInput.value = '';
+                setPlaylistStatus(tdt('plDetectedRedirect'), 'info');
+                const importBox = document.getElementById('td-playlist-import-box');
+                if (importBox) importBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                fetchYoutubePlaylistVideos();
+            }
         }
     }
 
@@ -2990,8 +3609,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         const chapter = document.getElementById('video-chapter').value.trim();
         const title = document.getElementById('video-title').value.trim();
+        const description = videoDescriptionInput ? videoDescriptionInput.value.trim() : '';
         const url = videoUrlInput.value.trim();
-        const lang = videoLangSelect ? normLang(videoLangSelect.value, '') : '';
+        const lang = getStudyLangSelection(videoLangSelect);
         if (!lang) {
             showSubmissionToast(tdt('missingInfoTitle'), tdt('langReqErr'), false);
             if (videoLangSelect) videoLangSelect.focus();
@@ -3013,6 +3633,7 @@ document.addEventListener('DOMContentLoaded', function () {
             stage: stage,
             chapter: chapter,
             title: title,
+            description: description,
             youtubeUrl: url,
             subject: subject,
             lang: lang,
@@ -3035,7 +3656,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         addVideoForm.reset();
         if (hierarchyControllers.video) hierarchyControllers.video.refresh();
-        if (videoLangSelect) videoLangSelect.value = '';
+        if (videoLangSelect) {
+            videoLangSelect.value = '';
+            videoLangSelect._manuallyPicked = false;
+        }
+        syncSharedSubjectLangDefault('video', true);
         if (videoPreviewBox) videoPreviewBox.style.display = 'none';
         if (videoPreviewIframe) videoPreviewIframe.src = '';
         refreshTeacherProfileUI();
@@ -3110,10 +3735,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (quizLangSelect) quizLangSelect.focus();
             return;
         }
-        if (selectedLang === 'all') {
-            sendManualQuizToMultiLangStudio(tdQuizManualTranslateBtn);
-            return;
-        }
 
         const quizScope = hierarchyControllers.quiz ? hierarchyControllers.quiz.getValues() : {
             grade: quizGradeSelect.value,
@@ -3123,6 +3744,10 @@ document.addEventListener('DOMContentLoaded', function () {
             subject: (document.getElementById('quiz-subject') || {}).value || (currentTeacher.subject || 'کیمیا')
         };
         const { grade, branch, departmentId, stage, subject } = quizScope;
+        if (selectedLang === 'all' && !isCurriculumSharedSubject(subject)) {
+            sendManualQuizToMultiLangStudio(tdQuizManualTranslateBtn);
+            return;
+        }
         if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
             showSubmissionToast(tdt('scopeDeniedTitle'), tdt('scopeDeniedMsg'), false);
             return;
@@ -3198,11 +3823,15 @@ document.addEventListener('DOMContentLoaded', function () {
     function renderMySubmissions() {
         const isAdmin = isSuperAdmin;
         const activeLang = getActiveAppLang();
-        const vids = dataStore.getAllVideos(false, currentTeacher.id, isAdmin).filter(v => belongsToCurrentTeacher(v) && normLang(v.lang || v.dialect, 'ku_ba') === activeLang).map(v => ({ ...v, type: 'video', source: v.source || 'local' }));
-        const qzs = dataStore.getAllQuizzes(false, currentTeacher.id, isAdmin).filter(q => belongsToCurrentTeacher(q) && normLang(q.lang || q.dialect, 'ku_ba') === activeLang).map(q => ({ ...q, type: 'quiz', source: q.source || 'local' }));
+        const matchesTabLang = (raw) => {
+            const c = normLang(raw, 'ku_ba');
+            return c === activeLang || c === 'all';
+        };
+        const vids = dataStore.getAllVideos(false, currentTeacher.id, isAdmin).filter(v => belongsToCurrentTeacher(v) && matchesTabLang(v.lang || v.dialect)).map(v => ({ ...v, type: 'video', source: v.source || 'local' }));
+        const qzs = dataStore.getAllQuizzes(false, currentTeacher.id, isAdmin).filter(q => belongsToCurrentTeacher(q) && matchesTabLang(q.lang || q.dialect)).map(q => ({ ...q, type: 'quiz', source: q.source || 'local' }));
         const mlzs = getMergedTeacherMalzamas(activeLang);
         const fcs = (typeof dataStore.getAllFlashcards === 'function' ? dataStore.getAllFlashcards(false, currentTeacher.id, isAdmin) : [])
-            .filter(c => belongsToCurrentTeacher(c) && normLang(c.lang || c.dialect, 'ku_ba') === activeLang)
+            .filter(c => belongsToCurrentTeacher(c) && matchesTabLang(c.lang || c.dialect))
             .map(c => ({ ...c, type: 'flashcard', source: c.source || 'local' }));
 
         let items = [...vids, ...qzs, ...mlzs, ...fcs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -4107,6 +4736,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     ? window.getUserGeminiModel()
                     : (localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash');
 
+                const genLang = (lang === 'all') ? resolveAiLangForAll(subject) : lang;
                 const payload = {
                     subject,
                     grade,
@@ -4115,7 +4745,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     stage,
                     chapter,
                     title,
-                    lang,
+                    lang: genLang,
                     questionsCount,
                     teacherIdeas,
                     sourceText: notes,
@@ -5306,10 +5936,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (fcLangEl) fcLangEl.focus();
                     return;
                 }
-                if (selectedLang === 'all') {
-                    sendManualFcToMultiLangStudio(fcManualTranslateBtn);
-                    return;
-                }
                 const fcScope = hierarchyControllers.fc ? hierarchyControllers.fc.getValues() : {
                     grade: fcGradeEl ? fcGradeEl.value : '12',
                     branch: (document.getElementById('fc-branch') || {}).value || '',
@@ -5318,6 +5944,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     subject: fcSubjectEl ? fcSubjectEl.value : (currentTeacher.subject || 'کیمیا')
                 };
                 const { grade, branch, departmentId, stage, subject } = fcScope;
+                if (selectedLang === 'all' && !isCurriculumSharedSubject(subject)) {
+                    sendManualFcToMultiLangStudio(fcManualTranslateBtn);
+                    return;
+                }
                 if (!isAuthorizedPublishScope(grade, departmentId, stage)) {
                     setInlineStatus(fcStatusEl, tdt('scopeDeniedMsg'), 'error');
                     return;

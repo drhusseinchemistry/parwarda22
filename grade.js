@@ -837,6 +837,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const youtubeIframe = document.getElementById('youtube-iframe');
     const modalVideoTitle = document.getElementById('modal-video-title');
     const modalVideoChapter = document.getElementById('modal-video-chapter');
+    const modalVideoDescription = document.getElementById('modal-video-description');
 
     const docModal = document.getElementById('doc-viewer-modal');
     const closeDocBtn = document.getElementById('close-doc-btn');
@@ -1278,7 +1279,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const isStudyFile = Boolean(isExamType || item.fileUrl || item.htmlContent || (item.fileType && item.fileType !== 'post'));
                 if (!isStudyFile) return false;
                 const itemLang = window.normalizeLangCode ? window.normalizeLangCode(item.lang || item.dialect || (item.raw && (item.raw.lang || item.raw.dialect)), 'ku_ba') : 'ku_ba';
-                if (itemLang !== normActive) return false;
+                if (itemLang !== normActive && itemLang !== 'all') return false;
                 if (lessonMatchesGradeAndSubject(item, currentSelectedSubject)) return true;
                 if (isHtmlLesson(item) && (!item.subject || !String(item.subject).trim())) {
                     if (isUnivMode()) {
@@ -1329,7 +1330,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const extraSummaries = (subjectSummariesExtra || [])
             .filter(s => {
                 const sLang = window.normalizeLangCode ? window.normalizeLangCode(s.lang || 'ku_ba', 'ku_ba') : (s.lang || 'ku_ba');
-                if (sLang !== normActive) return false;
+                if (sLang !== normActive && sLang !== 'all') return false;
                 if (!itemMatchesCurrentScope(s)) return false;
                 return dataStore.matchesSubject(s.subject, currentSelectedSubject, activeDept);
             })
@@ -1481,7 +1482,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const htmlLangSel = document.getElementById('cf-html-lang');
         if (htmlLangSel && typeof window.renderLanguageSelectOptions === 'function') {
             const prev = htmlLangSel.value;
-            htmlLangSel.innerHTML = window.renderLanguageSelectOptions(prev, true);
+            htmlLangSel.innerHTML = window.renderLanguageSelectOptions(prev, true, true);
             if (prev) htmlLangSel.value = prev;
         }
     }
@@ -2557,7 +2558,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (selectedDetailTeacher) {
             const tLang = window.normalizeLangCode ? window.normalizeLangCode(selectedDetailTeacher.lang || selectedDetailTeacher.dialect, 'ku_ba') : 'ku_ba';
             const normAct = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : currentLanguage;
-            if (tLang === normAct) {
+            const hasScopedVideosNow = dataStore.getAllVideos(true, null, false, currentLanguage)
+                .some(v => itemBelongsToTeacher(v, selectedDetailTeacher) && itemMatchesCurrentScope(v));
+            if (tLang === normAct || tLang === 'all' || hasScopedVideosNow) {
                 renderTeacherDetail(selectedDetailTeacher);
                 return;
             }
@@ -2590,7 +2593,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (!t || seenIds.has(String(t.id))) return false;
                     if (t.status === 'pending' || t.status === 'rejected') return false;
                     const tLang = window.normalizeLangCode ? window.normalizeLangCode(t.lang || t.dialect, 'ku_ba') : 'ku_ba';
-                    if (tLang !== normLangNow) return false;
+                    if (tLang !== normLangNow && tLang !== 'all') return false;
                     const hay = normalizeTeacherSearchText(`${t.name || ''} ${t.username || ''} ${t.subject || ''}`);
                     return hay.includes(activeSearchNorm);
                 });
@@ -2791,7 +2794,8 @@ document.addEventListener('DOMContentLoaded', function () {
                                     ` : ''}
                                     <div>
                                         <h4 style="margin:0 0 4px; font-size:0.96rem;">${escapeHtml(v.title)}</h4>
-                                        <p style="margin:0; font-size:0.78rem; color:var(--secondary-text);">${escapeHtml(v.chapter || '')}</p>
+                                        ${v.chapter ? `<p style="margin:0; font-size:0.78rem; color:var(--secondary-text);">${escapeHtml(v.chapter)}</p>` : ''}
+                                        ${v.description ? `<p style="margin:5px 0 0; font-size:0.78rem; color:var(--secondary-text); opacity:0.9; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(v.description)}</p>` : ''}
                                     </div>
                                     <div style="display:flex; gap:8px; align-items:center;">
                                         <button type="button" class="btn-action-primary btn-play-video" data-video-id="${escapeHtml(v.id)}" style="background:#dc2626; flex:1;">
@@ -7283,6 +7287,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!yId) return;
         if (modalVideoTitle) modalVideoTitle.textContent = video.title;
         if (modalVideoChapter) modalVideoChapter.textContent = video.chapter || '';
+        if (modalVideoDescription) {
+            const descText = String(video.description || '').trim();
+            modalVideoDescription.textContent = descText;
+            modalVideoDescription.style.display = descText ? 'block' : 'none';
+        }
         if (youtubeIframe) youtubeIframe.src = `https://www.youtube.com/embed/${yId}?autoplay=1&enablejsapi=1`;
         if (videoModal) videoModal.classList.add('open');
         dataStore.incrementViews(video.teacherId, video.id, 'video');

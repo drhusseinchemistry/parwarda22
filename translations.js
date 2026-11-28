@@ -59,6 +59,7 @@
     const val = String(raw || '').trim();
     if (!val) return fallback !== undefined ? fallback : 'ku_ba';
     const low = val.toLowerCase();
+    if (low === 'all' || val === 'هەموو زمانەکان' || val === 'هەمی زمان' || val.includes('هەمی زمان') || val.includes('هەموو زمان') || val === 'جميع اللغات' || val.includes('جميع اللغات') || low === 'all languages' || val.includes('ܟܠܗܘܢ ܠܫܢ')) return 'all';
     if (low === 'ku_ba' || low === 'ku-ba' || low === 'badini' || low === 'bahdini' || val === 'بادینی' || val.includes('بادینی')) return 'ku_ba';
     if (low === 'ku_so' || low === 'ku-so' || low === 'sorani' || low === 'ckb' || val === 'سۆرانی' || val === 'سورانی' || val.includes('سۆرانی') || val.includes('سورانی')) return 'ku_so';
     if (low === 'ar' || low.startsWith('ar-') || low === 'arabic' || val === 'عەرەبی' || val === 'عربي' || val === 'العربية' || val.includes('عرب') || val.includes('عەرەب')) return 'ar';
@@ -70,6 +71,7 @@
 
   function langToDialect(lang) {
     const code = normalizeLangCode(lang, 'ku_ba');
+    if (code === 'all') return 'هەمی زمان';
     return (LANGUAGE_META[code] && LANGUAGE_META[code].dialect) || 'بادینی';
   }
 
@@ -86,6 +88,8 @@
       "lang_short_ar": "عەرەبی",
       "lang_short_en": "English",
       "lang_short_syr": "ܣܘܪܝܝܐ / سریانی",
+      "lang_short_all": "🌐 هەمی زمان",
+      "all_langs_opt": "🌐 هەمی زمان پێکڤە (هەموو زمانەکان)",
 
       // Global & Controls
       "app_brand": "پەروەردە و فێربوون",
@@ -342,9 +346,9 @@
       "followed_banner_desc": "تنێ ئەو پۆل دهێنە نیشاندان یێن تە هەلبژارتین. بۆ زێدەکرنا پۆلێن دی بچۆ ناڤ ڕێکخستنێ.",
       "edit_followed_btn": "زێدەکرن / گۆڕین",
       "show_all_grades_btn": "هەموو پۆلەکان",
-      "secondary_tools_summary": "بەش و ئامرازێن دی یێن فێربوونێ (ڕێبەری زانکۆ و وەرگرتن، پەرتووک، پۆست، حاسیبە...)",
+      "secondary_tools_summary": "بەش و ئامرازێن دی یێن فێربوونێ (ڕێبەری زانکۆ و وەرگرتن، پۆست، حاسیبە، سابورە...)",
       "secondary_tools_title": "بەش و ئامرازێن دی یێن فێربوونێ",
-      "secondary_tools_desc": "ڕێبەری زانکۆ و وەرگرتن، پەرتووک، پۆستێن گشتی، حاسیبە، و سابورە",
+      "secondary_tools_desc": "ڕێبەری زانکۆ و وەرگرتن، پۆستێن گشتی، حاسیبە، پشتەڤانی، و سابورە",
       "book_card_desc_short": "پەرتووکێ ب شێوازێ ئەلیکترۆنی بخوینە",
       "calc_card_title": "حاسیبەیا زانستی Casio",
       "calc_card_desc": "حاسیبەیا پێشکەفتی بۆ کیمیا و بیرکاری",
@@ -681,6 +685,8 @@
       "lang_short_ar": "عەرەبی",
       "lang_short_en": "English",
       "lang_short_syr": "ܣܘܪܝܝܐ / سریانی",
+      "lang_short_all": "🌐 هەموو زمانەکان",
+      "all_langs_opt": "🌐 هەموو زمانەکان پێکەوە",
 
       "app_brand": "پەروەردە و فێربوون",
       "app_subtitle": "پلاتفۆرمی قوتابی، مامۆستا و هەموو پۆلەکانی خوێندن",
@@ -928,9 +934,9 @@
       "followed_banner_desc": "تەنها ئەو پۆلانە پیشان دەدرێن کە هەڵتبژاردوون. بۆ زیادکردنی پۆلی تر بچۆ ناو ڕێکخستنەکان.",
       "edit_followed_btn": "زیادکردن / گۆڕین",
       "show_all_grades_btn": "هەموو پۆلەکان",
-      "secondary_tools_summary": "بەش و ئامرازەکانی تری فێربوون (ڕێبەری زانکۆ و وەرگرتن، پەرتووک، پۆست، ژمێرەر...)",
+      "secondary_tools_summary": "بەش و ئامرازەکانی تری فێربوون (ڕێبەری زانکۆ و وەرگرتن، پۆست، ژمێرەر، بۆرد...)",
       "secondary_tools_title": "بەش و ئامرازەکانی تری فێربوون",
-      "secondary_tools_desc": "ڕێبەری زانکۆ و وەرگرتن، پەرتووک، پۆستە گشتییەکان، ژمێرەر و بۆردی سپی",
+      "secondary_tools_desc": "ڕێبەری زانکۆ و وەرگرتن، پۆستە گشتییەکان، ژمێرەر، پشتگیری و بۆردی سپی",
       "book_card_desc_short": "پەرتووک بە شێوازی ئەلیکترۆنی بخوێنەرەوە",
       "calc_card_title": "ژمێرەری زانستیی Casio",
       "calc_card_desc": "ژمێرەری پێشکەوتوو بۆ کیمیا و بیرکاری",
@@ -1267,6 +1273,8 @@
       "lang_short_ar": "العربية",
       "lang_short_en": "English",
       "lang_short_syr": "ܣܘܪܝܝܐ / السريانية",
+      "lang_short_all": "🌐 جميع اللغات",
+      "all_langs_opt": "🌐 جميع اللغات معاً",
 
       "app_brand": "التربية والتعليم",
       "app_subtitle": "منصة الطلاب والمعلمين وجميع المراحل الدراسية",
@@ -1514,9 +1522,9 @@
       "followed_banner_desc": "تُعرض الصفوف التي اخترتها فقط. لإضافة صفوف أخرى افتح الإعدادات.",
       "edit_followed_btn": "إضافة / تعديل",
       "show_all_grades_btn": "جميع الصفوف",
-      "secondary_tools_summary": "الأقسام والأدوات التعليمية الإضافية (دليل الجامعات، الكتب، المنشورات، الحاسبة...)",
+      "secondary_tools_summary": "الأقسام والأدوات التعليمية الإضافية (دليل الجامعات، المنشورات، الحاسبة، السبورة...)",
       "secondary_tools_title": "الأقسام والأدوات التعليمية الإضافية",
-      "secondary_tools_desc": "دليل الجامعات والقبول، الكتب، المنشورات العامة، الحاسبة العلمية، والسبورة",
+      "secondary_tools_desc": "دليل الجامعات والقبول، المنشورات العامة، الحاسبة العلمية، الدعم، والسبورة",
       "book_card_desc_short": "اقرأ الكتب الدراسية بصيغة إلكترونية",
       "calc_card_title": "حاسبة Casio العلمية",
       "calc_card_desc": "حاسبة علمية متقدمة للكيمياء والرياضيات",
@@ -1853,6 +1861,8 @@
       "lang_short_ar": "Arabic",
       "lang_short_en": "English",
       "lang_short_syr": "Syriac (ܣܘܪܝܝܐ)",
+      "lang_short_all": "🌐 All Languages",
+      "all_langs_opt": "🌐 All Languages Together",
 
       "app_brand": "Education & Learning",
       "app_subtitle": "Students, Teachers & All Educational Stages Platform",
@@ -2100,9 +2110,9 @@
       "followed_banner_desc": "Only your selected grades are shown. Open Settings anytime to add or remove grades.",
       "edit_followed_btn": "Add / Edit",
       "show_all_grades_btn": "All Grades",
-      "secondary_tools_summary": "More Learning Sections & Tools (University Guide, Books, Posts, Calculator...)",
+      "secondary_tools_summary": "More Learning Sections & Tools (University Guide, Posts, Calculator, Whiteboard...)",
       "secondary_tools_title": "More Learning Sections & Tools",
-      "secondary_tools_desc": "University admission guide, digital books, public posts, scientific calculator & whiteboard",
+      "secondary_tools_desc": "University admission guide, public posts, scientific calculator, support & whiteboard",
       "book_card_desc_short": "Read textbooks interactively online",
       "calc_card_title": "Casio Scientific Calculator",
       "calc_card_desc": "Advanced calculator for Chemistry & Math",
@@ -2439,6 +2449,8 @@
       "lang_short_ar": "عربي",
       "lang_short_en": "English",
       "lang_short_syr": "ܣܘܪܝܝܐ",
+      "lang_short_all": "🌐 ܟܠܗܘܢ ܠܫܢ̈ܐ",
+      "all_langs_opt": "🌐 ܟܠܗܘܢ ܠܫܢ̈ܐ ܐܟܚܕܐ",
 
       "app_brand": "ܬܪܒܝܬܐ ܘܝܘܠܦܢܐ",
       "app_subtitle": "ܕܘܟܬܐ ܕܝܠܘ̈ܦܐ ܘܡܠܦܢ̈ܐ ܘܟܠܗܘܢ ܣܕܪ̈ܐ ܕܝܘܠܦܢܐ",
@@ -2686,9 +2698,9 @@
       "followed_banner_desc": "ܒܠܚܘܕ ܣܕܪ̈ܐ ܕܓܒܝܬ ܡܬܚܙܝܢ. ܠܐܘܣܦܘܬܐ ܦܬܘܚ ܬܩܢ̈ܐ.",
       "edit_followed_btn": "ܐܘܣܦ / ܫܚܠܦ",
       "show_all_grades_btn": "ܟܠܗܘܢ ܣܕܪ̈ܐ",
-      "secondary_tools_summary": "ܡܢܘ̈ܬܐ ܘܡܐܢ̈ܐ ܐܚܪ̈ܢܐ ܕܝܘܠܦܢܐ (ܡܕܒܪܢܐ ܕܒܝܬ ܨܘܒ̈ܐ، ܟܬܒ̈ܐ، ܦܘܣܛ̈ܐ، ܚܫܒܘܢܐ...)",
+      "secondary_tools_summary": "ܡܢܘ̈ܬܐ ܘܡܐܢ̈ܐ ܐܚܪ̈ܢܐ ܕܝܘܠܦܢܐ (ܡܕܒܪܢܐ ܕܒܝܬ ܨܘܒ̈ܐ، ܦܘܣܛ̈ܐ، ܚܫܒܘܢܐ، ܠܘܚܐ...)",
       "secondary_tools_title": "ܡܢܘ̈ܬܐ ܘܡܐܢ̈ܐ ܐܚܪ̈ܢܐ ܕܝܘܠܦܢܐ",
-      "secondary_tools_desc": "ܡܕܒܪܢܐ ܕܒܝܬ ܨܘܒ̈ܐ، ܟܬܒ̈ܐ، ܦܘܣܛ̈ܐ ܓܘܢܝ̈ܐ، ܚܫܒܘܢܐ ܡܕܥܢܐ ܘܠܘܚܐ ܚܘܪܐ",
+      "secondary_tools_desc": "ܡܕܒܪܢܐ ܕܒܝܬ ܨܘܒ̈ܐ، ܦܘܣܛ̈ܐ ܓܘܢܝ̈ܐ، ܚܫܒܘܢܐ ܡܕܥܢܐ ܘܠܘܚܐ ܚܘܪܐ",
       "book_card_desc_short": "ܩܪܝ ܟܬܒ̈ܐ ܒܙܢܐ ܐܠܩܛܪܘܢܝܐ",
       "calc_card_title": "ܚܫܒܘܢܐ ܡܕܥܢܐ Casio",
       "calc_card_desc": "ܚܫܒܘܢܐ ܡܬܩܕܡܐ ܠܟܝܡܝܐ ܘܡܢܝܢ̈ܐ",
@@ -3017,7 +3029,10 @@
   function getActiveLangCode() {
     try {
       const stored = localStorage.getItem('userLanguage') || localStorage.getItem('app_active_language');
-      if (stored) return normalizeLangCode(stored, 'ku_ba');
+      if (stored) {
+        const c = normalizeLangCode(stored, 'ku_ba');
+        return SUPPORTED_LANGUAGES.includes(c) ? c : 'ku_ba';
+      }
     } catch (e) {}
     return 'ku_ba';
   }
@@ -3036,19 +3051,21 @@
 
   function getLanguageLabelText(code, inLang) {
     const norm = normalizeLangCode(code, 'ku_ba');
-    const targetLang = normalizeLangCode(inLang || getActiveLangCode(), 'ku_ba');
+    const rawTarget = normalizeLangCode(inLang || getActiveLangCode(), 'ku_ba');
+    const targetLang = SUPPORTED_LANGUAGES.includes(rawTarget) ? rawTarget : 'ku_ba';
     const dict = translations[targetLang] || translations.ku_ba;
+    if (norm === 'all') return dict.lang_short_all || '🌐 هەمی زمان';
     const key = 'lang_short_' + norm;
     if (dict[key]) return dict[key];
     return (LANGUAGE_META[norm] && LANGUAGE_META[norm].shortLabel) || norm;
   }
 
-  function renderLanguageSelectOptions(selectedCode, includePlaceholder) {
+  function renderLanguageSelectOptions(selectedCode, includePlaceholder, includeAll) {
     if (selectedCode && typeof selectedCode === 'object' && selectedCode.tagName === 'SELECT') {
       const selEl = selectedCode;
       const cfg = (includePlaceholder && typeof includePlaceholder === 'object') ? includePlaceholder : {};
       const selCode = cfg.selected !== undefined ? cfg.selected : selEl.value;
-      const html = renderLanguageSelectOptions(selCode, Boolean(cfg.includeEmpty));
+      const html = renderLanguageSelectOptions(selCode, Boolean(cfg.includeEmpty), Boolean(cfg.includeAll));
       selEl.innerHTML = html;
       if (cfg.includeEmpty && cfg.emptyLabel) {
         const firstOpt = selEl.querySelector('option[value=""]');
@@ -3061,6 +3078,10 @@
     const opts = [];
     if (includePlaceholder) {
       opts.push('<option value="" ' + (!norm ? 'selected' : '') + ' disabled>' + t('select_publish_lang') + '</option>');
+    }
+    if (includeAll) {
+      const selAll = norm === 'all' ? ' selected' : '';
+      opts.push('<option value="all"' + selAll + '>' + (t('all_langs_opt') || '🌐 هەمی زمان پێکڤە') + '</option>');
     }
     SUPPORTED_LANGUAGES.forEach(function (code) {
       const meta = LANGUAGE_META[code];
@@ -3084,7 +3105,8 @@
       // Keep option labels localized or clean
       if (hasKuBa) {
         Array.from(sel.options).forEach(function (o) {
-          if (o.value === 'ku_ba') o.textContent = LANGUAGE_META.ku_ba.label;
+          if (o.value === 'all') o.textContent = t('all_langs_opt') || o.textContent;
+          else if (o.value === 'ku_ba') o.textContent = LANGUAGE_META.ku_ba.label;
           else if (o.value === 'ku_so') o.textContent = LANGUAGE_META.ku_so.label;
           else if (o.value === 'ar') o.textContent = LANGUAGE_META.ar.label;
           else if (o.value === 'en') o.textContent = LANGUAGE_META.en.label;
@@ -3119,7 +3141,8 @@
 
   function applyGlobalTranslations(langOverride) {
     if (typeof document === 'undefined') return;
-    const lang = normalizeLangCode(langOverride || getActiveLangCode(), 'ku_ba');
+    const rawLang = normalizeLangCode(langOverride || getActiveLangCode(), 'ku_ba');
+    const lang = SUPPORTED_LANGUAGES.includes(rawLang) ? rawLang : 'ku_ba';
     const dict = translations[lang] || translations.ku_ba;
     const meta = LANGUAGE_META[lang] || LANGUAGE_META.ku_ba;
 
@@ -3176,7 +3199,8 @@
   }
 
   function switchAppLanguage(newLang) {
-    const code = normalizeLangCode(newLang, 'ku_ba');
+    const rawCode = normalizeLangCode(newLang, 'ku_ba');
+    const code = SUPPORTED_LANGUAGES.includes(rawCode) ? rawCode : 'ku_ba';
     try {
       localStorage.setItem('userLanguage', code);
       localStorage.setItem('app_active_language', code);
@@ -3263,57 +3287,8 @@
 
   function injectUniversalFloatingLangSwitcher() {
     if (typeof document === 'undefined') return;
-    // Skip if page already has an inline switcher OR if there is no body
-    if (!document.body) return;
-    const hasNativeSwitcher = !!(
-      document.getElementById('lang-toggle-btn') ||
-      document.getElementById('lang-pill-group') ||
-      document.getElementById('grade-lang-pills') ||
-      document.getElementById('floating-lang-bar')
-    );
-    if (hasNativeSwitcher) {
-      // Ensure floating container doesn't duplicate native
-      const existing = document.getElementById('floating-lang-bar');
-      if (existing) existing.remove();
-      return;
-    }
-
-    let bar = document.getElementById('floating-lang-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'floating-lang-bar';
-      bar.style.cssText = 'position:fixed;bottom:18px;inset-inline-end:18px;z-index:99970;';
-      bar.innerHTML =
-        '<button type="button" id="floating-lang-btn" title="Language / زمان" style="height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--border-color,#cbd5e1);background:var(--surface-color,#fff);color:var(--primary-text,#0f172a);box-shadow:0 8px 24px rgba(0,0,0,0.18);display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;font-weight:700;font-size:0.84rem;">' +
-        '<i class="fas fa-globe" style="color:var(--blue-accent,#2563eb);"></i>' +
-        '<span id="floating-lang-current"></span>' +
-        '</button>' +
-        '<div id="floating-lang-menu" style="display:none;position:absolute;bottom:50px;inset-inline-end:0;min-width:170px;background:var(--surface-color,#fff);border:1px solid var(--border-color,#cbd5e1);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,0.22);">' +
-        SUPPORTED_LANGUAGES.map(function (c) {
-          return '<button type="button" class="btn-lang-small" data-lang="' + c + '" style="display:block;width:100%;text-align:start;padding:8px 10px;border:none;background:transparent;color:var(--primary-text,#0f172a);border-radius:8px;cursor:pointer;font-family:inherit;font-weight:600;font-size:0.85rem;">' + LANGUAGE_META[c].label + '</button>';
-        }).join('') +
-        '</div>';
-      document.body.appendChild(bar);
-
-      const btn = bar.querySelector('#floating-lang-btn');
-      const menu = bar.querySelector('#floating-lang-menu');
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-      });
-      menu.addEventListener('click', function (e) {
-        const target = e.target.closest('[data-lang]');
-        if (!target) return;
-        menu.style.display = 'none';
-        switchAppLanguage(target.getAttribute('data-lang'));
-      });
-      document.addEventListener('click', function (e) {
-        if (!bar.contains(e.target)) menu.style.display = 'none';
-      });
-    }
-    const active = getActiveLangCode();
-    const curLabel = bar.querySelector('#floating-lang-current');
-    if (curLabel) curLabel.textContent = (LANGUAGE_META[active] && LANGUAGE_META[active].shortLabel) || active;
+    const existing = document.getElementById('floating-lang-bar');
+    if (existing) existing.remove();
   }
 
   // Localization helpers for dynamically rendered system strings, subjects & university/department names

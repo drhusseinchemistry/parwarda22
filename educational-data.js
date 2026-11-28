@@ -1887,21 +1887,32 @@ class EducationalDataStore {
         const val = String(raw || '').trim();
         if (!val) return fallback;
         const low = val.toLowerCase();
+        if (low === 'all' || val.includes('هەموو زمان') || val.includes('هەمی زمان') || val.includes('جميع اللغات') || low === 'all languages' || val.includes('ܟܠܗܘܢ ܠܫܢ̈ܐ')) return 'all';
         if (low === 'ku_ba' || low === 'ku-ba' || low === 'badini' || val.includes('بادینی')) return 'ku_ba';
         if (low === 'ku_so' || low === 'ku-so' || low === 'sorani' || low === 'ckb' || val.includes('سۆرانی') || val.includes('سورانی')) return 'ku_so';
         if (low === 'ar' || low.startsWith('ar-') || low === 'arabic' || val.includes('عەرەب') || val.includes('عرب')) return 'ar';
         if (low === 'en' || low.startsWith('en-') || low === 'english' || val === 'ئینگلیزی') return 'en';
         if (low === 'syr' || low.startsWith('syr-') || low === 'syc' || low === 'syriac' || val.includes('ܣܘܪܝܝܐ') || val.includes('سریان') || val.includes('سريان')) return 'syr';
-        if (['ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(low)) return low;
+        if (['ku_ba', 'ku_so', 'ar', 'en', 'syr', 'all'].includes(low)) return low;
         return fallback;
     }
 
+    matchesLangFilter(rawLang, filterLang) {
+        if (!filterLang) return true;
+        const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
+        if (targetLang === 'all') return true;
+        const itemLang = this.normalizeLangCode(rawLang, 'ku_ba');
+        return itemLang === 'all' || itemLang === targetLang;
+    }
+
     getActiveLanguage() {
-        return this.normalizeLangCode(localStorage.getItem('userLanguage') || 'ku_ba', 'ku_ba');
+        const c = this.normalizeLangCode(localStorage.getItem('userLanguage') || 'ku_ba', 'ku_ba');
+        return ['ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(c) ? c : 'ku_ba';
     }
 
     setActiveLanguage(lang, options = {}) {
-        const validLang = this.normalizeLangCode(lang, 'ku_ba');
+        const normed = this.normalizeLangCode(lang, 'ku_ba');
+        const validLang = ['ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(normed) ? normed : 'ku_ba';
         localStorage.setItem('userLanguage', validLang);
         localStorage.setItem('app_active_language', validLang);
         if (typeof window !== 'undefined' && typeof window.applyGlobalTranslations === 'function') {
@@ -1921,6 +1932,7 @@ class EducationalDataStore {
             return window.getLanguageLabelText(code);
         }
         switch (code) {
+            case 'all': return '🌐 هەمی زمان';
             case 'ku_ba': return 'باهدینی';
             case 'ku_so': return 'سۆرانی';
             case 'ar': return 'عەرەبی';
@@ -4042,7 +4054,7 @@ class EducationalDataStore {
     // Pinned teachers always come FIRST, then sorted by views descending!
     getTeachersForGrade(gradeId, customLang = null, subjectKey = null, deptId = null, stage = null) {
         const targetLang = this.normalizeLangCode(customLang || this.getActiveLanguage(), 'ku_ba');
-        let allTeachers = this.getAllTeachers().filter(t => this.normalizeLangCode(t.lang || t.dialect, 'ku_ba') === targetLang && t.status !== 'pending' && t.status !== 'rejected');
+        let allTeachers = this.getAllTeachers().filter(t => this.matchesLangFilter(t.lang || t.dialect, targetLang) && t.status !== 'pending' && t.status !== 'rejected');
 
         const videos = this.getAllVideos(true, null, false, targetLang);
         const quizzes = this.getAllQuizzes(true, null, false, targetLang);
@@ -4075,14 +4087,27 @@ class EducationalDataStore {
             }
         });
 
-        // 2. Teachers who published approved content in this grade (+ dept/stage/subject)
+        // 2. Teachers who published approved content (including lang === 'all') in this grade (+ dept/stage/subject)
         const checkContent = (item) => {
             if (String(item.grade) !== String(gradeId)) return;
             if (isUnivDeptMode && !this.matchesDepartmentAndStage(item, deptId, stage)) return;
             if (!subjectKey || subjectKey === 'all' || this.matchesSubject(item.subject, subjectKey, deptId)) {
                 const teacher = this.getTeacherById(item.teacherId);
-                if (teacher && this.normalizeLangCode(teacher.lang || teacher.dialect, 'ku_ba') === targetLang && teacher.status !== 'pending' && teacher.status !== 'rejected') {
+                if (teacher && teacher.status !== 'pending' && teacher.status !== 'rejected') {
                     gradeTeachersMap.set(teacher.id, teacher);
+                } else if (!teacher && item.teacherId && item.teacherName) {
+                    const fallbackTid = String(item.teacherId);
+                    if (!gradeTeachersMap.has(fallbackTid)) {
+                        gradeTeachersMap.set(fallbackTid, {
+                            id: fallbackTid,
+                            name: String(item.teacherName),
+                            subject: item.subject || '',
+                            lang: this.normalizeLangCode(item.lang || item.dialect, targetLang),
+                            grades: [String(gradeId)],
+                            status: 'approved',
+                            viewsCount: 0
+                        });
+                    }
                 }
             }
         };
@@ -4115,8 +4140,7 @@ class EducationalDataStore {
         try {
             let videos = JSON.parse(localStorage.getItem(this.STORAGE_KEY_VIDEOS) || '[]');
             if (filterLang) {
-                const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
-                videos = videos.filter(v => this.normalizeLangCode(v.lang || v.dialect, 'ku_ba') === targetLang);
+                videos = videos.filter(v => this.matchesLangFilter(v.lang || v.dialect, filterLang));
             }
             if (onlyApproved) {
                 videos = videos.filter(v => v.status === 'approved');
@@ -4143,7 +4167,7 @@ class EducationalDataStore {
             : (!this.isGenericAdminName(videoData.teacherName) ? videoData.teacherName : pubTeacher.name);
 
         const newVideo = {
-            id: videoData.id || 'v_' + Date.now(),
+            id: videoData.id || ('v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
             teacherId: (rawVideoTeacherId && rawVideoTeacherId !== 'admin' && rawVideoTeacherId !== '0') ? String(rawVideoTeacherId) : pubTeacher.id,
             teacherName: rawVideoTeacherName,
             grade: String(videoData.grade),
@@ -4153,6 +4177,7 @@ class EducationalDataStore {
             subject: videoData.subject || 'کیمیا',
             chapter: videoData.chapter || '',
             title: videoData.title,
+            description: videoData.description !== undefined ? String(videoData.description) : (existing && existing.description ? String(existing.description) : ''),
             youtubeUrl: videoData.youtubeUrl,
             views: existing ? (existing.views || 0) : (videoData.views || 0),
             lang: activeLang,
@@ -4187,8 +4212,7 @@ class EducationalDataStore {
         try {
             let quizzes = JSON.parse(localStorage.getItem(this.STORAGE_KEY_QUIZZES) || '[]');
             if (filterLang) {
-                const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
-                quizzes = quizzes.filter(q => this.normalizeLangCode(q.lang || q.dialect, 'ku_ba') === targetLang);
+                quizzes = quizzes.filter(q => this.matchesLangFilter(q.lang || q.dialect, filterLang));
             }
             if (onlyApproved) {
                 quizzes = quizzes.filter(q => q.status === 'approved');
@@ -4286,8 +4310,7 @@ class EducationalDataStore {
         try {
             let cards = JSON.parse(localStorage.getItem(this.STORAGE_KEY_FLASHCARDS) || '[]');
             if (filterLang) {
-                const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
-                cards = cards.filter(c => this.normalizeLangCode(c.lang || c.dialect, 'ku_ba') === targetLang);
+                cards = cards.filter(c => this.matchesLangFilter(c.lang || c.dialect, filterLang));
             }
             if (onlyApproved) {
                 cards = cards.filter(c => c.status === 'approved');
@@ -4381,8 +4404,7 @@ class EducationalDataStore {
         try {
             let malzamas = JSON.parse(localStorage.getItem(this.STORAGE_KEY_MALZAMAS) || '[]');
             if (filterLang) {
-                const targetLang = this.normalizeLangCode(filterLang, 'ku_ba');
-                malzamas = malzamas.filter(m => this.normalizeLangCode(m.lang || m.dialect, 'ku_ba') === targetLang);
+                malzamas = malzamas.filter(m => this.matchesLangFilter(m.lang || m.dialect, filterLang));
             }
             if (onlyApproved) {
                 malzamas = malzamas.filter(m => m.status === 'approved');

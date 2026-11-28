@@ -299,6 +299,350 @@ async function startServer() {
     }
   });
 
+  // Secure YouTube Playlist Extractor (returns all videos with titles & descriptions)
+  function extractJsonObjectAfter(html: string, marker: string): any {
+    const idx = html.indexOf(marker);
+    if (idx === -1) return null;
+    const start = html.indexOf('{', idx + marker.length);
+    if (start === -1) return null;
+    let depth = 0;
+    let inStr = false;
+    let escaped = false;
+    for (let i = start; i < html.length; i++) {
+      const ch = html[i];
+      if (inStr) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inStr = false;
+        }
+      } else {
+        if (ch === '"') {
+          inStr = true;
+        } else if (ch === '{') {
+          depth++;
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            try {
+              return JSON.parse(html.slice(start, i + 1));
+            } catch (e) {
+              return null;
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function extractPlaylistIdFromInput(rawInput: string): string {
+    const clean = String(rawInput || '').trim();
+    if (!clean || clean.length > 1000) return '';
+    if (/^[A-Za-z0-9_-]{10,120}$/.test(clean)) {
+      return clean;
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(clean);
+    } catch (e) {
+      return '';
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    const host = parsed.hostname.toLowerCase();
+    const allowedHosts = new Set([
+      'youtube.com',
+      'www.youtube.com',
+      'm.youtube.com',
+      'music.youtube.com',
+      'youtu.be'
+    ]);
+    if (!allowedHosts.has(host)) return '';
+    const listId = String(parsed.searchParams.get('list') || '').trim();
+    if (!/^[A-Za-z0-9_-]{10,120}$/.test(listId)) return '';
+    return listId;
+  }
+
+  function extractTextRuns(node: any): string {
+    if (!node) return '';
+    if (typeof node === 'string') return node;
+    if (typeof node.content === 'string') return node.content;
+    if (typeof node.simpleText === 'string') return node.simpleText;
+    if (Array.isArray(node.runs)) {
+      return node.runs.map((r: any) => String(r?.text || '')).join('');
+    }
+    return '';
+  }
+
+  function collectPlaylistItemsAndContinuation(root: any): {
+    items: Array<{ videoId: string; title: string; duration: string; channelName: string }>;
+    continuationToken: string;
+  } {
+    const items: Array<{ videoId: string; title: string; duration: string; channelName: string }> = [];
+    let continuationToken = '';
+
+    function walk(node: any) {
+      if (!node || typeof node !== 'object') return;
+
+      // Modern YouTube playlist renderer (2025/2026 lockupViewModel)
+      if (node.lockupViewModel && typeof node.lockupViewModel === 'object') {
+        const lvm = node.lockupViewModel;
+        const vid = String(lvm.contentId || '').trim();
+        if (/^[A-Za-z0-9_-]{11}$/.test(vid)) {
+          const title = extractTextRuns(lvm?.metadata?.lockupMetadataViewModel?.title);
+          const overlays = lvm?.contentImage?.thumbnailViewModel?.overlays;
+          let duration = '';
+          if (Array.isArray(overlays)) {
+            for (const ov of overlays) {
+              const badges = ov?.thumbnailBottomOverlayViewModel?.badges;
+              if (Array.isArray(badges) && badges[0]?.thumbnailBadgeViewModel?.text) {
+                duration = String(badges[0].thumbnailBadgeViewModel.text);
+                break;
+              }
+            }
+          }
+          const rows = lvm?.metadata?.lockupMetadataViewModel?.metadata?.contentMetadataViewModel?.metadataRows;
+          let channelName = '';
+          if (Array.isArray(rows) && rows[0]?.metadataParts?.[0]?.text?.content) {
+            channelName = String(rows[0].metadataParts[0].text.content);
+          }
+          items.push({ videoId: vid, title, duration, channelName });
+        }
+        return;
+      }
+
+      // Classic playlistVideoRenderer fallback
+      if (node.playlistVideoRenderer && typeof node.playlistVideoRenderer === 'object') {
+        const pvr = node.playlistVideoRenderer;
+        const vid = String(pvr.videoId || '').trim();
+        if (/^[A-Za-z0-9_-]{11}$/.test(vid)) {
+          const title = extractTextRuns(pvr.title);
+          const duration = extractTextRuns(pvr.lengthText);
+          const channelName = extractTextRuns(pvr.shortBylineText);
+          items.push({ videoId: vid, title, duration, channelName });
+        }
+        return;
+      }
+
+      if (!continuationToken && node.continuationItemViewModel) {
+        const tok =
+          node.continuationItemViewModel?.continuationCommand?.innertubeCommand?.continuationCommand?.token ||
+          node.continuationItemViewModel?.continuationEndpoint?.continuationCommand?.token ||
+          '';
+        if (tok) continuationToken = String(tok);
+      }
+      if (!continuationToken && node.continuationItemRenderer) {
+        const tok = node.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token || '';
+        if (tok) continuationToken = String(tok);
+      }
+
+      if (Array.isArray(node)) {
+        for (const el of node) walk(el);
+      } else {
+        for (const val of Object.values(node)) walk(val);
+      }
+    }
+
+    walk(root);
+    return { items, continuationToken };
+  }
+
+  async function fetchYouTubeVideoDetails(videoId: string): Promise<{ title: string; description: string; channelName: string; durationSec: number }> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&hl=en`;
+      const resp = await fetch(watchUrl, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept-Language': 'ku,ar;q=0.9,en;q=0.8'
+        }
+      });
+      if (!resp.ok) return { title: '', description: '', channelName: '', durationSec: 0 };
+      const html = await resp.text();
+      const player = extractJsonObjectAfter(html, 'var ytInitialPlayerResponse =');
+      const details = player?.videoDetails || {};
+      return {
+        title: String(details.title || '').trim(),
+        description: String(details.shortDescription || '').trim(),
+        channelName: String(details.author || '').trim(),
+        durationSec: Number(details.lengthSeconds || 0) || 0
+      };
+    } catch (e) {
+      return { title: '', description: '', channelName: '', durationSec: 0 };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  app.post('/api/youtube/playlist', async (req, res) => {
+    const rawUrl = String(req.body?.url || req.query?.url || '').trim();
+    const playlistId = extractPlaylistIdFromInput(rawUrl);
+    if (!playlistId) {
+      res.status(400).json({
+        success: false,
+        error: 'لینکێ پلەیلیستا یوتیوبێ یێ دروست نینە (دڤێت ?list= تێدا بیت).'
+      });
+      return;
+    }
+
+    const ytHeaders = {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      'Accept-Language': 'ku,ar;q=0.9,en;q=0.8'
+    };
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    let playlistHtml = '';
+    try {
+      const playlistUrl = `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}&hl=en`;
+      const upstream = await fetch(playlistUrl, { signal: controller.signal, headers: ytHeaders });
+      if (!upstream.ok) {
+        res.status(upstream.status === 404 ? 404 : 502).json({
+          success: false,
+          error: `YouTube returned HTTP ${upstream.status}`
+        });
+        return;
+      }
+      playlistHtml = await upstream.text();
+    } catch (err: any) {
+      res.status(502).json({
+        success: false,
+        error: err?.message || 'Failed to fetch YouTube playlist'
+      });
+      return;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const initialData = extractJsonObjectAfter(playlistHtml, 'var ytInitialData =');
+    if (!initialData) {
+      res.status(502).json({
+        success: false,
+        error: 'نەهاتە شیکارکرن — پشتڕاست ببە کو پلەیلیست Public یان Unlisted یە.'
+      });
+      return;
+    }
+
+    const playlistTitle =
+      String(
+        initialData?.metadata?.playlistMetadataRenderer?.title ||
+        extractTextRuns(initialData?.header?.playlistHeaderRenderer?.title) ||
+        initialData?.microformat?.microformatDataRenderer?.title ||
+        ''
+      ).trim();
+
+    const apiKeyMatch = playlistHtml.match(/"INNERTUBE_API_KEY":"([A-Za-z0-9_-]+)"/);
+    const clientVerMatch = playlistHtml.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/);
+    const innertubeKey = apiKeyMatch ? apiKeyMatch[1] : '';
+    const clientVersion = clientVerMatch ? clientVerMatch[1] : '2.20260101.00.00';
+
+    const dedupMap = new Map<string, { videoId: string; title: string; duration: string; channelName: string }>();
+    const firstPage = collectPlaylistItemsAndContinuation(initialData.contents || initialData);
+    for (const it of firstPage.items) {
+      if (!dedupMap.has(it.videoId)) dedupMap.set(it.videoId, it);
+    }
+
+    // Fetch continuation pages if playlist has > 100 videos (capped safely at 5 extra pages / 300 items)
+    let nextToken = firstPage.continuationToken;
+    let pageCount = 0;
+    while (nextToken && innertubeKey && pageCount < 5 && dedupMap.size < 300) {
+      pageCount++;
+      const contCtrl = new AbortController();
+      const contTimer = setTimeout(() => contCtrl.abort(), 10000);
+      try {
+        const contRes = await fetch(`https://www.youtube.com/youtubei/v1/browse?key=${encodeURIComponent(innertubeKey)}`, {
+          method: 'POST',
+          signal: contCtrl.signal,
+          headers: {
+            ...ytHeaders,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            context: {
+              client: {
+                clientName: 'WEB',
+                clientVersion
+              }
+            },
+            continuation: nextToken
+          })
+        });
+        if (!contRes.ok) break;
+        const contJson = await contRes.json();
+        const nextPage = collectPlaylistItemsAndContinuation(contJson);
+        let addedAny = false;
+        for (const it of nextPage.items) {
+          if (!dedupMap.has(it.videoId)) {
+            dedupMap.set(it.videoId, it);
+            addedAny = true;
+          }
+        }
+        if (!addedAny || !nextPage.continuationToken || nextPage.continuationToken === nextToken) {
+          break;
+        }
+        nextToken = nextPage.continuationToken;
+      } catch (e) {
+        break;
+      } finally {
+        clearTimeout(contTimer);
+      }
+    }
+
+    const baseVideos = Array.from(dedupMap.values()).slice(0, 200);
+    if (baseVideos.length === 0) {
+      res.status(404).json({
+        success: false,
+        error: 'چ ڤیدیۆ د ڤێ پلەیلیستێ دا نەهاتنە دیتن (دبیت تایبەت بیت یان ڤاڵا بیت).'
+      });
+      return;
+    }
+
+    // Enrich with full video descriptions concurrently in bounded batches of 8
+    const enriched: Array<{
+      index: number;
+      videoId: string;
+      title: string;
+      description: string;
+      duration: string;
+      channelName: string;
+      youtubeUrl: string;
+      thumbnail: string;
+    }> = new Array(baseVideos.length);
+
+    const BATCH_SIZE = 8;
+    for (let start = 0; start < baseVideos.length; start += BATCH_SIZE) {
+      const slice = baseVideos.slice(start, start + BATCH_SIZE);
+      await Promise.all(
+        slice.map(async (item, offset) => {
+          const idx = start + offset;
+          const details = await fetchYouTubeVideoDetails(item.videoId);
+          enriched[idx] = {
+            index: idx + 1,
+            videoId: item.videoId,
+            title: details.title || item.title || `Video ${idx + 1}`,
+            description: details.description || '',
+            duration: item.duration || '',
+            channelName: details.channelName || item.channelName || '',
+            youtubeUrl: `https://www.youtube.com/watch?v=${item.videoId}`,
+            thumbnail: `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg`
+          };
+        })
+      );
+    }
+
+    res.json({
+      success: true,
+      playlistId,
+      playlistTitle,
+      totalCount: enriched.length,
+      videos: enriched
+    });
+  });
+
   // =========================================================================
   // ADMIN TEMPLATE ENDPOINTS
   // =========================================================================

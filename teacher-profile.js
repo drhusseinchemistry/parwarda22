@@ -942,6 +942,9 @@
                 : '';
             modalTitle.textContent = work.title || t('typeVideo');
             if (yId) {
+                const descHtml = work.description
+                    ? `<div style="margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--bg-color); border:1px solid var(--border-color); font-size:0.84rem; color:var(--secondary-text); line-height:1.55; max-height:160px; overflow-y:auto; white-space:pre-line;">${escapeHtml(work.description)}</div>`
+                    : '';
                 modalBody.innerHTML = `
                     <div style="position:relative; width:100%; padding-bottom:56.25%; border-radius:14px; overflow:hidden; background:#000;">
                         <iframe src="https://www.youtube.com/embed/${encodeURIComponent(yId)}?autoplay=1&rel=0" style="position:absolute; inset:0; width:100%; height:100%; border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
@@ -949,6 +952,7 @@
                     <p style="margin:12px 0 0; font-size:0.86rem; color:var(--secondary-text);">
                         ${escapeHtml(getWorkGradeLabel(work))} · ${escapeHtml(locSub(work.subject || ''))}${work.chapter ? ' · ' + escapeHtml(work.chapter) : ''}
                     </p>
+                    ${descHtml}
                 `;
             } else if (work.youtubeUrl || work.fileUrl) {
                 const rawUrl = work.youtubeUrl || work.fileUrl;

@@ -2472,6 +2472,7 @@
                             <div>
                                 <label style="display:block; font-weight:700; margin-bottom:4px; font-size:0.82rem;">زمان / شێوەزار</label>
                                 <select id="ue-lang" style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box;">
+                                    <option value="all">🌐 هەمی زمان پێکڤە (هەموو زمانەکان)</option>
                                     <option value="ku_ba">کوردی (بادینی)</option>
                                     <option value="ku_so">کوردی (سۆرانی)</option>
                                     <option value="ar">العربية (عەرەبی)</option>
@@ -2512,6 +2513,8 @@
                         <div id="ue-video-fields" style="display:none;">
                             <label style="display:block; font-weight:700; margin-bottom:4px; font-size:0.82rem;">لینکێ یوتیوبێ (YouTube URL)</label>
                             <input type="url" id="ue-youtube-url" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box; text-align:left;">
+                            <label style="display:block; font-weight:700; margin:10px 0 4px; font-size:0.82rem;">دیسکریپشن / تێبینیا ڤیدیۆیێ</label>
+                            <textarea id="ue-video-desc" rows="3" placeholder="کورتەیەک یان دیسکریپشن ل سەر ڤیدیۆیێ..." style="width:100%; padding:9px 11px; border-radius:10px; border:1px solid var(--border-color, #d1d5db); background:var(--surface-color, #fff); color:var(--primary-text, #111827); font-family:inherit; box-sizing:border-box;"></textarea>
                         </div>
 
                         <!-- QUIZ FIELDS -->
@@ -2668,7 +2671,7 @@
         const langVal = (typeof global.normalizeLangCode === 'function')
             ? global.normalizeLangCode(item.lang || item.dialect, 'ku_ba')
             : (item.lang || (item.dialect === 'سۆرانی' ? 'ku_so' : (item.dialect === 'عەرەبی' ? 'ar' : (item.dialect === 'English' ? 'en' : (item.dialect === 'سریانی' ? 'syr' : 'ku_ba')))));
-        langEl.value = ['ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(langVal) ? langVal : 'ku_ba';
+        langEl.value = ['all', 'ku_ba', 'ku_so', 'ar', 'en', 'syr'].includes(langVal) ? langVal : 'ku_ba';
 
         modal._syncUnivUi();
         const branchEl = modal.querySelector('#ue-branch');
@@ -2690,6 +2693,8 @@
 
         if (normType === 'video') {
             modal.querySelector('#ue-youtube-url').value = item.youtubeUrl || item.fileUrl || item.contentData || '';
+            const vDescEl = modal.querySelector('#ue-video-desc');
+            if (vDescEl) vDescEl.value = item.description || '';
         } else if (normType === 'quiz') {
             modal.querySelector('#ue-quiz-question').value = item.question || item.title || '';
             const optsArr = Array.isArray(item.options) ? item.options : [];
@@ -2753,7 +2758,7 @@
             const fSave = freshForm.querySelector('#ue-save-btn');
             fErr.style.display = 'none';
 
-            const dialectsMap = { ku_ba: 'بادینی', ku_so: 'سۆرانی', ar: 'عەرەبی', en: 'English', syr: 'سریانی' };
+            const dialectsMap = { all: 'هەمی زمان', ku_ba: 'بادینی', ku_so: 'سۆرانی', ar: 'عەرەبی', en: 'English', syr: 'سریانی' };
             const pickedGrade = fGrade.value || '12';
             const pickedBranch = ['10', '11', '12'].includes(String(pickedGrade)) && fBranch ? (fBranch.value || '') : '';
             const pickedLang = freshForm.querySelector('#ue-lang').value || 'ku_ba';
@@ -2822,9 +2827,11 @@
                     if (normType === 'video') {
                         const t = freshForm.querySelector('#ue-title').value.trim();
                         const yt = freshForm.querySelector('#ue-youtube-url').value.trim();
+                        const vDescEl = freshForm.querySelector('#ue-video-desc');
                         if (!t || !yt) throw new Error('ناڤونیشان و لینکێ یوتیوبێ پێدڤینە.');
                         updates.title = t;
                         updates.youtubeUrl = yt;
+                        updates.description = vDescEl ? vDescEl.value.trim() : '';
                     } else if (normType === 'quiz') {
                         const qText = freshForm.querySelector('#ue-quiz-question').value.trim();
                         const optsList = [0, 1, 2, 3].map(i => freshForm.querySelector('#ue-quiz-opt-' + i).value.trim());
