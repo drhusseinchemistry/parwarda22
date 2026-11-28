@@ -2146,7 +2146,7 @@
                         <span class="subject-tab-btn-icon" style="background:rgba(37,99,235,0.14); color:#2563eb;">
                             <i class="fas fa-chalkboard-teacher"></i>
                         </span>
-                        <span data-translate-key="tab_teachers">مامۆستایێن بابەتی</span>
+                        <span data-translate-key="tab_teachers">ڤیدیویێن مامۆستایێن بابەتی</span>
                     </span>
                     <span class="subject-tab-count" id="count-teachers">0</span>
                 </button>
@@ -2225,7 +2225,7 @@
                         <i class="fas fa-chalkboard-teacher" id="section-page-icon"></i>
                     </div>
                     <div>
-                        <h2 id="section-page-title" style="margin:0 0 2px; font-size:1.25rem;">مامۆستایێن بابەتی</h2>
+                        <h2 id="section-page-title" style="margin:0 0 2px; font-size:1.25rem;">ڤیدیویێن مامۆستایێن بابەتی</h2>
                         <span id="section-page-subtitle" style="font-size:0.82rem; color:var(--secondary-text);">کیمیا • پۆلا ١٢ • باهدینی</span>
                     </div>
                 </div>
@@ -2244,6 +2244,13 @@
                         </p>
                         <button type="button" id="toggle-all-langs-teachers-btn" class="btn-action-secondary" style="display:none; min-height:36px; padding:5px 12px; font-size:0.8rem;">
                             <i class="fas fa-globe"></i> نیشاندانا هەموو شێوەزاران
+                        </button>
+                    </div>
+                    <div id="teacher-search-bar" style="position:relative; margin-bottom:14px;">
+                        <i class="fas fa-search" style="position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%); color:var(--secondary-text); pointer-events:none; font-size:0.9rem;"></i>
+                        <input type="search" id="teacher-search-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ل ناڤێ مامۆستای بگەڕە داکو ئێکسەر بهێت و پین بکەی..." style="width:100%; padding:10px 40px 10px 38px; border-radius:12px; border:1.5px solid var(--border-color); background:var(--surface-alt); color:var(--primary-text); font-family:inherit; font-size:0.9rem; box-sizing:border-box;">
+                        <button type="button" id="teacher-search-clear-btn" aria-label="Clear search" style="display:none; position:absolute; inset-inline-end:10px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:50%; border:none; background:rgba(148,163,184,0.22); color:var(--primary-text); cursor:pointer; align-items:center; justify-content:center; font-size:0.8rem; padding:0;">
+                            <i class="fas fa-times"></i>
                         </button>
                     </div>
                     <div class="teachers-grid" id="grade-teachers-list"></div>

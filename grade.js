@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'ناوەند', quizLvlMidDesc: 'ئاستێ تە ناوەندە. پێدڤیە پتر پێداچوونێ ل بابەتی بکەی.',
             quizLvlWeak: 'خراب (لاوازە)', quizLvlWeakDesc: 'ئاستێ تە نوکە لاوازە. باشترە جارەکا دی وانێ بخوینی و تاقیکرنێ دووبارە بکەی.',
             aiTutorPrefix: 'مامۆستایێ AI', modelLabel: 'مۆدێل',
-            tabTeachers: 'مامۆستایێن بابەتی', tabMalzama: 'مەلزەمە', tabAiExplain: 'شەرحکرن ب AI', tabSummary: 'کورتیا بابەتی', tabExams: 'پرسیار و ئەزموونێن گشتی', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشێ هەلبژارتن', tabAskAi: 'پرسیارکرن ژ AI',
+            tabTeachers: 'ڤیدیویێن مامۆستایێن بابەتی', tabMalzama: 'مەلزەمە', tabAiExplain: 'شەرحکرن ب AI', tabSummary: 'کورتیا بابەتی', tabExams: 'پرسیار و ئەزموونێن گشتی', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشێ هەلبژارتن', tabAskAi: 'پرسیارکرن ژ AI',
             summaryDesc: 'پوختە، کورتیا گرنگ و خالێن سەرەکیێن ڤی بابەتی',
             examsDesc: 'پرسیارێن وەزاری، نموونێن ئەزموونان و تاقیکرنێن گشتی',
             noSummarySection: 'نوکە چ کورتی بۆ ڤی بابەتی د ڤی زمانی دا نینن. تۆ دشێی ب AI کورتیا وی چێبکەی!',
@@ -209,8 +209,11 @@ document.addEventListener('DOMContentLoaded', function () {
             subsRestoredMsg: 'هەموو بابەتێن سەرەکی هاتنە ڤەگەڕاندن ✅',
             noSubjectsYet: 'هێشتا چ بابەت نەهاتینە زێدەکرن.',
             profileBtn: 'پڕۆفایل',
-            copyProfileLinkTitle: 'کۆپیکرنا لینکێ پڕۆفایلێ مامۆستای',
-            profileLinkCopied: 'لینکێ پڕۆفایلێ مامۆستای هاتە کۆپیکرن! 🔗'
+            copyProfileLinkTitle: 'کۆپیکرنا لینکێ پڕۆفایلی مامۆستای',
+            profileLinkCopied: 'لینکێ پڕۆفایلێ مامۆستای هاتە کۆپیکرن! 🔗',
+            teacherSearchPh: 'ل ناڤێ مامۆستای بگەڕە داکو ئێکسەر بهێت و پین بکەی...',
+            teacherSearchEmpty: 'چ مامۆستا ب ڤی ناڤی نەهاتنە دیتن',
+            clearSearchBtn: 'پاقژکرن'
         },
         ku_so: {
             myGrades: 'پۆلەکانم', teacherPanel: 'پانێڵی مامۆستا',
@@ -268,7 +271,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'مامناوەند', quizLvlMidDesc: 'ئاستت مامناوەندە. پێویستە زیاتر پێداچوونەوە بکەیت.',
             quizLvlWeak: 'لاواز', quizLvlWeakDesc: 'ئاستت لاوازە. باشترە وانەکە بخوێنیتەوە و تاقیکردنەوەکە دووبارە بکەیتەوە.',
             aiTutorPrefix: 'مامۆستای AI', modelLabel: 'مۆدێل',
-            tabTeachers: 'مامۆستایانی وانە', tabMalzama: 'مەلزەمە', tabAiExplain: 'شیکردنەوە بە AI', tabSummary: 'کورتەی وانە', tabExams: 'پرسیار و ئەزموونە گشتییەکان', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشی هەڵبژاردن', tabAskAi: 'پرسیارکردن لە AI',
+            tabTeachers: 'ڤیدیۆکانی مامۆستایانی وانە', tabMalzama: 'مەلزەمە', tabAiExplain: 'شیکردنەوە بە AI', tabSummary: 'کورتەی وانە', tabExams: 'پرسیار و ئەزموونە گشتییەکان', tabFlashcards: 'فلاش کارت', tabQuizzes: 'بەشی هەڵبژاردن', tabAskAi: 'پرسیارکردن لە AI',
             summaryDesc: 'پوختە و خاڵە سەرەکییەکانی ئەم وانەیە',
             examsDesc: 'پرسیارە وزارییەکان و نموونەی تاقیکردنەوە گشتییەکان',
             noSummarySection: 'لە ئێستادا هیچ کورتەیەک بۆ ئەم وانەیە بەم زمانە نییە. دەتوانیت بە AI دروستی بکەیت!',
@@ -298,7 +301,10 @@ document.addEventListener('DOMContentLoaded', function () {
             noSubjectsYet: 'هێشتا هیچ وانەیەک زیاد نەکراوە.',
             profileBtn: 'پرۆفایل',
             copyProfileLinkTitle: 'کۆپیکردنی لینکی پرۆفایلی مامۆستا',
-            profileLinkCopied: 'لینکی پرۆفایلی مامۆستا کۆپی کرا! 🔗'
+            profileLinkCopied: 'لینکی پرۆفایلی مامۆستا کۆپی کرا! 🔗',
+            teacherSearchPh: 'بەدوای ناوی مامۆستادا بگەڕێ تا یەکسەر دەربکەوێت و پینی بکەیت...',
+            teacherSearchEmpty: 'هیچ مامۆستایەک بەم ناوە نەدۆزرایەوە',
+            clearSearchBtn: 'سڕینەوە'
         },
         ar: {
             myGrades: 'صفوفي', teacherPanel: 'لوحة المعلم',
@@ -356,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'متوسط', quizLvlMidDesc: 'مستواك متوسط. يُنصح بمراجعة الموضوع أكثر.',
             quizLvlWeak: 'ضعيف', quizLvlWeakDesc: 'تحتاج إلى مراجعة الدرس وإعادة الاختبار.',
             aiTutorPrefix: 'المعلم الذكي AI', modelLabel: 'النموذج',
-            tabTeachers: 'معلمو المادة', tabMalzama: 'الملازم', tabAiExplain: 'الشرح بالذكاء الاصطناعي', tabSummary: 'ملخص المادة', tabExams: 'الأسئلة والامتحانات العامة', tabFlashcards: 'البطاقات', tabQuizzes: 'الاختبارات', tabAskAi: 'اسأل AI',
+            tabTeachers: 'فيديوهات معلمي المادة', tabMalzama: 'الملازم', tabAiExplain: 'الشرح بالذكاء الاصطناعي', tabSummary: 'ملخص المادة', tabExams: 'الأسئلة والامتحانات العامة', tabFlashcards: 'البطاقات', tabQuizzes: 'الاختبارات', tabAskAi: 'اسأل AI',
             summaryDesc: 'أهم الملخصات والنقاط الجوهرية لهذه المادة',
             examsDesc: 'الأسئلة الوزارية ونماذج الامتحانات العامة',
             noSummarySection: 'لا توجد ملخصات لهذه المادة بهذه اللغة حالياً. يمكنك التلخيص بالذكاء الاصطناعي!',
@@ -386,7 +392,10 @@ document.addEventListener('DOMContentLoaded', function () {
             noSubjectsYet: 'لم يتم إضافة أي مواد بعد.',
             profileBtn: 'الملف الشخصي',
             copyProfileLinkTitle: 'نسخ رابط ملف المعلم',
-            profileLinkCopied: 'تم نسخ رابط ملف المعلم! 🔗'
+            profileLinkCopied: 'تم نسخ رابط ملف المعلم! 🔗',
+            teacherSearchPh: 'ابحث عن اسم المعلم ليظهر فوراً وتتمكن من تثبيته...',
+            teacherSearchEmpty: 'لم يتم العثور على معلم بهذا الاسم',
+            clearSearchBtn: 'مسح'
         },
         en: {
             myGrades: 'My Grades', teacherPanel: 'Teacher Panel',
@@ -444,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'Average', quizLvlMidDesc: 'Fair performance. Review the lessons to improve.',
             quizLvlWeak: 'Needs Work', quizLvlWeakDesc: 'Keep studying and retake the quiz to boost your score.',
             aiTutorPrefix: 'AI Tutor', modelLabel: 'Model',
-            tabTeachers: 'Teachers', tabMalzama: 'Study Notes', tabAiExplain: 'AI Explain', tabSummary: 'Subject Summary', tabExams: 'Past Exams & Questions', tabFlashcards: 'Flashcards', tabQuizzes: 'Quizzes', tabAskAi: 'Ask AI',
+            tabTeachers: 'Subject Teacher Videos', tabMalzama: 'Study Notes', tabAiExplain: 'AI Explain', tabSummary: 'Subject Summary', tabExams: 'Past Exams & Questions', tabFlashcards: 'Flashcards', tabQuizzes: 'Quizzes', tabAskAi: 'Ask AI',
             summaryDesc: 'Concise summaries and core revision highlights for this subject',
             examsDesc: 'Ministerial questions, sample papers, and general exam archives',
             noSummarySection: 'No summaries available for this subject in English yet. Generate one with AI!',
@@ -474,7 +483,10 @@ document.addEventListener('DOMContentLoaded', function () {
             noSubjectsYet: 'No subjects added yet.',
             profileBtn: 'Profile',
             copyProfileLinkTitle: 'Copy teacher profile link',
-            profileLinkCopied: 'Teacher profile link copied! 🔗'
+            profileLinkCopied: 'Teacher profile link copied! 🔗',
+            teacherSearchPh: 'Search teacher name to find & pin immediately...',
+            teacherSearchEmpty: 'No matching teacher found',
+            clearSearchBtn: 'Clear'
         },
         syr: {
             myGrades: 'ܣܕܪ̈ܝ', teacherPanel: 'ܠܘܚܐ ܕܡܠܦܢܐ',
@@ -532,7 +544,7 @@ document.addEventListener('DOMContentLoaded', function () {
             quizLvlMid: 'ܡܨܥܝܐ', quizLvlMidDesc: 'ܕܪܓܟ ܡܨܥܝܐ ܝܠܗ. ܒܥܐ ܬܢܝܐ ܝܬܝܪܐ.',
             quizLvlWeak: 'ܡܚܝܠܐ', quizLvlWeakDesc: 'ܕܪܓܟ ܡܚܝܠܐ ܝܠܗ. ܩܪܝ ܗܪܓܐ ܘܥܒܕ ܒܘܚܢܐ ܡܢ ܕܪܝܫ.',
             aiTutorPrefix: 'ܡܠܦܢܐ ܕAI', modelLabel: 'ܡܘܕܝܠ',
-            tabTeachers: 'ܡܠܦܢ̈ܐ ܕܡܠܘܐܐ', tabMalzama: 'ܡܙܡܘ̈ܪܐ', tabAiExplain: 'ܦܫܩܐ ܒAI', tabSummary: 'ܟܪܝܘܬܐ ܕܡܠܘܐܐ', tabExams: 'ܫܘܐܠ̈ܐ ܘܒܘܚܢ̈ܐ ܓܘܢܝ̈ܐ', tabFlashcards: 'ܦܬܩ̈ܐ', tabQuizzes: 'ܒܘܚܢ̈ܐ', tabAskAi: 'ܫܐܠ ܠAI',
+            tabTeachers: 'ܦܝܕܝܘ̈ܗܬ ܕܡܠܦܢ̈ܐ ܕܡܠܘܐܐ', tabMalzama: 'ܡܙܡܘ̈ܪܐ', tabAiExplain: 'ܦܫܩܐ ܒAI', tabSummary: 'ܟܪܝܘܬܐ ܕܡܠܘܐܐ', tabExams: 'ܫܘܐܠ̈ܐ ܘܒܘܚܢ̈ܐ ܓܘܢܝ̈ܐ', tabFlashcards: 'ܦܬܩ̈ܐ', tabQuizzes: 'ܒܘܚܢ̈ܐ', tabAskAi: 'ܫܐܠ ܠAI',
             summaryDesc: 'ܟܪܝܘܬܐ ܘܢܘܩܙ̈ܐ ܪ̈ܝܫܝܐ ܕܗܢܐ ܡܠܘܐܐ',
             examsDesc: 'ܫܘܐܠ̈ܐ ܘܕܡܘ̈ܝܬܐ ܕܒܘܚܢ̈ܐ ܓܘܢܝ̈ܐ',
             noSummarySection: 'ܠܝܬ ܟܪܝܘܬܐ ܠܗܢܐ ܡܠܘܐܐ ܒܠܫܢܐ ܣܘܪܝܝܐ.',
@@ -562,7 +574,10 @@ document.addEventListener('DOMContentLoaded', function () {
             noSubjectsYet: 'ܠܝܬ ܡܠܘ̈ܐܐ ܥܕܟܝܠ.',
             profileBtn: 'ܦܪܘܦܝܠ',
             copyProfileLinkTitle: 'ܢܣܟ ܐܣܘܪܐ ܕܦܪܘܦܝܠ',
-            profileLinkCopied: 'ܐܣܘܪܐ ܕܦܪܘܦܝܠ ܐܬܢܣܟ! 🔗'
+            profileLinkCopied: 'ܐܣܘܪܐ ܕܦܪܘܦܝܠ ܐܬܢܣܟ! 🔗',
+            teacherSearchPh: 'ܒܨܝ ܥܠ ܫܡܐ ܕܡܠܦܢܐ ܕܢܬܚܙܐ ܘܬܣܝܡܝܘܗܝ...',
+            teacherSearchEmpty: 'ܠܝܬ ܡܠܦܢܐ ܒܗܢܐ ܫܡܐ',
+            clearSearchBtn: 'ܕܟܝ'
         }
     };
 
@@ -711,8 +726,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const customSectionPanelInner = document.getElementById('custom-section-panel-inner');
 
     const teachersListView = document.getElementById('teachers-list-view');
+    const teacherSearchBar = document.getElementById('teacher-search-bar');
+    const teacherSearchInput = document.getElementById('teacher-search-input');
+    const teacherSearchClearBtn = document.getElementById('teacher-search-clear-btn');
     const teachersListContainer = document.getElementById('grade-teachers-list');
     const toggleAllLangsBtn = document.getElementById('toggle-all-langs-teachers-btn');
+    let teacherSearchQuery = '';
     const teacherDetailView = document.getElementById('teacher-detail-view');
     const detailTeacherAvatar = document.getElementById('detail-teacher-avatar');
     const detailTeacherName = document.getElementById('detail-teacher-name');
@@ -1400,6 +1419,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setSpan('[data-translate-key="choose_section_prompt"]', gt('chooseSection'));
         setSpan('#btn-back-to-section-menu span', gt('backSections'));
         setSpan('[data-translate-key="pin_teacher_hint"]', gt('pinHint'));
+        if (teacherSearchInput) teacherSearchInput.placeholder = gt('teacherSearchPh');
         setSpan('#close-teacher-detail-btn span', gt('backTeachers'));
         setSpan('[data-translate-key="malzama_sub_desc"]', gt('malzamaDesc'));
         setSpan('[data-translate-key="ai_explain_sub_desc"]', gt('aiExplainDesc'));
@@ -2368,6 +2388,9 @@ document.addEventListener('DOMContentLoaded', function () {
         currentSelectedSubject = subjectId;
         if (subjectChanged) {
             selectedDetailTeacher = null;
+            teacherSearchQuery = '';
+            if (teacherSearchInput) teacherSearchInput.value = '';
+            if (teacherSearchClearBtn) teacherSearchClearBtn.style.display = 'none';
             malzamaTeacherFilter = 'all';
             flashcardTeacherFilter = 'all';
             flashcardIndex = 0;
@@ -2515,6 +2538,17 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     // SECTION 1: TEACHERS (Immediate List + Pinning)
     // ==========================================
+    function normalizeTeacherSearchText(raw) {
+        return String(raw || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[\u064B-\u065F\u0670]/g, '')
+            .replace(/[يئى]/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ة/g, 'ه');
+    }
+
     function renderTeachersSection() {
         const teachers = getSubjectTeachers();
         if (countTeachersEl) countTeachersEl.textContent = teachers.length;
@@ -2535,7 +2569,61 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!teachersListContainer) return;
 
-        if (teachers.length === 0) {
+        const activeSearchNorm = normalizeTeacherSearchText(teacherSearchQuery);
+        if (teacherSearchBar) {
+            teacherSearchBar.style.display = 'block';
+        }
+        if (teacherSearchClearBtn) {
+            teacherSearchClearBtn.style.display = activeSearchNorm.length > 0 ? 'inline-flex' : 'none';
+        }
+
+        let visibleTeachers = teachers;
+        if (activeSearchNorm) {
+            const subjectMatched = teachers.filter(t => {
+                const hay = normalizeTeacherSearchText(`${t.name || ''} ${t.username || ''} ${t.bio || ''} ${t.subject || ''}`);
+                return hay.includes(activeSearchNorm);
+            });
+            const seenIds = new Set(subjectMatched.map(t => String(t.id)));
+            const normLangNow = window.normalizeLangCode ? window.normalizeLangCode(currentLanguage, 'ku_ba') : currentLanguage;
+            const allLangTeachers = (typeof dataStore.getAllTeachers === 'function' ? dataStore.getAllTeachers() : [])
+                .filter(t => {
+                    if (!t || seenIds.has(String(t.id))) return false;
+                    if (t.status === 'pending' || t.status === 'rejected') return false;
+                    const tLang = window.normalizeLangCode ? window.normalizeLangCode(t.lang || t.dialect, 'ku_ba') : 'ku_ba';
+                    if (tLang !== normLangNow) return false;
+                    const hay = normalizeTeacherSearchText(`${t.name || ''} ${t.username || ''} ${t.subject || ''}`);
+                    return hay.includes(activeSearchNorm);
+                });
+            const extraSorted = typeof dataStore.sortTeachersWithPins === 'function'
+                ? dataStore.sortTeachersWithPins(allLangTeachers)
+                : allLangTeachers;
+            visibleTeachers = [...subjectMatched, ...extraSorted];
+        }
+
+        if (visibleTeachers.length === 0) {
+            if (activeSearchNorm) {
+                teachersListContainer.innerHTML = `
+                    <div style="grid-column:1 / -1; text-align:center; padding:28px 18px; border:1px dashed var(--border-color); border-radius:14px; color:var(--secondary-text);">
+                        <i class="fas fa-search" style="font-size:1.8rem; opacity:0.5; margin-bottom:8px;"></i>
+                        <h3 style="margin:0 0 8px; font-size:1rem; color:var(--primary-text);">${escapeHtml(gt('teacherSearchEmpty'))}</h3>
+                        <button type="button" id="teacher-search-reset-empty-btn" class="btn-action-secondary" style="margin:0 auto;">
+                            <i class="fas fa-times"></i> ${escapeHtml(gt('clearSearchBtn'))}
+                        </button>
+                    </div>
+                `;
+                const resetEmptyBtn = document.getElementById('teacher-search-reset-empty-btn');
+                if (resetEmptyBtn) {
+                    resetEmptyBtn.addEventListener('click', () => {
+                        teacherSearchQuery = '';
+                        if (teacherSearchInput) {
+                            teacherSearchInput.value = '';
+                            teacherSearchInput.focus();
+                        }
+                        renderTeachersSection();
+                    });
+                }
+                return;
+            }
             const subObj = dataStore.getSubjectById(currentSelectedSubject, getActiveDeptParam(), getActiveStageParam());
             const subTitle = getLocalizedSubjectObjName(subObj);
             teachersListContainer.innerHTML = `
@@ -2552,14 +2640,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const pinHintEl = document.querySelector('[data-translate-key="pin_teacher_hint"]');
         if (pinHintEl) pinHintEl.style.display = guestNow ? 'none' : '';
 
-        const allSubjectMaterials = getAllScopedSubjectMaterials();
-        teachersListContainer.innerHTML = teachers.map((teacher, idx) => {
+        teachersListContainer.innerHTML = visibleTeachers.map((teacher, idx) => {
             const isPinned = !guestNow && dataStore.isTeacherPinned(teacher.id);
             const tLangCode = window.normalizeLangCode ? window.normalizeLangCode(teacher.lang || teacher.dialect, 'ku_ba') : 'ku_ba';
             const tLangLabel = getLangLabelSafe(tLangCode);
             const vCount = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => itemBelongsToTeacher(v, teacher) && itemMatchesCurrentScope(v)).length;
-            const mCount = allSubjectMaterials.filter(m => itemBelongsToTeacher(m, teacher) && !isHtmlLesson(m) && m.section !== 'summary' && m.section !== 'exams').length;
-            const qCount = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => itemBelongsToTeacher(q, teacher) && itemMatchesCurrentScope(q)).length;
             const socialIconsHtml = (typeof dataStore.renderTeacherSocialIconsHtml === 'function')
                 ? dataStore.renderTeacherSocialIconsHtml(teacher, 28)
                 : '';
@@ -2595,7 +2680,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         ${socialIconsHtml ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px;">${socialIconsHtml}</div>` : ''}
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--border-color); font-size:0.78rem; color:var(--secondary-text);">
-                        <span>${vCount} ${escapeHtml(gt('videosWord'))} • ${mCount} ${escapeHtml(gt('malzamasWord'))} • ${qCount} ${escapeHtml(gt('quizzesWord'))}</span>
+                        <span><i class="fas fa-play-circle" style="color:#e63946;"></i> ${vCount} ${escapeHtml(gt('videosWord'))}</span>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <a href="${escapeHtml(profileUrl)}" onclick="event.stopPropagation();" class="btn-action-secondary" style="padding:3px 9px; min-height:26px; font-size:0.74rem; text-decoration:none;">
                                 <i class="fas fa-id-card" style="color:var(--blue-accent);"></i> ${escapeHtml(gt('profileBtn'))}
@@ -2628,6 +2713,23 @@ document.addEventListener('DOMContentLoaded', function () {
                     renderTeachersSection();
                 }
             });
+        });
+    }
+
+    if (teacherSearchInput) {
+        teacherSearchInput.addEventListener('input', () => {
+            teacherSearchQuery = teacherSearchInput.value || '';
+            renderTeachersSection();
+        });
+    }
+    if (teacherSearchClearBtn) {
+        teacherSearchClearBtn.addEventListener('click', () => {
+            teacherSearchQuery = '';
+            if (teacherSearchInput) {
+                teacherSearchInput.value = '';
+                teacherSearchInput.focus();
+            }
+            renderTeachersSection();
         });
     }
 
@@ -2665,20 +2767,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const tVideos = dataStore.getAllVideos(true, null, false, currentLanguage).filter(v => itemBelongsToTeacher(v, teacher) && itemMatchesCurrentScope(v));
-        const tMalzamas = getAllScopedSubjectMaterials().filter(m => itemBelongsToTeacher(m, teacher) && m.section !== 'summary' && m.section !== 'exams');
-        const tHtmls = tMalzamas.filter(isHtmlLesson);
-        const tDocs = tMalzamas.filter(m => !isHtmlLesson(m));
-        const tQuizzes = dataStore.getAllQuizzes(true, null, false, currentLanguage).filter(q => itemBelongsToTeacher(q, teacher) && itemMatchesCurrentScope(q));
-        const tFlashcards = typeof dataStore.getAllFlashcards === 'function'
-            ? dataStore.getAllFlashcards(true, null, false, currentLanguage).filter(fc => itemBelongsToTeacher(fc, teacher) && itemMatchesCurrentScope(fc))
-            : [];
 
         if (!teacherDetailSections) return;
 
-        let html = '';
-
-        // Teacher Videos
-        html += `
+        // Show only Teacher Videos in Subject Teachers view
+        const html = `
             <div>
                 <h4 style="margin:0 0 10px; font-size:1.05rem;"><i class="fas fa-play-circle" style="color:#e63946;"></i> ${escapeHtml(gt('videosWord'))} (${tVideos.length})</h4>
                 ${tVideos.length === 0 ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noVideos'))}</p>` : `
@@ -2718,54 +2811,6 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         `;
 
-        // Teacher Malzamas
-        html += `
-            <div>
-                <h4 style="margin:0 0 10px; font-size:1.05rem;"><i class="fas fa-file-alt" style="color:#059669;"></i> ${escapeHtml(gt('malzamasWord'))} (${tDocs.length})</h4>
-                ${tDocs.length === 0 ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noMalzamas'))}</p>` : `
-                    <div class="portal-items-grid">
-                        ${tDocs.map(m => renderDocCardMarkup(m)).join('')}
-                    </div>
-                `}
-            </div>
-        `;
-
-        // Teacher HTML AI Explanations
-        html += `
-            <div>
-                <h4 style="margin:0 0 10px; font-size:1.05rem;"><i class="fas fa-code" style="color:#0284c7;"></i> ${escapeHtml(gt('tabAiExplain'))} / HTML (${tHtmls.length})</h4>
-                ${tHtmls.length === 0 ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noHtmls'))}</p>` : `
-                    <div class="portal-items-grid">
-                        ${tHtmls.map(m => renderDocCardMarkup(m, true)).join('')}
-                    </div>
-                `}
-            </div>
-        `;
-
-        // Teacher Flashcards
-        html += `
-            <div>
-                <h4 style="margin:0 0 10px; font-size:1.05rem;"><i class="fas fa-clone" style="color:#0ea5e9;"></i> ${escapeHtml(gt('flashcardsWord'))} (${tFlashcards.length})</h4>
-                ${tFlashcards.length === 0 ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noFlashcards'))}</p>` : `
-                    <button type="button" id="jump-teacher-flashcards-btn" class="btn-action-secondary">
-                        <i class="fas fa-arrow-left"></i> ${escapeHtml(gt('tabFlashcards'))} (${tFlashcards.length})
-                    </button>
-                `}
-            </div>
-        `;
-
-        // Teacher Quizzes
-        html += `
-            <div>
-                <h4 style="margin:0 0 10px; font-size:1.05rem;"><i class="fas fa-check-double" style="color:#7c3aed;"></i> ${escapeHtml(gt('tabQuizzes'))} (${tQuizzes.length})</h4>
-                ${tQuizzes.length === 0 ? `<p style="color:var(--secondary-text); font-size:0.85rem; margin:0;">${escapeHtml(gt('noQuizzes'))}</p>` : `
-                    <button type="button" id="jump-teacher-quizzes-btn" class="btn-action-secondary">
-                        <i class="fas fa-arrow-left"></i> ${escapeHtml(gt('tabQuizzes'))} (${tQuizzes.length})
-                    </button>
-                `}
-            </div>
-        `;
-
         teacherDetailSections.innerHTML = html;
 
         teacherDetailSections.querySelectorAll('.btn-play-video').forEach(btn => {
@@ -2775,21 +2820,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        teacherDetailSections.querySelectorAll('.btn-open-doc').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const docId = btn.getAttribute('data-doc-id');
-                const found = tMalzamas.find(m => m.id === docId);
-                if (found) openDocumentModal(found, teacher);
-            });
-        });
-
         teacherDetailSections.querySelectorAll('.btn-edit-content-item').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const id = btn.getAttribute('data-item-id');
-                const type = btn.getAttribute('data-item-type') || 'malzama';
-                const pool = type === 'video' ? tVideos : tMalzamas;
-                const found = pool.find(item => String(item.id) === String(id));
+                const type = btn.getAttribute('data-item-type') || 'video';
+                const found = tVideos.find(item => String(item.id) === String(id));
                 if (found && window.CloudflareLessons && typeof window.CloudflareLessons.openUniversalEditModal === 'function') {
                     window.CloudflareLessons.openUniversalEditModal({
                         item: found,
@@ -2800,23 +2836,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
             });
-        });
-
-        const jumpFc = document.getElementById('jump-teacher-flashcards-btn');
-        if (jumpFc) jumpFc.addEventListener('click', () => {
-            flashcardTeacherFilter = teacher.id;
-            flashcardIndex = 0;
-            renderFlashcardsSection();
-            switchSubjectTab('flashcards');
-        });
-
-        const jumpQ = document.getElementById('jump-teacher-quizzes-btn');
-        if (jumpQ) jumpQ.addEventListener('click', () => {
-            quizTeacherFilter = teacher.id;
-            quizCurrentIndex = 0;
-            quizShowResult = false;
-            renderQuizzesSection();
-            switchSubjectTab('quizzes');
         });
     }
 

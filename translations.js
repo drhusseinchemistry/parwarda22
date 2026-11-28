@@ -170,7 +170,7 @@
       // Grade Workspace (grade.html & grade.js)
       "grade_workspace_title": "پۆل و بابەت",
       "subjects_title": "بابەتێن خواندنێ",
-      "tab_teachers": "مامۆستا",
+      "tab_teachers": "ڤیدیویێن مامۆستایێن بابەتی",
       "tab_malzamas": "مەلزەمە و کەرەستە",
       "tab_videos": "ڤیدیۆ",
       "tab_quizzes": "کویز",
@@ -762,7 +762,7 @@
 
       "grade_workspace_title": "پۆل و بابەتەکان",
       "subjects_title": "بابەتەکانی خوێندن",
-      "tab_teachers": "مامۆستایان",
+      "tab_teachers": "ڤیدیۆکانی مامۆستایانی وانە",
       "tab_malzamas": "مەلزەمە و کەرەستەکان",
       "tab_videos": "ڤیدیۆکان",
       "tab_quizzes": "کویز",
@@ -1348,7 +1348,7 @@
 
       "grade_workspace_title": "الصف والمواد",
       "subjects_title": "المواد الدراسية",
-      "tab_teachers": "المعلمون",
+      "tab_teachers": "فيديوهات معلمي المادة",
       "tab_malzamas": "الملازم والملفات",
       "tab_videos": "الفيديوهات",
       "tab_quizzes": "الاختبارات",
@@ -1934,7 +1934,7 @@
 
       "grade_workspace_title": "Grade & Subjects",
       "subjects_title": "Study Subjects",
-      "tab_teachers": "Teachers",
+      "tab_teachers": "Subject Teacher Videos",
       "tab_malzamas": "Notes & Files",
       "tab_videos": "Videos",
       "tab_quizzes": "Quizzes",
@@ -2520,7 +2520,7 @@
 
       "grade_workspace_title": "ܣܕܪܐ ܘܡܠܘܐ̈ܐ",
       "subjects_title": "ܡܠܘܐ̈ܐ ܕܝܘܠܦܢܐ",
-      "tab_teachers": "ܡܠܦܢ̈ܐ",
+      "tab_teachers": "ܦܝܕܝܘ̈ܗܬ ܕܡܠܦܢ̈ܐ ܕܡܠܘܐܐ",
       "tab_malzamas": "ܟܪ̈ܣܐ ܘܦܝܠ̈ܐ",
       "tab_videos": "ܚܙܘܝ̈ܐ",
       "tab_quizzes": "ܒܘܚܪ̈ܢܐ",
