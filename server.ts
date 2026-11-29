@@ -3004,6 +3004,53 @@ Moderation Criteria:
     res.json({ success: true, tools });
   });
 
+  app.get('/api/learning-tools/fetch-html', async (req, res) => {
+    const rawUrl = String(req.query.url || '').trim();
+    if (!rawUrl || rawUrl.includes('..')) {
+      return res.status(400).json({ error: 'Invalid url' });
+    }
+    try {
+      if (rawUrl.startsWith('/learning-tools-uploads/')) {
+        const baseName = path.basename(rawUrl);
+        const baseDir = path.resolve(LEARNING_TOOLS_UPLOADS_DIR);
+        const resolved = path.resolve(baseDir, baseName);
+        if (!resolved.startsWith(baseDir + path.sep) || !fs.existsSync(resolved)) {
+          return res.status(404).json({ error: 'Not found' });
+        }
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(fs.readFileSync(resolved, 'utf-8'));
+      }
+      if (rawUrl.startsWith('/assets/aistudio/')) {
+        const baseName = path.basename(rawUrl);
+        const baseDir = path.resolve(path.join(__dirname, 'public', 'assets', 'aistudio'));
+        const resolved = path.resolve(baseDir, baseName);
+        if (!resolved.startsWith(baseDir + path.sep) || !fs.existsSync(resolved)) {
+          return res.status(404).json({ error: 'Not found' });
+        }
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(fs.readFileSync(resolved, 'utf-8'));
+      }
+      if (/^https:\/\//i.test(rawUrl)) {
+        const parsed = new URL(rawUrl);
+        const host = parsed.hostname.toLowerCase();
+        const isAllowedHost = host === 'parwarda-api.hussein-zebary-chemistry96.workers.dev' || host.endsWith('.r2.dev');
+        if (!isAllowedHost) {
+          return res.status(403).json({ error: 'Host not allowed' });
+        }
+        const upstream = await fetch(parsed.toString(), { headers: { Accept: 'text/html,*/*' } });
+        if (!upstream.ok) {
+          return res.status(upstream.status).json({ error: 'Upstream error' });
+        }
+        const html = await upstream.text();
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(html);
+      }
+      return res.status(400).json({ error: 'Unsupported url' });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Fetch error' });
+    }
+  });
+
   app.post('/api/learning-tools/upload', async (req, res) => {
     const auth = await verifyAdminRequest(req);
     if (!auth.ok) {

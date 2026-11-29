@@ -7996,7 +7996,7 @@ document.addEventListener('DOMContentLoaded', function () {
             iframe.style.border = 'none';
             iframe.style.background = '#ffffff';
             iframe.setAttribute('allowfullscreen', 'true');
-            iframe.setAttribute('allow', 'fullscreen; autoplay; microphone; clipboard-write; encrypted-media');
+            iframe.setAttribute('allow', 'fullscreen; autoplay; microphone *; camera *; display-capture *; clipboard-read *; clipboard-write *; encrypted-media *');
             if (!canDownload) {
                 iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
             }

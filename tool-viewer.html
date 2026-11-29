@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>بەشێ فێربوونێ — T Parwarda</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="/user-key-bridge.js"></script>
+    <script src="/cloudflare-db.js"></script>
+    <script src="/cloudflare-lessons.js"></script>
+    <style>
+        :root {
+            --tv-bg: #0f172a;
+            --tv-bar-bg: #1e293b;
+            --tv-bar-border: rgba(255, 255, 255, 0.1);
+            --tv-text: #f8fafc;
+            --tv-muted: #94a3b8;
+            --tv-accent: #7c3aed;
+        }
+        [data-theme="light"] {
+            --tv-bg: #f8fafc;
+            --tv-bar-bg: #ffffff;
+            --tv-bar-border: rgba(15, 23, 42, 0.12);
+            --tv-text: #0f172a;
+            --tv-muted: #475569;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--tv-bg);
+            color: var(--tv-text);
+            font-family: 'Noto Kufi Arabic', system-ui, -apple-system, sans-serif;
+        }
+        .tv-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100dvh;
+            height: 100vh;
+        }
+        .tv-topbar {
+            height: 48px;
+            min-height: 48px;
+            background: var(--tv-bar-bg);
+            border-bottom: 1px solid var(--tv-bar-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 10px;
+            z-index: 20;
+        }
+        .tv-topbar.hidden {
+            display: none;
+        }
+        .tv-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        .tv-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1px solid var(--tv-bar-border);
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--tv-text);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        .tv-btn:hover {
+            background: rgba(124, 58, 237, 0.24);
+        }
+        .tv-btn-icon {
+            width: 34px;
+            padding: 0;
+        }
+        .tv-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tv-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .tv-stage {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            background: #ffffff;
+        }
+        #tool-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #ffffff;
+        }
+        .tv-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: var(--tv-bg);
+            color: var(--tv-text);
+            z-index: 10;
+            padding: 24px;
+            text-align: center;
+        }
+        .tv-spinner {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 4px solid rgba(124, 58, 237, 0.22);
+            border-top-color: #7c3aed;
+            animation: tvSpin 0.8s linear infinite;
+        }
+        @keyframes tvSpin { to { transform: rotate(360deg); } }
+        .tv-error-box {
+            max-width: 440px;
+            padding: 22px;
+            border-radius: 16px;
+            background: var(--tv-bar-bg);
+            border: 1px solid var(--tv-bar-border);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+        }
+        .tv-float-restore {
+            position: fixed;
+            top: 10px;
+            inset-inline-start: 10px;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.82);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+        }
+        .tv-key-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(5px);
+        }
+        .tv-key-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--tv-bar-bg);
+            color: var(--tv-text);
+            border: 1px solid var(--tv-bar-border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+        }
+        .tv-key-input {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--tv-bar-border);
+            background: var(--tv-bg);
+            color: var(--tv-text);
+            font-family: monospace;
+            font-size: 0.9rem;
+            direction: ltr;
+            text-align: left;
+            margin: 10px 0 14px;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        try {
+            var th = localStorage.getItem('theme') || localStorage.getItem('app_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', th === 'light' ? 'light' : 'dark');
+        } catch (e) {}
+    </script>
+
+    <div class="tv-shell" id="tv-shell">
+        <header class="tv-topbar" id="tv-topbar">
+            <div class="tv-left">
+                <a href="index.html" class="tv-btn" id="tv-back-btn">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>زڤڕین</span>
+                </a>
+                <span class="tv-title" id="tv-title">بارکرن...</span>
+            </div>
+            <div class="tv-actions">
+                <button type="button" class="tv-btn" id="tv-ai-key-btn" title="کلیلا Gemini AI">
+                    <i class="fas fa-key" style="color:#fbbf24;"></i>
+                    <span id="tv-ai-key-status">AI</span>
+                </button>
+                <button type="button" class="tv-btn tv-btn-icon" id="tv-hide-bar-btn" title="شاردنا شریتێ سەری">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                </button>
+                <button type="button" class="tv-btn tv-btn-icon" id="tv-fullscreen-btn" title="شاشا تەمام">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="tv-btn tv-btn-icon" id="tv-external-btn" title="ڤەکرن ژ دەرڤە">
+                    <i class="fas fa-external-link-alt"></i>
+                </a>
+            </div>
+        </header>
+
+        <div class="tv-stage" id="tv-stage">
+            <div class="tv-loading" id="tv-loading">
+                <div class="tv-spinner"></div>
+                <div id="tv-loading-text" style="font-weight:700; font-size:0.95rem;">بەشێ فێربوونێ دهێتە ئامادەکرن...</div>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="tv-float-restore" id="tv-restore-bar-btn">
+        <i class="fas fa-bars"></i>
+        <span>شریت</span>
+    </button>
+
+    <div class="tv-key-modal" id="tv-key-modal">
+        <div class="tv-key-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <h3 style="margin:0; font-size:1.05rem;"><i class="fas fa-key" style="color:#fbbf24;"></i> کلیلا Gemini API</h3>
+                <button type="button" id="tv-key-close-btn" class="tv-btn tv-btn-icon"><i class="fas fa-times"></i></button>
+            </div>
+            <p id="tv-key-desc" style="margin:0; font-size:0.84rem; color:var(--tv-muted); line-height:1.6;">
+                ئەگەر سێرڤەرێ زیرەک کار نەکەتن یان تە بڤێت ب کلیلا خۆ یا تایبەت بکاربینی، کلیلا Gemini API ل ڤێرە بنڤیسە:
+            </p>
+            <input type="password" id="tv-key-input" class="tv-key-input" placeholder="AIza...">
+            <div style="display:flex; gap:8px;">
+                <button type="button" id="tv-key-save-btn" class="tv-btn" style="flex:1; background:#7c3aed; color:#fff; border-color:#7c3aed; justify-content:center; height:40px;">
+                    <i class="fas fa-check"></i> خەزنکرن و چالاککرن
+                </button>
+                <button type="button" id="tv-key-clear-btn" class="tv-btn" style="height:40px; padding:0 14px; color:#f87171;">ژێبرن</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        const CF_WORKER_URL = (typeof window.CLOUDFLARE_WORKER_URL === 'string' && window.CLOUDFLARE_WORKER_URL)
+            ? window.CLOUDFLARE_WORKER_URL
+            : 'https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
+        const LT_CACHE_KEY = 'tp_learning_tools_v1';
+
+        const params = new URLSearchParams(window.location.search);
+        const toolId = (params.get('id') || '').trim();
+        const paramUrl = (params.get('u') || '').trim();
+        const paramTitle = (params.get('t') || '').trim();
+
+        const titleEl = document.getElementById('tv-title');
+        const stageEl = document.getElementById('tv-stage');
+        const loadingEl = document.getElementById('tv-loading');
+        const loadingTextEl = document.getElementById('tv-loading-text');
+        const topbarEl = document.getElementById('tv-topbar');
+        const restoreBarBtn = document.getElementById('tv-restore-bar-btn');
+        const hideBarBtn = document.getElementById('tv-hide-bar-btn');
+        const fullscreenBtn = document.getElementById('tv-fullscreen-btn');
+        const externalBtn = document.getElementById('tv-external-btn');
+        const aiKeyBtn = document.getElementById('tv-ai-key-btn');
+        const aiKeyStatus = document.getElementById('tv-ai-key-status');
+        const keyModal = document.getElementById('tv-key-modal');
+        const keyInput = document.getElementById('tv-key-input');
+        const keyCloseBtn = document.getElementById('tv-key-close-btn');
+        const keySaveBtn = document.getElementById('tv-key-save-btn');
+        const keyClearBtn = document.getElementById('tv-key-clear-btn');
+
+        let serverProxyReady = false;
+        let currentToolUrl = '';
+        let currentRawHtml = '';
+
+        function safeToolFileUrl(rawUrl) {
+            const s = String(rawUrl || '').trim();
+            if (!s || s.includes('..')) return '';
+            if (s.startsWith('/learning-tools-uploads/') || s.startsWith('/assets/aistudio/') || /^https?:\/\//i.test(s)) {
+                return s;
+            }
+            return '';
+        }
+
+        function getStoredUserGeminiKey() {
+            if (typeof window.getUserApiKey === 'function') {
+                const k = window.getUserApiKey();
+                if (k) return k;
+            }
+            const candidates = ['user_gemini_api_key', 'custom_gemini_api_key', 'gk', 'gk2', 'gemini_api_key'];
+            for (const c of candidates) {
+                try {
+                    const v = String(localStorage.getItem(c) || '').trim();
+                    if (v && v !== 'server-proxy' && v !== 'null' && v !== 'undefined') return v;
+                } catch (e) {}
+            }
+            return '';
+        }
+
+        function syncAllKeyAliases(key) {
+            const cleaned = String(key || '').trim();
+            if (typeof window.saveUserAiConfig === 'function') {
+                window.saveUserAiConfig({ apiKey: cleaned, syncServer: Boolean(cleaned) });
+            }
+            const aliases = ['user_gemini_api_key', 'custom_gemini_api_key', 'gk', 'gk2', 'gemini_api_key'];
+            aliases.forEach(k => {
+                try {
+                    if (cleaned) localStorage.setItem(k, cleaned);
+                    else localStorage.removeItem(k);
+                } catch (e) {}
+            });
+            updateAiStatusBadge();
+        }
+
+        function updateAiStatusBadge() {
+            const userKey = getStoredUserGeminiKey();
+            if (userKey) {
+                aiKeyStatus.textContent = 'AI ✓';
+                aiKeyStatus.style.color = '#4ade80';
+            } else if (serverProxyReady) {
+                aiKeyStatus.textContent = 'AI Proxy';
+                aiKeyStatus.style.color = '#60a5fa';
+            } else {
+                aiKeyStatus.textContent = 'AI Key';
+                aiKeyStatus.style.color = '#fbbf24';
+            }
+        }
+
+        async function detectServerProxy() {
+            try {
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = ctrl ? setTimeout(() => ctrl.abort(), 2800) : null;
+                const res = await fetch('/api/gemini/status', {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                    signal: ctrl ? ctrl.signal : undefined
+                });
+                if (timer) clearTimeout(timer);
+                if (res.ok && (res.headers.get('content-type') || '').includes('application/json')) {
+                    const data = await res.json();
+                    serverProxyReady = Boolean(data && data.ready === true && data.serverProxy !== false);
+                }
+            } catch (e) {
+                serverProxyReady = false;
+            }
+            updateAiStatusBadge();
+            return serverProxyReady;
+        }
+
+        function buildUnifiedBridgeScript() {
+            const originStr = window.location.origin;
+            const wsOriginStr = originStr.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
+            const userKey = getStoredUserGeminiKey();
+            const userModel = (typeof window.getUserGeminiModel === 'function' ? window.getUserGeminiModel() : '') || localStorage.getItem('custom_gemini_model') || 'gemini-2.5-flash';
+            const useServerProxy = Boolean(serverProxyReady);
+            const activeToken = (useServerProxy && !userKey) ? 'server-proxy' : (userKey || (useServerProxy ? 'server-proxy' : ''));
+
+            return `<script data-parwarda-gemini-bridge="1">
+(function(){
+  try {
+    var ORIGIN = ${JSON.stringify(originStr)};
+    var WS_ORIGIN = ${JSON.stringify(wsOriginStr)};
+    var PROXY_TOKEN = ${JSON.stringify(activeToken)};
+    var USER_KEY = ${JSON.stringify(userKey)};
+    var USER_MODEL = ${JSON.stringify(userModel)};
+    var USE_SERVER_PROXY = ${useServerProxy ? 'true' : 'false'};
+    var KEY_NAMES = {
+      gemini_api_key: true,
+      gk: true,
+      gk2: true,
+      user_gemini_api_key: true,
+      custom_gemini_api_key: true,
+      GEMINI_API_KEY: true,
+      API_KEY: true
+    };
+
+    try {
+      window.process = window.process || {};
+      window.process.env = window.process.env || {};
+      if (PROXY_TOKEN) {
+        window.process.env.API_KEY = PROXY_TOKEN;
+        window.process.env.GEMINI_API_KEY = PROXY_TOKEN;
+      }
+    } catch (e) {}
+
+    var origGetItem = Storage.prototype.getItem;
+    var origSetItem = Storage.prototype.setItem;
+    Storage.prototype.getItem = function(key) {
+      var val = origGetItem.call(this, key);
+      if (KEY_NAMES[key]) {
+        if (!val || val === 'null' || val === 'undefined') {
+          return PROXY_TOKEN || USER_KEY || origGetItem.call(this, 'user_gemini_api_key') || origGetItem.call(this, 'gk') || '';
+        }
+      }
+      return val;
+    };
+    Storage.prototype.setItem = function(key, val) {
+      origSetItem.call(this, key, val);
+      if (KEY_NAMES[key] && val && val !== 'server-proxy') {
+        try {
+          USER_KEY = String(val);
+          PROXY_TOKEN = String(val);
+          Object.keys(KEY_NAMES).forEach(function(alias){
+            if (alias !== key && alias !== 'API_KEY' && alias !== 'GEMINI_API_KEY') {
+              origSetItem.call(this, alias, String(val));
+            }
+          }, this);
+        } catch (e) {}
+      }
+    };
+
+    var origPrompt = window.prompt;
+    window.prompt = function(message, defaultVal) {
+      var msgStr = String(message || '');
+      if (/gemini|api|کلیل|مفتاح/i.test(msgStr)) {
+        var existing = USER_KEY || PROXY_TOKEN;
+        try {
+          window.parent.postMessage({ type: 'PARWARDA_OPEN_KEY_MODAL' }, '*');
+        } catch (e) {}
+        return existing || '';
+      }
+      if (typeof origPrompt === 'function') {
+        try { return origPrompt.apply(window, arguments); } catch (e) { return defaultVal || ''; }
+      }
+      return defaultVal || '';
+    };
+
+    var origFetch = window.fetch;
+    if (typeof origFetch === 'function' && USE_SERVER_PROXY) {
+      window.fetch = function(input, init) {
+        var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (/^https:\\/\\/generativelanguage\\.googleapis\\.com\\/v1beta\\/models\\//i.test(urlStr)) {
+          var rest = urlStr.replace(/^https:\\/\\/generativelanguage\\.googleapis\\.com\\/v1beta\\//i, '');
+          var nextUrl = ORIGIN + '/api/gemini/v1beta/' + rest;
+          var nextInit = Object.assign({}, init || {});
+          var cleaned = {};
+          if (nextInit.headers) {
+            if (typeof Headers !== 'undefined' && nextInit.headers instanceof Headers) {
+              nextInit.headers.forEach(function(v, k){
+                if (k.toLowerCase() !== 'x-goog-api-key') cleaned[k] = v;
+              });
+            } else {
+              Object.keys(nextInit.headers).forEach(function(k){
+                if (k.toLowerCase() !== 'x-goog-api-key') cleaned[k] = nextInit.headers[k];
+              });
+            }
+          }
+          var customKey = USER_KEY || (PROXY_TOKEN !== 'server-proxy' ? PROXY_TOKEN : '');
+          if (customKey) cleaned['x-custom-key'] = customKey;
+          if (USER_MODEL) cleaned['x-gemini-model'] = USER_MODEL;
+          nextInit.headers = cleaned;
+          return origFetch.call(window, nextUrl, nextInit);
+        }
+        return origFetch.apply(window, arguments);
+      };
+    }
+
+    var OrigWS = window.WebSocket;
+    if (typeof OrigWS === 'function' && USE_SERVER_PROXY) {
+      var WrappedWS = function(url, protocols) {
+        var urlStr = String(url || '');
+        if (/^wss:\\/\\/generativelanguage\\.googleapis\\.com\\/ws\\//i.test(urlStr)) {
+          var customKey = USER_KEY || (PROXY_TOKEN !== 'server-proxy' ? PROXY_TOKEN : '');
+          var proxiedWsUrl = WS_ORIGIN + '/api/gemini/live' + (customKey ? ('?customKey=' + encodeURIComponent(customKey)) : '');
+          return protocols ? new OrigWS(proxiedWsUrl, protocols) : new OrigWS(proxiedWsUrl);
+        }
+        return protocols ? new OrigWS(url, protocols) : new OrigWS(url);
+      };
+      WrappedWS.prototype = OrigWS.prototype;
+      WrappedWS.CONNECTING = OrigWS.CONNECTING;
+      WrappedWS.OPEN = OrigWS.OPEN;
+      WrappedWS.CLOSING = OrigWS.CLOSING;
+      WrappedWS.CLOSED = OrigWS.CLOSED;
+      window.WebSocket = WrappedWS;
+    }
+
+    // Track AudioContexts and ensure mobile WebView/PWA unlocks them cleanly on first gesture
+    var trackedCtxs = [];
+    var OrigAC = window.AudioContext || window.webkitAudioContext;
+    if (typeof OrigAC === 'function') {
+      var WrappedAC = function(opts) {
+        var ctx = opts ? new OrigAC(opts) : new OrigAC();
+        trackedCtxs.push(ctx);
+        return ctx;
+      };
+      WrappedAC.prototype = OrigAC.prototype;
+      if (window.AudioContext) window.AudioContext = WrappedAC;
+      if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
+      var unlockAudio = function() {
+        trackedCtxs.forEach(function(ctx){
+          if (ctx && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            ctx.resume().catch(function(){});
+          }
+        });
+      };
+      window.addEventListener('pointerdown', unlockAudio, { passive: true });
+      window.addEventListener('touchstart', unlockAudio, { passive: true });
+    }
+
+    window.addEventListener('message', function(ev) {
+      if (ev && ev.data && ev.data.type === 'SET_API_KEY' && ev.data.apiKey) {
+        PROXY_TOKEN = String(ev.data.apiKey);
+        if (PROXY_TOKEN !== 'server-proxy') USER_KEY = PROXY_TOKEN;
+      }
+    });
+
+    window.addEventListener('error', function(ev) {
+      try {
+        window.parent.postMessage({
+          type: 'PARWARDA_TOOL_RUNTIME_ERROR',
+          message: (ev && ev.message) || 'Runtime error'
+        }, '*');
+      } catch (e) {}
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (PROXY_TOKEN) {
+        ['ak', 'cbk'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el && !el.value) el.value = PROXY_TOKEN;
+        });
+        try {
+          window.postMessage({ type: 'SET_API_KEY', apiKey: PROXY_TOKEN }, '*');
+        } catch (e) {}
+      }
+    });
+  } catch (e) {}
+})();
+<\/script>`;
+        }
+
+        function injectBridgeIntoHtml(rawHtml, sourceUrl) {
+            let html = String(rawHtml || '');
+            const bridge = buildUnifiedBridgeScript();
+            let baseTag = '';
+            if (sourceUrl && /^https?:\/\//i.test(sourceUrl) && !/<base\b/i.test(html)) {
+                try {
+                    const u = new URL(sourceUrl);
+                    const baseHref = u.origin + u.pathname.replace(/[^/]*$/, '');
+                    baseTag = `<base href="${baseHref.replace(/"/g, '&quot;')}">`;
+                } catch (e) {}
+            }
+            const injection = baseTag + bridge;
+            if (/<head[^>]*>/i.test(html)) {
+                return html.replace(/<head[^>]*>/i, (m) => `${m}\n${injection}`);
+            }
+            if (/<html[^>]*>/i.test(html)) {
+                return html.replace(/<html[^>]*>/i, (m) => `${m}\n<head>${injection}</head>`);
+            }
+            return `${injection}\n${html}`;
+        }
+
+        function showLoadError(msg, fallbackUrl) {
+            loadingEl.style.display = 'flex';
+            loadingEl.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'tv-error-box';
+
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-exclamation-triangle';
+            icon.style.cssText = 'font-size:2rem; color:#f59e0b; margin-bottom:10px; display:block;';
+
+            const p = document.createElement('p');
+            p.style.cssText = 'margin:0 0 16px; font-size:0.92rem; line-height:1.6;';
+            p.textContent = msg;
+
+            const actions = document.createElement('div');
+            actions.style.cssText = 'display:flex; gap:10px; justify-content:center; flex-wrap:wrap;';
+
+            const back = document.createElement('a');
+            back.href = 'index.html';
+            back.className = 'tv-btn';
+            back.textContent = 'زڤڕین بۆ لاپەڕێ سەرەکی';
+            actions.appendChild(back);
+
+            if (fallbackUrl) {
+                const ext = document.createElement('a');
+                ext.href = fallbackUrl;
+                ext.target = '_blank';
+                ext.rel = 'noopener noreferrer';
+                ext.className = 'tv-btn';
+                ext.style.background = '#7c3aed';
+                ext.style.color = '#fff';
+                ext.textContent = 'ڤەکرن ڕاستەوخۆ';
+                actions.appendChild(ext);
+            }
+
+            box.appendChild(icon);
+            box.appendChild(p);
+            box.appendChild(actions);
+            loadingEl.appendChild(box);
+        }
+
+        async function resolveToolRecord() {
+            let found = null;
+            try {
+                const cached = JSON.parse(localStorage.getItem(LT_CACHE_KEY) || 'null');
+                if (Array.isArray(cached) && toolId) {
+                    found = cached.find(t => t && String(t.id) === toolId) || null;
+                }
+            } catch (e) {}
+
+            if (!found && toolId) {
+                try {
+                    const docsRes = await fetch(`${CF_WORKER_URL}/api/docs`, { cache: 'no-store' });
+                    if (docsRes.ok) {
+                        const docsData = await docsRes.json();
+                        const rows = Array.isArray(docsData && docsData.docs) ? docsData.docs : [];
+                        const match = rows.find(d => d && d.col === 'learning_tools' && String(d.docId) === toolId);
+                        if (match && match.data && !match.data.__deleted) {
+                            found = Object.assign({ id: match.docId }, match.data);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (!found && toolId) {
+                try {
+                    const res = await fetch('/api/learning-tools', { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && Array.isArray(data.tools)) {
+                            found = data.tools.find(t => t && String(t.id) === toolId) || null;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return found;
+        }
+
+        async function fetchHtmlSource(url) {
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (res.ok) {
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (ct.includes('html') || /\.(html?|htm)(\?|#|$)/i.test(url)) {
+                        return await res.text();
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const proxyRes = await fetch(`/api/learning-tools/fetch-html?url=${encodeURIComponent(url)}`, { cache: 'no-store' });
+                if (proxyRes.ok) {
+                    return await proxyRes.text();
+                }
+            } catch (e) {}
+
+            return '';
+        }
+
+        function mountHtmlIntoIframe(rawHtml, sourceUrl) {
+            currentRawHtml = rawHtml;
+            const prevFrame = document.getElementById('tool-frame');
+            if (prevFrame) prevFrame.remove();
+
+            const iframe = document.createElement('iframe');
+            iframe.id = 'tool-frame';
+            iframe.setAttribute('allowfullscreen', 'true');
+            iframe.setAttribute('allow', 'microphone *; camera *; autoplay *; fullscreen *; display-capture *; clipboard-read *; clipboard-write *; encrypted-media *; accelerometer *; gyroscope *; magnetometer *; picture-in-picture *; speaker-selection *');
+
+            iframe.addEventListener('load', () => {
+                loadingEl.style.display = 'none';
+            });
+
+            iframe.srcdoc = injectBridgeIntoHtml(rawHtml, sourceUrl);
+            stageEl.appendChild(iframe);
+            setTimeout(() => {
+                if (loadingEl) loadingEl.style.display = 'none';
+            }, 1500);
+        }
+
+        function mountDirectResource(safeUrl) {
+            const prevFrame = document.getElementById('tool-frame');
+            if (prevFrame) prevFrame.remove();
+
+            const lower = safeUrl.split('?')[0].toLowerCase();
+            if (/\.(png|jpe?g|webp|gif|svg)$/i.test(lower)) {
+                stageEl.style.background = '#0f172a';
+                stageEl.style.display = 'flex';
+                stageEl.style.alignItems = 'center';
+                stageEl.style.justifyContent = 'center';
+                const img = document.createElement('img');
+                img.src = safeUrl;
+                img.alt = titleEl.textContent || '';
+                img.style.cssText = 'max-width:100%; max-height:100%; object-fit:contain;';
+                img.onload = () => { loadingEl.style.display = 'none'; };
+                img.onerror = () => showLoadError('نەشیا وێنەی بار بکەت.', safeUrl);
+                stageEl.appendChild(img);
+                return;
+            }
+
+            const iframe = document.createElement('iframe');
+            iframe.id = 'tool-frame';
+            iframe.setAttribute('allowfullscreen', 'true');
+            iframe.setAttribute('allow', 'microphone *; camera *; autoplay *; fullscreen *; display-capture *; clipboard-read *; clipboard-write *; encrypted-media *');
+            iframe.addEventListener('load', () => {
+                loadingEl.style.display = 'none';
+            });
+            iframe.src = safeUrl;
+            stageEl.appendChild(iframe);
+            setTimeout(() => { loadingEl.style.display = 'none'; }, 2000);
+        }
+
+        window.addEventListener('message', (ev) => {
+            const activeFrame = document.getElementById('tool-frame');
+            const fromChild = Boolean(activeFrame && ev && ev.source === activeFrame.contentWindow);
+            if (!ev || (!fromChild && ev.origin !== window.location.origin)) return;
+            if (ev.data && ev.data.type === 'PARWARDA_OPEN_KEY_MODAL') {
+                keyInput.value = getStoredUserGeminiKey();
+                keyModal.style.display = 'flex';
+            }
+        });
+
+        if (aiKeyBtn) {
+            aiKeyBtn.addEventListener('click', () => {
+                keyInput.value = getStoredUserGeminiKey();
+                keyModal.style.display = 'flex';
+            });
+        }
+        if (keyCloseBtn) keyCloseBtn.addEventListener('click', () => { keyModal.style.display = 'none'; });
+        if (keyModal) keyModal.addEventListener('click', (e) => { if (e.target === keyModal) keyModal.style.display = 'none'; });
+        if (keySaveBtn) {
+            keySaveBtn.addEventListener('click', () => {
+                syncAllKeyAliases(keyInput.value);
+                keyModal.style.display = 'none';
+                if (currentRawHtml) {
+                    mountHtmlIntoIframe(currentRawHtml, currentToolUrl);
+                }
+            });
+        }
+        if (keyClearBtn) {
+            keyClearBtn.addEventListener('click', () => {
+                keyInput.value = '';
+                syncAllKeyAliases('');
+                keyModal.style.display = 'none';
+                if (currentRawHtml) {
+                    mountHtmlIntoIframe(currentRawHtml, currentToolUrl);
+                }
+            });
+        }
+
+        if (hideBarBtn) {
+            hideBarBtn.addEventListener('click', () => {
+                topbarEl.classList.add('hidden');
+                restoreBarBtn.style.display = 'inline-flex';
+            });
+        }
+        if (restoreBarBtn) {
+            restoreBarBtn.addEventListener('click', () => {
+                topbarEl.classList.remove('hidden');
+                restoreBarBtn.style.display = 'none';
+            });
+        }
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', () => {
+                const shell = document.getElementById('tv-shell');
+                if (!document.fullscreenElement) {
+                    if (shell && shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+                } else {
+                    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                }
+            });
+        }
+
+        async function initViewer() {
+            await detectServerProxy();
+            const record = await resolveToolRecord();
+            const resolvedTitle = (record && record.title) || paramTitle || 'بەشێ فێربوونێ';
+            const rawUrl = (record && record.fileUrl) || paramUrl;
+            const safeUrl = safeToolFileUrl(rawUrl);
+
+            titleEl.textContent = resolvedTitle;
+            document.title = `${resolvedTitle} — T Parwarda`;
+
+            if (!safeUrl) {
+                showLoadError('فایلا ڤی بەشی نەهاتە دیتن یان دروست نینە.', '');
+                return;
+            }
+
+            currentToolUrl = safeUrl;
+            if (externalBtn) externalBtn.href = safeUrl;
+
+            const cleanPath = safeUrl.split('?')[0].split('#')[0].toLowerCase();
+            const isBinaryAsset = /\.(pdf|pptx?|docx?|xlsx?|png|jpe?g|webp|gif|svg|mp4|webm|mp3|wav)$/i.test(cleanPath);
+            const isLikelyHtml = !isBinaryAsset && (
+                /\.(html?|htm)$/i.test(cleanPath) ||
+                (record && /\.(html?|htm)$/i.test(String(record.fileName || ''))) ||
+                cleanPath.includes('/html_files/') ||
+                cleanPath.includes('/learning-tools-uploads/') ||
+                cleanPath.includes('/assets/aistudio/')
+            );
+            if (isLikelyHtml) {
+                if (loadingTextEl) loadingTextEl.textContent = 'گرێدانا بەرنامەی و ئامادەکرنا دەنگ و کامێرایێ...';
+                const htmlText = await fetchHtmlSource(safeUrl);
+                if (htmlText && htmlText.trim()) {
+                    mountHtmlIntoIframe(htmlText, safeUrl);
+                    return;
+                }
+            }
+
+            mountDirectResource(safeUrl);
+        }
+
+        initViewer();
+    })();
+    </script>
+</body>
+</html>

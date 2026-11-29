@@ -2091,7 +2091,7 @@
     var origGetItem = Storage.prototype.getItem;
     Storage.prototype.getItem = function(key) {
       var val = origGetItem.call(this, key);
-      if (!val && (key === 'gk' || key === 'gk2' || key === 'user_gemini_api_key' || key === 'custom_gemini_api_key')) return PROXY_TOKEN;
+      if (!val && (key === 'gk' || key === 'gk2' || key === 'user_gemini_api_key' || key === 'custom_gemini_api_key' || key === 'gemini_api_key' || key === 'GEMINI_API_KEY' || key === 'API_KEY')) return PROXY_TOKEN;
       return val;
     };
     var origFetch = window.fetch;
@@ -2260,7 +2260,7 @@
                     }
                 } else if (lesson.fileType === 'html') {
                     const inlineHtml = lesson.htmlContent || (lesson.raw && (lesson.raw.htmlContent || lesson.raw.html_content || lesson.raw.htmlCode || lesson.raw.html)) || '';
-                    viewportEl.innerHTML = `<iframe id="cf-html-preview-iframe" ${inlineHtml ? '' : `src="${escapeHtml(safeUrl)}"`} ${!canDownload ? 'sandbox="allow-scripts allow-same-origin allow-forms"' : ''} style="width:100%; height:74vh; min-height:420px; border:none; background:#ffffff; display:block;" allowfullscreen allow="fullscreen; autoplay; microphone; clipboard-write; encrypted-media"></iframe>`;
+                    viewportEl.innerHTML = `<iframe id="cf-html-preview-iframe" ${inlineHtml ? '' : `src="${escapeHtml(safeUrl)}"`} ${!canDownload ? 'sandbox="allow-scripts allow-same-origin allow-forms"' : ''} style="width:100%; height:74vh; min-height:420px; border:none; background:#ffffff; display:block;" allowfullscreen allow="fullscreen; autoplay; microphone *; camera *; display-capture *; clipboard-read *; clipboard-write *; encrypted-media *"></iframe>`;
                     const initialFrame = viewportEl.querySelector('#cf-html-preview-iframe');
                     if (initialFrame) attachProxyLoadBridge(initialFrame);
                     if (inlineHtml && initialFrame) {

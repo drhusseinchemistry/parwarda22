@@ -48,7 +48,8 @@ export default defineConfig(() => {
               'quizzes.json',
               'malzamas.json',
               'videos.json',
-              'learning-tools.json'
+              'learning-tools.json',
+              'worker.js'
             ].includes(file) || file.startsWith('.');
 
             if (isTargetExt && !isExcluded) {

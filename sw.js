@@ -1,12 +1,13 @@
 /* Service Worker: PWA Offline Engine & Admin Lock-Screen Web Push Notifications */
 
-const APP_SHELL_CACHE = 'tp-app-shell-v23';
+const APP_SHELL_CACHE = 'tp-app-shell-v24';
 const OFFLINE_API_CACHE = 'tp-offline-api-v1';
 const OFFLINE_MEDIA_CACHE = 'tp-offline-stage-files-v1';
 
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
+  '/tool-viewer.html',
   '/grade.html',
   '/login.html',
   '/register.html',
@@ -127,6 +128,7 @@ const CORE_ENTRY_URLS = [
   '/index-script.js',
   '/broadcast-receiver.js',
   '/pwa-offline-manager.js',
+  '/tool-viewer.html',
   '/grade.html',
   '/manifest.json',
   '/icon.svg',
@@ -562,8 +564,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never cache local screenshot attachments folder
-  if (sameOrigin && urlObj.pathname.startsWith('/assets/aistudio/')) {
+  // Skip local screenshot media attachments folder, except interactive HTML tools
+  if (sameOrigin && urlObj.pathname.startsWith('/assets/aistudio/') && !/\.html?$/i.test(urlObj.pathname)) {
     return;
   }
 

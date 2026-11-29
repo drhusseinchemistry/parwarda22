@@ -3691,9 +3691,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('online', loadHomeCloudflareLessons);
 
     // ==========================================
-    // 12. SECONDARY LEARNING TOOLS CONTROLLER (ADMIN UPLOAD / EDIT / DELETE)
+    // 12. SECONDARY LEARNING TOOLS CONTROLLER (CLOUDFLARE R2 + D1 GLOBAL SYNC + IN-APP VIEWER)
     // ==========================================
     const LT_CACHE_KEY = 'tp_learning_tools_v1';
+    const LT_CF_COL = 'learning_tools';
+    const CF_LT_WORKER_URL = (typeof window !== 'undefined' && (window.CLOUDFLARE_WORKER_URL || window.API_BASE_URL))
+        ? String(window.CLOUDFLARE_WORKER_URL || window.API_BASE_URL).replace(/\/+$/, '')
+        : 'https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
+
     const DEFAULT_LEARNING_TOOLS_SEED = [
         {
             id: 'tool_peyvin_alfa',
@@ -3702,7 +3707,9 @@ document.addEventListener('DOMContentLoaded', () => {
             icon: 'fa-robot',
             color: '#7c3aed',
             fileUrl: '/assets/aistudio/alfa_44d4d18f.html',
-            fileName: 'alfa_44d4d18f.html'
+            fileName: 'alfa_44d4d18f.html',
+            createdAt: 1700000000000,
+            updatedAt: 1700000000000
         }
     ];
     const LT_ICON_OPTIONS = [
@@ -3763,6 +3770,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let ltSelectedIcon = 'fa-robot';
     let ltSelectedColor = '#7c3aed';
     let ltPendingDeleteTool = null;
+    let ltSyncInFlight = false;
+    let ltWorkerToolsSupported = null;
 
     function isLearningToolAdmin() {
         if (isGuestSession()) return false;
@@ -3771,6 +3780,14 @@ document.addEventListener('DOMContentLoaded', () => {
             dataStore.isCurrentUserSuperAdmin() ||
             (cfUser && (cfUser.role === 'admin' || cfUser.isAdmin === true))
         );
+    }
+
+    function getCfBearerToken() {
+        try {
+            return localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+        } catch (e) {
+            return '';
+        }
     }
 
     function safeToolIcon(rawIcon) {
@@ -3823,6 +3840,337 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {}
     }
 
+    function buildToolViewerHref(tool, safeUrl) {
+        const id = encodeURIComponent(String((tool && tool.id) || ''));
+        const u = encodeURIComponent(String(safeUrl || ''));
+        const t = encodeURIComponent(String((tool && tool.title) || ''));
+        return `tool-viewer.html?id=${id}&u=${u}&t=${t}`;
+    }
+
+    async function uploadLearningToolFileToR2(file) {
+        const token = getCfBearerToken();
+        if (!token) {
+            throw new Error('Missing Cloudflare auth token');
+        }
+        if (window.CloudflareStorage && typeof window.CloudflareStorage.uploadFile === 'function') {
+            const uploaded = await window.CloudflareStorage.uploadFile(file, 'html_files');
+            if (uploaded && uploaded.url) {
+                return { fileUrl: uploaded.url, fileName: file.name };
+            }
+        }
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('folder', 'html_files');
+        const res = await fetch(`${CF_LT_WORKER_URL}/api/upload`, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token },
+            body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            throw new Error(data.error || `Cloudflare R2 Upload HTTP ${res.status}`);
+        }
+        const rawKeyOrUrl = data.url || data.fileKey || data.key || '';
+        const cleanUrl = /^https?:\/\//i.test(rawKeyOrUrl)
+            ? rawKeyOrUrl
+            : `${CF_LT_WORKER_URL}/${encodeURIComponent(String(rawKeyOrUrl).replace(/^\/+/, '')).replace(/%2F/g, '/')}`;
+        if (!cleanUrl || cleanUrl === `${CF_LT_WORKER_URL}/`) {
+            throw new Error('Invalid Cloudflare R2 response URL');
+        }
+        return { fileUrl: cleanUrl, fileName: file.name };
+    }
+
+    async function saveLearningToolToCloudflareD1(toolRecord) {
+        const token = getCfBearerToken();
+        if (!token || !toolRecord || !toolRecord.id) return false;
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + token
+        };
+        const updatedAt = Number(toolRecord.updatedAt) || Date.now();
+        const res = await fetch(`${CF_LT_WORKER_URL}/api/docs`, {
+            method: 'PUT',
+            headers,
+            body: JSON.stringify({
+                col: LT_CF_COL,
+                docId: String(toolRecord.id),
+                data: toolRecord,
+                updatedAt
+            })
+        });
+        if (ltWorkerToolsSupported !== false) {
+            fetch(`${CF_LT_WORKER_URL}/api/learning-tools`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(toolRecord)
+            }).then(r => {
+                if (r.status === 404) ltWorkerToolsSupported = false;
+                else if (r.ok) ltWorkerToolsSupported = true;
+            }).catch(() => {});
+        }
+        if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson.error || `Cloudflare D1 HTTP ${res.status}`);
+        }
+        return true;
+    }
+
+    async function deleteLearningToolFromCloudflareD1(toolId) {
+        const token = getCfBearerToken();
+        if (!token || !toolId) return false;
+        const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Authorization': 'Bearer ' + token
+        };
+        let deleted = false;
+        try {
+            const res = await fetch(`${CF_LT_WORKER_URL}/api/docs`, {
+                method: 'DELETE',
+                headers,
+                body: JSON.stringify({
+                    col: LT_CF_COL,
+                    docId: String(toolId)
+                })
+            });
+            deleted = res.ok;
+        } catch (e) {}
+
+        // Also write a soft tombstone in D1 so older/local caches never resurrect the deleted tool
+        try {
+            const tombRes = await fetch(`${CF_LT_WORKER_URL}/api/docs`, {
+                method: 'PUT',
+                headers,
+                body: JSON.stringify({
+                    col: LT_CF_COL,
+                    docId: String(toolId),
+                    data: { __deleted: true, updatedAt: Date.now() },
+                    updatedAt: Date.now()
+                })
+            });
+            if (tombRes.ok) deleted = true;
+        } catch (e) {}
+
+        if (ltWorkerToolsSupported !== false) {
+            fetch(`${CF_LT_WORKER_URL}/api/learning-tools/${encodeURIComponent(String(toolId))}`, {
+                method: 'DELETE',
+                headers
+            }).then(r => {
+                if (r.status === 404) ltWorkerToolsSupported = false;
+                else if (r.ok) ltWorkerToolsSupported = true;
+            }).catch(() => {});
+        }
+        return deleted;
+    }
+
+    async function fetchCloudflareLearningToolsState() {
+        const activeMap = new Map();
+        const tombstoneMap = new Map();
+        let supported = false;
+
+        try {
+            const res = await fetch(`${CF_LT_WORKER_URL}/api/docs?col=${encodeURIComponent(LT_CF_COL)}`, {
+                method: 'GET',
+                cache: 'no-store',
+                headers: { 'Accept': 'application/json' }
+            });
+            if (res.ok) {
+                supported = true;
+                const payload = await res.json().catch(() => ({}));
+                const docs = Array.isArray(payload && payload.docs) ? payload.docs : [];
+                docs.forEach(d => {
+                    if (!d || String(d.col || '') !== LT_CF_COL || !d.docId) return;
+                    const id = String(d.docId);
+                    const rowData = (d.data && typeof d.data === 'object') ? d.data : {};
+                    const updatedAt = Number(d.updatedAt || rowData.updatedAt) || 0;
+                    if (rowData.__deleted) {
+                        const prevTomb = tombstoneMap.get(id) || 0;
+                        if (updatedAt >= prevTomb) tombstoneMap.set(id, updatedAt);
+                        return;
+                    }
+                    const normalized = {
+                        id,
+                        title: String(rowData.title || ''),
+                        description: String(rowData.description || ''),
+                        icon: safeToolIcon(rowData.icon),
+                        color: safeToolColor(rowData.color),
+                        fileUrl: safeToolFileUrl(rowData.fileUrl),
+                        fileName: String(rowData.fileName || ''),
+                        createdAt: Number(rowData.createdAt) || updatedAt || Date.now(),
+                        updatedAt: updatedAt || Number(rowData.createdAt) || Date.now()
+                    };
+                    if (normalized.title && normalized.fileUrl) {
+                        activeMap.set(id, normalized);
+                    }
+                });
+            }
+        } catch (err) {
+            console.warn('Cloudflare /api/docs learning_tools fetch warning:', err);
+        }
+
+        if (ltWorkerToolsSupported !== false) {
+            try {
+                const wRes = await fetch(`${CF_LT_WORKER_URL}/api/learning-tools`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (wRes.status === 404) {
+                    ltWorkerToolsSupported = false;
+                } else if (wRes.ok) {
+                    ltWorkerToolsSupported = true;
+                    supported = true;
+                    const wData = await wRes.json().catch(() => ({}));
+                    const wTools = Array.isArray(wData && wData.tools) ? wData.tools : [];
+                    wTools.forEach(t => {
+                        if (!t || !t.id || t.__deleted) return;
+                        const id = String(t.id);
+                        const tombAt = tombstoneMap.get(id) || 0;
+                        const upd = Number(t.updatedAt || t.createdAt) || 0;
+                        if (tombAt > upd) return;
+                        if (!activeMap.has(id)) {
+                            const url = safeToolFileUrl(t.fileUrl);
+                            if (t.title && url) {
+                                activeMap.set(id, {
+                                    id,
+                                    title: String(t.title),
+                                    description: String(t.description || ''),
+                                    icon: safeToolIcon(t.icon),
+                                    color: safeToolColor(t.color),
+                                    fileUrl: url,
+                                    fileName: String(t.fileName || ''),
+                                    createdAt: Number(t.createdAt) || Date.now(),
+                                    updatedAt: upd || Date.now()
+                                });
+                            }
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
+        return { activeMap, tombstoneMap, supported };
+    }
+
+    function mergeLearningToolsSources(cfState, localTools) {
+        const mergedMap = new Map();
+        const cfActive = (cfState && cfState.activeMap) ? cfState.activeMap : new Map();
+        const cfTombs = (cfState && cfState.tombstoneMap) ? cfState.tombstoneMap : new Map();
+
+        cfActive.forEach((item, id) => {
+            const tombAt = cfTombs.get(id) || 0;
+            if (tombAt > (item.updatedAt || 0)) return;
+            mergedMap.set(id, item);
+        });
+
+        (Array.isArray(localTools) ? localTools : []).forEach(t => {
+            if (!t || !t.id) return;
+            const id = String(t.id);
+            const url = safeToolFileUrl(t.fileUrl);
+            if (!t.title || !url) return;
+            const localUpd = Number(t.updatedAt || t.createdAt) || 0;
+            const tombAt = cfTombs.get(id) || 0;
+            if (tombAt >= localUpd && tombAt > 0) return;
+
+            const existing = mergedMap.get(id);
+            const candidate = {
+                id,
+                title: String(t.title),
+                description: String(t.description || ''),
+                icon: safeToolIcon(t.icon),
+                color: safeToolColor(t.color),
+                fileUrl: url,
+                fileName: String(t.fileName || ''),
+                createdAt: Number(t.createdAt) || Date.now(),
+                updatedAt: localUpd || Date.now()
+            };
+
+            if (!existing) {
+                mergedMap.set(id, candidate);
+            } else {
+                const existingIsRemote = /^https?:\/\//i.test(existing.fileUrl);
+                const candidateIsRemote = /^https?:\/\//i.test(candidate.fileUrl);
+                if (candidateIsRemote && !existingIsRemote) {
+                    mergedMap.set(id, candidate);
+                } else if (!existingIsRemote && candidateIsRemote) {
+                    // keep existing? wait: prefer whichever has global R2 URL
+                } else if (candidate.updatedAt > existing.updatedAt) {
+                    mergedMap.set(id, candidate);
+                }
+            }
+        });
+
+        return Array.from(mergedMap.values()).sort((a, b) => {
+            const ca = Number(a.createdAt) || 0;
+            const cb = Number(b.createdAt) || 0;
+            return ca - cb;
+        });
+    }
+
+    async function syncLocalLearningToolsToCloudflare(cfState, toolsList) {
+        if (ltSyncInFlight || !isLearningToolAdmin()) return;
+        const token = getCfBearerToken();
+        if (!token || !cfState || !cfState.supported) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+        ltSyncInFlight = true;
+        let changed = false;
+        try {
+            const updatedList = toolsList.slice();
+            for (let i = 0; i < updatedList.length; i++) {
+                const tool = updatedList[i];
+                if (!tool || !tool.id) continue;
+                const inCloud = cfState.activeMap.has(tool.id);
+                const isLocalUpload = String(tool.fileUrl || '').startsWith('/learning-tools-uploads/');
+                if (inCloud && !isLocalUpload) continue;
+
+                const nextTool = Object.assign({}, tool);
+                if (isLocalUpload) {
+                    try {
+                        const fileResp = await fetch(tool.fileUrl, { cache: 'no-store' });
+                        if (fileResp.ok) {
+                            const blob = await fileResp.blob();
+                            const safeName = tool.fileName || (tool.id + '.html');
+                            const mime = blob.type || (/\.html?$/i.test(safeName) ? 'text/html' : 'application/octet-stream');
+                            const fileObj = new File([blob], safeName, { type: mime });
+                            const r2Res = await uploadLearningToolFileToR2(fileObj);
+                            if (r2Res && r2Res.fileUrl) {
+                                nextTool.fileUrl = r2Res.fileUrl;
+                                nextTool.updatedAt = Date.now();
+                            }
+                        }
+                    } catch (upErr) {
+                        console.warn('Could not migrate local tool file to R2:', tool.id, upErr);
+                    }
+                }
+
+                try {
+                    await saveLearningToolToCloudflareD1(nextTool);
+                    updatedList[i] = nextTool;
+                    changed = true;
+                    if (nextTool.fileUrl !== tool.fileUrl) {
+                        fetch(`/api/learning-tools/${encodeURIComponent(nextTool.id)}`, {
+                            method: 'PUT',
+                            headers: getAuthHeaders(true),
+                            body: JSON.stringify(nextTool)
+                        }).catch(() => {});
+                    }
+                } catch (syncErr) {
+                    console.warn('Could not sync learning tool to D1:', tool.id, syncErr);
+                }
+            }
+
+            if (changed) {
+                learningToolsList = updatedList;
+                writeCachedLearningTools(learningToolsList);
+                renderLearningTools();
+            }
+        } finally {
+            ltSyncInFlight = false;
+        }
+    }
+
     function refreshLearningToolLabels() {
         if (addLearningToolLabel) {
             addLearningToolLabel.textContent = msg5({
@@ -3844,11 +4192,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (ltFileHintDisplay) {
             ltFileHintDisplay.textContent = msg5({
-                ku_ba: 'دەمێ کلیک لسەر هاتە کرن ئێکسەر د لاپەڕەکێ نوو دا ڤەدبیتن',
-                ku_so: 'کە کلیک کرا ڕاستەوخۆ لە پەڕەیەکی نوێدا دەکرێتەوە',
-                ar: 'عند النقر يُفتح مباشرة في صفحة جديدة',
-                en: 'Clicking the card opens this file directly in a new tab',
-                syr: 'ܟܕ ܬܢܩܫ ܥܠܘܗܝ ܦܬܚ ܒܦܬܐ ܚܕܬܐ'
+                ku_ba: 'دەمێ کلیک لسەر هاتە کرن د بەرنامەی دا ب هەموو تایبەتمەندیێن دەنگ و کامێرایێ ڤەدبیتن',
+                ku_so: 'کە کلیک کرا لەناو بەرنامەکەدا بە هەموو تایبەتمەندی دەنگ و کامێرا دەکرێتەوە',
+                ar: 'عند النقر يفتح داخل التطبيق بكامل صلاحيات الصوت والكاميرا والذكاء الاصطناعي',
+                en: 'Opens directly inside the app with AI, microphone & camera connected',
+                syr: 'ܟܕ ܬܢܩܫ ܥܠܘܗܝ ܦܬܚ ܒܓܘ ܬܘܟܢܝܬܐ'
             });
         }
         if (ltTitleLabel) {
@@ -3998,11 +4346,11 @@ document.addEventListener('DOMContentLoaded', () => {
         dynamicToolsSlot.innerHTML = '';
 
         const openHintText = msg5({
-            ku_ba: 'ڤەکرن د لاپەڕەکێ نوو دا',
-            ku_so: 'کردنەوە لە پەڕەیەکی نوێدا',
-            ar: 'فتح في صفحة جديدة',
-            en: 'Open in new page',
-            syr: 'ܦܬܘܚ ܒܦܬܐ ܚܕܬܐ'
+            ku_ba: 'ڤەکرن د ناڤ بەرنامەی دا',
+            ku_so: 'کردنەوە لەناو بەرنامەکەدا',
+            ar: 'فتح داخل التطبيق',
+            en: 'Open in App',
+            syr: 'ܦܬܘܚ ܒܓܘ ܬܘܟܢܝܬܐ'
         });
         const editLabel = msg5({
             ku_ba: 'تەعدیلکرن',
@@ -4030,9 +4378,7 @@ document.addEventListener('DOMContentLoaded', () => {
             wrap.className = 'learning-tool-card-wrap';
 
             const link = document.createElement('a');
-            link.href = safeUrl;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
+            link.href = buildToolViewerHref(tool, safeUrl);
             link.className = 'action-card learning-tool-card';
             link.style.borderInlineStartColor = color;
             link.style.background = `linear-gradient(135deg, var(--surface-color), ${hexToRgba(color, 0.07)})`;
@@ -4056,7 +4402,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hint.className = 'lt-open-hint';
             hint.style.color = color;
             const extIcon = document.createElement('i');
-            extIcon.className = 'fas fa-external-link-alt';
+            extIcon.className = 'fas fa-play-circle';
             const hintSpan = document.createElement('span');
             hintSpan.textContent = openHintText;
             hint.appendChild(extIcon);
@@ -4122,16 +4468,38 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
         try {
-            const resp = await fetch('/api/learning-tools', { cache: 'no-store' });
-            if (!resp.ok) return;
-            const data = await resp.json();
-            if (data && Array.isArray(data.tools)) {
-                learningToolsList = data.tools;
+            const [cfState, localResp] = await Promise.all([
+                fetchCloudflareLearningToolsState(),
+                fetch('/api/learning-tools', { cache: 'no-store' }).catch(() => null)
+            ]);
+
+            let localTools = [];
+            if (localResp && localResp.ok) {
+                const ct = (localResp.headers.get('content-type') || '').toLowerCase();
+                if (ct.includes('application/json')) {
+                    const localData = await localResp.json().catch(() => null);
+                    if (localData && Array.isArray(localData.tools)) {
+                        localTools = localData.tools;
+                    }
+                }
+            }
+
+            const merged = mergeLearningToolsSources(
+                cfState,
+                localTools.length > 0 ? localTools : (cached && cached.length > 0 ? cached : DEFAULT_LEARNING_TOOLS_SEED)
+            );
+            if (merged.length > 0 || cfState.supported || localTools.length > 0) {
+                learningToolsList = merged;
                 writeCachedLearningTools(learningToolsList);
                 renderLearningTools();
             }
+
+            // If logged in as Admin, transparently migrate any local-only tools & files to Cloudflare R2 + D1
+            if (isLearningToolAdmin() && getCfBearerToken()) {
+                syncLocalLearningToolsToCloudflare(cfState, learningToolsList);
+            }
         } catch (err) {
-            console.warn('Could not fetch /api/learning-tools:', err);
+            console.warn('Could not load learning tools:', err);
         }
     }
 
@@ -4296,7 +4664,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             if (ltFormError) ltFormError.style.display = 'none';
 
-            const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+            const token = getCfBearerToken();
             if (!token) {
                 showLtErr(msg5({
                     ku_ba: 'تکایە جارەکێ دی وەک ئەدمین بچۆ ژوور دا بشێی گۆڕانکاریان تۆمار بکەی.',
@@ -4340,44 +4708,89 @@ document.addEventListener('DOMContentLoaded', () => {
                 let fileName = ltExistingFileName;
 
                 if (selectedFile) {
-                    const fd = new FormData();
-                    fd.append('file', selectedFile);
-                    const upResp = await fetch('/api/learning-tools/upload', {
-                        method: 'POST',
-                        headers: getAuthHeaders(false),
-                        body: fd
-                    });
-                    const upData = await upResp.json().catch(() => ({}));
-                    if (!upResp.ok || !upData.fileUrl) {
-                        throw new Error(upData.error || 'نەشیا فایلی ئەپلۆد بکەت.');
+                    let uploadedOk = false;
+                    try {
+                        const r2Res = await uploadLearningToolFileToR2(selectedFile);
+                        if (r2Res && r2Res.fileUrl) {
+                            fileUrl = r2Res.fileUrl;
+                            fileName = r2Res.fileName || selectedFile.name;
+                            uploadedOk = true;
+                        }
+                    } catch (r2Err) {
+                        console.warn('R2 upload fallback to local Express:', r2Err);
                     }
-                    fileUrl = upData.fileUrl;
-                    fileName = upData.fileName || selectedFile.name;
+
+                    if (!uploadedOk) {
+                        const fd = new FormData();
+                        fd.append('file', selectedFile);
+                        const upResp = await fetch('/api/learning-tools/upload', {
+                            method: 'POST',
+                            headers: getAuthHeaders(false),
+                            body: fd
+                        });
+                        const upData = await upResp.json().catch(() => ({}));
+                        if (!upResp.ok || !upData.fileUrl) {
+                            throw new Error(upData.error || 'نەشیا فایلی ئەپلۆد بکەت.');
+                        }
+                        fileUrl = upData.fileUrl;
+                        fileName = upData.fileName || selectedFile.name;
+                    }
                 }
 
-                const endpoint = ltEditingToolId
-                    ? `/api/learning-tools/${encodeURIComponent(ltEditingToolId)}`
-                    : '/api/learning-tools';
-                const method = ltEditingToolId ? 'PUT' : 'POST';
+                const now = Date.now();
+                const prevTool = ltEditingToolId
+                    ? learningToolsList.find(t => t && String(t.id) === String(ltEditingToolId))
+                    : null;
+                const savedId = ltEditingToolId || (`tool_${now}_${Math.random().toString(36).slice(2, 10)}`);
+                const toolRecord = {
+                    id: savedId,
+                    title,
+                    description,
+                    icon: safeToolIcon(ltSelectedIcon),
+                    color: safeToolColor(ltSelectedColor),
+                    fileUrl,
+                    fileName,
+                    createdAt: (prevTool && Number(prevTool.createdAt)) || now,
+                    updatedAt: now
+                };
 
-                const saveResp = await fetch(endpoint, {
-                    method,
-                    headers: getAuthHeaders(true),
-                    body: JSON.stringify({
-                        title,
-                        description,
-                        icon: ltSelectedIcon,
-                        color: ltSelectedColor,
-                        fileUrl,
-                        fileName
-                    })
-                });
-                const saveData = await saveResp.json().catch(() => ({}));
-                if (!saveResp.ok || !Array.isArray(saveData.tools)) {
-                    throw new Error(saveData.error || 'نەشیا بەشی تۆمار بکەت.');
+                let cfSaved = false;
+                let cfError = null;
+                try {
+                    cfSaved = await saveLearningToolToCloudflareD1(toolRecord);
+                } catch (err) {
+                    cfError = err;
                 }
 
-                learningToolsList = saveData.tools;
+                let localSavedTools = null;
+                try {
+                    const endpoint = ltEditingToolId
+                        ? `/api/learning-tools/${encodeURIComponent(ltEditingToolId)}`
+                        : '/api/learning-tools';
+                    const method = ltEditingToolId ? 'PUT' : 'POST';
+                    const saveResp = await fetch(endpoint, {
+                        method,
+                        headers: getAuthHeaders(true),
+                        body: JSON.stringify(toolRecord)
+                    });
+                    const saveData = await saveResp.json().catch(() => ({}));
+                    if (saveResp.ok && Array.isArray(saveData.tools)) {
+                        localSavedTools = saveData.tools;
+                    }
+                } catch (e) {}
+
+                if (!cfSaved && !localSavedTools) {
+                    throw (cfError || new Error('نەشیا بەشی تۆمار بکەت.'));
+                }
+
+                if (ltEditingToolId) {
+                    const idx = learningToolsList.findIndex(t => t && String(t.id) === String(savedId));
+                    if (idx !== -1) learningToolsList[idx] = toolRecord;
+                    else learningToolsList.push(toolRecord);
+                } else {
+                    learningToolsList.push(toolRecord);
+                }
+                learningToolsList.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
                 writeCachedLearningTools(learningToolsList);
                 renderLearningTools();
                 if (secondaryToolsAccordion) secondaryToolsAccordion.open = true;
@@ -4416,7 +4829,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!isLearningToolAdmin() || !ltPendingDeleteTool) return;
             const targetId = String(ltPendingDeleteTool.id || '');
             if (!targetId) return;
-            const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+            const token = getCfBearerToken();
             if (!token) {
                 if (ltDeleteModal) ltDeleteModal.style.display = 'none';
                 showAppToast(msg5({
@@ -4431,15 +4844,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ltConfirmDeleteBtn.disabled = true;
             try {
-                const resp = await fetch(`/api/learning-tools/${encodeURIComponent(targetId)}`, {
-                    method: 'DELETE',
-                    headers: getAuthHeaders(true)
-                });
-                const data = await resp.json().catch(() => ({}));
-                if (!resp.ok || !Array.isArray(data.tools)) {
-                    throw new Error(data.error || 'نەشیا بەشی ژێببەت.');
+                const cfDeleted = await deleteLearningToolFromCloudflareD1(targetId);
+                let localDeleted = false;
+                try {
+                    const resp = await fetch(`/api/learning-tools/${encodeURIComponent(targetId)}`, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders(true)
+                    });
+                    if (resp.ok) localDeleted = true;
+                } catch (e) {}
+
+                if (!cfDeleted && !localDeleted) {
+                    throw new Error('نەشیا بەشی ژێببەت.');
                 }
-                learningToolsList = data.tools;
+                learningToolsList = learningToolsList.filter(t => t && String(t.id) !== targetId);
                 writeCachedLearningTools(learningToolsList);
                 renderLearningTools();
                 if (ltDeleteModal) ltDeleteModal.style.display = 'none';
@@ -4458,6 +4876,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    window.addEventListener('parwardaAuthChanged', () => {
+        renderLearningTools();
+        loadLearningTools();
+    });
 
     // Run initial state check & fetch Cloudflare lessons immediately on page load
     refreshLearningToolLabels();

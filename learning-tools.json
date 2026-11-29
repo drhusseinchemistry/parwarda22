@@ -9,5 +9,93 @@
     "fileName": "alfa_44d4d18f.html",
     "createdAt": 1700000000000,
     "updatedAt": 1700000000000
+  },
+  {
+    "id": "tool_1795981384779_b483d002",
+    "title": "نڤیسین - زیرەکێ کورد",
+    "description": "نڤیسین و ڕاستڤەکرن ب زیرەکێ کورد",
+    "icon": "fa-graduation-cap",
+    "color": "#0ea5e9",
+    "fileUrl": "/learning-tools-uploads/tool_1795981384779_b483d002.html",
+    "fileName": "nvisin.html",
+    "createdAt": 1795981384779,
+    "updatedAt": 1795981384779
+  },
+  {
+    "id": "tool_1795981436635_ee710a64",
+    "title": "تەقلیدکەر - زیرەکێ کورد",
+    "description": "تەقلیدکەر و دەنگسازی ب زیرەکێ کورد",
+    "icon": "fa-microphone",
+    "color": "#10b981",
+    "fileUrl": "/learning-tools-uploads/tool_1795981436635_ee710a64.html",
+    "fileName": "teqlidker.html",
+    "createdAt": 1795981436635,
+    "updatedAt": 1795981436635
+  },
+  {
+    "id": "tool_1795981456115_1e3dfa80",
+    "title": "ستران و سەما - زیرەکێ کورد",
+    "description": "ستران و سەما ب زیرەکێ کورد",
+    "icon": "fa-headphones",
+    "color": "#f59e0b",
+    "fileUrl": "/learning-tools-uploads/tool_1795981456115_1e3dfa80.html",
+    "fileName": "stran.html",
+    "createdAt": 1795981456115,
+    "updatedAt": 1795981456115
+  },
+  {
+    "id": "tool_1795981472484_15a06147",
+    "title": "فێربوونا زمانان - زیرەکێ کورد",
+    "description": "فێربوونا زمانێن جیهانی ب شێوەیەکێ کارا",
+    "icon": "fa-globe",
+    "color": "#0ea5e9",
+    "fileUrl": "/learning-tools-uploads/tool_1795981472484_15a06147.html",
+    "fileName": "ziman.html",
+    "createdAt": 1795981472484,
+    "updatedAt": 1795981472484
+  },
+  {
+    "id": "tool_1795981486812_2c5b2f95",
+    "title": "چات - زیرەکێ کورد",
+    "description": "چات و گەنگەشە ب زیرەکێ کورد",
+    "icon": "fa-rocket",
+    "color": "#6366f1",
+    "fileUrl": "/learning-tools-uploads/tool_1795981486812_2c5b2f95.html",
+    "fileName": "chat.html",
+    "createdAt": 1795981486812,
+    "updatedAt": 1795981486812
+  },
+  {
+    "id": "tool_1795981504006_b065425d",
+    "title": "شەرح کرنا بابەتی - زیرەکێ کورد",
+    "description": "شەرح کرنا وانە و بابەتێن خواندنێ",
+    "icon": "fa-flask",
+    "color": "#ec4899",
+    "fileUrl": "/learning-tools-uploads/tool_1795981504006_b065425d.html",
+    "fileName": "sharh.html",
+    "createdAt": 1795981504006,
+    "updatedAt": 1795981504006
+  },
+  {
+    "id": "tool_1795981521397_bcb11c3e",
+    "title": "فێربوونا قورئانێ - زیرەکێ کورد",
+    "description": "فێربوونا قورئانێ و تەجویدێ",
+    "icon": "fa-book-open",
+    "color": "#7c3aed",
+    "fileUrl": "/learning-tools-uploads/tool_1795981521397_bcb11c3e.html",
+    "fileName": "quran.html",
+    "createdAt": 1795981521397,
+    "updatedAt": 1795981521397
+  },
+  {
+    "id": "tool_1795981537049_48721da9",
+    "title": "یاریێن ٢ نەفەری - زیرەکێ کورد",
+    "description": "یاریێن فێربوونێ یێن دوو نەفەری",
+    "icon": "fa-gamepad",
+    "color": "#e63946",
+    "fileUrl": "/learning-tools-uploads/tool_1795981537049_48721da9.html",
+    "fileName": "games.html",
+    "createdAt": 1795981537049,
+    "updatedAt": 1795981537049
   }
 ]
