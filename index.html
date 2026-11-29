@@ -423,6 +423,198 @@
         .secondary-tools-accordion > summary::-webkit-details-marker {
             display: none;
         }
+        .secondary-tools-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 4px 0 16px;
+        }
+        .lt-add-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 9px 15px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+        }
+        .lt-add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+        }
+        .learning-tool-card-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .learning-tool-card {
+            height: 100%;
+            box-sizing: border-box;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: start;
+            gap: 8px;
+            border-inline-start-width: 5px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        body.admin-mode .learning-tool-card {
+            cursor: pointer !important;
+        }
+        .lt-icon-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            margin-bottom: 2px;
+            flex-shrink: 0;
+        }
+        .learning-tool-card h3 {
+            margin: 0;
+            font-size: 1.04rem;
+            line-height: 1.35;
+        }
+        .learning-tool-card p {
+            margin: 0;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: var(--secondary-text);
+            flex: 1;
+        }
+        .lt-open-hint {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+        .lt-admin-actions {
+            position: absolute;
+            top: 10px;
+            inset-inline-end: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 6;
+        }
+        .lt-admin-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--primary-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+            transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+        .lt-admin-btn.lt-edit-btn:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            transform: scale(1.06);
+        }
+        .lt-admin-btn.lt-delete-btn:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+            transform: scale(1.06);
+        }
+        .lt-preview-box {
+            border: 1px solid var(--border-color);
+            border-inline-start-width: 5px;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--background-color);
+        }
+        .lt-upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--background-color);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .lt-upload-zone:hover {
+            border-color: var(--blue-accent);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        .lt-icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .lt-icon-opt {
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--background-color);
+            color: var(--primary-text);
+            font-size: 1.05rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .lt-icon-opt:hover {
+            border-color: var(--blue-accent);
+        }
+        .lt-icon-opt.active {
+            border: 2px solid #7c3aed;
+            background: rgba(124, 58, 237, 0.14);
+            color: #7c3aed;
+            transform: scale(1.05);
+        }
+        .lt-color-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .lt-color-opt {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.75rem;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .lt-color-opt.active {
+            border-color: var(--primary-text);
+            box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 4px currentColor;
+            transform: scale(1.1);
+        }
 
         /* Language Radio items */
         .lang-radio-grid {
@@ -846,16 +1038,23 @@
             </summary>
             <div style="padding-top:16px;">
         <!-- ADDITIONAL APP FEATURES (Original features preserved) -->
-        <div style="text-align:start; margin: 4px 0 15px;">
-            <h3 style="margin:0 0 4px; font-size:1.2rem;">
-                <i class="fas fa-th-large" style="color:#8A2BE2;"></i> <span data-translate-key="secondary_tools_title">بەش و ئامرازێن دی یێن فێربوونێ</span>
-            </h3>
-            <p data-translate-key="secondary_tools_desc" style="margin:0; color:var(--secondary-text); font-size:0.85rem;">
-                ڕێبەری زانکۆ و وەرگرتن، پۆستێن گشتی، حاسیبە، پشتەڤانی، و سابورە
-            </p>
+        <div class="secondary-tools-header-row">
+            <div style="text-align:start;">
+                <h3 style="margin:0 0 4px; font-size:1.2rem;">
+                    <i class="fas fa-th-large" style="color:#8A2BE2;"></i> <span data-translate-key="secondary_tools_title">بەش و ئامرازێن دی یێن فێربوونێ</span>
+                </h3>
+                <p data-translate-key="secondary_tools_desc" style="margin:0; color:var(--secondary-text); font-size:0.85rem;">
+                    پەیڤین - زیرەکێ کورد (AI)، ڕێبەری زانکۆ و وەرگرتن، پۆستێن گشتی، حاسیبە، پشتەڤانی، و سابورە
+                </p>
+            </div>
+            <button type="button" id="btn-add-learning-tool" class="lt-add-btn" style="display:none;">
+                <i class="fas fa-plus-circle"></i>
+                <span id="btn-add-learning-tool-label">زێدەکرنا بەشەکێ نوو</span>
+            </button>
         </div>
 
-        <main class="action-links" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+        <main class="action-links" id="secondary-tools-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));">
+            <div id="dynamic-learning-tools-slot" style="display:contents;"></div>
             <a href="university.html" class="action-card" style="border-inline-start-color: #7209b7; background: linear-gradient(135deg, var(--surface-color), rgba(114, 9, 183, 0.06));">
                 <i class="fas fa-university" style="color: #7209b7;"></i>
                 <h3 style="color:#7209b7;" data-translate-key="nav_university_guide">ڕێبەری زانکۆ و وەرگرتن</h3>
@@ -1542,6 +1741,88 @@
                     <i class="fas fa-unlock"></i> <span data-translate-key="home_admin_submit">چوونا ژوور بۆ بەشێ ئەدمینی</span>
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- LEARNING TOOL ADD / EDIT MODAL (ADMIN ONLY) -->
+    <div id="learning-tool-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 540px; text-align:start;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h2 id="lt-modal-title" style="margin:0; font-size:1.22rem; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-wand-magic-sparkles" style="color:#7c3aed;"></i>
+                    <span id="lt-modal-title-text">زێدەکرنا بەشێ فێربوونێ یێ نوو</span>
+                </h2>
+                <button type="button" id="lt-close-modal-btn" class="icon-btn" style="font-size:1.25rem;" aria-label="Close"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Live Card Preview -->
+            <div id="lt-preview-box" class="lt-preview-box" style="border-inline-start-color:#7c3aed;">
+                <div id="lt-preview-icon-badge" class="lt-icon-badge" style="background:rgba(124,58,237,0.14); color:#7c3aed; margin:0;">
+                    <i id="lt-preview-icon" class="fas fa-robot"></i>
+                </div>
+                <div style="min-width:0; flex:1;">
+                    <div id="lt-preview-title" style="font-weight:800; font-size:0.98rem; color:#7c3aed; word-break:break-word;">پەیڤین - زیرەکێ کورد</div>
+                    <div id="lt-preview-desc" style="font-size:0.8rem; color:var(--secondary-text); margin-top:2px; word-break:break-word;">وەسفەکێ جوان ل سەر ڤی بەشی...</div>
+                </div>
+            </div>
+
+            <form id="learning-tool-form">
+                <div class="form-group">
+                    <label id="lt-file-label-heading" for="lt-file-input" style="font-weight:700;">فایلا HTML یان فایلەکا دی ئەپلۆد بکە</label>
+                    <label for="lt-file-input" class="lt-upload-zone" style="display:block;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size:1.45rem; color:var(--blue-accent); display:block; margin-bottom:6px;"></i>
+                        <span id="lt-file-name-display" style="font-size:0.86rem; font-weight:700; color:var(--primary-text); display:block;">فایلەکێ هەلبژێرە (HTML, PDF, وێنە...)</span>
+                        <span id="lt-file-hint-display" style="font-size:0.75rem; color:var(--secondary-text); display:block; margin-top:3px;">دەمێ کلیک لسەر هاتە کرن ئێکسەر د لاپەڕەکێ نوو دا ڤەدبیتن</span>
+                        <input type="file" id="lt-file-input" accept=".html,.htm,.pdf,.txt,.png,.jpg,.jpeg,.webp" style="display:none;">
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label id="lt-title-label" for="lt-title-input" style="font-weight:700;">ناڤێ بەشی (Title)</label>
+                    <input type="text" id="lt-title-input" maxlength="150" placeholder="بۆ نموونە: پەیڤین - زیرەکێ کورد" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="lt-desc-label" for="lt-desc-input" style="font-weight:700;">نڤیسینا لسەر کارتێ (Description)</label>
+                    <textarea id="lt-desc-input" rows="2" maxlength="400" placeholder="نڤیسینەکا جوان و کورت لسەر ڤی بەشی بنڤیسە..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label id="lt-icon-label" style="font-weight:700;">ئایکونەکێ جوان هەلبژێرە</label>
+                    <div id="lt-icon-grid" class="lt-icon-grid"></div>
+                </div>
+
+                <div class="form-group">
+                    <label id="lt-color-label" style="font-weight:700;">ڕەنگێ کارتێ هەلبژێرە</label>
+                    <div id="lt-color-grid" class="lt-color-grid"></div>
+                </div>
+
+                <p id="lt-form-error" class="error-text" style="display:none; background:rgba(220,38,38,0.1); padding:8px 10px; border-radius:8px; font-weight:700;"></p>
+
+                <div class="form-actions" style="margin-top:16px;">
+                    <button type="submit" id="lt-save-btn" class="btn-save" style="display:inline-flex; align-items:center; justify-content:center; gap:7px;">
+                        <i class="fas fa-check-circle"></i> <span id="lt-save-btn-text">خەزنکرن و بەلاڤکرن</span>
+                    </button>
+                    <button type="button" id="lt-cancel-btn" class="btn-cancel">پاشگەزبوون</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LEARNING TOOL DELETE CONFIRM MODAL (ADMIN ONLY) -->
+    <div id="learning-tool-delete-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 410px; text-align:center;">
+            <div style="width:54px; height:54px; border-radius:50%; background:rgba(220,38,38,0.12); color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:1.5rem; margin-bottom:10px;">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h3 id="lt-delete-modal-title" style="margin:0 0 8px;">ژێبرنا بەشی</h3>
+            <p id="lt-delete-modal-msg" style="margin:0 0 18px; color:var(--secondary-text); font-size:0.9rem; line-height:1.55;">
+                ئایا تۆ پشتراستی کو دڤێت ڤی بەشی ژێببەی؟
+            </p>
+            <div class="form-actions" style="margin-top:10px;">
+                <button type="button" id="lt-confirm-delete-btn" class="btn-save" style="background:#dc2626; border-color:#dc2626;">بەلێ، ژێببە</button>
+                <button type="button" id="lt-cancel-delete-btn" class="btn-cancel">نەخێر</button>
+            </div>
         </div>
     </div>
 

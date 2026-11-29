@@ -523,7 +523,8 @@ self.addEventListener('fetch', (event) => {
     urlObj.pathname.startsWith('/api/register') ||
     urlObj.pathname.startsWith('/api/me') ||
     urlObj.pathname.startsWith('/api/settings') ||
-    urlObj.pathname.startsWith('/api/push')
+    urlObj.pathname.startsWith('/api/push') ||
+    urlObj.pathname.startsWith('/api/learning-tools')
   ) {
     return;
   }

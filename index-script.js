@@ -1442,6 +1442,14 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {
             console.error('renderGrades error:', e);
         }
+
+        try {
+            if (typeof renderLearningTools === 'function') {
+                renderLearningTools();
+            }
+        } catch (e) {
+            console.error('renderLearningTools error:', e);
+        }
     }
 
     // Open Role Selector Modal (blocked for Guests)
@@ -3351,6 +3359,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof renderHomeCloudflareLessons === 'function') {
             renderHomeCloudflareLessons();
         }
+        if (typeof renderLearningTools === 'function') {
+            renderLearningTools();
+        }
     });
 
     window.addEventListener('parwardaSettingsApplied', () => {
@@ -3420,6 +3431,12 @@ document.addEventListener('DOMContentLoaded', () => {
         updateProfileAiStatusBadge();
         if (typeof renderHomeCloudflareLessons === 'function') {
             renderHomeCloudflareLessons();
+        }
+        if (typeof refreshLearningToolLabels === 'function') {
+            refreshLearningToolLabels();
+        }
+        if (typeof renderLearningTools === 'function') {
+            renderLearningTools();
         }
         if (onboardGradesGrid && studentGradesModal && studentGradesModal.style.display === 'flex') {
             createGradeCheckboxes(onboardGradesGrid, dataStore.getStudentGrades() || []);
@@ -3673,11 +3690,783 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('offline', renderHomeCloudflareLessons);
     window.addEventListener('online', loadHomeCloudflareLessons);
 
+    // ==========================================
+    // 12. SECONDARY LEARNING TOOLS CONTROLLER (ADMIN UPLOAD / EDIT / DELETE)
+    // ==========================================
+    const LT_CACHE_KEY = 'tp_learning_tools_v1';
+    const DEFAULT_LEARNING_TOOLS_SEED = [
+        {
+            id: 'tool_peyvin_alfa',
+            title: 'پەیڤین - زیرەکێ کورد',
+            description: 'زیرەکێ کورد یێ دەنگی و وێنەیی ب AI، مامۆستایێ زیرەک، فێربوونا زمانان و تەجوید',
+            icon: 'fa-robot',
+            color: '#7c3aed',
+            fileUrl: '/assets/aistudio/alfa_44d4d18f.html',
+            fileName: 'alfa_44d4d18f.html'
+        }
+    ];
+    const LT_ICON_OPTIONS = [
+        'fa-robot', 'fa-brain', 'fa-microphone', 'fa-wand-magic-sparkles',
+        'fa-flask', 'fa-atom', 'fa-book-open', 'fa-graduation-cap',
+        'fa-language', 'fa-calculator', 'fa-laptop-code', 'fa-globe',
+        'fa-lightbulb', 'fa-compass', 'fa-puzzle-piece', 'fa-gamepad',
+        'fa-headphones', 'fa-video', 'fa-star', 'fa-rocket',
+        'fa-shapes', 'fa-microscope', 'fa-dna', 'fa-music'
+    ];
+    const LT_COLOR_OPTIONS = [
+        '#7c3aed', '#0ea5e9', '#2563eb', '#10b981',
+        '#f59e0b', '#ec4899', '#e63946', '#6366f1'
+    ];
+
+    const secondaryToolsAccordion = document.getElementById('secondary-tools-accordion');
+    const dynamicToolsSlot = document.getElementById('dynamic-learning-tools-slot');
+    const addLearningToolBtn = document.getElementById('btn-add-learning-tool');
+    const addLearningToolLabel = document.getElementById('btn-add-learning-tool-label');
+
+    const ltModal = document.getElementById('learning-tool-modal');
+    const ltCloseModalBtn = document.getElementById('lt-close-modal-btn');
+    const ltModalTitleText = document.getElementById('lt-modal-title-text');
+    const ltForm = document.getElementById('learning-tool-form');
+    const ltFileInput = document.getElementById('lt-file-input');
+    const ltFileLabelHeading = document.getElementById('lt-file-label-heading');
+    const ltFileNameDisplay = document.getElementById('lt-file-name-display');
+    const ltFileHintDisplay = document.getElementById('lt-file-hint-display');
+    const ltTitleLabel = document.getElementById('lt-title-label');
+    const ltTitleInput = document.getElementById('lt-title-input');
+    const ltDescLabel = document.getElementById('lt-desc-label');
+    const ltDescInput = document.getElementById('lt-desc-input');
+    const ltIconLabel = document.getElementById('lt-icon-label');
+    const ltIconGrid = document.getElementById('lt-icon-grid');
+    const ltColorLabel = document.getElementById('lt-color-label');
+    const ltColorGrid = document.getElementById('lt-color-grid');
+    const ltFormError = document.getElementById('lt-form-error');
+    const ltSaveBtn = document.getElementById('lt-save-btn');
+    const ltSaveBtnText = document.getElementById('lt-save-btn-text');
+    const ltCancelBtn = document.getElementById('lt-cancel-btn');
+
+    const ltPreviewBox = document.getElementById('lt-preview-box');
+    const ltPreviewIconBadge = document.getElementById('lt-preview-icon-badge');
+    const ltPreviewIcon = document.getElementById('lt-preview-icon');
+    const ltPreviewTitle = document.getElementById('lt-preview-title');
+    const ltPreviewDesc = document.getElementById('lt-preview-desc');
+
+    const ltDeleteModal = document.getElementById('learning-tool-delete-modal');
+    const ltDeleteModalTitle = document.getElementById('lt-delete-modal-title');
+    const ltDeleteModalMsg = document.getElementById('lt-delete-modal-msg');
+    const ltConfirmDeleteBtn = document.getElementById('lt-confirm-delete-btn');
+    const ltCancelDeleteBtn = document.getElementById('lt-cancel-delete-btn');
+
+    let learningToolsList = [];
+    let ltEditingToolId = null;
+    let ltExistingFileUrl = '';
+    let ltExistingFileName = '';
+    let ltSelectedIcon = 'fa-robot';
+    let ltSelectedColor = '#7c3aed';
+    let ltPendingDeleteTool = null;
+
+    function isLearningToolAdmin() {
+        if (isGuestSession()) return false;
+        const cfUser = window.CloudflareLessons ? window.CloudflareLessons.getCurrentUser() : null;
+        return Boolean(
+            dataStore.isCurrentUserSuperAdmin() ||
+            (cfUser && (cfUser.role === 'admin' || cfUser.isAdmin === true))
+        );
+    }
+
+    function safeToolIcon(rawIcon) {
+        const s = String(rawIcon || '').trim();
+        return /^fa-[a-z0-9-]+$/i.test(s) ? s : 'fa-robot';
+    }
+
+    function safeToolColor(rawColor) {
+        const s = String(rawColor || '').trim();
+        return /^#[0-9a-f]{3,8}$/i.test(s) ? s : '#7c3aed';
+    }
+
+    function safeToolFileUrl(rawUrl) {
+        const s = String(rawUrl || '').trim();
+        if (!s || s.includes('..')) return '';
+        if (s.startsWith('/learning-tools-uploads/') || s.startsWith('/assets/aistudio/') || /^https?:\/\//i.test(s)) {
+            return s;
+        }
+        return '';
+    }
+
+    function hexToRgba(hex, alpha) {
+        const clean = safeToolColor(hex).replace('#', '');
+        let r = 124, g = 58, b = 237;
+        if (clean.length === 3) {
+            r = parseInt(clean[0] + clean[0], 16);
+            g = parseInt(clean[1] + clean[1], 16);
+            b = parseInt(clean[2] + clean[2], 16);
+        } else if (clean.length >= 6) {
+            r = parseInt(clean.slice(0, 2), 16);
+            g = parseInt(clean.slice(2, 4), 16);
+            b = parseInt(clean.slice(4, 6), 16);
+        }
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function readCachedLearningTools() {
+        try {
+            const raw = localStorage.getItem(LT_CACHE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+        return null;
+    }
+
+    function writeCachedLearningTools(list) {
+        try {
+            localStorage.setItem(LT_CACHE_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+        } catch (e) {}
+    }
+
+    function refreshLearningToolLabels() {
+        if (addLearningToolLabel) {
+            addLearningToolLabel.textContent = msg5({
+                ku_ba: 'زێدەکرنا بەشەکێ نوو',
+                ku_so: 'زیادکردنی بەشێکی نوێ',
+                ar: 'إضافة قسم جديد',
+                en: 'Add New Tool',
+                syr: 'ܐܘܣܦ ܡܢܬܐ ܚܕܬܐ'
+            });
+        }
+        if (ltFileLabelHeading) {
+            ltFileLabelHeading.textContent = msg5({
+                ku_ba: 'فایلا HTML یان فایلەکا دی ئەپلۆد بکە',
+                ku_so: 'فایلی HTML یان فایلێکی تر ئەپلۆد بکە',
+                ar: 'ارفع ملف HTML أو أي ملف آخر',
+                en: 'Upload HTML or Document File',
+                syr: 'ܐܣܩ ܦܝܠܐ ܕ HTML ܐܘ ܐܚܪܢܐ'
+            });
+        }
+        if (ltFileHintDisplay) {
+            ltFileHintDisplay.textContent = msg5({
+                ku_ba: 'دەمێ کلیک لسەر هاتە کرن ئێکسەر د لاپەڕەکێ نوو دا ڤەدبیتن',
+                ku_so: 'کە کلیک کرا ڕاستەوخۆ لە پەڕەیەکی نوێدا دەکرێتەوە',
+                ar: 'عند النقر يُفتح مباشرة في صفحة جديدة',
+                en: 'Clicking the card opens this file directly in a new tab',
+                syr: 'ܟܕ ܬܢܩܫ ܥܠܘܗܝ ܦܬܚ ܒܦܬܐ ܚܕܬܐ'
+            });
+        }
+        if (ltTitleLabel) {
+            ltTitleLabel.textContent = msg5({
+                ku_ba: 'ناڤێ بەشی (Title)',
+                ku_so: 'ناوی بەش (Title)',
+                ar: 'اسم القسم (العنوان)',
+                en: 'Section Title',
+                syr: 'ܫܡܐ ܕܡܢܬܐ'
+            });
+        }
+        if (ltDescLabel) {
+            ltDescLabel.textContent = msg5({
+                ku_ba: 'نڤیسینا لسەر کارتێ (Description)',
+                ku_so: 'نووسینی سەر کارت (Description)',
+                ar: 'الوصف الظاهر على البطاقة',
+                en: 'Card Description Text',
+                syr: 'ܢܘܗܪܐ ܥܠ ܟܪܛܝܣܐ'
+            });
+        }
+        if (ltIconLabel) {
+            ltIconLabel.textContent = msg5({
+                ku_ba: 'ئایکونەکێ جوان هەلبژێرە',
+                ku_so: 'ئایکۆنێکی جوان هەڵبژێرە',
+                ar: 'اختر أيقونة جميلة',
+                en: 'Choose an Icon',
+                syr: 'ܓܒܝ ܨܘܪܬܐ ܫܦܝܪܬܐ'
+            });
+        }
+        if (ltColorLabel) {
+            ltColorLabel.textContent = msg5({
+                ku_ba: 'ڕەنگێ کارتێ هەلبژێرە',
+                ku_so: 'ڕەنگی کارت هەڵبژێرە',
+                ar: 'اختر لون البطاقة',
+                en: 'Choose Card Color',
+                syr: 'ܓܒܝ ܓܘܢܐ ܕܟܪܛܝܣܐ'
+            });
+        }
+        if (ltCancelBtn) {
+            ltCancelBtn.textContent = msg5({
+                ku_ba: 'پاشگەزبوون',
+                ku_so: 'پاشگەزبوونەوە',
+                ar: 'إلغاء',
+                en: 'Cancel',
+                syr: 'ܒܛܠ'
+            });
+        }
+        if (ltCancelDeleteBtn) {
+            ltCancelDeleteBtn.textContent = msg5({
+                ku_ba: 'نەخێر',
+                ku_so: 'نەخێر',
+                ar: 'لا',
+                en: 'No',
+                syr: 'ܠܐ'
+            });
+        }
+    }
+
+    function updateLearningToolPreview() {
+        const color = safeToolColor(ltSelectedColor);
+        const icon = safeToolIcon(ltSelectedIcon);
+        const titleVal = (ltTitleInput && ltTitleInput.value.trim()) || msg5({
+            ku_ba: 'ناڤێ بەشی...',
+            ku_so: 'ناوی بەش...',
+            ar: 'اسم القسم...',
+            en: 'Section Title...',
+            syr: 'ܫܡܐ ܕܡܢܬܐ...'
+        });
+        const descVal = (ltDescInput && ltDescInput.value.trim()) || msg5({
+            ku_ba: 'نڤیسینا لسەر کارتێ ل ڤێرە دهێتە دیتن...',
+            ku_so: 'نووسینی سەر کارت لێرە دەردەکەوێت...',
+            ar: 'سيظهر نص الوصف هنا...',
+            en: 'Card description preview appears here...',
+            syr: 'ܢܘܗܪܐ ܕܟܪܛܝܣܐ ܢܬܚܙܐ ܗܪܟܐ...'
+        });
+
+        if (ltPreviewBox) {
+            ltPreviewBox.style.borderInlineStartColor = color;
+            ltPreviewBox.style.background = `linear-gradient(135deg, var(--background-color), ${hexToRgba(color, 0.07)})`;
+        }
+        if (ltPreviewIconBadge) {
+            ltPreviewIconBadge.style.background = hexToRgba(color, 0.14);
+            ltPreviewIconBadge.style.color = color;
+        }
+        if (ltPreviewIcon) {
+            ltPreviewIcon.className = `fas ${icon}`;
+        }
+        if (ltPreviewTitle) {
+            ltPreviewTitle.textContent = titleVal;
+            ltPreviewTitle.style.color = color;
+        }
+        if (ltPreviewDesc) {
+            ltPreviewDesc.textContent = descVal;
+        }
+    }
+
+    function renderLtPickers() {
+        if (ltIconGrid) {
+            ltIconGrid.innerHTML = '';
+            LT_ICON_OPTIONS.forEach(iconCls => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'lt-icon-opt' + (iconCls === ltSelectedIcon ? ' active' : '');
+                btn.title = iconCls;
+                const ic = document.createElement('i');
+                ic.className = `fas ${iconCls}`;
+                btn.appendChild(ic);
+                btn.addEventListener('click', () => {
+                    ltSelectedIcon = iconCls;
+                    renderLtPickers();
+                    updateLearningToolPreview();
+                });
+                ltIconGrid.appendChild(btn);
+            });
+        }
+        if (ltColorGrid) {
+            ltColorGrid.innerHTML = '';
+            LT_COLOR_OPTIONS.forEach(hex => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'lt-color-opt' + (hex.toLowerCase() === ltSelectedColor.toLowerCase() ? ' active' : '');
+                btn.style.background = hex;
+                btn.style.color = hex;
+                btn.title = hex;
+                if (hex.toLowerCase() === ltSelectedColor.toLowerCase()) {
+                    const chk = document.createElement('i');
+                    chk.className = 'fas fa-check';
+                    chk.style.color = '#ffffff';
+                    btn.appendChild(chk);
+                }
+                btn.addEventListener('click', () => {
+                    ltSelectedColor = hex;
+                    renderLtPickers();
+                    updateLearningToolPreview();
+                });
+                ltColorGrid.appendChild(btn);
+            });
+        }
+    }
+
+    function renderLearningTools() {
+        const isAdmin = isLearningToolAdmin();
+        if (addLearningToolBtn) {
+            addLearningToolBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+        }
+        if (!dynamicToolsSlot) return;
+        dynamicToolsSlot.innerHTML = '';
+
+        const openHintText = msg5({
+            ku_ba: 'ڤەکرن د لاپەڕەکێ نوو دا',
+            ku_so: 'کردنەوە لە پەڕەیەکی نوێدا',
+            ar: 'فتح في صفحة جديدة',
+            en: 'Open in new page',
+            syr: 'ܦܬܘܚ ܒܦܬܐ ܚܕܬܐ'
+        });
+        const editLabel = msg5({
+            ku_ba: 'تەعدیلکرن',
+            ku_so: 'دەستکاریکردن',
+            ar: 'تعديل',
+            en: 'Edit',
+            syr: 'ܫܚܠܦ'
+        });
+        const deleteLabel = msg5({
+            ku_ba: 'ژێبرن',
+            ku_so: 'سڕینەوە',
+            ar: 'حذف',
+            en: 'Delete',
+            syr: 'ܫܝܦ'
+        });
+
+        const list = Array.isArray(learningToolsList) ? learningToolsList : [];
+        list.forEach(tool => {
+            const safeUrl = safeToolFileUrl(tool && tool.fileUrl);
+            if (!safeUrl) return;
+            const icon = safeToolIcon(tool.icon);
+            const color = safeToolColor(tool.color);
+
+            const wrap = document.createElement('div');
+            wrap.className = 'learning-tool-card-wrap';
+
+            const link = document.createElement('a');
+            link.href = safeUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'action-card learning-tool-card';
+            link.style.borderInlineStartColor = color;
+            link.style.background = `linear-gradient(135deg, var(--surface-color), ${hexToRgba(color, 0.07)})`;
+
+            const badge = document.createElement('div');
+            badge.className = 'lt-icon-badge';
+            badge.style.background = hexToRgba(color, 0.14);
+            badge.style.color = color;
+            const iconEl = document.createElement('i');
+            iconEl.className = `fas ${icon}`;
+            badge.appendChild(iconEl);
+
+            const h3 = document.createElement('h3');
+            h3.style.color = color;
+            h3.textContent = String(tool.title || '');
+
+            const p = document.createElement('p');
+            p.textContent = String(tool.description || '');
+
+            const hint = document.createElement('span');
+            hint.className = 'lt-open-hint';
+            hint.style.color = color;
+            const extIcon = document.createElement('i');
+            extIcon.className = 'fas fa-external-link-alt';
+            const hintSpan = document.createElement('span');
+            hintSpan.textContent = openHintText;
+            hint.appendChild(extIcon);
+            hint.appendChild(hintSpan);
+
+            link.appendChild(badge);
+            link.appendChild(h3);
+            if (tool.description) link.appendChild(p);
+            link.appendChild(hint);
+            wrap.appendChild(link);
+
+            if (isAdmin) {
+                const actions = document.createElement('div');
+                actions.className = 'lt-admin-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'lt-admin-btn lt-edit-btn';
+                editBtn.title = editLabel;
+                editBtn.setAttribute('aria-label', editLabel);
+                const editIc = document.createElement('i');
+                editIc.className = 'fas fa-pen';
+                editBtn.appendChild(editIc);
+                editBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openLearningToolModal(tool);
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'lt-admin-btn lt-delete-btn';
+                delBtn.title = deleteLabel;
+                delBtn.setAttribute('aria-label', deleteLabel);
+                const delIc = document.createElement('i');
+                delIc.className = 'fas fa-trash-alt';
+                delBtn.appendChild(delIc);
+                delBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openDeleteLearningToolModal(tool);
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                wrap.appendChild(actions);
+            }
+
+            dynamicToolsSlot.appendChild(wrap);
+        });
+    }
+
+    async function loadLearningTools() {
+        const cached = readCachedLearningTools();
+        if (cached && cached.length > 0) {
+            learningToolsList = cached;
+            renderLearningTools();
+        } else if (!cached) {
+            learningToolsList = DEFAULT_LEARNING_TOOLS_SEED.slice();
+            renderLearningTools();
+        }
+
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+        try {
+            const resp = await fetch('/api/learning-tools', { cache: 'no-store' });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (data && Array.isArray(data.tools)) {
+                learningToolsList = data.tools;
+                writeCachedLearningTools(learningToolsList);
+                renderLearningTools();
+            }
+        } catch (err) {
+            console.warn('Could not fetch /api/learning-tools:', err);
+        }
+    }
+
+    function openLearningToolModal(toolToEdit = null) {
+        if (!isLearningToolAdmin() || !ltModal) return;
+        refreshLearningToolLabels();
+        ltEditingToolId = toolToEdit ? String(toolToEdit.id) : null;
+        ltExistingFileUrl = toolToEdit ? String(toolToEdit.fileUrl || '') : '';
+        ltExistingFileName = toolToEdit ? String(toolToEdit.fileName || '') : '';
+        ltSelectedIcon = safeToolIcon(toolToEdit ? toolToEdit.icon : 'fa-robot');
+        ltSelectedColor = safeToolColor(toolToEdit ? toolToEdit.color : '#7c3aed');
+
+        if (ltFormError) ltFormError.style.display = 'none';
+        if (ltFileInput) ltFileInput.value = '';
+        if (ltTitleInput) ltTitleInput.value = toolToEdit ? String(toolToEdit.title || '') : '';
+        if (ltDescInput) ltDescInput.value = toolToEdit ? String(toolToEdit.description || '') : '';
+
+        if (ltModalTitleText) {
+            ltModalTitleText.textContent = toolToEdit
+                ? msg5({
+                    ku_ba: 'تەعدیلکرنا بەشێ فێربوونێ',
+                    ku_so: 'دەستکاریکردنی بەشی فێربوون',
+                    ar: 'تعديل قسم التعلم',
+                    en: 'Edit Learning Section',
+                    syr: 'ܫܚܠܦ ܡܢܬܐ ܕܝܘܠܦܢܐ'
+                })
+                : msg5({
+                    ku_ba: 'زێدەکرنا بەشێ فێربوونێ یێ نوو',
+                    ku_so: 'زیادکردنی بەشێکی فێربوونی نوێ',
+                    ar: 'إضافة قسم تعليمي جديد',
+                    en: 'Add New Learning Section',
+                    syr: 'ܐܘܣܦ ܡܢܬܐ ܚܕܬܐ ܕܝܘܠܦܢܐ'
+                });
+        }
+        if (ltSaveBtnText) {
+            ltSaveBtnText.textContent = toolToEdit
+                ? msg5({
+                    ku_ba: 'تۆمارکرنا گۆڕانکاریان',
+                    ku_so: 'پاشەکەوتکردنی گۆڕانکارییەکان',
+                    ar: 'حفظ التعديلات',
+                    en: 'Save Changes',
+                    syr: 'ܢܛܘܪ ܫܘܚܠܦ̈ܐ'
+                })
+                : msg5({
+                    ku_ba: 'خەزنکرن و بەلاڤکرن',
+                    ku_so: 'پاشەکەوتکردن و بڵاوکردنەوە',
+                    ar: 'حفظ ونشر',
+                    en: 'Save & Publish',
+                    syr: 'ܢܛܘܪ ܘܦܪܘܣ'
+                });
+        }
+        if (ltFileNameDisplay) {
+            ltFileNameDisplay.textContent = (toolToEdit && (toolToEdit.fileName || toolToEdit.fileUrl))
+                ? `${msg5({ ku_ba: 'فایلا نها:', ku_so: 'فایلی ئێستا:', ar: 'الملف الحالي:', en: 'Current file:', syr: 'ܦܝܠܐ ܗܫܝܐ:' })} ${toolToEdit.fileName || toolToEdit.fileUrl}`
+                : msg5({
+                    ku_ba: 'فایلەکێ هەلبژێرە (HTML, PDF, وێنە...)',
+                    ku_so: 'فایلێک هەڵبژێرە (HTML, PDF, وێنە...)',
+                    ar: 'اختر ملفاً (HTML، PDF، صورة...)',
+                    en: 'Select a file (HTML, PDF, Image...)',
+                    syr: 'ܓܒܝ ܦܝܠܐ (HTML، PDF...)'
+                });
+        }
+
+        renderLtPickers();
+        updateLearningToolPreview();
+        ltModal.style.display = 'flex';
+    }
+
+    function closeLearningToolModal() {
+        if (ltModal) ltModal.style.display = 'none';
+    }
+
+    function openDeleteLearningToolModal(tool) {
+        if (!isLearningToolAdmin() || !ltDeleteModal || !tool) return;
+        refreshLearningToolLabels();
+        ltPendingDeleteTool = tool;
+        if (ltDeleteModalTitle) {
+            ltDeleteModalTitle.textContent = msg5({
+                ku_ba: 'ژێبرنا بەشی',
+                ku_so: 'سڕینەوەی بەش',
+                ar: 'حذف القسم',
+                en: 'Delete Section',
+                syr: 'ܫܝܦܐ ܕܡܢܬܐ'
+            });
+        }
+        if (ltDeleteModalMsg) {
+            const titleText = String(tool.title || '');
+            ltDeleteModalMsg.textContent = msg5({
+                ku_ba: `ئایا تۆ پشتراستی کو دڤێت «${titleText}» ژێببەی؟`,
+                ku_so: `ئایا دڵنیایت دەتەوێت «${titleText}» بسڕیتەوە؟`,
+                ar: `هل أنت متأكد من حذف «${titleText}»؟`,
+                en: `Are you sure you want to delete "${titleText}"?`,
+                syr: `ܫܪܝܪܐܝܬ ܒܥܝܬ ܬܫܝܦ «${titleText}»؟`
+            });
+        }
+        if (ltConfirmDeleteBtn) {
+            ltConfirmDeleteBtn.disabled = false;
+            ltConfirmDeleteBtn.textContent = msg5({
+                ku_ba: 'بەلێ، ژێببە',
+                ku_so: 'بەڵێ، بیسڕەوە',
+                ar: 'نعم، احذف',
+                en: 'Yes, Delete',
+                syr: 'ܐܝܢ، ܫܝܦ'
+            });
+        }
+        ltDeleteModal.style.display = 'flex';
+    }
+
+    if (addLearningToolBtn) {
+        addLearningToolBtn.addEventListener('click', () => openLearningToolModal(null));
+    }
+    if (ltCloseModalBtn) {
+        ltCloseModalBtn.addEventListener('click', closeLearningToolModal);
+    }
+    if (ltCancelBtn) {
+        ltCancelBtn.addEventListener('click', closeLearningToolModal);
+    }
+    if (ltModal) {
+        ltModal.addEventListener('click', (e) => {
+            if (e.target === ltModal) closeLearningToolModal();
+        });
+    }
+    if (ltTitleInput) ltTitleInput.addEventListener('input', updateLearningToolPreview);
+    if (ltDescInput) ltDescInput.addEventListener('input', updateLearningToolPreview);
+
+    if (ltFileInput) {
+        ltFileInput.addEventListener('change', async () => {
+            const file = ltFileInput.files && ltFileInput.files[0];
+            if (!file) return;
+            if (ltFileNameDisplay) {
+                ltFileNameDisplay.textContent = file.name;
+            }
+            if (ltTitleInput && !ltTitleInput.value.trim()) {
+                const lower = file.name.toLowerCase();
+                if (lower.endsWith('.html') || lower.endsWith('.htm')) {
+                    try {
+                        const snippet = await file.slice(0, 32768).text();
+                        const match = snippet.match(/<title[^>]*>([^<]+)<\/title>/i);
+                        if (match && match[1] && match[1].trim()) {
+                            ltTitleInput.value = match[1].trim().slice(0, 150);
+                        }
+                    } catch (e) {}
+                }
+                if (!ltTitleInput.value.trim()) {
+                    ltTitleInput.value = file.name.replace(/\.[^.]+$/, '').slice(0, 150);
+                }
+                updateLearningToolPreview();
+            }
+        });
+    }
+
+    if (ltForm) {
+        ltForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isLearningToolAdmin()) return;
+
+            const showLtErr = (msg) => {
+                if (ltFormError) {
+                    ltFormError.textContent = msg;
+                    ltFormError.style.display = 'block';
+                }
+            };
+            if (ltFormError) ltFormError.style.display = 'none';
+
+            const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+            if (!token) {
+                showLtErr(msg5({
+                    ku_ba: 'تکایە جارەکێ دی وەک ئەدمین بچۆ ژوور دا بشێی گۆڕانکاریان تۆمار بکەی.',
+                    ku_so: 'تکایە دووبارە وەک ئەدمین بچۆ ژوورەوە بۆ پاشەکەوتکردن.',
+                    ar: 'يرجى تسجيل الدخول كمشرف مجدداً لحفظ التغييرات.',
+                    en: 'Please sign in as Admin again to save changes.',
+                    syr: 'ܒܒܥܘ ܥܘܠ ܬܢܝܢܘܬ ܐܝܟ ܡܕܒܪܢܐ.'
+                }));
+                return;
+            }
+
+            const title = ltTitleInput ? ltTitleInput.value.trim() : '';
+            const description = ltDescInput ? ltDescInput.value.trim() : '';
+            const selectedFile = (ltFileInput && ltFileInput.files && ltFileInput.files[0]) || null;
+
+            if (!title) {
+                showLtErr(msg5({
+                    ku_ba: 'تکایە ناڤێ بەشی بنڤیسە.',
+                    ku_so: 'تکایە ناوی بەش بنووسە.',
+                    ar: 'يرجى كتابة اسم القسم.',
+                    en: 'Please enter a section title.',
+                    syr: 'ܒܒܥܘ ܟܬܘܒ ܫܡܐ ܕܡܢܬܐ.'
+                }));
+                return;
+            }
+            if (!selectedFile && !ltExistingFileUrl) {
+                showLtErr(msg5({
+                    ku_ba: 'تکایە فایلەکێ (HTML یان فایلەکا دی) هەلبژێرە.',
+                    ku_so: 'تکایە فایلێک (HTML یان فایلێکی تر) هەڵبژێرە.',
+                    ar: 'يرجى اختيار ملف (HTML أو غيره).',
+                    en: 'Please select a file to upload.',
+                    syr: 'ܒܒܥܘ ܓܒܝ ܦܝܠܐ ܠܡܣܩ.'
+                }));
+                return;
+            }
+
+            if (ltSaveBtn) ltSaveBtn.disabled = true;
+
+            try {
+                let fileUrl = ltExistingFileUrl;
+                let fileName = ltExistingFileName;
+
+                if (selectedFile) {
+                    const fd = new FormData();
+                    fd.append('file', selectedFile);
+                    const upResp = await fetch('/api/learning-tools/upload', {
+                        method: 'POST',
+                        headers: getAuthHeaders(false),
+                        body: fd
+                    });
+                    const upData = await upResp.json().catch(() => ({}));
+                    if (!upResp.ok || !upData.fileUrl) {
+                        throw new Error(upData.error || 'نەشیا فایلی ئەپلۆد بکەت.');
+                    }
+                    fileUrl = upData.fileUrl;
+                    fileName = upData.fileName || selectedFile.name;
+                }
+
+                const endpoint = ltEditingToolId
+                    ? `/api/learning-tools/${encodeURIComponent(ltEditingToolId)}`
+                    : '/api/learning-tools';
+                const method = ltEditingToolId ? 'PUT' : 'POST';
+
+                const saveResp = await fetch(endpoint, {
+                    method,
+                    headers: getAuthHeaders(true),
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        icon: ltSelectedIcon,
+                        color: ltSelectedColor,
+                        fileUrl,
+                        fileName
+                    })
+                });
+                const saveData = await saveResp.json().catch(() => ({}));
+                if (!saveResp.ok || !Array.isArray(saveData.tools)) {
+                    throw new Error(saveData.error || 'نەشیا بەشی تۆمار بکەت.');
+                }
+
+                learningToolsList = saveData.tools;
+                writeCachedLearningTools(learningToolsList);
+                renderLearningTools();
+                if (secondaryToolsAccordion) secondaryToolsAccordion.open = true;
+                closeLearningToolModal();
+                showAppToast(msg5({
+                    ku_ba: ltEditingToolId ? 'ب سەرکەفتی هاتە تەعدیلکرن ✅' : 'بەشێ نوو ب سەرکەفتی هاتە زێدەکرن ✅',
+                    ku_so: ltEditingToolId ? 'بە سەرکەوتوویی دەستکاری کرا ✅' : 'بەشی نوێ بە سەرکەوتوویی زیادکرا ✅',
+                    ar: ltEditingToolId ? 'تم التعديل بنجاح ✅' : 'تمت إضافة القسم بنجاح ✅',
+                    en: ltEditingToolId ? 'Updated successfully ✅' : 'New section added successfully ✅',
+                    syr: ltEditingToolId ? 'ܐܬܫܚܠܦ ܒܟܫܝܪܘܬܐ ✅' : 'ܡܢܬܐ ܚܕܬܐ ܐܬܬܘܣܦܬ ✅'
+                }), 'success');
+            } catch (err) {
+                showLtErr(err.message || tr('error_occurred', 'هەڵەیەک چێبوو'));
+            } finally {
+                if (ltSaveBtn) ltSaveBtn.disabled = false;
+            }
+        });
+    }
+
+    if (ltCancelDeleteBtn) {
+        ltCancelDeleteBtn.addEventListener('click', () => {
+            if (ltDeleteModal) ltDeleteModal.style.display = 'none';
+            ltPendingDeleteTool = null;
+        });
+    }
+    if (ltDeleteModal) {
+        ltDeleteModal.addEventListener('click', (e) => {
+            if (e.target === ltDeleteModal) {
+                ltDeleteModal.style.display = 'none';
+                ltPendingDeleteTool = null;
+            }
+        });
+    }
+    if (ltConfirmDeleteBtn) {
+        ltConfirmDeleteBtn.addEventListener('click', async () => {
+            if (!isLearningToolAdmin() || !ltPendingDeleteTool) return;
+            const targetId = String(ltPendingDeleteTool.id || '');
+            if (!targetId) return;
+            const token = localStorage.getItem('parwarda_token') || localStorage.getItem('token') || '';
+            if (!token) {
+                if (ltDeleteModal) ltDeleteModal.style.display = 'none';
+                showAppToast(msg5({
+                    ku_ba: 'تکایە جارەکێ دی وەک ئەدمین بچۆ ژوور.',
+                    ku_so: 'تکایە دووبارە وەک ئەدمین بچۆ ژوورەوە.',
+                    ar: 'يرجى تسجيل الدخول كمشرف مجدداً.',
+                    en: 'Please sign in as Admin again.',
+                    syr: 'ܒܒܥܘ ܥܘܠ ܬܢܝܢܘܬ ܐܝܟ ܡܕܒܪܢܐ.'
+                }), 'error');
+                return;
+            }
+
+            ltConfirmDeleteBtn.disabled = true;
+            try {
+                const resp = await fetch(`/api/learning-tools/${encodeURIComponent(targetId)}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders(true)
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok || !Array.isArray(data.tools)) {
+                    throw new Error(data.error || 'نەشیا بەشی ژێببەت.');
+                }
+                learningToolsList = data.tools;
+                writeCachedLearningTools(learningToolsList);
+                renderLearningTools();
+                if (ltDeleteModal) ltDeleteModal.style.display = 'none';
+                ltPendingDeleteTool = null;
+                showAppToast(msg5({
+                    ku_ba: 'ب سەرکەفتی هاتە ژێبرن 🗑️',
+                    ku_so: 'بە سەرکەوتوویی سڕایەوە 🗑️',
+                    ar: 'تم الحذف بنجاح 🗑️',
+                    en: 'Deleted successfully 🗑️',
+                    syr: 'ܐܬܫܝܦ ܒܟܫܝܪܘܬܐ 🗑️'
+                }), 'success');
+            } catch (err) {
+                showAppToast(err.message || tr('error_occurred', 'هەڵەیەک چێبوو'), 'error');
+            } finally {
+                ltConfirmDeleteBtn.disabled = false;
+            }
+        });
+    }
+
     // Run initial state check & fetch Cloudflare lessons immediately on page load
+    refreshLearningToolLabels();
+    loadLearningTools();
     updateCfQuickComposeUI();
     checkAuthStateAndDisplay();
     loadHomeCloudflareLessons();
 });
+
 
 
 

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import * as webPush from 'web-push';
 import multer from 'multer';
 import zlib from 'zlib';
+import crypto from 'crypto';
 import { generatePowerPointHtml, type PresentationData } from './slide-template-engine.ts';
 
 dotenv.config();
@@ -30,6 +31,8 @@ const MALZAMAS_FILE = path.join(__dirname, 'malzamas.json');
 const VIDEOS_FILE = path.join(__dirname, 'videos.json');
 const CUSTOM_SECTIONS_FILE = path.join(__dirname, 'custom-sections.json');
 const CUSTOM_SECTION_ITEMS_FILE = path.join(__dirname, 'custom-section-items.json');
+const LEARNING_TOOLS_FILE = path.join(__dirname, 'learning-tools.json');
+const LEARNING_TOOLS_UPLOADS_DIR = path.join(__dirname, 'learning-tools-uploads');
 
 function readJsonStore(filePath: string): any[] {
   try {
@@ -2833,6 +2836,298 @@ Moderation Criteria:
     const nextItems = items.filter((it: any) => !(String(it.id) === itemId && (!sectionId || sectionId === 'all' || String(it.sectionId) === sectionId)));
     writeJsonStore(CUSTOM_SECTION_ITEMS_FILE, nextItems);
     res.json({ success: true });
+  });
+
+  // =========================================================================
+  // ADMIN SECONDARY LEARNING TOOLS (UPLOAD HTML/FILES, EDIT, DELETE)
+  // =========================================================================
+  if (!fs.existsSync(LEARNING_TOOLS_UPLOADS_DIR)) {
+    fs.mkdirSync(LEARNING_TOOLS_UPLOADS_DIR, { recursive: true });
+  }
+  app.use('/learning-tools-uploads', express.static(LEARNING_TOOLS_UPLOADS_DIR, {
+    dotfiles: 'deny',
+    index: false,
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+    }
+  }));
+
+  interface LearningToolItem {
+    id: string;
+    title: string;
+    description: string;
+    icon: string;
+    color: string;
+    fileUrl: string;
+    fileName: string;
+    createdAt: number;
+    updatedAt: number;
+  }
+
+  const DEFAULT_LEARNING_TOOLS: LearningToolItem[] = [
+    {
+      id: 'tool_peyvin_alfa',
+      title: 'پەیڤین - زیرەکێ کورد',
+      description: 'زیرەکێ کورد یێ دەنگی و وێنەیی ب AI، مامۆستایێ زیرەک، فێربوونا زمانان و تەجوید',
+      icon: 'fa-robot',
+      color: '#7c3aed',
+      fileUrl: '/assets/aistudio/alfa_44d4d18f.html',
+      fileName: 'alfa_44d4d18f.html',
+      createdAt: 1700000000000,
+      updatedAt: 1700000000000
+    }
+  ];
+
+  function readLearningToolsStore(): LearningToolItem[] {
+    try {
+      if (!fs.existsSync(LEARNING_TOOLS_FILE)) {
+        writeJsonStore(LEARNING_TOOLS_FILE, DEFAULT_LEARNING_TOOLS);
+        return DEFAULT_LEARNING_TOOLS.slice();
+      }
+      const data = JSON.parse(fs.readFileSync(LEARNING_TOOLS_FILE, 'utf-8'));
+      if (Array.isArray(data)) return data;
+    } catch (e) {
+      console.error('Failed to read learning-tools.json:', e);
+    }
+    return [];
+  }
+
+  const CF_WORKER_AUTH_URL = 'https://parwarda-api.hussein-zebary-chemistry96.workers.dev';
+  const adminVerifyCache = new Map<string, { isAdmin: boolean; userId: string; expiresAt: number }>();
+
+  async function verifyAdminRequest(req: express.Request): Promise<{ ok: boolean; status: number; error?: string; userId?: string }> {
+    const authHeader = String(req.headers.authorization || '').trim();
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
+    const token = match ? match[1].trim() : '';
+    if (!token) {
+      return { ok: false, status: 401, error: 'تکایە وەک ئەدمین بچۆ ژوور.' };
+    }
+    const now = Date.now();
+    const cached = adminVerifyCache.get(token);
+    if (cached && cached.expiresAt > now) {
+      return cached.isAdmin
+        ? { ok: true, status: 200, userId: cached.userId }
+        : { ok: false, status: 403, error: 'تەنێ ئەدمین دشێت ڤی کاری بکەتن.' };
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      const resp = await fetch(`${CF_WORKER_AUTH_URL}/api/me`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!resp.ok) {
+        adminVerifyCache.set(token, { isAdmin: false, userId: '', expiresAt: now + 10_000 });
+        return { ok: false, status: resp.status === 401 ? 401 : 403, error: 'ناسنامەیا ئەدمینی پەسەند نەبوو.' };
+      }
+      const data: any = await resp.json().catch(() => ({}));
+      const u = data?.user || data || {};
+      const role = String(u.role || '').toLowerCase();
+      const isAdmin = role === 'admin' || u.isAdmin === true;
+      const userId = String(u.id || u.user_id || u.username || '');
+      adminVerifyCache.set(token, { isAdmin, userId, expiresAt: now + 60_000 });
+      return isAdmin
+        ? { ok: true, status: 200, userId }
+        : { ok: false, status: 403, error: 'تەنێ ئەدمین دشێت ڤی کاری بکەتن.' };
+    } catch (err) {
+      return { ok: false, status: 503, error: 'نەشیا پشکنینا ئەکاونتا ئەدمینی بکەتن.' };
+    }
+  }
+
+  function sanitizeToolIcon(rawIcon: any): string {
+    const s = String(rawIcon || '').trim();
+    return /^fa-[a-z0-9-]+$/i.test(s) ? s : 'fa-rocket';
+  }
+
+  function sanitizeToolColor(rawColor: any): string {
+    const s = String(rawColor || '').trim();
+    return /^#[0-9a-f]{3,8}$/i.test(s) ? s : '#7c3aed';
+  }
+
+  function sanitizeToolFileUrl(rawUrl: any): string {
+    const s = String(rawUrl || '').trim();
+    if (!s || s.includes('..')) return '';
+    if (s.startsWith('/learning-tools-uploads/') || s.startsWith('/assets/aistudio/')) {
+      return s;
+    }
+    if (/^https?:\/\//i.test(s)) {
+      return s;
+    }
+    return '';
+  }
+
+  function deleteUploadedToolFileIfLocal(fileUrl: string) {
+    if (!fileUrl || !fileUrl.startsWith('/learning-tools-uploads/')) return;
+    const baseName = path.basename(fileUrl);
+    if (!baseName) return;
+    const baseDir = path.resolve(LEARNING_TOOLS_UPLOADS_DIR);
+    const resolved = path.resolve(baseDir, baseName);
+    if (!resolved.startsWith(baseDir + path.sep)) return;
+    if (fs.existsSync(resolved)) {
+      try { fs.unlinkSync(resolved); } catch (e) {}
+    }
+  }
+
+  const ALLOWED_TOOL_EXTS = new Set(['.html', '.htm', '.pdf', '.txt', '.png', '.jpg', '.jpeg', '.webp']);
+  const learningToolUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => {
+        if (!fs.existsSync(LEARNING_TOOLS_UPLOADS_DIR)) {
+          fs.mkdirSync(LEARNING_TOOLS_UPLOADS_DIR, { recursive: true });
+        }
+        cb(null, LEARNING_TOOLS_UPLOADS_DIR);
+      },
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        const safeExt = ALLOWED_TOOL_EXTS.has(ext) ? ext : '.html';
+        const unique = `tool_${Date.now()}_${crypto.randomBytes(4).toString('hex')}${safeExt}`;
+        cb(null, unique);
+      }
+    }),
+    limits: {
+      fileSize: 25 * 1024 * 1024
+    },
+    fileFilter: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      if (!ALLOWED_TOOL_EXTS.has(ext)) {
+        cb(new Error('جۆرێ فایلی رێپێدای نینە. تکایە HTML یان PDF/وێنە هەلبژێرە.'));
+        return;
+      }
+      cb(null, true);
+    }
+  });
+
+  app.get('/api/learning-tools', (_req, res) => {
+    const tools = readLearningToolsStore();
+    res.json({ success: true, tools });
+  });
+
+  app.post('/api/learning-tools/upload', async (req, res) => {
+    const auth = await verifyAdminRequest(req);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+    learningToolUpload.single('file')(req, res, (err: any) => {
+      if (err) {
+        return res.status(400).json({ error: err.message || 'ئەپلۆدکرنا فایلی سەرنەگرت.' });
+      }
+      const f = (req as any).file;
+      if (!f) {
+        return res.status(400).json({ error: 'چ فایل نەهاتینە هەلبژارتن.' });
+      }
+      let originalName = f.originalname || f.filename;
+      try {
+        originalName = Buffer.from(originalName, 'latin1').toString('utf8');
+      } catch (e) {}
+      res.json({
+        success: true,
+        fileUrl: `/learning-tools-uploads/${f.filename}`,
+        fileName: originalName,
+        size: Number(f.size || 0)
+      });
+    });
+  });
+
+  app.post('/api/learning-tools', async (req, res) => {
+    const auth = await verifyAdminRequest(req);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+    try {
+      const body = req.body || {};
+      const title = String(body.title || '').trim().slice(0, 150);
+      const description = String(body.description || '').trim().slice(0, 400);
+      const fileUrl = sanitizeToolFileUrl(body.fileUrl);
+      const fileName = String(body.fileName || '').trim().slice(0, 200);
+      if (!title) {
+        return res.status(400).json({ error: 'تکایە ناڤونیشانێ بەشی بنڤیسە.' });
+      }
+      if (!fileUrl) {
+        return res.status(400).json({ error: 'تکایە فایلەکێ ئەپلۆد بکە.' });
+      }
+      const now = Date.now();
+      const newTool: LearningToolItem = {
+        id: `tool_${now}_${crypto.randomBytes(3).toString('hex')}`,
+        title,
+        description,
+        icon: sanitizeToolIcon(body.icon),
+        color: sanitizeToolColor(body.color),
+        fileUrl,
+        fileName: fileName || path.basename(fileUrl),
+        createdAt: now,
+        updatedAt: now
+      };
+      const store = readLearningToolsStore();
+      store.push(newTool);
+      writeJsonStore(LEARNING_TOOLS_FILE, store);
+      res.json({ success: true, tool: newTool, tools: store });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'نەشیا بەشێ نوو تۆمار بکەت.' });
+    }
+  });
+
+  app.put('/api/learning-tools/:id', async (req, res) => {
+    const auth = await verifyAdminRequest(req);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+    try {
+      const targetId = String(req.params.id || '').trim();
+      const store = readLearningToolsStore();
+      const idx = store.findIndex(t => String(t.id) === targetId);
+      if (idx === -1) {
+        return res.status(404).json({ error: 'بەش نەهاتە دیتن.' });
+      }
+      const body = req.body || {};
+      const existing = store[idx];
+      const title = body.title !== undefined ? String(body.title).trim().slice(0, 150) : existing.title;
+      if (!title) {
+        return res.status(400).json({ error: 'تکایە ناڤونیشانێ بەشی بنڤیسە.' });
+      }
+      const description = body.description !== undefined ? String(body.description).trim().slice(0, 400) : existing.description;
+      const nextFileUrl = body.fileUrl !== undefined ? sanitizeToolFileUrl(body.fileUrl) : existing.fileUrl;
+      if (!nextFileUrl) {
+        return res.status(400).json({ error: 'لینک یان فایل دروست نینە.' });
+      }
+      if (nextFileUrl !== existing.fileUrl) {
+        deleteUploadedToolFileIfLocal(existing.fileUrl);
+      }
+      const updated: LearningToolItem = {
+        ...existing,
+        title,
+        description,
+        icon: body.icon !== undefined ? sanitizeToolIcon(body.icon) : existing.icon,
+        color: body.color !== undefined ? sanitizeToolColor(body.color) : existing.color,
+        fileUrl: nextFileUrl,
+        fileName: body.fileName !== undefined ? String(body.fileName).trim().slice(0, 200) : existing.fileName,
+        updatedAt: Date.now()
+      };
+      store[idx] = updated;
+      writeJsonStore(LEARNING_TOOLS_FILE, store);
+      res.json({ success: true, tool: updated, tools: store });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'نەشیا تەعدیل بکەتن.' });
+    }
+  });
+
+  app.delete('/api/learning-tools/:id', async (req, res) => {
+    const auth = await verifyAdminRequest(req);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+    const targetId = String(req.params.id || '').trim();
+    const store = readLearningToolsStore();
+    const idx = store.findIndex(t => String(t.id) === targetId);
+    if (idx === -1) {
+      return res.status(404).json({ error: 'بەش نەهاتە دیتن.' });
+    }
+    const removed = store[idx];
+    deleteUploadedToolFileIfLocal(removed.fileUrl);
+    store.splice(idx, 1);
+    writeJsonStore(LEARNING_TOOLS_FILE, store);
+    res.json({ success: true, tools: store });
   });
 
   // =========================================================================
